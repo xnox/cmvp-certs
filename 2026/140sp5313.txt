@@ -1,0 +1,3296 @@
+Microsoft SymCrypt Cryptographic Library Security Policy Document
+Microsoft Corporation
+FIPS 140 Validation
+Microsoft SymCrypt Cryptographic Library
+FIPS 140-3 Non-Proprietary Security Policy Document
+Prepared By Microsoft Corporation
+One Microsoft Way
+Redmond, WA 98052-6399
+Document Version Number 1.0
+Updated On August 25, 2025
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+COPYRIGHT AND DISCLAIMER
+The information contained in this document represents the current view of Microsoft Corporation on the issues
+discussed as of the date of publication. Because Microsoft must respond to changing market conditions, it should
+not be interpreted to be a commitment on the part of Microsoft, and Microsoft cannot guarantee the accuracy of
+any information presented after the date of publication.
+This document is for informational purposes only. MICROSOFT MAKES NO WARRANTIES, EXPRESS OR
+IMPLIED, AS TO THE INFORMATION IN THIS DOCUMENT.
+Complying with all applicable copyright laws is the responsibility of the user. This work is licensed under the
+Creative Commons Attribution-NoDerivs-NonCommercial VLicense (which allows redistribution of the work). To
+view a copy of this license, visit http://creativecommons.org/licenses/by-nd-nc/1.0/ or send a letter to Creative
+Commons, 559 Nathan Abbott Way, Stanford, California 94305, USA.
+Microsoft may have patents, patent applications, trademarks, copyrights, or other intellectual property rights
+covering subject matter in this document. Except as expressly provided in any written license agreement from
+Microsoft, the furnishing of this document does not give you any license to these patents, trademarks, copyrights,
+or other intellectual property.
+The example companies, organizations, products, people and events depicted herein are fictitious. No
+association with any real company, organization, product, person or event is intended or should be inferred.
+© 2025 Microsoft Corporation. All rights reserved.
+Microsoft, Active Directory, Azure, Visual Basic, Visual Studio, Windows, the Windows logo, Windows NT, and
+Windows Server are either registered trademarks or trademarks of Microsoft Corporation in the United States
+and/or other countries.
+The names of actual companies and products mentioned herein may be the trademarks of their respective
+owners.
+Page 2 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Table of Contents
+1 General .......................................................................................................................................................... 6
+1.1 Overview .................................................................................................................................................. 6
+1.2 Security Levels ......................................................................................................................................... 6
+2 Cryptographic Module Specification ................................................................................................................ 7
+2.1 Description ............................................................................................................................................... 7
+2.2 Tested and Vendor Affirmed Module Version and Identification ............................................................... 8
+2.3 Excluded Components ............................................................................................................................. 9
+2.4 Modes of Operation .................................................................................................................................. 9
+2.5 Algorithms .............................................................................................................................................. 10
+2.6 Security Function Implementations ........................................................................................................ 15
+2.7 Algorithm Specific Information ................................................................................................................ 24
+2.7.1 Elliptic Curve Specification Reference ............................................................................................. 24
+2.7.2 AES-GCM ........................................................................................................................................ 24
+2.7.3 AES-XTS ......................................................................................................................................... 25
+2.7.4 FIPS 202 Usage .............................................................................................................................. 25
+2.7.5 RSA Usage ...................................................................................................................................... 25
+2.7.6 Key Transport .................................................................................................................................. 25
+2.7.7 SHA-1 Usage ................................................................................................................................... 26
+2.8 RBG and Entropy ................................................................................................................................... 26
+2.8.1 RBG Information and Output ........................................................................................................... 26
+2.9 Key Generation ...................................................................................................................................... 27
+2.10 Key Establishment ............................................................................................................................... 27
+2.10.1 Key Agreement .............................................................................................................................. 28
+2.10.2 Key Derivation ............................................................................................................................... 28
+2.11 Industry Protocols ................................................................................................................................ 29
+2.12 Additional Information .......................................................................................................................... 29
+3 Cryptographic Module Interfaces .................................................................................................................. 30
+3.1 Ports and Interfaces ............................................................................................................................... 30
+3.2 Trusted Channel Specification................................................................................................................ 30
+3.3 Control Interface Not Inhibited ................................................................................................................ 30
+4 Roles, Services, and Authentication ............................................................................................................. 31
+4.1 Authentication Methods .......................................................................................................................... 31
+4.2 Roles ...................................................................................................................................................... 31
+4.3 Approved Services ................................................................................................................................. 31
+4.4 Non-Approved Services ......................................................................................................................... 42
+Page 3 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+4.5 External Software/Firmware Loaded ...................................................................................................... 43
+5 Software/Firmware Security .......................................................................................................................... 44
+5.1 Integrity Techniques ............................................................................................................................... 44
+5.2 Initiate on Demand ................................................................................................................................. 44
+6 Operational Environment .............................................................................................................................. 45
+6.1 Operational Environment Type and Requirements ................................................................................. 45
+7 Physical Security .......................................................................................................................................... 46
+8 Non-Invasive Security ................................................................................................................................... 47
+9 Sensitive Security Parameters Management ................................................................................................ 48
+9.1 Storage Areas ........................................................................................................................................ 48
+9.2 SSP Input-Output Methods .................................................................................................................... 48
+9.3 SSP Zeroization Methods ....................................................................................................................... 49
+9.4 SSPs ...................................................................................................................................................... 50
+10 Self-Tests ................................................................................................................................................... 54
+10.1 Pre-Operational Self-Tests ................................................................................................................... 54
+10.2 Conditional Self-Tests .......................................................................................................................... 54
+10.3 Periodic Self-Test Information .............................................................................................................. 66
+10.4 Error States .......................................................................................................................................... 69
+10.5 Operator Initiation of Self-Tests ............................................................................................................ 70
+11 Life-Cycle Assurance .................................................................................................................................. 72
+11.1 Installation, Initialization, and Startup Procedures ................................................................................ 72
+11.2 Administrator Guidance ........................................................................................................................ 73
+11.3 Non-Administrator Guidance ................................................................................................................ 73
+11.4 Design and Rules ................................................................................................................................. 73
+12 Mitigation of Other Attacks .......................................................................................................................... 74
+12.1 Attack List ............................................................................................................................................ 74
+13 Standards References ................................................................................................................................ 75
+List of Tables
+Table 1: Security Levels .................................................................................................................................... 6
+Table 2: Module Software Components ............................................................................................................. 7
+Table 3: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets) ........................... 8
+Table 4: Tested Operational Environments - Software, Firmware, Hybrid .......................................................... 9
+Table 5: Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid ........................................... 9
+Table 6: Modes List and Description ................................................................................................................ 10
+Table 7: Approved Algorithms.......................................................................................................................... 14
+Table 8: Vendor-Affirmed Algorithms ............................................................................................................... 14
+Table 9: Non-Approved, Allowed Algorithms with No Security Claimed ........................................................... 14
+Table 10: Non-Approved, Not Allowed Algorithms ........................................................................................... 15
+Page 4 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Table 11: Security Function Implementations .................................................................................................. 24
+Table 12 - Elliptic Curves References .............................................................................................................. 24
+Table 13: Entropy Certificates .......................................................................................................................... 26
+Table 14: Entropy Sources .............................................................................................................................. 26
+Table 15: Ports and Interfaces ......................................................................................................................... 30
+Table 16: Roles ............................................................................................................................................... 31
+Table 17: Approved Services ........................................................................................................................... 41
+Table 18: Non-Approved Services ................................................................................................................... 42
+Table 19: Storage Areas .................................................................................................................................. 48
+Table 20: SSP Input-Output Methods .............................................................................................................. 49
+Table 21: SSP Zeroization Methods ................................................................................................................ 49
+Table 22: SSP Table 1..................................................................................................................................... 52
+Table 23: SSP Table 2..................................................................................................................................... 53
+Table 24: Pre-Operational Self-Tests ............................................................................................................... 54
+Table 25: Conditional Self-Tests ...................................................................................................................... 65
+Table 26: Pre-Operational Periodic Information ............................................................................................... 66
+Table 27: Conditional Periodic Information ...................................................................................................... 69
+Table 28: Error States ..................................................................................................................................... 70
+Table 29 - Mitigation of Other Attacks .............................................................................................................. 74
+List of Figures
+Figure 1 - Module Physical Perimeter and Cryptographic Boundary .................................................................. 8
+Figure 2 - FSM Diagram .................................................................................................................................. 72
+Page 5 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+1 General
+1.1 Overview
+
+The Microsoft SymCrypt Cryptographic Library (the “module”) is a general purpose software cryptographic
+module that provides cryptographic services.
+
+The module implements FIPS 140-3 approved cryptographic algorithms, and this document is the FIPS 140-3
+Security Policy for the module. The Security Policy contains a specification of the rules under which the module
+must operate and describes how the module meets the requirements specified in Federal Information Processing
+Standards Publication 140-3 (FIPS PUB 140-3) and International Standard ISO/IEC 19790:2012 (Information
+technology – Security techniques – Security requirements for cryptographic modules). This document is intended
+for the FIPS 140-3 testing lab, the Cryptographic Module Validation Program (CMVP), and administrators and
+users of the module.
+
+1.2 Security Levels
+
+The overall security rating for the module is level 1. The table below lists the security levels of individual clauses
+for this validation.
+
+| Section  | Title                                    | Security Level  |
+| -------- | ---------------------------------------- | --------------- |
+| 1        | General                                  | 1               |
+| 2        | Cryptographic module specification       | 1               |
+| 3        | Cryptographic module interfaces          | 1               |
+| 4        | Roles, services, and authentication      | 1               |
+| 5        | Software/Firmware security               | 1               |
+| 6        | Operational environment                  | 1               |
+| 7        | Physical security                        | N/A             |
+| 8        | Non-invasive security                    | N/A             |
+| 9        | Sensitive security parameter management  | 1               |
+| 10       | Self-tests                               | 1               |
+| 11       | Life-cycle assurance                     | 1               |
+| 12       | Mitigation of other attacks              | 1               |
+|          | Overall Level                            | 1               |
+Table 1: Security Levels
+
+Page 6 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+2 Cryptographic Module Specification
+2.1 Description
+Purpose and Use:
+The Microsoft SymCrypt Cryptographic Library (the “module”) is a general purpose, software cryptographic
+module that provides cryptographic services used by Microsoft and third-party applications
+Module Type: Software
+Module Embodiment: Multi-Chip Standalone
+Cryptographic Boundary:
+The module is a software library that provides cryptographic services to calling applications.
+The module conforms to the definition of a software module in that its cryptographic boundary delimits the
+software components of the module from the underlying computing platform and operating system, which are
+external to the module. The elements outside of the module’s cryptographic boundary depicted in Figure 1 are
+out of scope of this evaluation and do not interfere with the secure operation of the module in its approved mode
+of operation.
+The Tested Operational Environment’s Physical Perimeter (TOEPP) is the physical perimeter of the computer
+that contains the module. The software component of the module defines its cryptographic boundary as listed
+below.
+Software Component Description
+LIBSYMCRYPT.SO Binary file that contains the module.
+Table 2: Module Software Components
+Tested Operational Environment’s Physical Perimeter (TOEPP):
+The following diagram illustrates the module Tested Operational Environment’s Physical Perimeter (TOEPP)
+and cryptographic boundary (SymCrypt block).
+Page 7 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Figure 1 - Module Physical Perimeter and Cryptographic Boundary
+2.2 Tested and Vendor Affirmed Module Version and Identification
+Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets):
+The following table identifies the modules tested, including the executable code sets.
+Package or File Name Software/ Firmware Features Integrity Test
+Version
+libsymcrypt.so 103.8.0 Message authentication
+with HMAC-SHA2-256
+Table 3: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets)
+Tested Operational Environments - Software, Firmware, Hybrid:
+The operational environments for the module are the operating systems listed below running on a supported
+hardware platform.
+Operating Hypervisor
+Hardware Platform Processors PAA/PAI Version(s)
+System or Host OS
+SONiC release
+Arista-7060CX-32S AMD GX-424CC Yes 103.8.0
+202305
+Page 8 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+| Operating      |                    |                  |          | Hypervisor  |             |
+| -------------- | ------------------ | ---------------- | -------- | ----------- | ----------- |
+|                | Hardware Platform  | Processors       | PAA/PAI  |             | Version(s)  |
+| System         |                    |                  |          | or Host OS  |             |
+| SONiC release  |                    | AMD EPYC 3251 8- |          |             |             |
+|                | Nokia 7250         |                  | Yes      |             | 103.8.0     |
+| 202305         |                    | Core Processor   |          |             |             |
+SONiC release
+|     | Cisco-8102  | Intel Xeon CPU D-1530  | Yes  |     | 103.8.0  |
+| --- | ----------- | ---------------------- | ---- | --- | -------- |
+202305
+SONiC release
+|     | Force10-S6100  | Intel Atom CPU C2538  | Yes  |     | 103.8.0  |
+| --- | -------------- | --------------------- | ---- | --- | -------- |
+202305
+| SONiC release  |                  | Intel Celeron CPU    |      |     |          |
+| -------------- | ---------------- | -------------------- | ---- | --- | -------- |
+|                | Mellanox-SN2700  |                      | No   |     | 103.8.0  |
+| 202305         |                  | 1047UE               |      |     |          |
+| Metaswitch     |                  | 1X Intel(R) Xeon(R)  |      |     |          |
+|                | AWS c4.2xlarge   |                      | Yes  |     | 103.8.0  |
+| Linux 8        |                  | CPU E5-2666          |      |     |          |
+2 x Intel(R) Xeon(R)
+Metaswitch
+|     | Dell PowerEdge R640  | Gold 6134 CPU @  | Yes  |     | 103.8.0  |
+| --- | -------------------- | ---------------- | ---- | --- | -------- |
+Linux 8
+3.20GHz
+Windows
+|     | Microsoft Azure C2071  | Intel Xeon E-2288G  | Yes  |     | 103.8.0  |
+| --- | ---------------------- | ------------------- | ---- | --- | -------- |
+Server 2022
+| Windows      |                        | Intel 3rd Generation  |      |     |          |
+| ------------ | ---------------------- | --------------------- | ---- | --- | -------- |
+|              | Microsoft Azure C2080  |                       | Yes  |     | 103.8.0  |
+| Server 2022  |                        | Xeon Scalable 8370C   |      |     |          |
+Ubuntu 20.04  Microsoft Azure C2071  Intel Xeon E-2288G  Yes    103.8.0
+Intel 3rd Generation
+| Ubuntu 20.04  | Microsoft Azure C2080  |     | Yes  |     | 103.8.0  |
+| ------------- | ---------------------- | --- | ---- | --- | -------- |
+Xeon Scalable 8370C
+| Azure Linux  | Azure Virtual Machine  | Intel(R) Xeon(R)      |      |     |          |
+| ------------ | ---------------------- | --------------------- | ---- | --- | -------- |
+|              |                        |                       | Yes  |     | 103.8.0  |
+| 3.0          | Standard_D4_v5         | Platinum 8370C        |      |     |          |
+| Azure Linux  | Standard_D4ps_v5       |                       |      |     |          |
+|              |                        | Ampere Altra [Arm64]  | Yes  |     | 103.8.0  |
+| 3.0          | ARM64                  |                       |      |     |          |
+| Azure Linux  | Standard_D4ps_v6       | Azure Cobalt 100      |      |     |          |
+|              |                        |                       | Yes  |     | 103.8.0  |
+| 3.0          | ARM64                  | [Arm64]               |      |     |          |
+Table 4: Tested Operational Environments - Software, Firmware, Hybrid
+
+Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid:
+
+The following table presents the vendor-affirmed operational environment(s).
+
+| Operating System  |     | Hardware Platform  |     |     |     |
+| ----------------- | --- | ------------------ | --- | --- | --- |
+Linux-based operating system with  UEFI-based computers with a CPU from AMD (x64), Ampere
+SymCrypt compiled using clang.  (ARM64), Intel (x64), or Microsoft Cobalt (ARM64)
+Table 5: Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid
+
+The CMVP makes no statement as to the correct operation of the module or the security strengths of the
+generated keys when so ported if the specific operational environment is not listed on the validation certificate.
+
+2.3 Excluded Components
+
+No components within the cryptographic boundary are claimed as excluded.
+
+2.4 Modes of Operation
+
+Modes List and Description:
+
+The following table lists the module’s modes of operation.
+Page 9 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+| Mode Name  | Description  |     |     | Type  | Status Indicator  |     |
+| ---------- | ------------ | --- | --- | ----- | ----------------- | --- |
+API function
+| Approved  | Normal operation of the  |     |     |           |                                               |     |
+| --------- | ------------------------ | --- | --- | --------- | --------------------------------------------- | --- |
+|           |                          |     |     | Approved  | SymCryptDeprecatedServiceIndicator() returns  |     |
+| Mode      | module.                  |     |     |           |                                               |     |
+0.
+| Non- | Operation of the module if a  |     |     |     | API function  |     |
+| ---- | ----------------------------- | --- | --- | --- | ------------- | --- |
+Non-
+Approved  non-approved algorithm is  SymCryptDeprecatedServiceIndicator() returns
+Approved
+| Mode  | invoked.  |     |     |     | 1.  |     |
+| ----- | --------- | --- | --- | --- | --- | --- |
+Table 6: Modes List and Description
+
+Mode Change Instructions and Status:
+
+The module operates in its approved mode during normal operation of the module and when approved
+cryptographic algorithms are called for. The mode changes to the non-approved mode implicitly if any non-
+approved algorithm is use. The calling application is responsible for ensuring that CSPs are not shared between
+approved and non-approved services and modes of operation.
+
+Degraded Mode Description:
+
+N/A as the module does not have a degraded mode of operation.
+
+2.5 Algorithms
+
+Approved Algorithms:
+
+The tables below list the approved algorithms used in the module. Only those algorithms/modes specified in the
+table below are utilized by the module. The module may not use some of the capabilities described in each
+CAVP certificate. See Section 13 Standards References for links to the standards referenced in the tables below.
+
+CAVP
+| Algorithm  |     |     | Properties  |     |     | Reference  |
+| ---------- | --- | --- | ----------- | --- | --- | ---------- |
+Cert
+Direction - Decrypt, Encrypt
+| AES-CBC  |     | A6701  |     |     |     | SP 800-38A  |
+| -------- | --- | ------ | --- | --- | --- | ----------- |
+Key Length - 128, 192, 256
+| AES-CCM  |     | A6701  | Key Length - 128, 192, 256  |     |     | SP 800-38C  |
+| -------- | --- | ------ | --------------------------- | --- | --- | ----------- |
+Direction - Decrypt, Encrypt
+| AES-CFB128  |     | A6701  |     |     |     | SP 800-38A  |
+| ----------- | --- | ------ | --- | --- | --- | ----------- |
+Key Length - 128, 192, 256
+Direction - Decrypt, Encrypt
+| AES-CFB8  |     | A6701  |     |     |     | SP 800-38A  |
+| --------- | --- | ------ | --- | --- | --- | ----------- |
+Key Length - 128, 192, 256
+Direction - Generation, Verification
+| AES-CMAC  |     | A6701  |     |     |     | SP 800-38B  |
+| --------- | --- | ------ | --- | --- | --- | ----------- |
+Key Length - 128, 192, 256
+Direction - Encrypt
+| AES-CTR  |     | A6701  |     |     |     | SP 800-38A  |
+| -------- | --- | ------ | --- | --- | --- | ----------- |
+Key Length - 128, 192, 256
+Direction - Decrypt, Encrypt
+| AES-ECB  |     | A6701  |     |     |     | SP 800-38A  |
+| -------- | --- | ------ | --- | --- | --- | ----------- |
+Key Length - 128, 192, 256
+Direction - Decrypt, Encrypt
+IV Generation - External
+| AES-GCM  |     | A6701  |     |     |     | SP 800-38D  |
+| -------- | --- | ------ | --- | --- | --- | ----------- |
+IV Generation Mode - 8.2.1
+Key Length - 128, 192, 256
+Direction - Decrypt, Encrypt
+| AES-GMAC  |     | A6701  | IV Generation - External  |     |     | SP 800-38D  |
+| --------- | --- | ------ | ------------------------- | --- | --- | ----------- |
+Key Length - 128, 192, 256
+Page 10 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+CAVP
+| Algorithm  |     | Properties  | Reference  |
+| ---------- | --- | ----------- | ---------- |
+Cert
+| AES-XTS Testing  |        | Direction - Decrypt, Encrypt  |             |
+| ---------------- | ------ | ----------------------------- | ----------- |
+|                  | A6701  |                               | SP 800-38E  |
+| Revision 2.0     |        | Key Length - 128, 256         |             |
+Prediction Resistance - No
+SP 800-90A
+| Counter DRBG  | A6701  | Mode - AES-256  |     |
+| ------------- | ------ | --------------- | --- |
+Rev. 1
+Derivation Function Enabled - Yes
+Message Length - Message Length: 0-65536
+| cSHAKE-128  | A6701  |     | SP 800-185  |
+| ----------- | ------ | --- | ----------- |
+Increment 8
+Message Length - Message Length: 0-65536
+| cSHAKE-256  | A6701  |     | SP 800-185  |
+| ----------- | ------ | --- | ----------- |
+Increment 8
+L - 2048, 3072
+DSA PQGVer
+|     | A6701  | N - 256  | FIPS 186-4  |
+| --- | ------ | -------- | ----------- |
+(FIPS186-4)
+Hash Algorithm - SHA2-256
+L - 2048, 3072
+DSA SigVer (FIPS186-
+|     | A6701  | N - 256  | FIPS 186-4  |
+| --- | ------ | -------- | ----------- |
+4)
+Hash Algorithm - SHA2-256
+| ECDSA KeyGen  |        | Curve - P-256, P-384, P-521          |             |
+| ------------- | ------ | ------------------------------------ | ----------- |
+|               | A6701  |                                      | FIPS 186-5  |
+| (FIPS186-5)   |        | Secret Generation Mode - extra bits  |             |
+ECDSA KeyVer
+|     | A6701  | Curve - P-256, P-384, P-521  | FIPS 186-5  |
+| --- | ------ | ---------------------------- | ----------- |
+(FIPS186-5)
+Curve - P-256, P-384, P-521
+ECDSA SigGen
+A6701  Hash Algorithm - SHA2-256, SHA2-384, SHA2-512  FIPS 186-5
+(FIPS186-5)
+Component - No, Yes
+| ECDSA SigVer  |        | Curve - P-256, P-384, P-521                    |             |
+| ------------- | ------ | ---------------------------------------------- | ----------- |
+|               | A6701  |                                                | FIPS 186-5  |
+| (FIPS186-5)   |        | Hash Algorithm - SHA2-256, SHA2-384, SHA2-512  |             |
+HMAC-SHA-1  A6701  Key Length - Key Length: 8-2048 Increment 8  FIPS 198-1
+HMAC-SHA2-256  A6701  Key Length - Key Length: 8-2048 Increment 8  FIPS 198-1
+HMAC-SHA2-384  A6701  Key Length - Key Length: 8-2048 Increment 8  FIPS 198-1
+HMAC-SHA2-512  A6701  Key Length - Key Length: 8-2048 Increment 8  FIPS 198-1
+HMAC-SHA3-256  A6701  Key Length - Key Length: 112-1088 Increment 8  FIPS 198-1
+HMAC-SHA3-384  A6701  Key Length - Key Length: 112-832 Increment 8  FIPS 198-1
+HMAC-SHA3-512  A6701  Key Length - Key Length: 112-576 Increment 8  FIPS 198-1
+Page 11 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+CAVP
+Algorithm Properties Reference
+Cert
+Domain Parameter Generation Methods - P-256, P-
+384, P-521
+Function - Full Validation, Key Pair Generation, Partial
+Validation
+Scheme -
+ephemeralUnified -
+KAS Role - Initiator
+KDF Methods -
+oneStepKdf -
+KAS-ECC Sp800- Key Length - 256 SP 800-56A
+A6701
+56Ar3 onePassDh - Rev. 3
+KAS Role - Initiator, Responder
+KDF Methods -
+oneStepKdf -
+Key Length - 256
+staticUnified -
+KAS Role - Initiator, Responder
+KDF Methods -
+oneStepKdf -
+Key Length - 256
+Domain Parameter Generation Methods - P-256, P-
+384, P-521
+KAS-ECC-SSC Sp800- SP 800-56A
+A6701 Scheme -
+56Ar3 Rev. 3
+ephemeralUnified -
+KAS Role - initiator, responder
+Domain Parameter Generation Methods - ffdhe2048,
+ffdhe3072, ffdhe4096, MODP-2048, MODP-3072,
+MODP-4096
+Function - Full Validation, Key Pair Generation, Partial
+Validation
+Scheme -
+dhEphem -
+KAS Role - Initiator, Responder
+KDF Methods -
+oneStepKdf -
+SP 800-56A
+KAS-FFC Sp800-56Ar3 A6701 Key Length - 256
+Rev. 3
+dhOneFlow -
+KAS Role - Initiator, Responder
+KDF Methods -
+oneStepKdf -
+Key Length - 256
+dhStatic -
+KAS Role - Initiator, Responder
+KDF Methods -
+oneStepKdf -
+Key Length - 256
+Page 12 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+CAVP
+| Algorithm  |     | Properties  | Reference  |
+| ---------- | --- | ----------- | ---------- |
+Cert
+Domain Parameter Generation Methods - ffdhe2048,
+MODP-2048
+Scheme -
+dhEphem -
+| KAS-FFC-SSC Sp800- |        |                                  | SP 800-56A  |
+| ------------------ | ------ | -------------------------------- | ----------- |
+|                    | A6701  | KAS Role - initiator, responder  |             |
+| 56Ar3              |        |                                  | Rev. 3      |
+dhOneFlow -
+KAS Role - initiator, responder
+dhStatic -
+KAS Role - initiator, responder
+Derived Key Length - 2048
+| KDA OneStep SP800- |        |                                                   | SP 800-56C  |
+| ------------------ | ------ | ------------------------------------------------- | ----------- |
+|                    | A6701  | Shared Secret Length - Shared Secret Length: 224- |             |
+| 56Cr2              |        |                                                   | Rev. 2      |
+8192 Increment 8
+KDF Mode - Counter
+SP 800-108
+KDF SP800-108  A6701  Supported Lengths - Supported Lengths: 160-256
+Rev. 1
+Increment 8
+SP 800-135
+| KDF SRTP (CVL)  | A6701  | AES Key Length - 128, 192, 256  |     |
+| --------------- | ------ | ------------------------------- | --- |
+Rev. 1
+Cipher - AES-128, AES-192, AES-256
+SP 800-135
+KDF SSH (CVL)  A6701  Hash Algorithm - SHA-1, SHA2-256, SHA2-384,
+Rev. 1
+SHA2-512
+|                |        | TLS Version - v1.0/1.1               | SP 800-135  |
+| -------------- | ------ | ------------------------------------ | ----------- |
+| KDF TLS (CVL)  | A6701  |                                      |             |
+|                |        | Hash Algorithm - SHA2-256, SHA2-384  | Rev. 1      |
+Message Length - Message Length: 0-65536
+Increment 8
+| KMAC-128  | A6701  |     | SP 800-185  |
+| --------- | ------ | --- | ----------- |
+Key Data Length - Key Data Length: 128-65536
+Increment 8
+Message Length - Message Length: 0-65536
+Increment 8
+| KMAC-256  | A6701  |     | SP 800-185  |
+| --------- | ------ | --- | ----------- |
+Key Data Length - Key Data Length: 128-65536
+Increment 8
+Iteration Count - Iteration Count: 10-10000 Increment 1
+PBKDF  A6701  Password Length - Password Length: 8-128 Increment  SP 800-132
+1
+RSA Decryption
+SP 800-56B
+| Primitive Sp800-56Br2  | A6701  | Modulo - 2048  |     |
+| ---------------------- | ------ | -------------- | --- |
+Rev. 2
+(CVL)
+Key Generation Mode - probable
+| RSA KeyGen   |        | Modulo - 2048, 3072, 4096     |             |
+| ------------ | ------ | ----------------------------- | ----------- |
+|              | A6701  |                               | FIPS 186-5  |
+| (FIPS186-5)  |        | Primality Tests - 2powSecStr  |             |
+Private Key Format - standard
+| RSA SigGen (FIPS186- |        | Modulo - 2048, 3072, 4096        |             |
+| -------------------- | ------ | -------------------------------- | ----------- |
+|                      | A6701  |                                  | FIPS 186-5  |
+| 5)                   |        | Signature Type - pkcs1v1.5, pss  |             |
+RSA Signature
+|     | A6701  | Modulo - 2048, 3072, 4096  | FIPS 186-4  |
+| --- | ------ | -------------------------- | ----------- |
+Primitive (CVL)
+| RSA SigVer (FIPS186- |        | Signature Type - PKCS 1.5, PKCSPSS  |             |
+| -------------------- | ------ | ----------------------------------- | ----------- |
+|                      | A6701  |                                     | FIPS 186-4  |
+| 4)                   |        | Modulo - 1024, 2048, 3072, 4096     |             |
+| RSA SigVer (FIPS186- |        | Modulo - 2048, 3072, 4096           |             |
+|                      | A6701  |                                     | FIPS 186-5  |
+| 5)                   |        | Signature Type - pkcs1v1.5, pss     |             |
+Page 13 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+CAVP
+| Algorithm  |     | Properties  |     | Reference  |
+| ---------- | --- | ----------- | --- | ---------- |
+Cert
+Safe Prime Groups - ffdhe2048, ffdhe3072, ffdhe4096,
+| Safe Primes Key  |        |                                              |     | SP 800-56A  |
+| ---------------- | ------ | -------------------------------------------- | --- | ----------- |
+|                  | A6701  | ffdhe6144, MODP-2048, MODP-3072, MODP-4096,  |     |             |
+| Generation       |        |                                              |     | Rev. 3      |
+MODP-6144
+Message Length - Message Length: 0-65536
+| SHA-1  | A6701  |     |     | FIPS 180-4  |
+| ------ | ------ | --- | --- | ----------- |
+Increment 8
+Message Length - Message Length: 0-65536
+| SHA2-256  | A6701  |     |     | FIPS 180-4  |
+| --------- | ------ | --- | --- | ----------- |
+Increment 8
+Message Length - Message Length: 0-65536
+| SHA2-384  | A6701  |     |     | FIPS 180-4  |
+| --------- | ------ | --- | --- | ----------- |
+Increment 8
+Message Length - Message Length: 0-65536
+| SHA2-512  | A6701  |     |     | FIPS 180-4  |
+| --------- | ------ | --- | --- | ----------- |
+Increment 8
+Message Length - Message Length: 0-65336
+| SHA3-256  | A6701  |     |     | FIPS 202  |
+| --------- | ------ | --- | --- | --------- |
+Increment 8
+Message Length - Message Length: 0-65336
+| SHA3-384  | A6701  |     |     | FIPS 202  |
+| --------- | ------ | --- | --- | --------- |
+Increment 8
+Message Length - Message Length: 0-65336
+| SHA3-512  | A6701  |     |     | FIPS 202  |
+| --------- | ------ | --- | --- | --------- |
+Increment 8
+SHAKE-128  A6701  Output Length - Output Length: 16-65528 Increment 8  FIPS 202
+SHAKE-256  A6701  Output Length - Output Length: 16-65528 Increment 8  FIPS 202
+| TLS v1.2 KDF   |        |                                      |     | SP 800-135  |
+| -------------- | ------ | ------------------------------------ | --- | ----------- |
+|                | A6701  | Hash Algorithm - SHA2-256, SHA2-384  |     |             |
+| RFC7627 (CVL)  |        |                                      |     | Rev. 1      |
+Table 7: Approved Algorithms
+
+Vendor-Affirmed Algorithms:
+
+The following table presents the vendor-affirmed algorithms.
+
+| Name  | Properties  | Implementation  | Reference  |     |
+| ----- | ----------- | --------------- | ---------- | --- |
+CKG [SP800- Key Type: Symmetric  Section 4, example 1. The value of U is
+N/A
+| 133rev2]  | and Asymmetric  |     | directly output without XORing V.  |     |
+| --------- | --------------- | --- | ---------------------------------- | --- |
+Table 8: Vendor-Affirmed Algorithms
+
+Non-Approved, Allowed Algorithms:
+
+N/A for this module.
+
+Non-Approved, Allowed Algorithms with No Security Claimed:
+
+The following table presents the non-approved, allowed algorithms with no security claimed.
+
+Use and
+Name  Caveat
+Function
+MD5  Allowed for use with TLS 1.0/1.1 KDF per FIPS 140-3 IG 2.4.A, example scenario 2.a.  Hashing
+Table 9: Non-Approved, Allowed Algorithms with No Security Claimed
+
+Non-Approved, Not Allowed Algorithms:
+
+The  following  table  presents the  non-approved,  not  allowed  algorithms.  Any  use  of these  non-approved
+algorithms will cause the module to operate outside of the approved mode.
+Page 14 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Name Use and Function
+Poly1305 Message Authentication
+ChaCha20 Encryption and Decryption
+ChaCha20-Poly1305 Authenticated Encryption
+Marvin32 Hashing
+HKDF Key Derivation
+AES-CBC-MAC Message Authentication
+MD2, MD4 and MD5 Hashing
+SHA2-224, SHA2-512/224, SHA2-512/256 and SHA3-224 Hashing
+DES and Triple-DES Encryption and Decryption
+AES-KW and AES-KWP Encryption and Decryption
+DSA key generation and DSA PQG generation Key Pair Generation
+Digital Signature
+DSA signature generation
+Generation
+NIST SP 800-56A key establishment Diffie-Hellman and EC-Diffie Hellman
+Key Agreement
+prior to revision 3
+Digital Signature
+SHA-1 hash algorithm for signature generation.
+Generation
+Digital Signature
+ECDSA with SHA-1 for signature verification.
+Verification
+HMAC with key sizes less than 112 bits (14 bytes) for HMAC generation. Message Authentication
+HMAC-MD2, HMAC-MD4, HMAC-MD5, HMAC-SHA2-224, HMAC-SHA2-512-
+Message Authentication
+224, HMAC-SHA2-512-256 and HMAC-SHA3-224
+Digital Signature
+RSA 1024-bit signature generation.
+Generation
+RSA Encrypt and Decrypt Encryption and Decryption
+RC2 and RC4 Encryption and Decryption
+ECDSA with the following curves and strengths: nistP192 (96 bits),
+curve25519 (128 bits), numsP256t1 (128 bits), numsP384t1 (192 bits), Digital Signature
+numsP512t1 (256 bits). See section 2.7.2 Elliptic Curve Specification Generation
+Reference for links to the specifications of each curve.
+Key Generation, Signature
+LMS, XMSS, XMSS^MT, ML-DSA Generation and Signature
+Verification
+Key Encapsulation, Key
+ML-KEM Decapsulation and Key
+Pair Generation
+Table 10: Non-Approved, Not Allowed Algorithms
+2.6 Security Function Implementations
+The following table lists the security function implementations present in the module, organized according to the
+approved security function types listed in NIST SP 800-140Cr1. See section 9 Sensitive Security Parameters
+Management for details on the keys referenced by the security function implementation descriptions
+Page 15 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Name Type Description Properties Algorithms
+Asymmetric Key AsymKeyPair- Asymmetric Key Standard: NIST RSA KeyGen
+Generation KeyGen Generation function SP 800-133 Rev. (FIPS186-5):
+CKG used by the Key-Pair 2 (Sections 5.1 (A6701)
+Generation service. and 5.2) key Modulo: 2048,
+generation. 3072 and 4096
+bits
+ECDSA KeyGen
+(FIPS186-5):
+(A6701)
+Curves: P-256, P-
+384 and P-521
+Safe Primes Key
+Generation:
+(A6701)
+Safe primes
+groups:
+ffdhe2048,
+ffdhe3072,
+ffdhe4096,
+ffdhe6144,
+MODP-2048,
+MODP-3072,
+MODP-4096 and
+MODP-6144
+Asymmetric Key AsymKeyPair- Asymmetric Key Pair ECDSA KeyVer
+Verification KeyVer Verification for DSA (FIPS186-5):
+and ECDSA (A6701)
+Curves: P-256, P-
+384 and P-521
+DSA PQGVer
+(FIPS186-4):
+(A6701)
+DSA Keys: (2048,
+256) and (3072,
+256)
+Page 16 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Name Type Description Properties Algorithms
+BC1 BC-UnAuth Symmetric block AES-CBC:
+cipher function used (A6701)
+by the Encryption and Key Length: 128,
+Decryption service. 192, 256
+AES-CFB128:
+(A6701)
+Key Length: 128,
+192, 256
+AES-CFB8:
+(A6701)
+Key Length: 128,
+192, 256
+AES-CTR:
+(A6701)
+Key Length: 128,
+192, 256
+AES-ECB:
+(A6701)
+Key Length: 128,
+192, 256
+AES-XTS Testing
+Revision 2.0:
+(A6701)
+Key Length: 128,
+256
+Authenticated BC-Auth Block Cipher AES-CCM:
+Encryption/Decryption Symmetric (A6701)
+Encryption/Decryption Key Length: 128,
+Authenticated. 192, 256
+AES-GCM:
+(A6701)
+Key Length: 128,
+192, 256
+CKG1 CKG Section 4: Using the CKG [SP800-
+Output of a Random 133rev2]: ()
+Bit Generator.
+Section 5.1:
+Generation of Key
+Pairs for Digital
+Signature Schemes.
+Section 5.2:
+Generation of Key
+Pairs for Key
+Establishment.
+Section 6.1: Direct
+Generation of Key
+Pairs for Symmetric
+Algorithms. Section
+6.2: Derivation of
+Symmetric Keys.
+Page 17 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Name Type Description Properties Algorithms
+Digital Signature DigSig-SigGen Digital Signature ECDSA SigGen
+Generation Generation using (FIPS186-5):
+ECDSA or RSA (A6701)
+Curve: P-256, P-
+384, P-521
+Hash Algorithm:
+SHA2-256, SHA2-
+384, SHA2-512
+RSA SigGen
+(FIPS186-5):
+(A6701)
+Signature Type :
+PKCS 1.5 and
+PSS
+Modulo: 2048,
+3072, 4096
+Hash Algorithm:
+SHA2-256, SHA2-
+384, SHA2-512
+RSA Signature
+Primitive: (A6701)
+Modulo: 2048,
+3072, 4096
+SHA2-256:
+(A6701)
+SHA2-384:
+(A6701)
+SHA2-512:
+(A6701)
+Page 18 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Name Type Description Properties Algorithms
+Digital Signature DigSig-SigVer Digital Signature DSA SigVer
+Verification Verification using (FIPS186-4):
+ECDSA, RSA or DSA (A6701)
+Key pair: (2048,
+256), (3072, 256)
+Hash Algorithm:
+SHA2-256
+ECDSA SigVer
+(FIPS186-5):
+(A6701)
+Curve: P-256, P-
+384, P-521
+Hash Algorithm:
+SHA2-256, SHA2-
+384, SHA2-512
+RSA SigVer
+(FIPS186-5):
+(A6701)
+Signature Type:
+PKCS 1.5 and
+PSS
+Modulo: 2048,
+3072, 4096
+Hash Algorithm:
+SHA2-256, SHA2-
+384, SHA2-512
+RSA SigVer
+(FIPS186-4):
+(A6701)
+Signature Type:
+PKCS 1.5 and
+PSS
+Modulo: 1024,
+2048, 3072, 4096
+Hash Algorithm:
+SHA-1, SHA2-
+256, SHA2-384,
+SHA2-512
+DRBG DRBG Deterministic random Counter DRBG:
+bit generator (A6701)
+Mode: AES-256
+ENT1 ENT-ESV Non-Physical Entropy
+Source used by the
+Random Number
+Generation service.
+ENT2 ENT-ESV Physical Entropy
+Source used by Intel
+Ice Lake RSEED
+Entropy.
+Page 19 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+| Name  | Type     | Description       | Properties  | Algorithms  |
+| ----- | -------- | ----------------- | ----------- | ----------- |
+| ENT3  | ENT-ESV  | Physical Entropy  |             |             |
+Source used by Intel
+Coffee Lake RSEED
+Entropy
+KAS-ECC  KAS-SSC/KDF  Full Key Agreement  IG: IG D.F  KAS-ECC Sp800-
+|     |     | scheme  | scenario 2, path  | 56Ar3: (A6701)    |
+| --- | --- | ------- | ----------------- | ----------------- |
+|     |     |         | (2), end-to-end   | Curves: P-256, P- |
+|     |     |         | Key               | 384, P-521        |
+confirmation:No
+Key derivation:IG
+2.4.B SP 800-
+135rev1 CVL and
+KDA (separately
+tested)
+Caveat:Key
+establishment
+methodology
+provides between
+128 and 256
+encryption
+KAS-ECC-SSC  KAS-SSC/KDF  Key Agreement  IG: IG D.F  KAS-ECC-SSC
+|     |     | Shared Secret  | scenario 2, path  | Sp800-56Ar3:     |
+| --- | --- | -------------- | ----------------- | ---------------- |
+|     |     | Computation    | (2), split.       | (A6701)          |
+|     |     |                | Key               | Curve: P-256, P- |
+|     |     |                | confirmation:No   | 384, P-521       |
+Key derivation:IG
+2.4.B SP 800-
+135rev1 CVL and
+KDA (separately
+tested)
+Caveat:Key
+establishment
+methodology
+provides between
+112 and 256 bits
+of encryption
+strength
+Page 20 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+KAS-FFC  KAS-SSC/KDF  Full Key Agreement  IG: IG D.F  KAS-FFC Sp800-
+|     |     | scheme  | scenario 2, path   | 56Ar3: (A6701)  |
+| --- | --- | ------- | ------------------ | --------------- |
+|     |     |         | (2), end-to-end.   | Domain          |
+|     |     |         | Key                | Parameter       |
+|     |     |         | confirmation:No    | Generation      |
+|     |     |         | Key derivation:IG  | Methods:        |
+|     |     |         | 2.4.B SP 800-      | ffdhe2048,      |
+|     |     |         | 135rev1 CVL and    | ffdhe3072,      |
+|     |     |         | KDA (separately    | ffdhe4096,      |
+|     |     |         | tested)            | MODP-2048,      |
+|     |     |         | Caveat:Key         | MODP-3072,      |
+|     |     |         | establishment      | MODP-4096       |
+methodology
+provides between
+112 and 152 bits
+of encryption
+strength
+KAS-FFC-SSC  KAS-SSC/KDF  Key Agreement  IG: IG D.F  KAS-FFC-SSC
+|     |     | Shared Secret  | scenario 2, path   | Sp800-56Ar3:  |
+| --- | --- | -------------- | ------------------ | ------------- |
+|     |     | Computation    | (2), split.        | (A6701)       |
+|     |     |                | Key                | Domain        |
+|     |     |                | confirmation:No    | Parameter     |
+|     |     |                | Key derivation:IG  | Generation    |
+|     |     |                | 2.4.B SP 800-      | Methods:      |
+|     |     |                | 135rev1 CVL and    | ffdhe2048,    |
+|     |     |                | KDA (separately    | MODP-2048     |
+tested)
+Caveat:Key
+establishment
+methodology
+provides 112 bits
+of encryption
+strength
+| KDF1  | KAS-135KDF  | TLS Key Derivation    |     | KDF TLS:         |
+| ----- | ----------- | --------------------- | --- | ---------------- |
+|       |             | function used by the  |     | (A6701)          |
+|       |             | Secret Agreement      |     | Hash Algorithm:  |
+|       |             | and Key Derivation    |     | SHA2-256, SHA2-  |
+|       |             | service.              |     | 384              |
+TLS v1.2 KDF
+RFC7627:
+(A6701)
+Hash Algorithm:
+SHA2-256, SHA2-
+384
+| KDF2  | KAS-135KDF  | SSH Key Derivation  |     | KDF SSH:  |
+| ----- | ----------- | ------------------- | --- | --------- |
+|       |             | used by the Secret  |     | (A6701)   |
+Agreement and Key
+Derivation service.
+Page 21 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Name Type Description Properties Algorithms
+KBKDF1 KBKDF Key Based Derivation KDF SP800-108:
+Function (A6701)
+KDF Mode:
+Counter
+MAC Mode:
+CMAC-AES128,
+CMAC-AES192,
+CMAC-AES256,
+HMAC-SHA-1,
+HMAC-SHA2-256,
+HMAC-SHA2-384,
+HMAC-SHA2-512,
+HMAC-SHA3-256,
+HMAC-SHA3-384,
+HMAC-SHA3-512
+Supported
+Lengths: 160-256
+Increment 8
+Key Derivation KAS-56CKDF Key Derivation using KDA OneStep
+56Crev2 SP 800-56Crev2 SP800-56Cr2:
+(A6701)
+Auxiliary Function
+Methods: SHA-1,
+SHA2-256, SHA2-
+384, SHA2-512,
+HMAC-SHA-1,
+HMAC-SHA2-256,
+HMAC-SHA2-384,
+HMAC-SHA2-512,
+HMAC-SHA3-256,
+HMAC-SHA3-384,
+HMAC-SHA3-512,
+KMAC-128,
+KMAC-256
+MAC1 MAC Message AES-CMAC:
+Authentication (A6701)
+Computation with Key Length: 128,
+AES CMAC or AES 192, 256
+GMAC AES-GMAC:
+(A6701)
+Key Length: 128,
+192, 256
+Page 22 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Name Type Description Properties Algorithms
+MAC2 MAC Message HMAC-SHA-1:
+Authentication (A6701)
+Computation with HMAC-SHA2-256:
+HMAC or KMAC (A6701)
+HMAC-SHA2-384:
+(A6701)
+HMAC-SHA2-512:
+(A6701)
+HMAC-SHA3-256:
+(A6701)
+HMAC-SHA3-384:
+(A6701)
+HMAC-SHA3-512:
+(A6701)
+KMAC-128:
+(A6701)
+KMAC-256:
+(A6701)
+Message Digest SHA Secure Hash cSHAKE-128:
+XOF (A6701)
+cSHAKE-256:
+(A6701)
+SHA-1: (A6701)
+SHA2-256:
+(A6701)
+SHA2-384:
+(A6701)
+SHA2-512:
+(A6701)
+SHA3-256:
+(A6701)
+SHA3-384:
+(A6701)
+SHA3-512:
+(A6701)
+SHAKE-128:
+(A6701)
+SHAKE-256:
+(A6701)
+Page 23 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+| Name    | Type   | Description  | Properties  | Algorithms       |
+| ------- | ------ | ------------ | ----------- | ---------------- |
+| PBKDF2  | PBKDF  | PBKDF2 Key   |             | PBKDF: (A6701)   |
+|         |        | Derivation   |             | HMAC Algorithm:  |
+SHA-1, SHA2-
+256, SHA2-384,
+SHA2-512, SHA3-
+256, SHA3-384,
+SHA3-512
+Iteration Count:
+10-10000
+Increment 1
+Password Length:
+8-128 Increment 1
+Salt Length: 128-
+4096 Increment 8
+| KDF3  | KAS-135KDF  | SRTP Key Derivation   |     | KDF SRTP:  |
+| ----- | ----------- | --------------------- | --- | ---------- |
+|       |             | function used by the  |     | (A6701)    |
+Secret Agreement
+and Key Derivation
+service.
+| RSADP  | AsymKeyPair- | Key Transport       |     | RSA Decryption   |
+| ------ | ------------ | ------------------- | --- | ---------------- |
+|        | Decap        | component function  |     | Primitive Sp800- |
+|        |              | used by the         |     | 56Br2: (A6701)   |
+|        |              | Encryption and      |     | Modulus Length:  |
+|        |              | Decryption service  |     | 2048 bits        |
+Table 11: Security Function Implementations
+
+2.7 Algorithm Specific Information
+
+2.7.1 Elliptic Curve Specification Reference
+
+The table below lists the specification references for each elliptic curve named in the non-approved algorithm
+tables in section 2.5 Algorithms.
+
+| Curve       | Specification                                  |     |     |     |
+| ----------- | ---------------------------------------------- | --- | --- | --- |
+| Curve25519  | https://cr.yp.to/ecdh/curve25519-20060209.pdf  |     |     |     |
+nistP192  http://csrc.nist.gov/groups/ST/toolkit/documents/dss/NISTReCur.pdf
+| numsP256t1  | https://www.microsoft.com/en-us/research/wp- |     |     |     |
+| ----------- | -------------------------------------------- | --- | --- | --- |
+content/uploads/2016/02/curvegen.pdf
+| numsP384t1  | https://www.microsoft.com/en-us/research/wp- |     |     |     |
+| ----------- | -------------------------------------------- | --- | --- | --- |
+content/uploads/2016/02/curvegen.pdf
+| numsP512t1  | https://www.microsoft.com/en-us/research/wp- |     |     |     |
+| ----------- | -------------------------------------------- | --- | --- | --- |
+content/uploads/2016/02/curvegen.pdf
+Table 12 - Elliptic Curves References
+2.7.2 AES-GCM
+
+The module's implementation of AES-GCM complies with the Implementation Guidance Scenario 1(a) for TLS
+1.2 protocol per RFC7627, Scenario 1(d) for SSHv2 protocol per RFC4252, RFC4253 and RFC5647 and
+Scenario 3 of FIPS 140-3 IG C.H. The module does not implement the TLS and SSH protocols itself, however,
+Page 24 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+it provides the cryptographic functions required for implementing the protocols. AES GCM encryption is used in
+the context of SSH and TLS protocols.
+When the IV exhausts the maximum number of possible values for a given session key, this results in a failure
+in encryption and a handshake to establish a new encryption key will be required. It is the responsibility of the
+user of the module, i.e., the first party, client or server, to encounter this condition, to trigger this handshake in
+accordance with the TLS/SSH protocol.
+The initialization vector (IV) bit size is 96 bits. In the event the module’s power is lost and restored, the calling
+application must ensure that a new key is established for use with AES-GCM key encryption or decryption. In
+addition to the approved AES-GCM, the module also provides a non-approved AES-GCM encryption service
+which accepts arbitrary external IVs from the operator.
+The Module also supports importing of GCM IVs when an IV is not generated within the Module. In the approved
+mode, an IV must not be imported for encryption from outside the cryptographic boundary of the Module as this
+will result in a non-conformance.
+2.7.3 AES-XTS
+The AES algorithm in XTS mode shall only be used for confidentiality on storage devices, as specified in [SP800-
+38E]. The module complies with [FIPS 140-3 IG] C.I by implementing a check to ensure that the two AES keys
+used in AES-XTS algorithm are not equal. This check is performed before using the keys in the AES-XTS
+algorithm to process data with them. AES-XTS keys (i.e., Key_1 and Key_2) entered into the module shall be
+generated and/or established independently according to NIST SP 800-133rev2, Section 6.3. for an approved
+use of AES-XTS.
+2.7.4 FIPS 202 Usage
+The module is compliant to the [FIPS 140-3 IG] C.C regarding the SHA-3 family algorithms.
+All the SHA-3 functions have been tested and validated with the CAVP tool (#A6701), as it is indicated in Table
+7. In addition, every higher-level algorithm that use a SHA-3 family algorithm are also validated with the CAVP,
+together in the same certificate (#A6701).
+2.7.5 RSA Usage
+The module is compliant with [FIPS 140-3 IG] C.F regarding RSA digital signature.
+RSA digital signature generation can be performed with 2048-, 3072- or 4096- bits modulus length. As it is
+indicated in Table 7, all the RSA signature algorithm implementations are tested with the CAVP (Cert. #A6701),
+and all the approved modulus length are validated for the signature generation.
+For the signature verification, all the different RSA [FIPS 186-5] modulus length implement (2048-, 3072- and
+4096- bits) by the module are validated with the CAVP (Cert. #A6701). For the signature verification with RSA
+[FIPS 186-4] all the possible modulus length (1024-, 2048-, 3072- and 4096- bits) have also been validated with
+the CAVP (Cert. #A6701).
+2.7.6 Key Transport
+SymCrypt provides services establishing sensitive security parameters (SSP) between two cryptographic
+modules; it does not implement a key transport scheme (KTS). However, it does offer approved authenticated
+algorithms that can be used by an external operator/application as part of an approved KTS.
+Page 25 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+2.7.7 SHA-1 Usage
+SymCrypt provides SHA-1 for use by a calling application as a stand-alone security function for hashing.
+Internally, use of SHA-1 is limited to the following:
+• As underlying algorithm for HMAC-SHA-1.
+• As auxiliary function for KDF SSH and KDA OneStep 800-56Cr2.
+• To support legacy DSA, ECDSA, RSA digital signature verification functions.
+Per SP800-131Ar2, the use of SHA-1 is deprecated for digital signature generation, but is permitted for digital
+signature verification (legacy use) and all non-digital signature applications through December 31, 2030. After
+December 31, 2030, any use of SHA-1 will be deprecated.
+2.8 RBG and Entropy
+The following tables present the entropy certificates and entropy source details for the entropy source used by
+the random number generation service.
+Cert Vendor Name
+Number
+E257 Microsoft Corporation
+E272 Microsoft Corporation
+E273 Microsoft Corporation
+Table 13: Entropy Certificates
+Name Type Operational Environment Sample Entropy Conditioning
+Size per Component
+Sample
+Jitter Entropy Non- SONiC release 202305, 256 Full A6568
+Physical Metaswitch Linux 8, Azure Linux Entropy
+3.0
+Intel Coffee Lake Physical Ubuntu 20.04 on Intel Xeon E- 128 Full A2151
+RDSEED Entropy 2288G Entropy
+Intel Ice Lake Physical Ubuntu 20.04 on Intel 3rd 128 Full A2518
+RSEED Entropy Generation Xeon Scalable 8370C Entropy
+Table 14: Entropy Sources
+2.8.1 RBG Information and Output
+The entropy source uses either the Jitter DRBG or the Intel RDSEED instruction for OpenEnclave operational
+environments.
+The Jitter DRBG entropy source consists of a non-physical noise source and supplemented with a vetted
+conditioning component. It is based on version 3.3.1 of Jitter RNG. This noise source follows the non-IID track
+and makes no IID claims. The entropy source does not expose any configuration settings to the user. All
+parameterization and settings are handled by the system at startup.
+Each 256-bit output sample contains 256 bits of entropy, or full entropy. This output is conditioned via SHA3-256
+hash function.
+Page 26 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+In Linux modules, AES-CTR DRBG is used and sources entropy from various origins:
+• In OpenEnclave, the RDSEED instruction provides FIPS-compliant entropy, supplemented by additional
+entropy from the platform via oe_sgx_get_additional_host_entropy.
+• For other Linux modules, jitterentropy serves as the FIPS-compliant entropy source, with getrandom
+providing additional platform entropy.
+The Intel RDSEED instructions draw random numbers from an on-die SP800-90A and SP800-90B compliant
+hardware random number generator, the Digital Random Number Generator (DRNG). It provides 128-bit full-
+entropy outputs.
+These entropy sources are used to initialize the SymCrypt deterministic random number generator; the
+conditioned entropy is not made accessible to users through an external interface. The entropy source does not
+provide an external interface to obtain raw noise. The entropy source does not provide an interface to trigger an
+on-demand health test. Restarting the cryptographic module will restart the entropy source and so it will execute
+all health tests again.
+2.9 Key Generation
+For RSA, and ECDSA key pairs, the module implements approved key generation services compliant with [FIPS
+186-5] where the key material is directly obtained from approved [SP 800-90Arev1] DRBG according to [SP 800-
+133rev2].
+The public and private key pairs used in the Diffie-Hellman and EC Diffie-Hellman KAS are compliant with NIST
+[SP800-56Arev3].
+The module uses an Approved CTR DRBG specified in [SP800-90Arev1] to generate random cryptographic
+material. The resulting generated material are the unmodified outputs from the DRBG.
+According to FIPS 140-3 Implementation Guidance D.H, a component key generation (CKG) using the
+unmodified output of an approved DRBG can be used to generate cryptographic material for:
+• Direct Generation of symmetric keys per section 6.1 of the [SP800-133rev2].
+• Derivation of symmetric keys per section 6.2 of the [SP800-133rev2].
+• Asymmetric Key Pair Generation for Digital Signature per section 5.1 of the [SP800-133rev2].
+• Asymmetric Key Pair Generation for Key Establishment per section 5.2 of the [SP800-133rev2].
+During the SSP generation, services are not available, and input and output are inhibited.
+For symmetric keys, the caller supplies random bytes through the pbKey parameter, which are then expanded
+into the complete symmetric key. These input bytes can be:
+• Generated by SymCryptRandom.
+• Derived from an approved Key Derivation Function (KDF).
+2.10 Key Establishment
+Page 27 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+The module does not establish SSPs using an approved key agreement scheme (KAS). However, it does offer
+some or all of the underlying KAS cryptographic functionality to be used by an external operator/application as
+part of an approved KAS.
+The module provides different methods of key agreement and key derivation.
+2.10.1 Key Agreement
+To meet the requirements of Section 5.6.2 of SP 800-56Ar3, the operator must use the module with a TLS
+protocol application. During the “Key pair generation” service, the module will internally validate the generated
+public key. Additionally, the module’s shared secret computation service will validate the peer public key, in line
+with Sections 5.6.2.2.1 and 5.6.2.2.2 of SP 800-56Ar3.
+The module provides Diffie-Hellman and EC Diffie-Hellman key agreement methods. The security strength of
+the preceding algorithms is as follows:
+1. Diffie-Hellman key agreement and the shared secret computation provide between 112 and 152 bits of
+encryption strength.
+2. EC Diffie-Hellman key agreement and the shared secret computation provide between 112 and 256 bits
+of encryption strength.
+Diffie-Hellman and EC Diffie-Hellman key agreement are under scenario 2, path 2 of [FIPS 140-3 IG] D.F.
+2.10.2 Key Derivation
+The module supports the following SSP Derivation methods:
+• [SP800-108rev1] KDF Counter mode.
+• Password-Based Key Derivation (PBKDF2) based on [SP800-132] option 1a.
+• Protocol-Suite Key Derivation: TLS v1.0/1.1 KDF, TLS v1.2 KDF, SRTP KDF, SSH KDF.
+• Key Derivation based on SP800-56Crev2: KDA OneStep.
+The module supports the following KDF in the Non-Approved mode:
+• Key Derivation based on SP800-56Crev2: HKDF.
+For the protocol-suite key derivation functions TLS v1.1 KDF (CVL), TLS v1.2 KDF (CVL), SRTP KDF (CVL) and
+SSHv2 KDF (CVL); they shall only be used within the context of the TLS, SRTP and SSH protocols.
+Regarding PBKDF2, in line with the requirements for [SP800-132], keys generated using the approved PBKDF2
+must only be used for storage applications. Any other use of the approved PBKDF2 is non-conformant. The
+security strength of the derived key is at least 112 bits.
+As the module is a general-purpose software module, it is not possible to anticipate all the ways PBKDF2 may
+be used, however a user of the module should also note that a password should at least contain enough security
+strength to be unguessable and also contain enough strength to reflect the security strength required for the key
+being generated. The supported lengths of a password/passphrase used can range between 8 and 128 bytes.
+Page 28 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+The password/passphrase length is enforced by the caller of the PBKDF interfaces when the
+password/passphrase is created and not by this cryptographic module
+For the iteration count, as the functionality of the module relies on the usage that a user performs with the
+module, it is recommended a minimum of 1.000 iterations. The iteration count values used range from 10 to
+10,000 per [SP800-132] Section 5.2 whereby the iteration count shall be selected as large as possible, as long
+as the time required to generate the key using the entered password is acceptable for the users.
+In addition, users are referred to Appendix A, “Security Considerations” in [SP800-132] for further information on
+password, salt, and iteration count selection.
+2.11 Industry Protocols
+While SymCrypt does not contain a TLS implementation, a TLS developer can use cryptographic primitives in
+SymCrypt to construct a TLS 1.2 client or server incorporating any of the ciphersuites specified in section 3.3.1
+of [SP800-52].
+2.12 Additional Information
+1. DSA PQGVer and DSA sigVer can only be used for legacy purposes.
+2. RSA signature verification using SHA-1 is used for legacy signature verification only.
+3. 1024-bit RSA key is used for legacy signature verification only.
+4. The RSA Decryption Primitive SP800-56Brev2 (CVL) shall only be used within the context of a SP 800-
+56Brev2 key transport service.
+Page 29 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+As a software module, the module has no physical ports of its own.
+The physical ports of the module are interpreted as those on the underlying hardware platform and control of
+them is outside the scope of the module. The module logical interface is a C language Application Program
+Interface (API) that allows the calling application to request services. The module logical interfaces are described
+in the table below.
+Physical Logical Data That Passes
+Port Interface(s)
+N/A Data Input Platform API input parameters
+N/A Data Output Platform API output parameters
+N/A Control Input Platform API function calls, API control input parameters.
+N/A Status Output Platform API return codes and error messages
+Table 15: Ports and Interfaces
+The module does not implement either control output interface or power input interface.
+3.2 Trusted Channel Specification
+This module does not have a trusted channel, so the requirement is not applicable.
+3.3 Control Interface Not Inhibited
+The module control interface is always inhibited when the module in its error state, so this requirement is not
+applicable.
+Page 30 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+4 Roles, Services, and Authentication
+4.1 Authentication Methods
+The module is not required to authenticate for a Level 1 validation, so this requirement is not applicable.
+4.2 Roles
+The module claims a single role, Cryptographic Officer (CO). All services are accessible by this role.
+Name Type Operator Type Authentication Methods
+Cryptographic Officer (CO) Role CO None
+Table 16: Roles
+4.3 Approved Services
+The following tables present the approved services of the module. Due to the number of columns specified in
+SP 800-140Br1 for the approved services table, it is presented below in two parts. The first table includes the
+service names, descriptions, indicators, inputs, and outputs; the second table lists the SFIs, roles, and roles SSP
+access for each service.
+The service indicator is invoked by calling the function SymCryptDeprecatedStatusIndicator() and it returns a list
+of SymCrypt functions and services. The list identifies specifically which functions are approved (list as
+“approved” in the service indicator return). The return string from the SymCryptDeprecatedStatusIndicator()
+allows the user of the module to determine which algorithms are approved or non-approved, and what
+parameters/flags to a security function result in an approved or non-approved algorithm execution. An additional
+API function, SymCryptDeprecatedServiceIndicator(),allows to indicate specific arguments depending on the
+service to check. This API call will return a 0 if it is an approved service or a non-zero value for non-approved
+services.
+Please note that the Sensitive Security Parameters (SSPs) listed below indicate the type of access using the
+following notation:
+• G – Generate: The SSP is generated or derived.
+• R – Read: The SSP is read from the module.
+• W – Write: The SSP is updated, imported, or written to the module.
+• E – Execute: The SSP is used within an Approved security function.
+• Z – Zeroize: The SSP is zeroized.
+Page 31 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library        Security Policy Document
+
+| Name  | Descripti | Indicator  | Inputs  | Outputs  | Security   | SSP     |
+| ----- | --------- | ---------- | ------- | -------- | ---------- | ------- |
+|       | on        |            |         |          | Functions  | Access  |
+Initialization  Perform  None  Module Default Entry Point  None  None  Cryptogra
+|     | the           |     |     |     |     | phic     |
+| --- | ------------- | --- | --- | --- | --- | -------- |
+|     | initializatio |     |     |     |     | Officer  |
+|     | n of the      |     |     |     |     | (CO)     |
+module
+Self-Tests  Perform  Return code from function call  Power cycle, and API call  Success is  BC1  Cryptogra
+|     | pre-          |     | parameters  | implicit in       | Authenticated      | phic     |
+| --- | ------------- | --- | ----------- | ----------------- | ------------------ | -------- |
+|     | operationa    |     |             | module            | Encryption/Decr    | Officer  |
+|     | l and         |     |             | availability. If  | yption             | (CO)     |
+|     | conditiona    |     |             | any self-test     | Digital Signature  |          |
+|     | l self-tests  |     |             | fails, the        | Generation         |          |
+|     |               |     |             | module            | Digital Signature  |          |
+|     |               |     |             | returns an        | Verification       |          |
+|     |               |     |             | error code        | DRBG               |          |
+KAS-ECC-SSC
+KAS-FFC-SSC
+KDF1
+KDF2
+KBKDF1
+Key Derivation
+56Crev2
+MAC1
+MAC2
+Message Digest
+PBKDF2
+KDF3
+Show Status  Provide  None  This service is fully automatic  0 for  None  Cryptogra
+|     | module  |     | and occurs when any function    | Approved       |     | phic     |
+| --- | ------- | --- | ------------------------------- | -------------- | --- | -------- |
+|     | status  |     | is called. If function          | mode or 1 for  |     | Officer  |
+|     |         |     | SymCryptDeprecatedServiceI      | non-Approved   |     | (CO)     |
+|     |         |     | ndicator() is used, inputs are  | mode.          |     |          |
+the last algorithm invoked
+together with the parameters
+used.
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+| Name  | Descripti | Indicator  | Inputs  | Outputs  | Security   | SSP     |
+| ----- | --------- | ---------- | ------- | -------- | ---------- | ------- |
+|       | on        |            |         |          | Functions  | Access  |
+Show Version  Display  None  API call parameters  Module Name  None  Cryptogra
+|     | the       |     |     | and Version  |     | phic     |
+| --- | --------- | --- | --- | ------------ | --- | -------- |
+|     | module    |     |     |              |     | Officer  |
+|     | name and  |     |     |              |     | (CO)     |
+version
+Page 33 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Name Descripti Indicator Inputs Outputs Security SSP
+on Functions Access
+Asymmetric Key Generate Return value from API call parameters: Curve, Status, Asymmetric Key Cryptogra
+Generation/Verifi asymmetri SymCryptDeprecatedServiceI modulus, group, key length. Generated Generation phic
+cation c key ndicator() Key pair to be verified private and Asymmetric Key Officer
+pairs public key pair Verification (CO)
+(RSA, CKG1 - DH
+ECDSA, Private
+DH, Key:
+ECDH) G,R,E
+- DH
+Public
+Key:
+G,R,E
+- ECDH
+Public
+Key:
+G,R,E
+- ECDH
+Private
+Key:
+G,R,E
+- ECDSA
+Public
+Keys:
+G,R,E
+- ECDSA
+Private
+Keys:
+G,R,E
+- RSA
+Public
+Keys:
+G,R,E
+- RSA
+Private
+Keys:
+G,R,E
+Page 34 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+| Name  | Descripti | Indicator  | Inputs  | Outputs  | Security   | SSP     |
+| ----- | --------- | ---------- | ------- | -------- | ---------- | ------- |
+|       | on        |            |         |          | Functions  | Access  |
+Encryption and  Encrypts  Return value from  API call parameters: key, IV,  Status,  BC1  Cryptogra
+Decryption  and  SymCryptDeprecatedServiceI plaintext/ciphertext  ciphertext/plai Authenticated  phic
+|     | decrypts a  | ndicator()  |     | ntext  | Encryption/Decr | Officer    |
+| --- | ----------- | ----------- | --- | ------ | --------------- | ---------- |
+|     | block of    |             |     |        | yption          | (CO)       |
+|     | data or     |             |     |        | RSADP           | - AES      |
+|     | decrypting  |             |     |        |                 | Keys: W,E  |
+|     | data        |             |     |        |                 | - RSA      |
+|     | encrypted   |             |     |        |                 | Private    |
+|     | by an       |             |     |        |                 | Keys: W,E  |
+RSA
+private
+key as
+part of
+RSA
+Decryptio
+n Primitive
+Key Derivation  Derive  Return value from  API call parameters: Shared  Status and  CKG1  Cryptogra
+keying  SymCryptDeprecatedServiceI Secret, additional info  derived keying  KDF1  phic
+material  ndicator()  depending on the algorithm  material.  KDF2  Officer
+|     | using     |     | used.  |     | KBKDF1          | (CO)       |
+| --- | --------- | --- | ------ | --- | --------------- | ---------- |
+|     | PBKDF,    |     |        |     | Key Derivation  | - PBKDF2   |
+|     | SP800-    |     |        |     | 56Crev2         | password:  |
+|     | 56Crev2   |     |        |     | PBKDF2          | W,E        |
+|     | OneStep   |     |        |     | KDF3            | - PBKDF2   |
+|     | KDA,      |     |        |     |                 | salt: W,E  |
+|     | SSHv2,    |     |        |     |                 | - Keying   |
+|     | TLS       |     |        |     |                 | Material:  |
+|     | 1.1/1.2   |     |        |     |                 | G          |
+|     | KDFs,     |     |        |     |                 | - Shared   |
+|     | SRTP, SP  |     |        |     |                 | Secret:    |
+|     | 800-108   |     |        |     |                 | W,E        |
+|     | KDF.      |     |        |     |                 | - TLS Pre- |
+master
+secret: W
+Page 35 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+| Name  | Descripti | Indicator  | Inputs  | Outputs  | Security   | SSP     |
+| ----- | --------- | ---------- | ------- | -------- | ---------- | ------- |
+|       | on        |            |         |          | Functions  | Access  |
+Keyed Hash  Generate  Return value from  API call parameters:  Status, Keyed  MAC2  Cryptogra
+or verify  SymCryptDeprecatedServiceI HMAC/KMAC key, message,  Hash value  phic
+data  ndicator()  keyed hash value (for  (Generation),  Officer
+|     | integrity  |     | verification)  | True or False   |     | (CO)       |
+| --- | ---------- | --- | -------------- | --------------- | --- | ---------- |
+|     | with       |     |                | (Verification)  |     | - HMAC     |
+|     | HMAC/KM    |     |                |                 |     | Keys: W,E  |
+|     | AC         |     |                |                 |     | - KMAC     |
+Key: W,E
+Message  Generatio Return value from  API call parameters: key,  Status,  MAC1  Cryptogra
+Authentication  n or verify  SymCryptDeprecatedServiceI data, authenticated message  authenticated  phic
+|     | data       | ndicator()  | digest to verify.  | message  |     | Officer    |
+| --- | ---------- | ----------- | ------------------ | -------- | --- | ---------- |
+|     | integrity  |             |                    | digest.  |     | (CO)       |
+|     | with       |             |                    |          |     | - AES      |
+|     | CMAC       |             |                    |          |     | Keys: W,E  |
+and
+GMAC
+Message Digest  Compute  Return value from  API call parameters: message  Status, hash  Message Digest  Cryptogra
+|     | and return  | SymCryptDeprecatedServiceI |     | value  |     | phic     |
+| --- | ----------- | -------------------------- | --- | ------ | --- | -------- |
+|     | a           | ndicator()                 |     |        |     | Officer  |
+|     | message     |                            |     |        |     | (CO)     |
+digest
+using SHS
+and SHA-
+3
+algorithms
+Page 36 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+| Name  | Descripti | Indicator  | Inputs  | Outputs  | Security   | SSP     |
+| ----- | --------- | ---------- | ------- | -------- | ---------- | ------- |
+|       | on        |            |         |          | Functions  | Access  |
+Random Number  Fills a  Return value from  API call parameters: number  Status and  DRBG  Cryptogra
+Generation  buffer with  SymCryptDeprecatedServiceI of bits to be generated.  random  ENT1  phic
+|     | random     | ndicator()  |     | bitstring  | ENT2  | Officer  |
+| --- | ---------- | ----------- | --- | ---------- | ----- | -------- |
+|     | bytes      |             |     |            | ENT3  | (CO)     |
+|     | using the  |             |     |            |       | - AES-   |
+|     | AES-256    |             |     |            |       | CTR      |
+|     | CTR        |             |     |            |       | DRBG     |
+|     | mode       |             |     |            |       | Entropy  |
+|     | DRBG.      |             |     |            |       | Input:   |
+W,E,Z
+- AES-
+CTR
+DRBG
+Seed:
+W,E,Z
+- AES-
+CTR
+DRBG V:
+G,E
+- AES-
+CTR
+DRBG
+Key: G,E
+Page 37 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+| Name  | Descripti | Indicator  | Inputs  | Outputs  | Security   | SSP     |
+| ----- | --------- | ---------- | ------- | -------- | ---------- | ------- |
+|       | on        |            |         |          | Functions  | Access  |
+Secret  Provides  Return value from  API call parameters: private  Status, key  KAS-ECC  Cryptogra
+Agreement  key  SymCryptDeprecatedServiceI key, counter public key  components,  KAS-ECC-SSC  phic
+|     | agreemen | ndicator()  |     | key  | KAS-FFC         | Officer   |
+| --- | -------- | ----------- | --- | ---- | --------------- | --------- |
+|     | t.       |             |     |      | KAS-FFC-SSC     | (CO)      |
+|     |          |             |     |      | KDF1            | - DH      |
+|     |          |             |     |      | Key Derivation  | Private   |
+|     |          |             |     |      | 56Crev2         | Key: W,E  |
+- DH
+Public
+Key: W,E
+- ECDH
+Public
+Key: W,E
+- ECDH
+Private
+Key: W,E
+- Shared
+Secret: G
+Page 38 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+| Name  | Descripti | Indicator  | Inputs  | Outputs  | Security   | SSP     |
+| ----- | --------- | ---------- | ------- | -------- | ---------- | ------- |
+|       | on        |            |         |          | Functions  | Access  |
+Digital Signature  Generate  Return value from  API call parameters: key pair,  Status,  Digital Signature  Cryptogra
+Generation and  or verify  SymCryptDeprecatedServiceI message, signature (for  signature  Generation  phic
+Verification  RSA and  ndicator()  verification)  Digital Signature  Officer
+|     | ECDSA       |     |     |     | Verification  | (CO)       |
+| --- | ----------- | --- | --- | --- | ------------- | ---------- |
+|     | digital     |     |     |     |               | - DSA      |
+|     | signatures  |     |     |     |               | Public     |
+|     | .           |     |     |     |               | Key: W,E   |
+|     | Verificatio |     |     |     |               | - ECDSA    |
+|     | n of DSA    |     |     |     |               | Public     |
+|     | signatures  |     |     |     |               | Keys: W,E  |
+|     | .           |     |     |     |               | - ECDSA    |
+Private
+Keys: W,E
+- RSA
+Public
+Keys: W,E
+- RSA
+Private
+Keys: W,E
+Page 39 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Zeroization Zeroizes Return code from function call Memory pointer None None Cryptogra
+cryptograp phic
+hic Officer
+material. (CO)
+- AES
+Keys: Z
+- AES-
+CTR
+DRBG
+Entropy
+Input: Z
+- AES-
+CTR
+DRBG
+Seed: Z
+- AES-
+CTR
+DRBG V:
+Z
+- AES-
+CTR
+DRBG
+Key: Z
+- DSA
+Public
+Key: Z
+- DH
+Private
+Key: Z
+- DH
+Public
+Key: Z
+- ECDH
+Public
+Key: Z
+- ECDH
+Private
+Key: Z
+Page 40 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Name Descripti Indicator Inputs Outputs Security SSP
+on Functions Access
+- ECDSA
+Public
+Keys: Z
+- ECDSA
+Private
+Keys: Z
+- HMAC
+Keys: Z
+- KMAC
+Key: Z
+- PBKDF2
+password:
+Z
+- PBKDF2
+salt: Z
+- Keying
+Material: Z
+- RSA
+Public
+Keys: Z
+- RSA
+Private
+Keys: Z
+- Shared
+Secret: Z
+- TLS Pre-
+master
+secret: Z
+Table 17: Approved Services
+Page 41 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library      Security Policy Document
+4.4 Non-Approved Services
+
+The following table identifies the non-approved services of the module. For additional details on the algorithms
+accessed by the non-approved services, see the non-approved algorithm details in section 2.5 Algorithms, sub-
+section Non-Approved, Not Allowed Algorithms.
+
+| Name  | Description  | Algorithms  | Role  |
+| ----- | ------------ | ----------- | ----- |
+Non-Approved  Secret Agreement using  NIST SP 800-56A key establishment Diffie-Hellman  CO
+Secret Agreement  one of the non- and EC-Diffie Hellman prior to revision 3
+|     | approved algorithms  | ML-KEM  |     |
+| --- | -------------------- | ------- | --- |
+listed to the right.
+| Non-Approved    | Key derivation using a  | HKDF  | CO  |
+| --------------- | ----------------------- | ----- | --- |
+| Key Derivation  | non-approved            |       |     |
+algorithm.
+Non-Approved  Key-pair generation  DSA key generation and DSA PQG generation  CO
+Key-Pair  using non-approved  ECDSA with the following curves and strengths:
+Generation  algorithms.  nistP192 (96 bits), curve25519 (128 bits),
+numsP256t1 (128 bits), numsP384t1 (192 bits),
+numsP512t1 (256 bits). See section 2.7.2 Elliptic
+Curve Specification Reference for links to the
+specifications of each curve.
+LMS, XMSS, XMSS^MT, ML-DSA
+ML-KEM
+| Non-Approved  | Hashing using non-    | Marvin32          | CO  |
+| ------------- | --------------------- | ----------------- | --- |
+| Hashing       | approved algorithms.  | MD2, MD4 and MD5  |     |
+SHA2-224, SHA2-512/224, SHA2-512/256 and
+SHA3-224
+| Non-Approved  | Message authentication  | Poly1305     | CO  |
+| ------------- | ----------------------- | ------------ | --- |
+| Message       | using non-approved      | AES-CBC-MAC  |     |
+Authentication  algorithms.  HMAC with key sizes less than 112 bits (14 bytes) for
+HMAC generation.
+HMAC-MD2, HMAC-MD4, HMAC-MD5, HMAC-
+SHA2-224, HMAC-SHA2-512-224, HMAC-SHA2-512-
+256 and HMAC-SHA3-224
+| Non-Approved    | Encryption and        | ChaCha20            | CO  |
+| --------------- | --------------------- | ------------------- | --- |
+| Encryption and  | decryption using non- | ChaCha20-Poly1305   |     |
+| Decryption      | approved algorithms.  | DES and Triple-DES  |     |
+AES-KW and AES-KWP
+RSA Encrypt and Decrypt
+RC2 and RC4
+Non-Approved  Signing and verification  DSA signature generation  CO
+Signing and  using non-approved  SHA-1 hash algorithm for signature generation.
+Verification  algorithms.  ECDSA with SHA-1 for signature verification.
+RSA 1024-bit signature generation.
+ECDSA with the following curves and strengths:
+nistP192 (96 bits), curve25519 (128 bits),
+numsP256t1 (128 bits), numsP384t1 (192 bits),
+numsP512t1 (256 bits). See section 2.7.2 Elliptic
+Curve Specification Reference for links to the
+specifications of each curve.
+LMS, XMSS, XMSS^MT, ML-DSA
+Table 18: Non-Approved Services
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+4.5 External Software/Firmware Loaded
+The module does not load external software or firmware. The operating system environment enforces process
+isolation, including memory (where keys and intermediate key data are stored) and CPU scheduling.
+Page 43 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+5 Software/Firmware Security
+5.1 Integrity Techniques
+When the module is compiled the build process a random HMAC key and places it into the executable. During
+runtime initialization, the module verifies the integrity of the executable by computing an HMAC-SHA2-256 digest
+for the executable and then comparing with the HMAC-SHA2-256 digest computed at build time. If the digests
+match, the conditional self-tests are performed.
+5.2 Initiate on Demand
+To initiate the integrity test on demand, the operator may restart the module.
+Page 44 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Modifiable
+How Requirements are Satisfied:
+The module is a software module. It is operated in a modifiable operational environment per FIPS 140-3 level 1
+specifications. This modifiable operational environment for the SymCrypt module is listed in section 2.2 Tested
+and Vendor Affirmed Module Version and Identification. The SymCrypt module is loaded into process memory
+for a single application. Concurrent operators are explicitly excluded. The “single operator” for the module is the
+identity associated with the process that executes libsymcrypt.so. The calling application is responsible for
+ensuring that CSPs are not shared between approved and non-approved services and modes of operation.
+The OS manages all cryptographic keys and SSPs, ensuring the protection of CSPs from unauthorized access,
+use, disclosure, modification, and substitution, as well as safeguarding PSPs from alteration and replacement.
+The OS allocates a dedicated process address space for each running process, with the module functioning
+entirely within the process address space of the calling application. Within this allocated memory, the module
+manages its own SSPs and provides access to them through a well-defined API. The module is unable to spawn
+new processes and does not support concurrent operators.
+Page 45 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+7 Physical Security
+As a software module, the Physical Security requirements are not applicable for this module.
+Page 46 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+8 Non-Invasive Security
+The module does not claim any non-invasive attack mitigation techniques to protect the unprotected SSPs from
+non-invasive attacks.
+Page 47 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+The module does not directly persist SSPs. The operator may choose to export a cryptographic key, but
+management of the secure archival of that key is the responsibility of the user.
+Storage Description Persistence
+Area Type
+Name
+RAM Volatile SSPs are temporarily stored in the computer's memory (see: RAM in the Dynamic
+block diagram).
+Table 19: Storage Areas
+9.2 SSP Input-Output Methods
+Each time an application links with the SymCrypt module, the .so file is instantiated in the context of the
+application’s process, therefore no keys exist within the application’s process space. The user application is
+responsible for importing keys into the module and using the module’s functions to generate keys.
+Keys may be exported out of and imported into the module via the SymCrypt*GetValue and SymCrypt*SetValue
+functions. Symmetric key entry outputs the established key as a byte sequence to the user, which can then be
+imported as any other symmetric key.
+To prevent the inadvertent output of sensitive information, the following internal actions take place in order to
+output any plaintext CSP: 1) allocating memory of the necessary context to request the service, 2) processing
+the service request which outputs CSPs using the created context.
+The following API functions are used for importing or exporting keys:
+• Key Import:
+o SymCryptDlkeySetValue
+o SymCryptEckeySetValue
+o SymCryptRsakeySetValue
+• Key Export:
+o SymCryptDlkeyGetValue
+o SymCryptEckeyGetValue
+o SymCryptRsakeyGetValue
+The table below provides additional details on key input and output.
+Name From To Format Distribution Entry SFI or
+Type Type Type Algorithm
+SSP Input App via TOEPP RAM Plaintext Manual Electronic
+path
+SSP RAM App via TOEPP Plaintext Manual Electronic
+Output path
+Page 48 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Table 20: SSP Input-Output Methods
+9.3 SSP Zeroization Methods
+The module zeroizes SSPs using the method described in the table below. During the zeroization process,
+services are unavailable, and the input and output interfaces are disabled. Zeroization of the SSPs begins
+immediately after the zeroization command is invoked. These techniques take effect instantly, preventing any
+compromise of plaintext secrets, private keys, and CSPs.
+Zeroization Description Rationale Operator Initiation
+Method
+API call Operators may choose to Zeroization is performed by overwriting By invocation
+zeroize all CSPs by the memory area with zeros using a through API call
+executing a specific API call. forced inline function to minimize (SymCryptWipe).
+execution time. Because the memory
+word is explicitly set to '0', it is not
+necessary to do a read-back test.
+Power Operators may choose to Zeroization is performed by overwriting Restart the module
+Cycle zeroize all CSPs by the memory area with zeros using a
+rebooting, reformatting, and forced inline function to minimize
+overwriting the storage execution time. Because the memory
+media for the operating word is explicitly set to '0', it is not
+system necessary to do a read-back test.
+Table 21: SSP Zeroization Methods
+Page 49 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library        Security Policy Document
+9.4 SSPs
+The following tables present the details of the SSPs used by the module. Due to the number of columns, the information is split between two tables.
+The Used By column references services named in 4.3 Approved Services, the Inputs / Outputs column references 9.2 SSP Input-Output Methods,
+the Storage column references 9.1 Storage Areas, and the Zeroization column references 9.3 SSP Zeroization Methods.
+
+Name  Description  Size - Strength  Type -  Generated  Established  Used By
+|     |     |     | Category  | By  | By  |     |
+| --- | --- | --- | --------- | --- | --- | --- |
+AES Keys  Symmetric keys used for AES  128, 192 or 256 bits -  Symmetric      BC1
+encryption/decryption  128, 192 or 256 bits  Key  - CSP  Authenticated
+Encryption/Decryption
+MAC1
+AES-CTR  Entropy material for AES_CTR  256 bits - 256 bits  DRBG  ENT1    DRBG
+| DRBG     | DRBG.  |     | Material -  | ENT2  |     |     |
+| -------- | ------ | --- | ----------- | ----- | --- | --- |
+| Entropy  |        |     | CSP         | ENT3  |     |     |
+Input
+AES-CTR  Seed material for AES_CTR  384 bits - 384 bits  DRBG  ENT1    DRBG
+| DRBG  | DRBG.  |     | Material -  | ENT2  |     |     |
+| ----- | ------ | --- | ----------- | ----- | --- | --- |
+| Seed  |        |     | CSP         | ENT3  |     |     |
+AES-CTR  DRBG material  128 bits - 128 bits  DRBG  DRBG    DRBG
+| DRBG V  |     |     | Material -  |     |     |     |
+| ------- | --- | --- | ----------- | --- | --- | --- |
+CSP
+AES-CTR  DRBG material  256 bits - 256 bits  DRBG  DRBG    DRBG
+| DRBG Key  |     |     | Material -  |     |     |     |
+| --------- | --- | --- | ----------- | --- | --- | --- |
+CSP
+DSA Public  Used for digital signature  2048 or 3072 bits - 112  Asymmetric      Asymmetric Key
+| Key  | verification  | or 128 bits  | Key  - PSP  |     |     | Verification  |
+| ---- | ------------- | ------------ | ----------- | --- | --- | ------------- |
+Digital Signature
+Verification
+DH Private  DH Private Key  From 2048 to 6144 bits  Asymmetric  Asymmetric    KAS-FFC
+| Key  |     | - 112, 128, 152 and 184  | Key - CSP  | Key         |     | KAS-FFC-SSC  |
+| ---- | --- | ------------------------ | ---------- | ----------- | --- | ------------ |
+|      |     | bits                     |            | Generation  |     |              |
+DH Public  DH Public Key  From 2048 to 6144 bits  Asymmetric  Asymmetric    KAS-FFC
+| Key  |     | - 112, 128, 152 and 184  | Key - PSP  | Key         |     | KAS-FFC-SSC  |
+| ---- | --- | ------------------------ | ---------- | ----------- | --- | ------------ |
+|      |     | bits                     |            | Generation  |     |              |
+ECDH  ECDH Public Key  Curve sizes: P-256, P- Asymmetric  Asymmetric    KAS-ECC
+Public Key  384, or  P-521. - From  Key - PSP  Key  KAS-ECC-SSC
+|     |     | 128 to 256 bits  |     | Generation  |     |     |
+| --- | --- | ---------------- | --- | ----------- | --- | --- |
+ECDH  ECDH Private Key  Curve sizes: P-256, P- Asymmetric  Asymmetric    KAS-ECC
+Private Key  384, or P-521 - From  Key - CSP  Key  KAS-ECC-SSC
+|     |     | 128 to 256 bits  |     | Generation  |     |     |
+| --- | --- | ---------------- | --- | ----------- | --- | --- |
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+Name  Description  Size - Strength  Type -  Generated  Established  Used By
+|     |     |     | Category  | By  | By  |     |
+| --- | --- | --- | --------- | --- | --- | --- |
+ECDSA  Used for digital signature  P-256, P-384, or P-521  Asymmetric  Asymmetric    Asymmetric Key
+Public Keys  verification and asymmetric key  - From 128 to 256 bits  Key - PSP  Key  Verification
+|     | verification  |     |     | Generation  |     | Digital Signature  |
+| --- | ------------- | --- | --- | ----------- | --- | ------------------ |
+Verification
+ECDSA  Used for digital signature  P-256, P-384, or P-521  Asymmetric  Asymmetric    Digital Signature
+Private  generation  - From 128 to 256 bits  Key - CSP  Key  Generation
+| Keys  |     |     |     | Generation  |     |     |
+| ----- | --- | --- | --- | ----------- | --- | --- |
+HMAC  Used for message  112 bits or greater - 112  HMAC Key -      MAC2
+| Keys  | authentication  | bits or greater  | CSP  |     |     |     |
+| ----- | --------------- | ---------------- | ---- | --- | --- | --- |
+KMAC Key  KMAC Key used for message  128 bits or greater - 128  KMAC Key -      MAC2
+|     | authentication  | bits or greater.  | CSP  |     |     |     |
+| --- | --------------- | ----------------- | ---- | --- | --- | --- |
+Keying  Keying material derived from key  Keying material bitstring  Bitstring -  KDF1    KDF1
+Material  derivation function (SP 800- - Keying material  CSP  KDF2  KDF2
+|     | 108rev1 KBKDF, SP 800-132   | bitstring  |     | KBKDF1      |     | KBKDF1          |
+| --- | --------------------------- | ---------- | --- | ----------- | --- | --------------- |
+|     | PBKDF, KDA, SP 800-135rev1  |            |     | Key         |     | Key Derivation  |
+|     | KDFs).                      |            |     | Derivation  |     | 56Crev2         |
+|     |                             |            |     | 56Crev2     |     | PBKDF2          |
+|     |                             |            |     | PBKDF2      |     | KDF3            |
+KDF3
+PBKDF2  PBKDF2 password  From 8 to 128  Password -      PBKDF2
+| password  |     | characters (bytes) with  | CSP  |     |     |     |
+| --------- | --- | ------------------------ | ---- | --- | --- | --- |
+increments of one
+character. - From 8 to
+128 characters (bytes)
+with increments of one
+character.
+PBKDF2  PBKDF2 salt  From 128 to 4096-bit  Bitstring -      PBKDF2
+| salt  |     | salt bitstring with  | CSP  |     |     |     |
+| ----- | --- | -------------------- | ---- | --- | --- | --- |
+increment of 8-bits. -
+From 128 to 4096-bit
+salt bitstring with
+increment of 8-bits.
+RSA Public  RSA Public Key used for digital  1024, 2048, 3072, or  Asymmetric  Asymmetric    Digital Signature
+Keys  signature verification  4096 bits. - 80, 112,  Key - PSP  Key  Verification
+|     |     | 128, 152 bits.  |     | Generation  |     |     |
+| --- | --- | --------------- | --- | ----------- | --- | --- |
+Page 51 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+Name  Description  Size - Strength  Type -  Generated  Established  Used By
+|     |     |     |     | Category  | By  | By  |     |
+| --- | --- | --- | --- | --------- | --- | --- | --- |
+RSA  RSA Private Key used for digital  2048, 3072, or 4096  Asymmetric  Asymmetric    Digital Signature
+Private  signature generation  bits. - 112, 128, 152 bits  Key - CSP  Key  Generation
+| Keys  |     |     |     |     | Generation  |     |     |
+| ----- | --- | --- | --- | --- | ----------- | --- | --- |
+Shared  Shared secret  112 bits or greater - 112  Bitstring -    KAS-ECC- KDF1
+| Secret  |     | bits or greater  |     | CSP  |     | SSC      | KDF2            |
+| ------- | --- | ---------------- | --- | ---- | --- | -------- | --------------- |
+|         |     |                  |     |      |     | KAS-FFC- | KBKDF1          |
+|         |     |                  |     |      |     | SSC      | Key Derivation  |
+56Crev2
+KDF3
+TLS Pre- Used for TLS key derivation  384 bits - 384 bits  Secret key -    KAS-ECC- KDF1
+| master  |     |     |     | CSP  |     | SSC      |     |
+| ------- | --- | --- | --- | ---- | --- | -------- | --- |
+| secret  |     |     |     |      |     | KAS-FFC- |     |
+SSC
+Table 22: SSP Table 1
+
+| Name      | Input -    | Storage        | Storage    | Zeroization  | Related SSPs  |     |     |
+| --------- | ---------- | -------------- | ---------- | ------------ | ------------- | --- | --- |
+|           | Output     |                | Duration   |              |               |     |     |
+| AES Keys  | SSP Input  | RAM:Plaintext  | Ephemeral  | API call     |               |     |     |
+Power Cycle
+AES-CTR DRBG Entropy Input  SSP Input  RAM:Plaintext  Ephemeral  API call  AES-CTR DRBG Seed:Used With
+|     |     |     |     | Power Cycle  | AES-CTR DRBG V:Used With  |     |     |
+| --- | --- | --- | --- | ------------ | ------------------------- | --- | --- |
+AES-CTR DRBG Key:Used With
+AES-CTR DRBG Seed  SSP Input  RAM:Plaintext  Ephemeral  API call  AES-CTR DRBG Entropy Input:Used With
+|     |     |     |     | Power Cycle  | AES-CTR DRBG V:Used With  |     |     |
+| --- | --- | --- | --- | ------------ | ------------------------- | --- | --- |
+AES-CTR DRBG Key:Used With
+AES-CTR DRBG V    RAM:Plaintext  Ephemeral  API call  AES-CTR DRBG Entropy Input:Used With
+|     |     |     |     | Power Cycle  | AES-CTR DRBG Seed:Used With  |     |     |
+| --- | --- | --- | --- | ------------ | ---------------------------- | --- | --- |
+AES-CTR DRBG Key:Used With
+AES-CTR DRBG Key    RAM:Plaintext  Ephemeral  API call  AES-CTR DRBG Entropy Input:Used With
+|     |     |     |     | Power Cycle  | AES-CTR DRBG Seed:Used With  |     |     |
+| --- | --- | --- | --- | ------------ | ---------------------------- | --- | --- |
+AES-CTR DRBG V:Used With
+DSA Public Key  SSP Input  RAM:Plaintext  Ephemeral  API call
+Power Cycle
+DH Private Key  SSP Input  RAM:Plaintext  Ephemeral  API call  DH Public Key:Paired With
+|     | SSP Output  |     |     | Power Cycle  |     |     |     |
+| --- | ----------- | --- | --- | ------------ | --- | --- | --- |
+Page 52 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+| Name  | Input -  | Storage  | Storage   | Zeroization  | Related SSPs  |
+| ----- | -------- | -------- | --------- | ------------ | ------------- |
+|       | Output   |          | Duration  |              |               |
+DH Public Key  SSP Input  RAM:Plaintext  Ephemeral  API call  DH Private Key:Paired With
+|     | SSP Output  |     |     | Power Cycle  |     |
+| --- | ----------- | --- | --- | ------------ | --- |
+ECDH Public Key  SSP Input  RAM:Plaintext  Ephemeral  API call  ECDH Private Key:Paired With
+|     | SSP Output  |     |     | Power Cycle  |     |
+| --- | ----------- | --- | --- | ------------ | --- |
+ECDH Private Key  SSP Input  RAM:Plaintext  Ephemeral  API call  ECDH Public Key:Paired With
+|     | SSP Output  |     |     | Power Cycle  |     |
+| --- | ----------- | --- | --- | ------------ | --- |
+ECDSA Public Keys  SSP Input  RAM:Plaintext  Ephemeral  API call  ECDSA Private Keys:Paired With
+|     | SSP Output  |     |     | Power Cycle  |     |
+| --- | ----------- | --- | --- | ------------ | --- |
+ECDSA Private Keys  SSP Input  RAM:Plaintext  Ephemeral  API call  ECDSA Public Keys:Paired With
+|            | SSP Output  |                |            | Power Cycle  |     |
+| ---------- | ----------- | -------------- | ---------- | ------------ | --- |
+| HMAC Keys  | SSP Input   | RAM:Plaintext  | Ephemeral  | API call     |     |
+Power Cycle
+| KMAC Key  | SSP Input  | RAM:Plaintext  | Ephemeral  | API call  |     |
+| --------- | ---------- | -------------- | ---------- | --------- | --- |
+Power Cycle
+Keying Material  SSP Output  RAM:Plaintext  Ephemeral  API call  PBKDF2 password:Used With
+|     |     |     |     | Power Cycle  | PBKDF2 salt:Used With  |
+| --- | --- | --- | --- | ------------ | ---------------------- |
+PBKDF2 password  SSP Input  RAM:Plaintext  Ephemeral  API call  PBKDF2 salt:Used With
+|     |     |     |     | Power Cycle  | Keying Material:Used With  |
+| --- | --- | --- | --- | ------------ | -------------------------- |
+PBKDF2 salt  SSP Input  RAM:Plaintext  Ephemeral  API call  PBKDF2 password:Used With
+|     |     |     |     | Power Cycle  | Keying Material:Used With  |
+| --- | --- | --- | --- | ------------ | -------------------------- |
+RSA Public Keys  SSP Input  RAM:Plaintext  Ephemeral  API call  RSA Private Keys:Paired With
+|     | SSP Output  |     |     | Power Cycle  |     |
+| --- | ----------- | --- | --- | ------------ | --- |
+RSA Private Keys  SSP Input  RAM:Plaintext  Ephemeral  API call  RSA Public Keys:Paired With
+|     | SSP Output  |     |     | Power Cycle  |     |
+| --- | ----------- | --- | --- | ------------ | --- |
+Shared Secret  SSP Output  RAM:Plaintext  Ephemeral  API call  DH Private Key:Derived From
+|     |     |     |     | Power Cycle  | DH Public Key:Derived From  |
+| --- | --- | --- | --- | ------------ | --------------------------- |
+ECDH Public Key:Derived From
+ECDH Private Key:Derived From
+TLS Pre-master secret  SSP Input  RAM:Plaintext  Ephemeral  API call
+|     | SSP Output  |     |     | Power Cycle  |     |
+| --- | ----------- | --- | --- | ------------ | --- |
+Table 23: SSP Table 2
+Page 53 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library Security Policy Document
+10 Self-Tests
+10.1 Pre-Operational Self-Tests
+The module performs pre-operational tests automatically when the module is loaded into memory, without
+operator intervention. The pre-operational self-tests ensure that the module is not corrupted and that the
+cryptographic algorithms work as expected. The module transitions to the operational state only after the pre-
+operational self-tests (and the cryptographic algorithm self-tests, which in this module are executed automatically
+after the pre-operational self-tests) pass successfully.
+Before the pre-operational integrity test is executed, the module performs a conditional self-test for the
+cryptographic algorithm used in the integrity test (HMAC-SHA2-256). Once the HMAC CAST is passed, the
+module executes the pre-operational integrity self-test.
+During the execution of pre-operational self-tests, services are unavailable, and the input and output interfaces
+are disabled. The module is not available for use by the calling application until the pre-operational and
+conditional self-tests are completed successfully. See section 5.1 Integrity Techniques for details on how the
+module’s integrity is checked.
+Algorithm or Test Test Test Type Indicator Details
+Test Properties Method
+HMAC-SHA2- 256-bit key KAT SW/FW Continue with the 256-bit module
+256 (A6701) hardcoded. Integrity Conditional Algorithm Self- integrity key
+Tests
+Table 24: Pre-Operational Self-Tests
+10.2 Conditional Self-Tests
+Conditional self-tests are performed by the cryptographic module when conditions specified for the following
+tests occurs: Cryptographic Algorithm Self-Tests, Pair-Wise Consistency Test and Critical Function Tests.
+The module does not implement any functions requiring a Software/Firmware Load Test, Manual Entry Tests
+nor Conditional Bypass Test; therefore, these tests are not performed by the module.
+Algorithm or Test Test Test Indicator Details Conditions
+Test Propertie Metho Type
+s d
+HMAC-SHA2- 256-bit KAT CAST Module HMAC Power-up and On-demand.
+256 (A6701) key available CAST
+before
+module
+integrity
+test.
+AES-ECB 128-bit KAT CAST Cryptograp Encrypt Run when module is loaded
+Encrypt AES key hic via the default entry point
+(Forward functions and on-demand.
+Cipher execute
+Function) and a
+(A6701) status is
+returned via
+the
+interface
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Propertie | Metho Type  |     |     |
+| ----- | --------- | ----------- | --- | --- |
+|       | s         | d           |     |     |
+AES-ECB  128-bit  KAT  CAST  Cryptograp Decrypt  Run when module is loaded
+| Decrypt    | AES key  |     | hic        | via the default entry point  |
+| ---------- | -------- | --- | ---------- | ---------------------------- |
+| (Inverse   |          |     | functions  | and on-demand.               |
+| Cipher     |          |     | execute    |                              |
+| Function)  |          |     | and a      |                              |
+| (A6701)    |          |     | status is  |                              |
+returned via
+the
+interface
+AES-CBC  128-bit  KAT  CAST  Cryptograp Encrypt  Run when module is loaded
+| Encrypt    | AES key  |     | hic        | via the default entry point  |
+| ---------- | -------- | --- | ---------- | ---------------------------- |
+| (Forward   |          |     | functions  | and on-demand.               |
+| Cipher     |          |     | execute    |                              |
+| Function)  |          |     | and a      |                              |
+| (A6701)    |          |     | status is  |                              |
+returned via
+the
+interface
+AES-CBC  128-bit  KAT  CAST  Cryptograp Decrypt  Run when module is loaded
+| Decrypt    | AES key  |     | hic        | via the default entry point  |
+| ---------- | -------- | --- | ---------- | ---------------------------- |
+| (Inverse   |          |     | functions  | and on-demand.               |
+| Cipher     |          |     | execute    |                              |
+| Function)  |          |     | and a      |                              |
+| (A6701)    |          |     | status is  |                              |
+returned via
+the
+interface
+AES-CCM  128-bit  KAT  CAST  Cryptograp Encrypt  Run when module is loaded
+| Authenticated  | AES key  |     | hic           | via the default entry point  |
+| -------------- | -------- | --- | ------------- | ---------------------------- |
+| Encrypt        |          |     | functions     | and on-demand.               |
+| (Forward       |          |     | execute       |                              |
+| Cipher         |          |     | and a         |                              |
+| Function)      |          |     | status is     |                              |
+| (A6701)        |          |     | returned via  |                              |
+the
+interface
+AES-CCM  128-bit  KAT  CAST  Cryptograp Decrypt  Run when module is loaded
+| Authenticated  | AES key  |     | hic           | via the default entry point  |
+| -------------- | -------- | --- | ------------- | ---------------------------- |
+| Decrypt        |          |     | functions     | and on-demand.               |
+| (Forward       |          |     | execute       |                              |
+| Cipher         |          |     | and a         |                              |
+| Function)(A67  |          |     | status is     |                              |
+| 01)            |          |     | returned via  |                              |
+the
+interface
+Page 55 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Propertie | Metho Type  |     |     |
+| ----- | --------- | ----------- | --- | --- |
+|       | s         | d           |     |     |
+AES-CMAC  128-bit  KAT  CAST  Cryptograp Encrypt  Run when module is loaded
+| Authenticated  | AES key  |     | hic           | via the default entry point  |
+| -------------- | -------- | --- | ------------- | ---------------------------- |
+| Encrypt        |          |     | functions     | and on-demand.               |
+| (Forward       |          |     | execute       |                              |
+| Cipher         |          |     | and a         |                              |
+| Function)      |          |     | status is     |                              |
+| (A6701)        |          |     | returned via  |                              |
+the
+interface
+AES-CMAC  128-bit  KAT  CAST  Cryptograp Decrypt  Run when module is loaded
+| Authenticated  | AES key  |     | hic           | via the default entry point  |
+| -------------- | -------- | --- | ------------- | ---------------------------- |
+| Decrypt        |          |     | functions     | and on-demand.               |
+| (Forward       |          |     | execute       |                              |
+| Cipher         |          |     | and a         |                              |
+| Function)      |          |     | status is     |                              |
+| (A6701)        |          |     | returned via  |                              |
+the
+interface
+AES-CTR  128-bit  KAT  CAST  Cryptograp Encrypt  Run when module is loaded
+| Encrypt    | AES key  |     | hic        | via the default entry point  |
+| ---------- | -------- | --- | ---------- | ---------------------------- |
+| (Forward   |          |     | functions  | and on-demand.               |
+| Cipher     |          |     | execute    |                              |
+| Function)  |          |     | and a      |                              |
+| (A6701)    |          |     | status is  |                              |
+returned via
+the
+interface
+AES-CTR  128-bit  KAT  CAST  Cryptograp Decrypt  Run when module is loaded
+| Decrypt    | AES key  |     | hic        | via the default entry point  |
+| ---------- | -------- | --- | ---------- | ---------------------------- |
+| (Forward   |          |     | functions  | and on-demand.               |
+| Cipher     |          |     | execute    |                              |
+| Function)  |          |     | and a      |                              |
+| (A6701)    |          |     | status is  |                              |
+returned via
+the
+interface
+AES-GCM  128-bit  KAT  CAST  Cryptograp Encrypt  Run when module is loaded
+| Authenticated  | AES key  |     | hic           | via the default entry point  |
+| -------------- | -------- | --- | ------------- | ---------------------------- |
+| Encrypt        |          |     | functions     | and on-demand.               |
+| (Forward       |          |     | execute       |                              |
+| Cipher         |          |     | and a         |                              |
+| Function)      |          |     | status is     |                              |
+| (A6701)        |          |     | returned via  |                              |
+the
+interface
+Page 56 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Propertie | Metho Type  |     |     |     |
+| ----- | --------- | ----------- | --- | --- | --- |
+|       | s         | d           |     |     |     |
+AES-GCM  128-bit  KAT  CAST  Cryptograp Decrypt  Run when module is loaded
+| Authenticated  | AES key  |     | hic           |     | via the default entry point  |
+| -------------- | -------- | --- | ------------- | --- | ---------------------------- |
+| Decrypt        |          |     | functions     |     | and on-demand.               |
+| (Forward       |          |     | execute       |     |                              |
+| Cipher         |          |     | and a         |     |                              |
+| Function)      |          |     | status is     |     |                              |
+| (A6701)        |          |     | returned via  |     |                              |
+the
+interface
+AES-XTS  128-bit  KAT  CAST  Cryptograp Encrypt  Run when module is loaded
+| Testing       | AES key  |     | hic           |     | via the default entry point  |
+| ------------- | -------- | --- | ------------- | --- | ---------------------------- |
+| Revision 2.0  |          |     | functions     |     | and on-demand.               |
+| Encrypt       |          |     | execute       |     |                              |
+| (Forward      |          |     | and a         |     |                              |
+| Cipher        |          |     | status is     |     |                              |
+| Function)     |          |     | returned via  |     |                              |
+| (A6701)       |          |     | the           |     |                              |
+interface
+AES-XTS  128-bit  KAT  CAST  Cryptograp Decrypt  Run when module is loaded
+| Testing       | AES key  |     | hic           |     | via the default entry point  |
+| ------------- | -------- | --- | ------------- | --- | ---------------------------- |
+| Revision 2.0  |          |     | functions     |     | and on-demand.               |
+| Encrypt       |          |     | execute       |     |                              |
+| (Inverse      |          |     | and a         |     |                              |
+| Cipher        |          |     | status is     |     |                              |
+| Function)     |          |     | returned via  |     |                              |
+| (A6701)       |          |     | the           |     |                              |
+interface
+HMAC-SHA-1  128-bit  KAT  CAST  Cryptograp Message  Run when module is loaded
+| (A6701)  | key  |     | hic        | authenticati | via the default entry point  |
+| -------- | ---- | --- | ---------- | ------------ | ---------------------------- |
+|          |      |     | functions  | on           | and on-demand.               |
+execute
+and a
+status is
+returned via
+the
+interface
+HMAC-SHA2- 128-bit  KAT  CAST  Cryptograp Message  Run when module is loaded
+384 (A6701)  key  hic  authenticati via the default entry point
+|     |     |     | functions  | on  | and on-demand.  |
+| --- | --- | --- | ---------- | --- | --------------- |
+execute
+and a
+status is
+returned via
+the
+interface
+Page 57 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Algorithm or Test Test Test Indicator Details Conditions
+Test Propertie Metho Type
+s d
+HMAC-SHA2- 128-bit KAT CAST Cryptograp Message Run when module is loaded
+512 (A6701) key hic authenticati via the default entry point
+functions on and on-demand.
+execute
+and a
+status is
+returned via
+the
+interface
+HMAC-SHA3- 128-bit KAT CAST Cryptograp Message Run when module is loaded
+256 (A6701) key hic authenticati via the default entry point
+functions on and on-demand.
+execute
+and a
+status is
+returned via
+the
+interface
+HMAC-SHA3- 128-bit KAT CAST Cryptograp Message On demand by calling the
+384 (A6701) key hic Authenticati SymCryptHmacSha3_384Sel
+functions on ftest API function.
+execute
+and a
+status is
+returned via
+the
+interface
+HMAC-SHA3- 128-bit KAT CAST Cryptograp Message On demand by calling the
+512 (A6701) key hic Authenticati SymCryptHmacSha3_512Sel
+functions on ftest API function.
+execute
+and a
+status is
+returned via
+the
+interface
+KDF TLS Derived KAT CAST Cryptograp Derivation Run when module is loaded
+(A6701) key hic via the default entry point
+material functions and on-demand.
+execute
+and a
+status is
+returned via
+the
+interface
+Page 58 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Propertie | Metho Type  |     |     |
+| ----- | --------- | ----------- | --- | --- |
+|       | s         | d           |     |     |
+TLS v1.2 KDF  HMAC- KAT  CAST  Cryptograp Derivation  Run when module is loaded
+| RFC7627  | SHA2- |     | hic        | via the default entry point  |
+| -------- | ----- | --- | ---------- | ---------------------------- |
+| (A6701)  | 512   |     | functions  | and on-demand.               |
+execute
+and a
+status is
+returned via
+the
+interface
+KDF SP800- Self-test  KAT  CAST  Cryptograp Derivation  Run when module is loaded
+| 108 (A6701)  | with    |     | hic           | via the default entry point  |
+| ------------ | ------- | --- | ------------- | ---------------------------- |
+|              | HMAC-   |     | functions     | and on-demand.               |
+|              | SHA-1,  |     | execute       |                              |
+|              | HMAC-   |     | and a         |                              |
+|              | SHA2-   |     | status is     |                              |
+|              | 256,    |     | returned via  |                              |
+|              | HMAC-   |     | the           |                              |
+|              | SHA2-   |     | interface     |                              |
+384 and
+HMAC-
+SHA2-
+512
+PBKDF  HMAC- KAT  CAST  Cryptograp Derivation  Run when module is loaded
+| (A6701)  | SHA-1  |     | hic        | via the default entry point  |
+| -------- | ------ | --- | ---------- | ---------------------------- |
+|          |        |     | functions  | and on-demand.               |
+execute
+and a
+status is
+returned via
+the
+interface
+KDF SRTP  Derived  KAT  CAST  Cryptograp Derivation  Run when module is loaded
+| (A6701)  | Key       |     | hic        | via the default entry point  |
+| -------- | --------- | --- | ---------- | ---------------------------- |
+|          | material  |     | functions  | and on-demand.               |
+execute
+and a
+status is
+returned via
+the
+interface
+KDF SSH  Self-test  KAT  CAST  Cryptograp Derivation  Run when module is loaded
+| (A6701)  | with     |     | hic        | via the default entry point  |
+| -------- | -------- | --- | ---------- | ---------------------------- |
+|          | SHA2-    |     | functions  | and on-demand.               |
+|          | 256 and  |     | execute    |                              |
+|          | SHA2-    |     | and a      |                              |
+|          | 512      |     | status is  |                              |
+returned via
+the
+interface
+Page 59 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Propertie | Metho Type  |     |     |     |
+| ----- | --------- | ----------- | --- | --- | --- |
+|       | s         | d           |     |     |     |
+KDA OneStep  HMAC- KAT  CAST  Cryptograp Key  Run when module is loaded
+SP800-56Cr2  SHA2- hic  Derivation  via the default entry point
+| (A6701)  | 512  |     | functions  |     | and on-demand.  |
+| -------- | ---- | --- | ---------- | --- | --------------- |
+execute
+and a
+status is
+returned via
+the
+interface
+RSA SigGen  2048 bits  KAT  CAST  Cryptograp Signature  Prior to first use of RSA
+(FIPS186-5)  modulo  hic  Generation  algorithm and on-demand.
+| (A6701)  | with  |     | functions  |     |     |
+| -------- | ----- | --- | ---------- | --- | --- |
+|          | SHA2- |     | execute    |     |     |
+|          | 256   |     | and a      |     |     |
+status is
+returned via
+the
+interface
+RSA SigVer  2048 bits  KAT  CAST  Cryptograp Signature  Prior to first use of RSA
+(FIPS186-5)  modulo  hic  Verification  algorithm and on-demand.
+| (A6701)  | with  |     | functions  |     |     |
+| -------- | ----- | --- | ---------- | --- | --- |
+|          | SHA2- |     | execute    |     |     |
+|          | 256   |     | and a      |     |     |
+status is
+returned via
+the
+interface
+DSA SigVer  2048-bit  KAT  CAST  Cryptograp Signature  Prior to first use of DSA
+(FIPS186-4)  DSA key  hic  Verification  algorithm and on-demand.
+| (A6701)  | with  |     | functions  |     |     |
+| -------- | ----- | --- | ---------- | --- | --- |
+|          | SHA2- |     | execute    |     |     |
+|          | 256   |     | and a      |     |     |
+status is
+returned via
+the
+interface
+ECDSA  P-256  KAT  CAST  Cryptograp Signature  Prior to first use of ECDSA
+| SigGen       | curve  |     | hic        | Generation  | algorithm and on-demand.  |
+| ------------ | ------ | --- | ---------- | ----------- | ------------------------- |
+| (FIPS186-5)  | with   |     | functions  |             |                           |
+| (A6701)      | SHA2-  |     | execute    |             |                           |
+|              | 256    |     | and a      |             |                           |
+status is
+returned via
+the
+interface
+Page 60 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Propertie | Metho Type  |     |     |     |
+| ----- | --------- | ----------- | --- | --- | --- |
+|       | s         | d           |     |     |     |
+ECDSA SigVer  P-256  KAT  CAST  Cryptograp Signature  Prior to first use of ECDSA
+(FIPS186-5)  curve  hic  Verification  algorithm and on-demand.
+| (A6701)  | with  |     | functions  |     |     |
+| -------- | ----- | --- | ---------- | --- | --- |
+|          | SHA2- |     | execute    |     |     |
+|          | 256   |     | and a      |     |     |
+status is
+returned via
+the
+interface
+KAS-ECC- P-256  KAT  CAST  Cryptograp Shared  Prior to first use of KAS
+| SSC Sp800-     | curve  |     | hic        | Secret       | algorithm and on-demand.  |
+| -------------- | ------ | --- | ---------- | ------------ | ------------------------- |
+| 56Ar3 (A6701)  |        |     | functions  | computation  |                           |
+execute
+and a
+status is
+returned via
+the
+interface
+KAS-FFC-SSC  2048-bit  KAT  CAST  Cryptograp Shared  Prior to first use of KAS
+| Sp800-56Ar3  | key  |     | hic        | Secret       | algorithm and on-demand.  |
+| ------------ | ---- | --- | ---------- | ------------ | ------------------------- |
+| (A6701)      |      |     | functions  | computation  |                           |
+execute
+and a
+status is
+returned via
+the
+interface
+Counter DRBG  256-bit  KAT  CAST  Cryptograp Random  Run when module is loaded
+| (A6701)  | AES key  |     | hic           | number        | via the default entry point  |
+| -------- | -------- | --- | ------------- | ------------- | ---------------------------- |
+|          |          |     | functions     | generation:   | and on-demand.               |
+|          |          |     | execute       | Instantiate,  |                              |
+|          |          |     | and a         | Reseed and    |                              |
+|          |          |     | status is     | Generate      |                              |
+|          |          |     | returned via  | functions     |                              |
+the
+interface
+ECDSA  Generate PCT  PCT  Cryptograp Perform a  Key Generation/Key Import
+| KeyGen       | d curve  |     | hic           | Pairwise     |     |
+| ------------ | -------- | --- | ------------- | ------------ | --- |
+| (FIPS186-5)  |          |     | functions     | Consistency  |     |
+| (A6701)      |          |     | execute       | Test (PCT)   |     |
+|              |          |     | and a         | on key       |     |
+|              |          |     | status is     | generation   |     |
+|              |          |     | returned via  | and key      |     |
+|              |          |     | the           | import.      |     |
+interface
+Page 61 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Propertie | Metho Type  |     |     |     |
+| ----- | --------- | ----------- | --- | --- | --- |
+|       | s         | d           |     |     |     |
+RSA KeyGen  Generate PCT  PCT  Cryptograp Perform a  Key Generation/Key Import
+| (FIPS186-5)  | d key size  |     | hic           | Pairwise     |     |
+| ------------ | ----------- | --- | ------------- | ------------ | --- |
+| (A6701)      |             |     | functions     | Consistency  |     |
+|              |             |     | execute       | Test (PCT)   |     |
+|              |             |     | and a         | on key       |     |
+|              |             |     | status is     | generation   |     |
+|              |             |     | returned via  | and key      |     |
+|              |             |     | the           | import.      |     |
+interface
+KAS-ECC- SP800- Critical  Critical  Cryptograp Perform  Prior the first use of KAS-
+| SSC Sp800-  | 56Arev3  | function  Functio | hic           | ECDH          | ECC  |
+| ----------- | -------- | ----------------- | ------------- | ------------- | ---- |
+| 56Ar3       | assuranc | n                 | functions     | assurances    |      |
+| Assurances  | es       |                   | execute       | (including    |      |
+| (A6701)     |          |                   | and a         | pairwise      |      |
+|             |          |                   | status is     | consistency   |      |
+|             |          |                   | returned via  | tests)        |      |
+|             |          |                   | the           | according to  |      |
+|             |          |                   | interface     | NIST SP       |      |
+800-
+56Arev3
+KAS-FFC-SSC  SP800- Critical  Critical  Cryptograp Perform DH  Prior the first use of KAS-
+Sp800-56Ar3  56Arev3  function  Functio hic  assurances  FFC
+| Assurances  | assuranc | n   | functions     | (including    |     |
+| ----------- | -------- | --- | ------------- | ------------- | --- |
+| (A6701)     | es       |     | execute       | pairwise      |     |
+|             |          |     | and a         | consistency   |     |
+|             |          |     | status is     | tests)        |     |
+|             |          |     | returned via  | according to  |     |
+|             |          |     | the           | NIST SP       |     |
+|             |          |     | interface     | 800-          |     |
+56Arev3
+DRBG Health  DRBG  Health  Critical  Cryptograp DRBG  Run when module is loaded
+Checks  Health  Checks  Functio hic  health  via the default entry point.
+|     | Checks  | n   | functions     | checks:       |     |
+| --- | ------- | --- | ------------- | ------------- | --- |
+|     |         |     | execute       | DRBG          |     |
+|     |         |     | and a         | Instantiate,  |     |
+|     |         |     | status is     | Generate      |     |
+|     |         |     | returned via  | and Reseed    |     |
+|     |         |     | the           | Tests         |     |
+interface
+SHA-1  Generatio KAT  CAST  Cryptograp Message  On demand by calling the
+| (A6701)  | n   |     | hic        | Digest       | SymCryptSha1Selftest API  |
+| -------- | --- | --- | ---------- | ------------ | ------------------------- |
+|          |     |     | functions  | Generation.  | function.                 |
+execute
+and a
+status is
+returned via
+the
+interface.
+Page 62 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Propertie | Metho Type  |     |     |     |
+| ----- | --------- | ----------- | --- | --- | --- |
+|       | s         | d           |     |     |     |
+SHA2-256  Generatio KAT  CAST  Cryptograp Message  On demand by calling the
+| (A6701)  | n   |     | hic        | Digest       | SymCryptSha256Selftest  |
+| -------- | --- | --- | ---------- | ------------ | ----------------------- |
+|          |     |     | functions  | Generation.  | API function.           |
+execute
+and a
+status is
+returned via
+the
+interface.
+SHA2-384  Generatio KAT  CAST  Cryptograp Message  On demand by calling the
+| (A6701)  | n   |     | hic        | Digest       | SymCryptSha384Selftest  |
+| -------- | --- | --- | ---------- | ------------ | ----------------------- |
+|          |     |     | functions  | Generation.  | API function.           |
+execute
+and a
+status is
+returned via
+the
+interface.
+SHA2-512  Generatio KAT  CAST  Cryptograp Message  On demand by calling the
+| (A6701)  | n   |     | hic        | Digest       | SymCryptSha512Selftest  |
+| -------- | --- | --- | ---------- | ------------ | ----------------------- |
+|          |     |     | functions  | Generation.  | API function.           |
+execute
+and a
+status is
+returned via
+the
+interface.
+SHA3-256  Generatio KAT  CAST  Cryptograp Message  On demand by calling the
+| (A6701)  | n   |     | hic        | Digest       | SymCryptSha3_256Selftest  |
+| -------- | --- | --- | ---------- | ------------ | ------------------------- |
+|          |     |     | functions  | Generation.  | API function.             |
+execute
+and a
+status is
+returned via
+the
+interface.
+SHA3-384  Generatio KAT  CAST  Cryptograp Message  On demand by calling the
+| (A6701)  | n   |     | hic        | Digest       | SymCryptSha3_384Selftest  |
+| -------- | --- | --- | ---------- | ------------ | ------------------------- |
+|          |     |     | functions  | Generation.  | API function.             |
+execute
+and a
+status is
+returned via
+the
+interface.
+Page 63 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Propertie | Metho Type  |     |     |     |
+| ----- | --------- | ----------- | --- | --- | --- |
+|       | s         | d           |     |     |     |
+SHA3-512  Generatio KAT  CAST  Cryptograp Message  On demand by calling the
+| (A6701)  | n   |     | hic        | Digest       | SymCryptSha3_512Selftest  |
+| -------- | --- | --- | ---------- | ------------ | ------------------------- |
+|          |     |     | functions  | Generation.  | API function.             |
+execute
+and a
+status is
+returned via
+the
+interface.
+SHAKE-128  Generatio KAT  CAST  Cryptograp Message  On demand by calling the
+| (A6701)  | n   |     | hic        | Digest       | SymCryptShake128Selftest  |
+| -------- | --- | --- | ---------- | ------------ | ------------------------- |
+|          |     |     | functions  | Generation.  | API function.             |
+execute
+and a
+status is
+returned via
+the
+interface.
+SHAKE-256  Generatio KAT  CAST  Cryptograp Message  On demand by calling the
+| (A6701)  | n   |     | hic        | Digest       | SymCryptShake256Selftest  |
+| -------- | --- | --- | ---------- | ------------ | ------------------------- |
+|          |     |     | functions  | Generation.  | API function.             |
+execute
+and a
+status is
+returned via
+the
+interface.
+cSHAKE-128  Generatio KAT  CAST  Cryptograp Message  On demand by calling the
+| (A6701)  | n   |     | hic        | Digest       | SymCryptCShake128Selftest  |
+| -------- | --- | --- | ---------- | ------------ | -------------------------- |
+|          |     |     | functions  | Generation.  | API function.              |
+execute
+and a
+status is
+returned via
+the
+interface.
+cSHAKE-256  Generatio KAT  CAST  Cryptograp Message  On demand by calling the
+| (A6701)  | n   |     | hic        | Digest       | SymCryptCShake256Selftest  |
+| -------- | --- | --- | ---------- | ------------ | -------------------------- |
+|          |     |     | functions  | Generation.  | API function.              |
+execute
+and a
+status is
+returned via
+the
+interface.
+Page 64 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Propertie | Metho Type  |     |     |     |
+| ----- | --------- | ----------- | --- | --- | --- |
+|       | s         | d           |     |     |     |
+Jitter Entropy  Entropy  Fault  CAST  The entropy  RCT, APT,  Run continuously and at
+Source (E257)  source  detectio source is  lag  instantiation of the entropy
+|     | health  | n test  | instantiated  | prediction   | source.  |
+| --- | ------- | ------- | ------------- | ------------ | -------- |
+|     | tests   |         | and a         | test, stuck  |          |
+|     |         |         | status is     | test and     |          |
+|     |         |         | returned via  | clock        |          |
+|     |         |         | the           | resolution   |          |
+|     |         |         | interface.    | test.        |          |
+Intel-based  Entropy  Fault  CAST  Status  Start-up and  Run at start-up and
+Entropy  source  detectio returned via  continuous  continuously.
+| Source (E272)  | health  | n test  | internal      | noise         |     |
+| -------------- | ------- | ------- | ------------- | ------------- | --- |
+|                | tests   |         | status        | source        |     |
+|                |         |         | register and  | health tests  |     |
+|                |         |         | carry flag.   | and start-up  |     |
+logic
+integrity
+self-test.
+Intel-based  Entropy  Fault  CAST  Status  Start-up and  Run at start-up and
+Entropy  source  detectio returned via  continuous  continuously.
+| Source (E273)  | health  | n test  | internal      | noise         |     |
+| -------------- | ------- | ------- | ------------- | ------------- | --- |
+|                | tests   |         | status        | source        |     |
+|                |         |         | register and  | health tests  |     |
+|                |         |         | carry flag.   | and start-up  |     |
+logic
+integrity
+self-test.
+Table 25: Conditional Self-Tests
+
+In addition to the pre-operational self-tests, the module performs self-tests on Approved cryptographic algorithms
+supported in the approved mode of operation, using the tests shown in (and indicated as CASTs). These CASTs
+are performed prior to the first operational use of each cryptographic algorithm.
+
+Data output through the data output interface is inhibited during the self-tests.
+
+The cryptographic algorithm self-tests are performed in the form of Known Answer Tests (KATs), in which the
+calculated output is compared with the expected known answers that are hardcoded in the module. A failed
+comparison causes  a  failure  of  the  self-test.  If  any  of these  self-tests  fails, then  SymCrypt invokes  the
+SymCryptFatal function and the module transitions to Critical Error state to halt execution.
+
+The Pairwise Conditional Self-tests are run when an asymmetric key pair is generated. In case of failure the
+module enters in Critical Error state for RSA and Non-Critical Error state for ECDSA.
+
+For the DRBG health checks, if any fails, the module will enter in a Critical Error state.
+
+While the module is executing the conditional self-tests, services are not available, and input and output are
+inhibited.  The module  is  not  available  for  use  by the  calling  application  until  these  tests  are  completed
+successfully.
+
+Page 65 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+10.3 Periodic Self-Test Information
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| HMAC-SHA2-256  | KAT  | SW/FW Integrity  | On demand  | Automatic  |
+| -------------- | ---- | ---------------- | ---------- | ---------- |
+(A6701)
+Table 26: Pre-Operational Periodic Information
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| HMAC-SHA2-256  | KAT  | CAST  | On Demand  | Programmatically  |
+| -------------- | ---- | ----- | ---------- | ----------------- |
+(A6701)
+| AES-ECB Encrypt  | KAT  | CAST  | On Demand  | Programmatically  |
+| ---------------- | ---- | ----- | ---------- | ----------------- |
+(Forward Cipher
+Function) (A6701)
+| AES-ECB Decrypt  | KAT  | CAST  | On Demand  | Programmatically  |
+| ---------------- | ---- | ----- | ---------- | ----------------- |
+(Inverse Cipher
+Function) (A6701)
+| AES-CBC Encrypt  | KAT  | CAST  | On Demand  | Programmatically  |
+| ---------------- | ---- | ----- | ---------- | ----------------- |
+(Forward Cipher
+Function) (A6701)
+| AES-CBC Decrypt  | KAT  | CAST  | On Demand  | Programmatically  |
+| ---------------- | ---- | ----- | ---------- | ----------------- |
+(Inverse Cipher
+Function) (A6701)
+| AES-CCM  | KAT  | CAST  | On Demand  | Programmatically  |
+| -------- | ---- | ----- | ---------- | ----------------- |
+Authenticated
+Encrypt (Forward
+Cipher Function)
+(A6701)
+| AES-CCM  | KAT  | CAST  | On Demand  | Programmatically  |
+| -------- | ---- | ----- | ---------- | ----------------- |
+Authenticated
+Decrypt (Forward
+Cipher
+Function)(A6701)
+| AES-CMAC  | KAT  | CAST  | On Demand  | Programmatically  |
+| --------- | ---- | ----- | ---------- | ----------------- |
+Authenticated
+Encrypt (Forward
+Cipher Function)
+(A6701)
+| AES-CMAC  | KAT  | CAST  | On Demand  | Programmatically  |
+| --------- | ---- | ----- | ---------- | ----------------- |
+Authenticated
+Decrypt (Forward
+Cipher Function)
+(A6701)
+| AES-CTR Encrypt  | KAT  | CAST  | On Demand  | Programmatically  |
+| ---------------- | ---- | ----- | ---------- | ----------------- |
+(Forward Cipher
+Function) (A6701)
+| AES-CTR Decrypt  | KAT  | CAST  | On Demand  | Programmatically  |
+| ---------------- | ---- | ----- | ---------- | ----------------- |
+(Forward Cipher
+Function) (A6701)
+Page 66 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| AES-GCM  | KAT  | CAST  | On Demand  | Programmatically  |
+| -------- | ---- | ----- | ---------- | ----------------- |
+Authenticated
+Encrypt (Forward
+Cipher Function)
+(A6701)
+| AES-GCM  | KAT  | CAST  | On Demand  | Programmatically  |
+| -------- | ---- | ----- | ---------- | ----------------- |
+Authenticated
+Decrypt (Forward
+Cipher Function)
+(A6701)
+| AES-XTS Testing  | KAT  | CAST  | On Demand  | Programmatically  |
+| ---------------- | ---- | ----- | ---------- | ----------------- |
+Revision 2.0
+Encrypt (Forward
+Cipher Function)
+(A6701)
+| AES-XTS Testing  | KAT  | CAST  | On Demand  | Programmatically  |
+| ---------------- | ---- | ----- | ---------- | ----------------- |
+Revision 2.0
+Encrypt (Inverse
+Cipher Function)
+(A6701)
+| HMAC-SHA-1  | KAT  | CAST  | On Demand  | Programmatically  |
+| ----------- | ---- | ----- | ---------- | ----------------- |
+(A6701)
+| HMAC-SHA2-384  | KAT  | CAST  | On Demand  | Programmatically  |
+| -------------- | ---- | ----- | ---------- | ----------------- |
+(A6701)
+| HMAC-SHA2-512  | KAT  | CAST  | On Demand  | Programmatically  |
+| -------------- | ---- | ----- | ---------- | ----------------- |
+(A6701)
+| HMAC-SHA3-256  | KAT  | CAST  | On Demand  | Programmatically  |
+| -------------- | ---- | ----- | ---------- | ----------------- |
+(A6701)
+| HMAC-SHA3-384  | KAT  | CAST  | On demand  | Programmatically  |
+| -------------- | ---- | ----- | ---------- | ----------------- |
+(A6701)
+| HMAC-SHA3-512  | KAT  | CAST  | On demand  | Programmatically  |
+| -------------- | ---- | ----- | ---------- | ----------------- |
+(A6701)
+| KDF TLS (A6701)  | KAT  | CAST  | On Demand  | Programmatically  |
+| ---------------- | ---- | ----- | ---------- | ----------------- |
+| TLS v1.2 KDF     | KAT  | CAST  | On Demand  | Programmatically  |
+RFC7627 (A6701)
+| KDF SP800-108  | KAT  | CAST  | On Demand  | Programmatically  |
+| -------------- | ---- | ----- | ---------- | ----------------- |
+(A6701)
+| PBKDF (A6701)     | KAT  | CAST  | On Demand  | Programmatically  |
+| ----------------- | ---- | ----- | ---------- | ----------------- |
+| KDF SRTP (A6701)  | KAT  | CAST  | On Demand  | Programmatically  |
+| KDF SSH (A6701)   | KAT  | CAST  | On Demand  | Programmatically  |
+| KDA OneStep       | KAT  | CAST  | On demand  | Programmatically  |
+SP800-56Cr2
+(A6701)
+| RSA SigGen  | KAT  | CAST  | On demand  | Programmatically  |
+| ----------- | ---- | ----- | ---------- | ----------------- |
+(FIPS186-5)
+(A6701)
+| RSA SigVer  | KAT  | CAST  | On demand  | Programmatically  |
+| ----------- | ---- | ----- | ---------- | ----------------- |
+(FIPS186-5)
+(A6701)
+Page 67 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| DSA SigVer  | KAT  | CAST  | On demand  | Programmatically  |
+| ----------- | ---- | ----- | ---------- | ----------------- |
+(FIPS186-4)
+(A6701)
+| ECDSA SigGen  | KAT  | CAST  | On demand  | Programmatically  |
+| ------------- | ---- | ----- | ---------- | ----------------- |
+(FIPS186-5)
+(A6701)
+| ECDSA SigVer  | KAT  | CAST  | On demand  | Programmatically  |
+| ------------- | ---- | ----- | ---------- | ----------------- |
+(FIPS186-5)
+(A6701)
+| KAS-ECC-SSC  | KAT  | CAST  | On demand  | Programmatically  |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+Sp800-56Ar3
+(A6701)
+| KAS-FFC-SSC  | KAT  | CAST  | On demand  | Programmatically  |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+Sp800-56Ar3
+(A6701)
+| Counter DRBG  | KAT  | CAST  | On demand  | Programmatically  |
+| ------------- | ---- | ----- | ---------- | ----------------- |
+(A6701)
+| ECDSA KeyGen  | PCT  | PCT  | On demand  | Programmatically  |
+| ------------- | ---- | ---- | ---------- | ----------------- |
+(FIPS186-5)
+(A6701)
+| RSA KeyGen  | PCT  | PCT  | On demand  | Programmatically  |
+| ----------- | ---- | ---- | ---------- | ----------------- |
+(FIPS186-5)
+(A6701)
+KAS-ECC-SSC  Critical function  Critical Function  On demand  Programmatically
+Sp800-56Ar3
+Assurances
+(A6701)
+KAS-FFC-SSC  Critical function  Critical Function  On demand  Programmatically
+Sp800-56Ar3
+Assurances
+(A6701)
+DRBG Health  Health Checks  Critical Function  On demand  Programmatically
+Checks
+| SHA-1 (A6701)     | KAT  | CAST  | On demand  | Programmatically  |
+| ----------------- | ---- | ----- | ---------- | ----------------- |
+| SHA2-256 (A6701)  | KAT  | CAST  | On demand  | Programmatically  |
+| SHA2-384 (A6701)  | KAT  | CAST  | On demand  | Programmatically  |
+| SHA2-512 (A6701)  | KAT  | CAST  | On demand  | Programmatically  |
+| SHA3-256 (A6701)  | KAT  | CAST  | On demand  | Programmatically  |
+| SHA3-384 (A6701)  | KAT  | CAST  | On demand  | Programmatically  |
+| SHA3-512 (A6701)  | KAT  | CAST  | On demand  | Programmatically  |
+| SHAKE-128         | KAT  | CAST  | On demand  | Programmatically  |
+(A6701)
+| SHAKE-256  | KAT  | CAST  | On demand  | Programmatically  |
+| ---------- | ---- | ----- | ---------- | ----------------- |
+(A6701)
+| cSHAKE-128  | KAT  | CAST  | On demand  | Programmatically  |
+| ----------- | ---- | ----- | ---------- | ----------------- |
+(A6701)
+| cSHAKE-256  | KAT  | CAST  | On demand  | Programmatically  |
+| ----------- | ---- | ----- | ---------- | ----------------- |
+(A6701)
+Jitter Entropy  Fault detection test  CAST  On demand  Programmatically
+Source (E257)
+Page 68 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Algorithm or Test Test Method Test Type Period Periodic Method
+Intel-based Entropy Fault detection test CAST On demand Programmatically
+Source (E272)
+Intel-based Entropy Fault detection test CAST On demand Programmatically
+Source (E273)
+Table 27: Conditional Periodic Information
+10.4 Error States
+The two error states for the module are Critical Error State and Non-Critical Error State. When the module is in
+these error states, services are unavailable, and the input and output interfaces are disabled. If any self-tests
+described in Sections 10.1, 10.2, and 10.3 (except from ECDSA PCT) fail, the module enters a Critical Error
+state and must be reloaded to perform any cryptographic services. In the Critical Error State, no cryptographic
+services are available, and data output is prohibited. The only way to recover from the Critical Error state is to
+restart the process, which reloads the module into memory and initiates the pre-operational software integrity
+test and Conditional CASTs.
+In addition, if the ECDSA PCT or the AES XTS “key1 != key2” check fail, the module will flow to Non-Critical
+Error State, and will wait for the next cryptographic operation, not allowing any cryptographic service and no data
+output or input until the error is cleared.
+The table below shows the different causes that lead to the error states and the status indicator reported.
+Page 69 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+Name Description Conditions Recovery Indicator
+Method
+Critical Failure of pre- Failure of pre- Power Cycle Return code set to: *0x46695053
+Error operational self- operational self- (FIPS) when the Integrity test,
+tests, cryptographic tests, cryptographic ECDSA Self-test, RSA Self-test,
+algorithms self-tests, algorithms self-tests, DH self-test, ECDH self-test and
+RSA pairwise RSA pairwise RSA PCT fail. *0x68736832
+consistency test and consistency test and (aci2), 0x61637232 (acr2),
+critical security critical security 0x61636732 (acg2) when CTR
+function tests. function tests. DRBG self-test for instantiate,
+reseed and generate fails.
+*0x616573 (aes) when AES self-
+test fails. *0x68736835 (hsh5)
+when AES CMAC or HMAC
+SHA2-512 self-test fails.
+*0x63636d31 (ccm1) and
+0x63636d32 (ccm2) for AES CCM
+(encryption or decryption) self-test
+failure. *0x67636d31 (gcm1) and
+0x67636d32 (gcm2) for AES
+GCM (encryption or decryption)
+self-test failure. *0x78747361
+(xtsa) for AES XTS self-test
+failure. *0x68536831 (hSh1),
+0x68736832 (hsh2) for HMAC
+SHA-1 and HMAC SHA2-256,
+0x68736833 (hsh3) for HMAC
+SHA2-384 and HMAC SHA3-256
+and 0x68736835 (hsh5) for
+HMAC SHA2-512 self-test failure.
+*0x746c3131 (tl11) and
+0x746c3132 (tl12) for TLS 1.1 and
+TLS 1.2 KDF self-test failure.
+*0x38313038 (8108) for KDF
+SP800-108 self-test failure.
+*0x50626b32 (Pbk2) for PBKDF2
+self-test failure. *0x73727470
+(srtp) for SRTP KDF self-test
+failure. *0x7373686b (sshk) for
+SSH KDF self-test failure.
+*0x73736b64 (sskd) for SSKDF
+self-test failure. *0x00008000e for
+DH and ECDH assurances failure.
+Non- When ECDSA PCT ECDSA PCT failure The module Return code set to: -0x00008009
+Critical fails or AES XTS or AES XTS check clears the for AES XTS check failure. -
+Error check fails. failure (Key1 == error 0x00008010 for ECDSA PCT
+Key2) automatically error.
+Table 28: Error States
+10.5 Operator Initiation of Self-Tests
+Page 70 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+To perform the module self-tests on demand, the user may restart the computer or execute any of the specific
+self-test API functions.
+Page 71 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+The secure installation, generation, and startup procedures of this cryptographic module are part of the overall
+operating system secure installation, configuration, and startup procedures for the operating system. No
+additional configuration is necessary.
+Module initialization occurs automatically as part of the OS boot process. The finite state model diagram below
+visualizes the initialization process along with other module states.
+Power Off State
+Module Power On
+OR Reset; General
+Initialization State
+Pre-operational
+self-tests Fail
+Pass
+Conditional
+Fail
+self-tests
+CASTs, PCT, etc.
+Pass Fail
+Pass
+Call for
+Non-Critical Error
+Cryptographic Pass
+State
+Operation
+Approved Non-Approved
+Cryptographic Cryptographic
+Operation Operation
+CSP Input CSP Output CSP Input CSP Output Critical Error State:
+Module Halts
+Figure 2 - FSM Diagram
+Page 72 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+11.2 Administrator Guidance
+To ensure the installed version of SymCrypt matches the validated version:
+• Run the following command: strings libsymcrypt.so | grep -E
+v[[:digit:]]+\.[[:digit:]]+\.[[:digit:]]+ to confirm the SymCrypt version is 103.8.0.
+The full output of the command is:
+“v103.8.0_main_2025-01-28T00:44:15+00:00_53be637_2025-02-
+06T21:59:47
+SymCrypt v103.8.0”
+• SymCrypt version 103.8.0 is associated with git commit ID #53be637, located at
+https://github.com/microsoft/SymCrypt/commit/53be637dab201a4c9d95e1cf58040c85d71cf3c2.
+In case of an issue or compromise, and for the secure sanitization of the module:
+• Reformat the hard drive to ensure complete removal of any potential threats.
+By following these steps, administrators can ensure the integrity and security of the SymCrypt module.
+11.3 Non-Administrator Guidance
+The module implements a single role only, Cryptographic Officer. See the Administrator Guidance above.
+11.4 Design and Rules
+The module is a software cryptographic module that provides cryptographic services within the Operational
+Environments listed in 2.2 Tested and Vendor Affirmed Module Version and Identification. No user installation
+or maintenance is required. To invoke the approved mode of operation, the user must abide by the administrator
+guidance above. The other sections of this Security Policy provide additional details on the design of the module
+and its rules of operation.
+Page 73 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+
+12 Mitigation of Other Attacks
+12.1 Attack List
+
+The following table lists the mitigations of other attacks for this module.
+
+| Algorithm  | Protected Against       | Mitigation                     |
+| ---------- | ----------------------- | ------------------------------ |
+| SHA1       | Timing Analysis Attack  | Constant time implementation.  |
+   Cache Attack  Memory access pattern is independent of any confidential data.
+| SHA2  | Timing Analysis Attack  | Constant time implementation.  |
+| ----- | ----------------------- | ------------------------------ |
+   Cache Attack  Memory access pattern is independent of any confidential data.
+| AES  | Timing Analysis Attack  | Constant time implementation.  |
+| ---- | ----------------------- | ------------------------------ |
+   Cache Attack  Memory access pattern is independent of any confidential data.
+Protected against cache attacks only when used with AES NI.
+Table 29 - Mitigation of Other Attacks
+
+Page 74 of 76
+
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+13 Standards References
+• FIPS 140-3, Security Requirements for Cryptographic Modules,
+https://csrc.nist.gov/publications/detail/fips/140/3/final
+• FIPS 180-4, Secure Hash Standard (SHS),
+https://csrc.nist.gov/publications/detail/fips/180/4/final
+• FIPS 186-4, Digital Signature Standard (DSS),
+https://csrc.nist.gov/publications/detail/fips/186/4/final
+• FIPS 186-5, Digital Signature Standard (DSS), https://csrc.nist.gov/pubs/fips/186-5/final
+• FIPS 197, Advanced Encryption Standard (AES),
+https://csrc.nist.gov/publications/detail/fips/197/final
+• FIPS 198-1, The Keyed-Hash Message Authentication Code (HMAC),
+https://csrc.nist.gov/publications/detail/fips/198/1/final
+• FIPS 202, SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions,
+https://csrc.nist.gov/publications/detail/fips/202/final
+• NIST SP 800-38A, Recommendation for Block Cipher Modes of Operation: Methods and
+Techniques, https://csrc.nist.gov/publications/detail/sp/800-38a/final
+• NIST SP 800-38B, Recommendation for Block Cipher Modes of Operation: the CMAC Mode
+for Authentication, https://csrc.nist.gov/publications/detail/sp/800-38b/final
+• NIST SP 800-38C, Recommendation for Block Cipher Modes of Operation: the CCM Mode for
+Authentication and Confidentiality, https://csrc.nist.gov/publications/detail/sp/800-38c/final
+• NIST SP 800-38D, Recommendation for Block Cipher Modes of Operation: Galois/Counter
+Mode (GCM) and GMAC, https://csrc.nist.gov/publications/detail/sp/800-38d/final
+• NIST SP 800-38E, Recommendation for Block Cipher Modes of Operation: the XTS-AES
+Mode for Confidentiality on Storage Devices, https://csrc.nist.gov/publications/detail/sp/800-
+38e/final
+• NIST SP 800-38F, Recommendation for Block Cipher Modes of Operation: Methods for Key
+Wrapping, https://csrc.nist.gov/publications/detail/sp/800-38f/final
+• NIST SP 800-52 Rev.2, Guidelines for the Selection, Configuration, and Use of Transport
+Layer Security (TLS) Implementations, https://csrc.nist.gov/pubs/sp/800/52/r2/final
+• NIST SP 800-56A Rev. 3, Recommendation for Pair-Wise Key-Establishment Schemes Using
+Discrete Logarithm Cryptography, https://csrc.nist.gov/publications/detail/sp/800-56a/rev-3/final
+• NIST SP 800-56B Rev. 2, Recommendation for Pair-Wise Key-Establishment Using Integer
+Factorization Cryptography, https://csrc.nist.gov/publications/detail/sp/800-56b/rev-2/final
+• NIST SP 800-90A Rev. 1, Recommendation for Random Number Generation Using
+Deterministic Random Bit Generators, https://csrc.nist.gov/publications/detail/sp/800-90a/rev-
+1/final
+• NIST SP 800-90B, Recommendation for the Entropy Sources Used for Random Bit
+Generation, https://csrc.nist.gov/publications/detail/sp/800-90b/final
+• NIST SP 800-108 Rev. 1, Recommendation for Key Derivation Using Pseudorandom
+Functions, https://csrc.nist.gov/publications/detail/sp/800-108/rev-1/final
+• NIST SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key
+Lengths, https://csrc.nist.gov/publications/detail/sp/800-131a/rev-2/final
+Page 75 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Microsoft SymCrypt Cryptographic Library – Security Policy Document
+• NIST SP 800-132, Recommendation for Password-Based Key Derivation: Part 1: Storage
+Applications, https://csrc.nist.gov/publications/detail/sp/800-132/final
+• NIST SP 800-133 Rev. 2, Recommendation for Cryptographic Key Generation,
+https://csrc.nist.gov/publications/detail/sp/800-133/rev-2/final
+• NIST SP 800-135 Rev. 1, Recommendation for Existing Application-Specific Key Derivation
+Functions, https://csrc.nist.gov/publications/detail/sp/800-135/rev-1/final
+Page 76 of 76
+© 2025 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.

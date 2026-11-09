@@ -1,0 +1,3096 @@
+SAP SE
+SAP CommonCryptoLib Crypto Kernel
+FIPS 140-3 Non-Proprietary Security Policy
+Document version: 1.4
+Date: 2025-10-21
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 1 of 88
+
+Table of Contents
+1 General ............................................................................................................................................................................................. 7
+1.1 Overview .................................................................................................................................................................................... 7
+1.2 Security Levels ........................................................................................................................................................................... 7
+Cryptographic Module Specification ..................................................................................................................................................... 8
+2.1 Description ................................................................................................................................................................................. 8
+2.2 Tested and Vendor Affirmed Module Version and Identification .................................................................................................. 9
+2.3 Excluded Components .............................................................................................................................................................. 13
+2.4 Modes of Operation .................................................................................................................................................................. 14
+2.5 Algorithms ................................................................................................................................................................................ 15
+2.6 Security Function Implementations ........................................................................................................................................... 23
+2.7 Algorithm Specific Information .................................................................................................................................................. 30
+2.8 RBG and Entropy ..................................................................................................................................................................... 32
+2.9 Key Generation......................................................................................................................................................................... 34
+2.10 Key Establishment .................................................................................................................................................................. 34
+2.11 Industry Protocols ................................................................................................................................................................... 36
+3 Cryptographic Module Interfaces..................................................................................................................................................... 37
+3.1 Ports and Interfaces ................................................................................................................................................................. 37
+3.2 Trusted Channel Specification .................................................................................................................................................. 37
+3.3 Control Interface Not Inhibited .................................................................................................................................................. 37
+3.4 Additional Information ............................................................................................................................................................... 37
+4 Roles, Services, and Authentication ................................................................................................................................................ 38
+4.1 Authentication Methods ............................................................................................................................................................ 38
+4.2 Roles ........................................................................................................................................................................................ 38
+4.3 Approved Services ................................................................................................................................................................... 38
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 2 of 88
+
+4.4 Non-Approved Services ............................................................................................................................................................ 50
+4.5 External Software/Firmware Loaded ......................................................................................................................................... 54
+4.6 Bypass Actions and Status ....................................................................................................................................................... 54
+4.7 Cryptographic Output Actions and Status ................................................................................................................................. 55
+5 Software/Firmware Security ............................................................................................................................................................ 56
+5.1 Integrity Techniques ................................................................................................................................................................. 56
+5.2 Initiate on Demand ................................................................................................................................................................... 56
+6 Operational Environment................................................................................................................................................................. 57
+6.1 Operational Environment Type and Requirements ................................................................................................................... 57
+6.2 Configuration Settings and Restrictions .................................................................................................................................... 57
+7 Physical Security ............................................................................................................................................................................. 58
+8 Non-Invasive Security ..................................................................................................................................................................... 59
+9 Sensitive Security Parameters Management ................................................................................................................................... 60
+9.1 Storage Areas .......................................................................................................................................................................... 60
+9.2 SSP Input-Output Methods ....................................................................................................................................................... 60
+9.3 SSP Zeroization Methods ......................................................................................................................................................... 61
+9.4 SSPs ........................................................................................................................................................................................ 62
+9.5 Transitions ................................................................................................................................................................................ 72
+10 Self-Tests ...................................................................................................................................................................................... 73
+10.1 Pre-Operational Self-Tests ..................................................................................................................................................... 73
+10.2 Conditional Self-Tests ............................................................................................................................................................. 73
+10.3 Periodic Self-Test Information ................................................................................................................................................. 78
+10.4 Error States ............................................................................................................................................................................ 81
+10.5 Operator Initiation of Self-Tests .............................................................................................................................................. 82
+11 Life-Cycle Assurance .................................................................................................................................................................... 83
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 3 of 88
+
+11.1 Installation, Initialization, and Startup Procedures ................................................................................................................... 83
+11.2 Administrator Guidance .......................................................................................................................................................... 85
+11.3 Non-Administrator Guidance ................................................................................................................................................... 85
+11.4 Design and Rules ................................................................................................................................................................... 85
+11.5 Maintenance Requirements .................................................................................................................................................... 86
+11.6 End of Life .............................................................................................................................................................................. 86
+12 Mitigation of Other Attacks ............................................................................................................................................................ 87
+12.1 Attack List ............................................................................................................................................................................... 87
+12.2 Mitigation Effectiveness .......................................................................................................................................................... 87
+12.3 Guidance and Constraints ...................................................................................................................................................... 87
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 4 of 88
+
+List of Tables
+Table 1: Security Levels ....................................................................................................................................................................... 7
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets) ............................................................ 10
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid .......................................................................................... 12
+Table 4: Optionally Available PAAs per Algorithm .............................................................................................................................. 13
+Table 5: Modes List and Description .................................................................................................................................................. 14
+Table 6: Approved Algorithms - General ............................................................................................................................................ 18
+Table 7: Approved Algorithms - Legacy ............................................................................................................................................. 18
+Table 8: Approved Algorithms - CVL .................................................................................................................................................. 19
+Table 9: Vendor-Affirmed Algorithms ................................................................................................................................................. 20
+Table 10: Non-Approved, Not Allowed Algorithms .............................................................................................................................. 22
+Table 11: Security Function Implementations ..................................................................................................................................... 30
+Table 12: Entropy Certificates ............................................................................................................................................................ 32
+Table 13: Entropy Sources ................................................................................................................................................................. 32
+Table 14: Obtained Assurances for the Implemented Approved KAS-SSC and KTS ......................................................................... 35
+Table 15: Ports and Interfaces ........................................................................................................................................................... 37
+Table 16: Roles .................................................................................................................................................................................. 38
+Table 17: Approved Services ............................................................................................................................................................. 49
+Table 18: Non-Approved Services...................................................................................................................................................... 54
+Table 19: Storage Areas .................................................................................................................................................................... 60
+Table 20: SSP Input-Output Methods ................................................................................................................................................. 60
+Table 21: SSP Zeroization Methods ................................................................................................................................................... 61
+Table 22: SSP Table 1 ....................................................................................................................................................................... 68
+Table 23: SSP Table 2 ....................................................................................................................................................................... 71
+Table 24: Pre-Operational Self-Tests ................................................................................................................................................. 73
+Table 25: Conditional Self-Tests ........................................................................................................................................................ 78
+Table 26: Pre-Operational Periodic Information .................................................................................................................................. 79
+Table 27: Conditional Periodic Information ......................................................................................................................................... 81
+Table 28: Error States ........................................................................................................................................................................ 81
+Table 29: Error Causes and Expected Return Codes ......................................................................................................................... 82
+Table 30: Module File Names and Checksums .................................................................................................................................. 83
+Table 31: File Access Permissions ..................................................................................................................................................... 84
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 5 of 88
+
+List of Figures
+Figure 1: Block Diagram ....................................................................................................................................................................... 9
+Figure 2: Module in Context of its Operational Environment ................................................................................................................. 9
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 6 of 88
+
+1 General
+1.1 Overview
+This document is the non-proprietary FIPS 140-3 Security Policy for the cryptographic module “SAP CommonCryptoLib Crypto
+Kernel” (hereafter denoted as “module”) in its version 8.6.1 developed by SAP SE.
+
+1.2 Security Levels
+| Section  | Title                                    | Security Level  |
+| -------- | ---------------------------------------- | --------------- |
+| 1        | General                                  | 1               |
+| 2        | Cryptographic module specification       | 1               |
+| 3        | Cryptographic module interfaces          | 1               |
+| 4        | Roles, services, and authentication      | 1               |
+| 5        | Software/Firmware security               | 1               |
+| 6        | Operational environment                  | 1               |
+| 7        | Physical security                        | N/A             |
+| 8        | Non-invasive security                    | N/A             |
+| 9        | Sensitive security parameter management  | 1               |
+| 10       | Self-tests                               | 1               |
+| 11       | Life-cycle assurance                     | 1               |
+| 12       | Mitigation of other attacks              | 1               |
+|          | Overall Level                            | 1               |
+Table 1: Security Levels
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 7 of 88
+
+Cryptographic Module Specification
+2.1 Description
+Purpose and Use:
+The module is a shared software library that implements various cryptographic functions such as encryption/decryption, signature
+generation/verification, key establishment, key generation, and random number generation. The module also implements an entropy
+source. It provides C/C++ APIs for key management and operation of the implemented cryptographic functions. The module itself is
+subdivided as shown in Figure 1. The arrows in this figure indicate the interactions between the different module components.
+The module is used by a single operator, which is the linked application using the library by calling its functions and methods.
+Typically, this application is the “SAP CommonCryptoLib” (not in scope of the validation), which itself is a library providing
+cryptographic protocols and services to an application using it.
+Module Type: Software
+Module Embodiment: MultiChipStand
+Cryptographic Boundary:
+The cryptographic boundary of the module comprises the shared library (including its executable code and data as well as its runtime
+representation) and a file containing the reference value for the software/firmware integrity test (see Section 5 Software/Firmware
+Security and Section 11.1 Installation, Initialization, and Startup Procedures for details).
+In Figure 2, the contents of the cryptographic boundary are indicated by the blue boxes. The “API” box shown in Figure 2
+corresponds to the blue box shown in the block diagram in Figure 1. The linked application calling the module’s services and residing
+in the same shared volatile memory region is outside the cryptographic boundary.
+Tested Operational Environment’s Physical Perimeter (TOEPP):
+The TOEPP of the module is made up by the workstation, laptop, or server hardware the module is running on. Figure 2 shows the
+module and its interactions in context of the modifiable operational environment. The module interacts with the operating system
+within the TOEPP as well as the application it is linked to. At runtime, the module resides in the volatile memory provided by the
+TOEPP.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 8 of 88
+
+Figure 1: Block Diagram Figure 2: Module in Context of its Operational Environment
+2.2 Tested and Vendor Affirmed Module Version and Identification
+Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets):
+Package or File Name Software/ Firmware Version Features Integrity Test
+aix-6.1-ppc-64 8.6.1 (aix-6.1-ppc-64) HMAC-SHA2-256
+aix-7.2-ppc-64 8.6.1 (aix-7.2-ppc-64) HMAC-SHA2-256
+hpux-b.11.31-ia-64 8.6.1 (hpux-b.11.31-ia-64) HMAC-SHA2-256
+linux-gcc-11.2-armv8-64 8.6.1 (linux-gcc-11.2-armv8- HMAC-SHA2-256
+64)
+linux-gcc-4.3-ia-64 8.6.1 (linux-gcc-4.3-ia-64) HMAC-SHA2-256
+linux-gcc-4.3-s390x-64 8.6.1 (linux-gcc-4.3-s390x-64) HMAC-SHA2-256
+linux-gcc-4.3-x86-64 8.6.1 (linux-gcc-4.3-x86-64) HMAC-SHA2-256
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 9 of 88
+
+Package or File Name Software/ Firmware Version Features Integrity Test
+linux-gcc-4.8-ppcle-64 8.6.1 (linux-gcc-4.8-ppcle-64) HMAC-SHA2-256
+linux-musl-1.2.4-x86-64 8.6.1 (linux-musl-1.2.4-x86-64) HMAC-SHA2-256
+macosx-arm-64 8.6.1 (macosx-arm-64) HMAC-SHA2-256
+macosx-x86-64 8.6.1 (macosx-x86-64) HMAC-SHA2-256
+sunos-5.10-sparc-64 8.6.1 (sunos-5.10-sparc-64) HMAC-SHA2-256
+sunos-5.10-x86-64 8.6.1 (sunos-5.10-x86-64) HMAC-SHA2-256
+windows-x86-64 8.6.1 (windows-x86-64) HMAC-SHA2-256
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets)
+The module is a shared library, i.e., it consists of software only. It provides an API in terms of C/C++ functions for operation of the
+implemented cryptographic functions and is delivered already compiled.
+The module comprises two files:
+• A shared library file that implements the module’s cryptographic functionality.
+• A text file that contains a hexadecimal representation of the SHA2-256 hash of, and the HMAC-SHA2-256 value computed over,
+the library file. This file is required for the integrity test performed during module’s initialization.
+Section 11.1 Installation, Initialization, and Startup Procedures provides a mapping between the unique package names listed in the
+above table for the module’s executable code sets and the actual file names.
+The version and name of the library can be queried separately using the API (see also the
+sec_crypto_get_feature_info
+service “show versioning information” in Section 4.3 Approved Services). The validated module has the version v8.6.1 and is called
+“SAP CommonCryptoLib Crypto Kernel”. Note that the package names provided in brackets for the version numbers are only listed
+here for reference in the following tables. They are not part of the versioning information output by the module.
+Tested Operational Environments - Software, Firmware, Hybrid:
+Operating Hardware Platform Processors PAA/PAI Hypervisor or Version(s)
+System Host OS
+SLES 15 SP4 Amazon EC2 c7g.16xlarge AWS Yes AWS Nitro 8.6.1 (linux-
+Graviton3 System gcc-11.2-
+armv8-64)
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 10 of 88
+
+Operating  Hardware Platform  Processors  PAA/PAI  Hypervisor or  Version(s)
+| System  |     |     |     | Host OS  |     |
+| ------- | --- | --- | --- | -------- | --- |
+Apple macOS  MacBook Pro (2019)  Intel Core i7- Yes    8.6.1
+| 14  |     | 9750H  |     |     | (macosx-x86- |
+| --- | --- | ------ | --- | --- | ------------ |
+64)
+| Apple macOS  | Mac mini (2020)  | Apple M1  | Yes  |     | 8.6.1    |
+| ------------ | ---------------- | --------- | ---- | --- | -------- |
+| 12           |                  |           |      |     | (macosx- |
+arm-64)
+SunOS 5.10  Sun-4u - Fujitsu M4000  Fujitsu  No    8.6.1 (sunos-
+|     |     | SPARC64-VI  |     |     | 5.10-sparc- |
+| --- | --- | ----------- | --- | --- | ----------- |
+64)
+HP-UX 11.31  Hewlett-Packard rx2800 i4  Intel Itanium  No    8.6.1 (hpux-
+| (IA64)  |     | Processor  |     |     | b.11.31-ia- |
+| ------- | --- | ---------- | --- | --- | ----------- |
+|         |     | 9540       |     |     | 64)         |
+SLES 15 SP2  IBM z13  IBM S390  No  IBM z/VM 7.2.0  8.6.1 (linux-
+gcc-4.3-
+s390x-64)
+IBM AIX 7.2  IBM Power System S824  IBM POWER9  Yes  IBM PowerVM  8.6.1 (aix-
+|     |     |     |     | 3.1.4.21  | 7.2-ppc-64)  |
+| --- | --- | --- | --- | --------- | ------------ |
+IBM AIX 6.1  IBM Power System S824  IBM POWER8  No  IBM PowerVM  8.6.1 (aix-
+|     |     |     |     | 3.1.4.21  | 6.1-ppc-64)  |
+| --- | --- | --- | --- | --------- | ------------ |
+SLES 15 SP4  Ampere D12A-M1-AA  Arm Neoverse  Yes  QEMU (KVM) 6.2  8.6.1 (linux-
+|     |     | N1  |     | on SLES 15 SP4  | gcc-11.2- |
+| --- | --- | --- | --- | --------------- | --------- |
+armv8-64)
+SLES 11 SP1  Hewlett-Packard rx2660  Intel Itanium  No    8.6.1 (linux-
+|     |     | Processor  |     |     | gcc-4.3-ia- |
+| --- | --- | ---------- | --- | --- | ----------- |
+|     |     | 9120N      |     |     | 64)         |
+SLES 12 SP5  IBM Power System E980  IBM POWER8  Yes  IBM PowerVM  8.6.1 (linux-
+|     |     |     |     | 3.1.4.21  | gcc-4.8- |
+| --- | --- | --- | --- | --------- | -------- |
+ppcle-64)
+SunOS 5.10  i86pc - Fujitsu Primergy RX600 S6  Intel Xeon E7- Yes    8.6.1 (sunos-
+|     |     | 4807  |     |     | 5.10-x86-64)  |
+| --- | --- | ----- | --- | --- | ------------- |
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     |     |     | Page 11 of 88  |
+| --- | --- | --- | --- | --- | -------------- |
+
+Operating  Hardware Platform  Processors  PAA/PAI  Hypervisor or  Version(s)
+| System  |     |     |     |     | Host OS  |     |
+| ------- | --- | --- | --- | --- | -------- | --- |
+Alpine Linux  LENOVO_MT_20QU_BU_Think_FM_ThinkPad  Intel Core i9- Yes  VMware  8.6.1 (linux-
+| 3.18.2  | P1 Gen 2  |     | 9880H  |     | Workstation  | musl-1.2.4- |
+| ------- | --------- | --- | ------ | --- | ------------ | ----------- |
+|         |           |     |        |     | 17.5.0 on    | x86-64)     |
+Windows 11
+Enterprise
+SLES 15 SP5  Dell EMC PowerEdge R840  Intel Xeon  Yes  VMware ESXi  8.6.1 (linux-
+|     |     |     | Platinum  |     | 7.0.3  | gcc-4.3-x86- |
+| --- | --- | --- | --------- | --- | ------ | ------------ |
+|     |     |     | 8260M     |     |        | 64)          |
+Microsoft  DELL EMC PowerEdge R840  Intel Xeon  Yes  VMware ESXi  8.6.1
+| Windows      |     |     | Platinum  |     | 7.0.3  | (windows- |
+| ------------ | --- | --- | --------- | --- | ------ | --------- |
+| Server 2022  |     |     | 8260M     |     |        | x86-64)   |
+Standard
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid
+All operational environments listed above with “Yes” in the “PAA/PAI” column can optionally use what is considered as a Processor
+Algorithm Acceleration (PAA) for certain approved algorithm implementations. For details on the PAAs supported by each binary,
+please refer to Table 4 and its footnotes as well as the CAVP certificate referenced in Section 2.5 Algorithms. The PAAs are also
+used when the listed algorithms are embedded into other higher cryptographic algorithms (e.g., SHA-256 used as part of an HMAC).
+
+| Package  |     | Algorithm  |     |     |     |     |
+| -------- | --- | ---------- | --- | --- | --- | --- |
+AES (all modes)  AES-GCM1  SHA-1  SHA2-224/256  SHA2-384/512
+| aix-6.1-ppc-64            |     | P8   | P8  |       | P8    | P8       |
+| ------------------------- | --- | ---- | --- | ----- | ----- | -------- |
+| aix-7.2-ppc-64            |     | P8   | P8  |       | P8    | P8       |
+| hpux-b.11.31-ia-64        |     |      |     |       |       |          |
+| linux-gcc-11.2-armv8-64   |     | AES  |     | SHA1  | SHA2  | SHA5122  |
+| linux-gcc-4.3-ia-64       |     |      |     |       |       |          |
+| linux-gcc-4.3-s390x-64    |     |      |     |       |       |          |
+
+1 The PAAs listed in this column are used for the counter logic of AES-GCM. They are used in addition to the PAAs listed in the “AES (all modes)”
+column.
+2 Not supported by the tested operational environment using the Arm Neoverse-N1 CPU.
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     |     |     |     | Page 12 of 88  |
+| --- | --- | --- | --- | --- | --- | -------------- |
+
+| Package  | Algorithm  |     |     |     |     |
+| -------- | ---------- | --- | --- | --- | --- |
+AES (all modes)  AES-GCM1  SHA-1  SHA2-224/256  SHA2-384/512
+AES-NI, SSSE33
+| linux-gcc-4.3-x86-64      |                 | CLMUL  |       |       |         |
+| ------------------------- | --------------- | ------ | ----- | ----- | ------- |
+| linux-gcc-4.8-ppcle-64    | P8              | P8     |       | P8    | P8      |
+| linux-musl-1.2.4-x86-64   | AES-NI, SSSE33  | CLMUL  |       |       |         |
+| macosx-arm-64             | AES             |        | SHA1  | SHA2  | SHA512  |
+| macosx-x86-64             | AES-NI, SSSE33  | CLMUL  |       |       |         |
+| sunos-5.10-sparc-64       |                 |        |       |       |         |
+| sunos-5.10-x86-64         | AES-NI, SSSE33  | CLMUL  |       |       |         |
+| windows-x86-64            | AES-NI, SSSE33  | CLMUL  |       |       |         |
+Table 4: Optionally Available PAAs per Algorithm
+In compliance with IG 2.3.C, the module implements every algorithm utilizing a PAA also entirely in software. Different combinations
+of enabled and disabled PAAs were used during testing to cover all code paths of the implemented algorithms.
+
+Before module initialization, the   API can be used to configure the activated PAAs.
+crypt_disable_cpu_features
+Reconfiguration of the activated PAAs is only possible after re-initializing the module (see Section 11.1 Installation, Initialization, and
+Startup Procedures for more details).
+
+Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid:
+No vendor-affirmed operational environments are claimed. Nevertheless, the module may be ported to other operational
+environments that have the necessary capabilities (operating system, system libraries, sufficient hardware, etc.) per the CMVP
+porting rules specified in the FIPS 140-3 Management Manual. However, in this case the CMVP makes no statement as to the
+correct operation of the module or the security strengths of the generated keys when so ported if the specific operational environment
+is not listed on the validation certificate. In addition, when running a module on such an untested platform the “No assurance of the
+minimum strength of generated SSPs (e.g., keys)” caveat applies per IG 9.3.A.
+
+2.3 Excluded Components
+There are no excluded components within the cryptographic boundary.
+
+3 The use of AES-NI and SSS3 for AES is mutually exclusive.
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 13 of 88
+
+2.4 Modes of Operation
+Modes List and Description:
+Mode Name Description Type Status Indicator
+Approved The module provides approved Approved Provided by each service as a return code. Services requiring an
+mode services as part of its regular approved security service indicator per IG 2.4.C return the value
+operation. RC_FIPS_APPROVED ("1").
+Non- The module provides non- Non- Provided by each service as a return code. Non-approved services
+approved approved services as part of its Approved either return the value "0" or do not have a return code.
+mode regular operation.
+Table 5: Modes List and Description
+As the module supports both an approved mode and non-approved modes, the caveat “when operated in approved mode” is
+applicable.
+The module further supports a non-compliant test mode that is off by default. This mode allows for additional controls for functional
+testing that violate the FIPS 140-3 requirements. As the test mode is non-compliant, the caveat “when installed, initialized, and
+configured as specified in Section 11.1 of the Security Policy” is additionally applicable. When this mode is activated, the module is
+not considered to be FIPS 140-3 validated.
+Mode Change Instructions and Status:
+With the module’s default configuration, both approved and non-approved services are available at the same time. There is no
+transitioning procedure to switch between different modes. The return codes of the called security services indicate whether they
+were executed in the approved mode or the non-approved mode depending on the provided input parameters. For more details,
+please see Section 4.3 Approved Services.
+The module’s non-compliant test mode can be activated by passing the “TESTMODE” value to the API before
+crypt_control
+module initialization. When this mode is activated, all the module’s security services, including those that are usually approved, are
+non-approved services. This is reflected by the implemented approved service indicator. The test mode can be deactivated by
+reloading the module or by passing the value “PRODUCTIONMODE” to the API.
+crypt_control
+Degraded Mode Description:
+The module does not support a degraded mode of operation.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 14 of 88
+
+2.5 Algorithms
+Approved Algorithms:
+General
+| Algorithm  | CAVP  | Properties  | Reference  |
+| ---------- | ----- | ----------- | ---------- |
+Cert
+| AES-CBC  | A5497  | Direction - Decrypt, Encrypt  | SP 800-38A  |
+| -------- | ------ | ----------------------------- | ----------- |
+Key Length - 128, 192, 256
+AES-CBC-CS3  A5497  Direction - decrypt, encrypt  SP 800-38A
+Key Length - 128, 192, 256
+| AES-CFB128  | A5497  | Direction - Decrypt, Encrypt  | SP 800-38A  |
+| ----------- | ------ | ----------------------------- | ----------- |
+Key Length - 128, 192, 256
+| AES-CFB8  | A5497  | Direction - Decrypt, Encrypt  | SP 800-38A  |
+| --------- | ------ | ----------------------------- | ----------- |
+Key Length - 128, 192, 256
+| AES-CTR  | A5497  | Direction - Decrypt, Encrypt  | SP 800-38A  |
+| -------- | ------ | ----------------------------- | ----------- |
+Key Length - 128, 192, 256
+| AES-ECB  | A5497  | Direction - Decrypt, Encrypt  | SP 800-38A  |
+| -------- | ------ | ----------------------------- | ----------- |
+Key Length - 128, 192, 256
+| AES-GCM  | A5497  | Direction - Decrypt, Encrypt  | SP 800-38D  |
+| -------- | ------ | ----------------------------- | ----------- |
+IV Generation - Internal
+IV Generation Mode - 8.2.1, 8.2.2
+Key Length - 128, 192, 256
+| AES-OFB  | A5497  | Direction - Decrypt, Encrypt  | SP 800-38A  |
+| -------- | ------ | ----------------------------- | ----------- |
+Key Length - 128, 192, 256
+| Counter DRBG  | A5497  | Prediction Resistance - No  | SP 800-90A  |
+| ------------- | ------ | --------------------------- | ----------- |
+|               |        | Mode - AES-256              | Rev. 1      |
+Derivation Function Enabled - Yes
+| DSA KeyGen   | A5497  | L - 2048, 3072  | FIPS 186-4  |
+| ------------ | ------ | --------------- | ----------- |
+| (FIPS186-4)  |        | N - 224, 256    |             |
+| DSA PQGGen   | A5497  | L - 2048, 3072  | FIPS 186-4  |
+| (FIPS186-4)  |        | N - 224, 256    |             |
+Hash Algorithm - SHA2-224, SHA2-256, SHA2-384, SHA2-512
+ECDSA KeyGen  A5497  Curve - P-224, P-256, P-384, P-521  FIPS 186-5
+| (FIPS186-5)  |     | Secret Generation Mode - testing candidates  |     |
+| ------------ | --- | -------------------------------------------- | --- |
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     | Page 15 of 88  |
+| --- | --- | --- | -------------- |
+
+Algorithm CAVP Properties Reference
+Cert
+ECDSA KeyVer A5497 Curve - P-224, P-256, P-384, P-521 FIPS 186-5
+(FIPS186-5)
+ECDSA SigGen A5497 Curve - P-224, P-256, P-384, P-521 FIPS 186-5
+(FIPS186-5) Hash Algorithm - SHA2-224, SHA2-256, SHA2-384, SHA2-512, SHA3-224,
+SHA3-256, SHA3-384, SHA3-512
+Component - No, Yes
+ECDSA SigVer A5497 Curve - P-224, P-256, P-384, P-521 FIPS 186-5
+(FIPS186-5) Hash Algorithm - SHA2-224, SHA2-256, SHA2-384, SHA2-512, SHA3-224,
+SHA3-256, SHA3-384, SHA3-512
+EDDSA KeyGen A5497 Curve - ED-25519, ED-448 FIPS 186-5
+EDDSA KeyVer A5497 Curve - ED-25519, ED-448 FIPS 186-5
+EDDSA SigGen A5497 Curve - ED-25519, ED-448 FIPS 186-5
+EDDSA SigVer A5497 Curve - ED-25519, ED-448 FIPS 186-5
+HMAC-SHA-1 A5497 Key Length - Key Length: 8-524288 Increment 8 FIPS 198-1
+HMAC-SHA2-224 A5497 Key Length - Key Length: 8-524288 Increment 8 FIPS 198-1
+HMAC-SHA2-256 A5497 Key Length - Key Length: 8-524288 Increment 8 FIPS 198-1
+HMAC-SHA2-384 A5497 Key Length - Key Length: 8-524288 Increment 8 FIPS 198-1
+HMAC-SHA2-512 A5497 Key Length - Key Length: 8-524288 Increment 8 FIPS 198-1
+HMAC-SHA3-224 A5497 Key Length - Key Length: 8-524288 Increment 8 FIPS 198-1
+HMAC-SHA3-256 A5497 Key Length - Key Length: 8-524288 Increment 8 FIPS 198-1
+HMAC-SHA3-384 A5497 Key Length - Key Length: 8-524288 Increment 8 FIPS 198-1
+HMAC-SHA3-512 A5497 Key Length - Key Length: 8-524288 Increment 8 FIPS 198-1
+KAS-ECC-SSC A5497 Domain Parameter Generation Methods - P-224, P-256, P-384, P-521 SP 800-56A
+Sp800-56Ar3 Scheme - Rev. 3
+ephemeralUnified -
+KAS Role - initiator, responder
+staticUnified -
+KAS Role - initiator, responder
+KAS-FFC-SSC A5497 Domain Parameter Generation Methods - FB, FC, ffdhe2048, ffdhe3072, SP 800-56A
+Sp800-56Ar3 ffdhe4096, ffdhe6144, ffdhe8192, MODP-2048, MODP-3072, MODP-4096, Rev. 3
+MODP-6144, MODP-8192
+Scheme -
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 16 of 88
+
+| Algorithm  | CAVP  | Properties  | Reference  |
+| ---------- | ----- | ----------- | ---------- |
+Cert
+dhEphem -
+KAS Role - initiator, responder
+dhStatic -
+KAS Role - initiator, responder
+KTS-IFC  A5497  Modulo - 2048, 3072, 4096, 6144, 8192  SP 800-56B
+|     |     | Key Generation Methods - rsakpg1-crt  | Rev. 2  |
+| --- | --- | ------------------------------------- | ------- |
+Scheme -
+KTS-OAEP-basic -
+KAS Role - initiator, responder
+Key Transport Method -
+Key Length - 1024
+RSA KeyGen  A5497  Key Generation Mode - probable  FIPS 186-5
+| (FIPS186-5)  |     | Modulo - 2048, 3072, 4096, 6144, 8192  |     |
+| ------------ | --- | -------------------------------------- | --- |
+Primality Tests - 2pow100
+Private Key Format - crt
+| RSA SigGen   | A5497  | Modulo - 2048, 3072, 4096        | FIPS 186-5  |
+| ------------ | ------ | -------------------------------- | ----------- |
+| (FIPS186-5)  |        | Signature Type - pkcs1v1.5, pss  |             |
+| RSA SigVer   | A5497  | Modulo - 2048, 3072, 4096        | FIPS 186-5  |
+| (FIPS186-5)  |        | Signature Type - pkcs1v1.5, pss  |             |
+Safe Primes Key  A5497  Safe Prime Groups - ffdhe2048, ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192,  SP 800-56A
+Generation  MODP-2048, MODP-3072, MODP-4096, MODP-6144, MODP-8192  Rev. 3
+Safe Primes Key  A5497  Safe Prime Groups - ffdhe2048, ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192,  SP 800-56A
+Verification  MODP-2048, MODP-3072, MODP-4096, MODP-6144, MODP-8192  Rev. 3
+SHA-1  A5497  Message Length - Message Length: 0-65536 Increment 8  FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-224  A5497  Message Length - Message Length: 0-65536 Increment 8  FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-256  A5497  Message Length - Message Length: 0-65536 Increment 8  FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-384  A5497  Message Length - Message Length: 0-65536 Increment 8  FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     | Page 17 of 88  |
+| --- | --- | --- | -------------- |
+
+| Algorithm  | CAVP  | Properties  | Reference  |
+| ---------- | ----- | ----------- | ---------- |
+Cert
+SHA2-512  A5497  Message Length - Message Length: 0-65536 Increment 8  FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA3-224  A5497  Message Length - Message Length: 0-65536 Increment 8  FIPS 202
+Large Message Sizes - 1, 2, 4, 8
+SHA3-256  A5497  Message Length - Message Length: 0-65536 Increment 8  FIPS 202
+Large Message Sizes - 1, 2, 4, 8
+SHA3-384  A5497  Message Length - Message Length: 0-65536 Increment 8  FIPS 202
+Large Message Sizes - 1, 2, 4, 8
+SHA3-512  A5497  Message Length - Message Length: 0-65536 Increment 8  FIPS 202
+Large Message Sizes - 1, 2, 4, 8
+SHAKE-128  A5497  Output Length - Output Length: 16-65536 Increment 8  FIPS 202
+SHAKE-256  A5497  Output Length - Output Length: 16-65536 Increment 8  FIPS 202
+Table 6: Approved Algorithms - General
+Legacy
+| Algorithm  | CAVP  | Properties  | Reference  |
+| ---------- | ----- | ----------- | ---------- |
+Cert
+| DSA PQGVer   | A5497  | L - 1024, 2048, 3072  | FIPS 186-4  |
+| ------------ | ------ | --------------------- | ----------- |
+| (FIPS186-4)  |        | N - 160, 224, 256     |             |
+Hash Algorithm - SHA-1, SHA2-224, SHA2-256, SHA2-384, SHA2-512
+| DSA SigVer   | A5497  | L - 1024, 2048, 3072  | FIPS 186-4  |
+| ------------ | ------ | --------------------- | ----------- |
+| (FIPS186-4)  |        | N - 160, 224, 256     |             |
+Hash Algorithm - SHA-1, SHA2-224, SHA2-256, SHA2-384, SHA2-512
+| ECDSA KeyVer  | A5497  | Curve - P-192  | FIPS 186-4  |
+| ------------- | ------ | -------------- | ----------- |
+(FIPS186-4)
+| ECDSA SigVer  | A5497  | Component - No  | FIPS 186-4  |
+| ------------- | ------ | --------------- | ----------- |
+| (FIPS186-4)   |        | Curve - P-192   |             |
+Hash Algorithm - SHA-1, SHA2-224, SHA2-256, SHA2-384, SHA2-512, SHA3-
+224, SHA3-256, SHA3-384, SHA3-512
+RSA SigVer  A5497  Signature Type - PKCS 1.5, PKCSPSS  FIPS 186-4
+| (FIPS186-4)  |     | Modulo - 1024, 2048, 3072, 4096  |     |
+| ------------ | --- | -------------------------------- | --- |
+Table 7: Approved Algorithms - Legacy
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     | Page 18 of 88  |
+| --- | --- | --- | -------------- |
+
+CVL
+Algorithm CAVP Cert Properties Reference
+KAS-ECC CDH-Component SP800-56Ar3 A5497 Function - Full Public Key Validation, Key Pair SP 800-56A Rev.
+(CVL) Generation 3
+Curve - P-224, P-256, P-384, P-521
+RSA Decryption Primitive Sp800-56Br2 A5497 Modulo - 2048, 3072, 4096 SP 800-56B Rev.
+(CVL) 2
+RSA Signature Primitive (CVL) A5497 Modulo - 2048, 3072, 4096 FIPS 186-4
+Table 8: Approved Algorithms - CVL
+Before approved signature verification is performed, the module performs a partial public key validation as required by
+• FIPS 186-4 Section 3.3 (DSA) and
+• FIPS 186-5 Section 3.3 (ECDSA, EdDSA, and RSA)
+in accordance with
+• SP 800-56Ar3 Section 5.6.2.3.1 and FIPS 186-4 Sections A.1.1.3 / A.2.2 (DSA),
+• SP 800-56Ar3 Section 5.6.2.3.4 and SP 800-186 Section D.1.1.1 (ECDSA),
+• SP 800-186 Section D.1.3.1 (EdDSA), and
+• SP 800-89 Section 5.3.3 (RSA).
+The module further performs the following explicit private key validations before approved signature generation:
+• SP 800-56Ar3 Section 5.6.2.1.2 (ECDSA).
+Assurance of the domain parameter validity for ECDSA and EdDSA is ensured by only supporting the approved curves specified in
+the CAVP certificate referenced in the above table (also see Section 2.6 Security Function Implementations). When using the FIPS
+186-type FFC domain parameters for DSA, the module performs an explicit domain parameter validation for the unverifiable
+generation method of g as specified in SP 800-89 Section 4.1 and FIPS 186-4 Section A.1.1.3 and Section A.2.2.
+Vendor-Affirmed Algorithms:
+Name Properties Implementation Reference
+AES CKG Key type: Symmetric N/A SP 800-133r2 Sections 4 / 6.1 (no
+post-processing or value V are
+used)
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 19 of 88
+
+| Name  | Properties  | Implementation  | Reference  |
+| ----- | ----------- | --------------- | ---------- |
+Signature CKG  Key type: Asymmetric  N/A  SP 800-133r2 Sections 4 / 5.1 (no
+post-processing or value V are
+used)
+Key establishment  Key type: Asymmetric  N/A  SP 800-133r2 Sections 4 / 5.2 (no
+| CKG  |     |     | post-processing or value V are  |
+| ---- | --- | --- | ------------------------------- |
+used)
+DSA signature  Key size: L: 1024/N: 160, L: 2048/N:  SAP CommonCryptoLib  FIPS 186-4 Section 4, IG C.C
+| verification with SHA-3  | 224, L: 2048/N: 256, L: 3072/N: 256  | Crypto Kernel  |     |
+| ------------------------ | ------------------------------------ | -------------- | --- |
+Hash functions: SHA3-224, SHA3-
+256, SHA3-384, SHA3-512
+Table 9: Vendor-Affirmed Algorithms
+For the approved key generation algorithms used together with the CKG claimed according to IG D.H, please see the approved
+algorithms table above and Section 2.6 Security Function Implementations.
+
+Non-Approved, Allowed Algorithms:
+N/A for this module.
+
+Non-Approved, Allowed Algorithms with No Security Claimed:
+N/A for this module.
+
+Non-Approved, Not Allowed Algorithms:
+| Name                    |     |     | Use and Function     |
+| ----------------------- | --- | --- | -------------------- |
+| MD2, MD4, MD5           |     |     | Hash generation      |
+| RIPEMD-128, RIPEMD-160  |     |     | Hash generation      |
+| CRC32                   |     |     | Checksum generation  |
+IDEA, RC2, RC5-32, ARIA128, ARIA192, ARIA256, SEED  Block cipher encryption /
+decryption, key generation
+| DES                 |     |     | Block cipher encryption /      |
+| ------------------- | --- | --- | ------------------------------ |
+| (non-compliant)     |     |     | decryption, key generation     |
+| 2-key / 3-key TDES  |     |     | Block cipher encryption /      |
+| (non-compliant)     |     |     | decryption and key generation  |
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 20 of 88
+
+Name Use and Function
+AES with the mode of operations Block cipher encryption /
+* ciphertext stealing (CTS) ECB or decryption
+* OFB with a non-standard number of feedback bits.
+(non-compliant)
+AES-GCM with Authenticated encryption /
+* user-provided IV for encryption (outside of the use within TLS 1.2 / 1.3) decryption
+* decryption without prior tag check, or
+* tags with a length of < 96 bits.
+(non-compliant)
+RC4 Stream cipher encryption /
+decryption, key generation
+HMAC generation with HMAC generation
+* key length less than 112 bits,
+* IPAD and/or OPAD configured to values not specified in FIPS 198-1,
+* non-approved hash functions, or
+* SHAKE128 or SHAKE256.
+(non-compliant)
+DSA signature generation using key sizes of L: 2048 / N: 224, L: 2048 / N: 256, and L: 3072 / N: Signature generation
+256 and hash functions SHA2-224, SHA2-256, SHA2-384, SHA2-512, SHA3-224, SHA3-256,
+SHA3-384, and SHA3-512.
+(non-compliant)
+DSA signature verification with Signature verification
+* groups not approved for signature verification,
+* hash functions not approved for signature generation respectively verification, or
+* pre-hashed messages.
+(non-compliant)
+DSA key pair and domain parameter generation Key pair and domain
+* with groups not approved for KAS-FFC or parameter generation
+* for use outside of KAS-FFC.
+(non-compliant)
+RSA signature generation / verification with Signature generation,
+* modulus length not approved for signature generation respectively verification, signature verification
+* user-provided salt (only PSS generation),
+* padding not approved for signature generation,
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 21 of 88
+
+Name Use and Function
+* hash functions not approved for signature generation respectively verification, or
+* pre-hashed messages (only verification).
+(non-compliant)
+RSA key pair generation with modulus length not approved for key generation. Key pair generation
+(non-compliant)
+ECDSA signature generation / verification with Signature generation
+* curves not approved for signature generation respectively verification,
+* hash functions not approved for signature generation respectively verification,
+* using SHAKE-128 or SHAKE-256, or
+* pre-hashed messages (only verification).
+(non-compliant)
+ECDSA key pair generation with curves not approved for key generation. Key pair generation
+(non-compliant)
+KAS-ECC-SSC with curves not approved for KAS-ECC. Key agreement, key pair
+(non-compliant) generation
+KAS-FFC-SSC with groups not approved for KAS-FFC. Key agreement, key pair
+(non-compliant) generation
+KTS-IFC (OAEP) with Key transport, key pair
+* modulus length not approved for KTS-IFC, generation
+* hash functions not approved for use with OAEP, or
+* user-provided seed (only encapsulation).
+(non-compliant)
+RSA key transport with Key transport
+* no padding (only encapsulation) or
+* padding not approved for use with RSA (i.e., non-OAEP padding).
+(non-compliant)
+ElGamal Key encapsulation, key
+generation
+Counter DRBG using AES-128, AES-192, or AES-256 with derivation function when seeded Random number generation
+entirely by the calling application.
+(non-compliant)
+Table 10: Non-Approved, Not Allowed Algorithms
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 22 of 88
+
+Note that “non-approved” in the above non-approved, not allowed algorithms table refers to algorithms or parameter sets (e.g.,
+modulus sizes or curves) not listed as approved in either the approved algorithms table or the vendor-affirmed algorithms table.
+Please further note the algorithm specific information provided in Section 2.7 Algorithm Specific Information.
+Note that some of the functions listed in the above table are non-compliant implementations of what appear to be approved
+algorithms. For a description of the security strength as a function of the key length respectively the algorithm parameters of the
+listed non-approved security functions, please see SP 800-57 Part 1 Revision 5 Section 5.6.1.
+2.6 Security Function Implementations
+Name Type Description Properties Algorithms
+HMAC generation MAC Truncation: not HMAC-SHA-1: (A5497)
+supported HMAC-SHA2-224:
+Key length: >= 112 bits (A5497)
+HMAC-SHA2-256:
+(A5497)
+HMAC-SHA2-384:
+(A5497)
+HMAC-SHA2-512:
+(A5497)
+HMAC-SHA3-224:
+(A5497)
+HMAC-SHA3-256:
+(A5497)
+HMAC-SHA3-384:
+(A5497)
+HMAC-SHA3-512:
+(A5497)
+SHA-1: (A5497)
+SHA2-224: (A5497)
+SHA2-256: (A5497)
+SHA2-384: (A5497)
+SHA2-512: (A5497)
+SHA3-224: (A5497)
+SHA3-256: (A5497)
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 23 of 88
+
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+SHA3-384: (A5497)
+SHA3-512: (A5497)
+| Hash generation  | SHA  |     |     | SHA-1: (A5497)  |
+| ---------------- | ---- | --- | --- | --------------- |
+SHA2-224: (A5497)
+SHA2-256: (A5497)
+SHA2-384: (A5497)
+SHA2-512: (A5497)
+SHA3-224: (A5497)
+SHA3-256: (A5497)
+SHA3-384: (A5497)
+SHA3-512: (A5497)
+| XOF generation  | XOF  |     |     | SHAKE-128: (A5497)  |
+| --------------- | ---- | --- | --- | ------------------- |
+SHAKE-256: (A5497)
+| Random number  | DRBG      |     |     | Counter DRBG:     |
+| -------------- | --------- | --- | --- | ----------------- |
+| generation     | ENT-Cond  |     |     | (A5497)           |
+|                | ENT-ESV   |     |     | AES-CTR: (A5497)  |
+Key length: 256 bits
+SHA2-512: (A5497)
+| AES encryption /  | BC-UnAuth  |     |     | AES-CBC: (A5497)  |
+| ----------------- | ---------- | --- | --- | ----------------- |
+| decryption        |            |     |     | AES-CBC-CS3:      |
+(A5497)
+AES-CTR: (A5497)
+AES-ECB: (A5497)
+AES-OFB: (A5497)
+AES GCM encryption /  BC-Auth    Tag length: >= 96 bits  AES-GCM: (A5497)
+| decryption (random IV)  |     |     | IV length (for  |     |
+| ----------------------- | --- | --- | --------------- | --- |
+encryption): >= 96 bits
+AES GCM encryption /  BC-Auth    Standards: RFC 5246  AES-GCM: (A5497)
+| decryption (TLS 1.2)  |     |     | and RFC 5288  |     |
+| --------------------- | --- | --- | ------------- | --- |
+AES GCM encryption /  BC-Auth    Standard: RFC 8446  AES-GCM: (A5497)
+decryption (TLS 1.3)
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 24 of 88
+
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+AES CFB encryption /  BC-UnAuth    s: 8, 16, ..., 128 (only s  AES-CFB8: (A5497)
+| decryption  |     |     | = 8 and 128 are CAVP- | AES-CFB128: (A5497)  |
+| ----------- | --- | --- | --------------------- | -------------------- |
+tested)
+| Ed25519 signature  | DigSig-SigGen  |     |     | EDDSA SigGen:  |
+| ------------------ | -------------- | --- | --- | -------------- |
+| generation         |                |     |     | (A5497)        |
+SHA2-512: (A5497)
+| Ed25519 signature  | DigSig-SigVer  |     |     | EDDSA SigVer:  |
+| ------------------ | -------------- | --- | --- | -------------- |
+| verification       |                |     |     | (A5497)        |
+SHA2-512: (A5497)
+| Ed448 signature  | DigSig-SigGen  |     |     | EDDSA SigGen:  |
+| ---------------- | -------------- | --- | --- | -------------- |
+| generation       |                |     |     | (A5497)        |
+SHAKE-256: (A5497)
+| Ed448 signature  | DigSig-SigVer  |     |     | EDDSA SigVer:  |
+| ---------------- | -------------- | --- | --- | -------------- |
+| verification     |                |     |     | (A5497)        |
+SHAKE-256: (A5497)
+RSA PKCS1-v1.5  DigSig-SigGen    Modulus length: >=  RSA SigGen (FIPS186-
+| signature generation  |     |     | 2048 bits (only modulus  | 5): (A5497)        |
+| --------------------- | --- | --- | ------------------------ | ------------------ |
+|                       |     |     | length of 2048, 3072,    | SHA2-224: (A5497)  |
+|                       |     |     | and 4096 are CAVP-       | SHA2-256: (A5497)  |
+|                       |     |     | tested)                  | SHA2-384: (A5497)  |
+SHA2-512: (A5497)
+SHA3-224: (A5497)
+SHA3-256: (A5497)
+SHA3-384: (A5497)
+SHA3-512: (A5497)
+RSA PKCS1-v1.5  DigSig-SigVer    Modulus length: 1024  RSA SigVer (FIPS186-
+| signature verification  |     |     | bits and >= 2048 bits    | 4): (A5497)          |
+| ----------------------- | --- | --- | ------------------------ | -------------------- |
+|                         |     |     | (only modulus length of  | RSA SigVer (FIPS186- |
+|                         |     |     | 1024, 2048, 3072, and    | 5): (A5497)          |
+|                         |     |     | 4096 are CAVP-tested)    | SHA-1: (A5497)       |
+SHA2-224: (A5497)
+SHA2-256: (A5497)
+SHA2-384: (A5497)
+SHA2-512: (A5497)
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 25 of 88
+
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+SHA3-224: (A5497)
+SHA3-256: (A5497)
+SHA3-384: (A5497)
+SHA3-512: (A5497)
+RSA PSS signature  DigSig-SigGen    Modulus length: >=  RSA SigGen (FIPS186-
+| generation  |     |     | 2048 bits (only modulus  | 5): (A5497)        |
+| ----------- | --- | --- | ------------------------ | ------------------ |
+|             |     |     | length of 2048, 3072,    | SHA2-224: (A5497)  |
+|             |     |     | and 4096 are CAVP-       | SHA2-256: (A5497)  |
+|             |     |     | tested)                  | SHA2-384: (A5497)  |
+SHA2-512: (A5497)
+SHA3-224: (A5497)
+SHA3-256: (A5497)
+SHA3-384: (A5497)
+SHA3-512: (A5497)
+SHAKE-128: (A5497)
+SHAKE-256: (A5497)
+RSA PSS signature  DigSig-SigVer    Modulus length: 1024  RSA SigVer (FIPS186-
+| verification  |     |     | bits and >= 2048 bits    | 4): (A5497)          |
+| ------------- | --- | --- | ------------------------ | -------------------- |
+|               |     |     | (only modulus length of  | RSA SigVer (FIPS186- |
+|               |     |     | 1024, 2048, 3072, and    | 5): (A5497)          |
+|               |     |     | 4096 are CAVP-tested)    | SHA-1: (A5497)       |
+SHA2-224: (A5497)
+SHA2-256: (A5497)
+SHA2-384: (A5497)
+SHA2-512: (A5497)
+SHA3-224: (A5497)
+SHA3-256: (A5497)
+SHA3-384: (A5497)
+SHA3-512: (A5497)
+SHAKE-128: (A5497)
+SHAKE-256: (A5497)
+RSA signature  DigSig-SigGen    Modulus length: >=  RSA Signature
+generation with pre- 2048 bits (only modulus  Primitive: (A5497)
+| computed hash (CVL)  |     |     | length of 2048, 3072,  |     |
+| -------------------- | --- | --- | ---------------------- | --- |
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 26 of 88
+
+Name Type Description Properties Algorithms
+and 4096 are CAVP-
+tested)
+ECDSA signature DigSig-SigGen Curves: P-224, P-256, ECDSA SigGen
+generation P-384, P-521 (FIPS186-5): (A5497)
+SHA2-224: (A5497)
+SHA2-256: (A5497)
+SHA2-384: (A5497)
+SHA2-512: (A5497)
+SHA3-224: (A5497)
+SHA3-256: (A5497)
+SHA3-384: (A5497)
+SHA3-512: (A5497)
+ECDSA signature DigSig-SigVer Curves: P-192, P-224, ECDSA SigVer
+verification P-256, P-384, P-521 (FIPS186-4): (A5497)
+ECDSA SigVer
+(FIPS186-5): (A5497)
+SHA-1: (A5497)
+SHA2-224: (A5497)
+SHA2-256: (A5497)
+SHA2-384: (A5497)
+SHA2-512: (A5497)
+SHA3-224: (A5497)
+SHA3-256: (A5497)
+SHA3-384: (A5497)
+SHA3-512: (A5497)
+ECDSA signature DigSig-SigGen Curves: P-224, P-256, ECDSA SigGen
+generation with pre- P-384, P-521 (FIPS186-5): (A5497)
+computed hash (CVL)
+DSA signature DigSig-SigVer Groups: L: 1024/N: 160, DSA SigVer (FIPS186-
+verification L: 2048/N: 224, L: 4): (A5497)
+2048/N: 256, L: 3072/N: SHA-1: (A5497)
+256 SHA2-224: (A5497)
+SHA2-256: (A5497)
+SHA2-384: (A5497)
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 27 of 88
+
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+SHA2-512: (A5497)
+SHA3-224: (A5497)
+SHA3-256: (A5497)
+SHA3-384: (A5497)
+SHA3-512: (A5497)
+DSA signature
+verification with SHA-3:
+()
+DSA PQGVer
+(FIPS186-4): (A5497)
+EdDSA public key  AsymKeyPair-   Curves: Edwards25519,  EDDSA KeyVer:
+| validation  | PubKeyVal  |     | Edwards448  | (A5497)  |
+| ----------- | ---------- | --- | ----------- | -------- |
+ECDSA public key  AsymKeyPair-   Curves: P-192, P-224,  ECDSA KeyVer
+validation  PubKeyVal  P-256, P-384, P-521  (FIPS186-4): (A5497)
+ECDSA KeyVer
+(FIPS186-5): (A5497)
+DSA domain parameter  AsymKeyPair-DomPar    Groups: L: 1024/N: 160,  DSA PQGVer
+| validation  |     |     | L: 2048/N: 224 (FB), L:  | (FIPS186-4): (A5497)  |
+| ----------- | --- | --- | ------------------------ | --------------------- |
+|             |     |     | 2048/N: 256 (FC), L:     | SHA-1: (A5497)        |
+|             |     |     | 3072/N: 256              | SHA2-224: (A5497)     |
+SHA2-256: (A5497)
+SHA2-384: (A5497)
+SHA2-512: (A5497)
+EdDSA key pair  AsymKeyPair-KeyGen    Curves: Edwards25519,  EDDSA KeyGen:
+| generation  | CKG  |     | Edwards448  | (A5497)  |
+| ----------- | ---- | --- | ----------- | -------- |
+Signature CKG: ()
+ECDSA key pair  AsymKeyPair-KeyGen    Curves: P-224, P-256,  ECDSA KeyGen
+| generation  | CKG  |     | P-384, P-521  | (FIPS186-5): (A5497)  |
+| ----------- | ---- | --- | ------------- | --------------------- |
+Signature CKG: ()
+RSA key pair  AsymKeyPair-KeyGen    Modulus length: 2048 to  RSA KeyGen (FIPS186-
+| generation  | CKG  |     | 8192 bits (only modulus  | 5): (A5497)        |
+| ----------- | ---- | --- | ------------------------ | ------------------ |
+|             |      |     | length of 2048, 3072,    | Signature CKG: ()  |
+4096, and 8192 are
+CAVP-tested)
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 28 of 88
+
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+AES key generation  CKG    Key length: 128, 192,  AES CKG: ()
+256 bits
+| KTS-IFC  | KTS-Encap  |     | Standard: SP 800-     | KTS-IFC: (A5497)        |
+| -------- | ---------- | --- | --------------------- | ----------------------- |
+|          |            |     | 56Brev2               | Key establishment       |
+|          |            |     | IG D.G: Approved RSA- | CKG: ()                 |
+|          |            |     | based key transport   | RSA KeyGen (FIPS186-    |
+|          |            |     | scheme                | 5): (A5497)             |
+|          |            |     | Key confirmation: No  | RSA Decryption          |
+|          |            |     | Caveat: Key           | Primitive Sp800-56Br2:  |
+|          |            |     | establishment         | (A5497)                 |
+methodology provides
+between 112 and 256
+bits of security strength
+Modulus length: 2048
+bits (only modulus
+length of 2048, 3072,
+and 4096 are CAVP-
+tested)
+KAS-SSC FFC  AsymKeyPair-DomPar    IG: IG D.F Scenario 2,  KAS-FFC-SSC Sp800-
+|     | CKG         |     | path (1)                   | 56Ar3: (A5497)        |
+| --- | ----------- | --- | -------------------------- | --------------------- |
+|     | KAS-KeyGen  |     | Caveat: Key                | DSA KeyGen (FIPS186-  |
+|     | KAS-SSC     |     | establishment              | 4): (A5497)           |
+|     |             |     | methodology provides       | DSA PQGGen            |
+|     |             |     | between 112 and 192        | (FIPS186-4): (A5497)  |
+|     |             |     | bits of security strength  | SHA2-224: (A5497)     |
+|     |             |     | Groups: FB, FC, MODP       | SHA2-256: (A5497)     |
+|     |             |     | 2048, MODP 3072,           | SHA2-384: (A5497)     |
+|     |             |     | MODP 4096, MODP            | SHA2-512: (A5497)     |
+|     |             |     | 6144, MODP 8192,           | DSA PQGVer            |
+|     |             |     | ffdhe2048, ffdhe3072,      | (FIPS186-4): (A5497)  |
+|     |             |     | ffdhe4096, ffdhe6144,      | Key establishment     |
+|     |             |     | ffdhe8192                  | CKG: ()               |
+Safe Primes Key
+Generation: (A5497)
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 29 of 88
+
+Name Type Description Properties Algorithms
+Safe Primes Key
+Verification: (A5497)
+KAS-SSC ECC CKG IG: IG D.F Scenario 2, KAS-ECC-SSC Sp800-
+KAS-KeyGen path (1) 56Ar3: (A5497)
+KAS-SSC Caveat: Key KAS-ECC CDH-
+establishment Component SP800-
+methodology provides 56Ar3: (A5497)
+between 112 and 256 EDDSA KeyGen:
+bits of security strength (A5497)
+Key establishment
+CKG: ()
+ECDSA KeyVer
+(FIPS186-5): (A5497)
+Table 11: Security Function Implementations
+Unless identified otherwise in the above table, all tested capabilities (e.g., key sizes, curves, modes) of the listed algorithms are used
+by the security function implementations. For details, please refer to Section 2.5 Algorithms.
+Note that the “random number generation” SFI also makes use of the module’s validated entropy source (cf. 2.8 RBG and Entropy).
+2.7 Algorithm Specific Information
+When using the approved security functions (see Section 2.6 Security Function Implementations), the Crypto Officer shall observe
+the following algorithm-specific requirements:
+KAS-SSC FFC / ECC: The module does not establish SSPs using an approved key agreement scheme (KAS). However, it does offer
+some or all of the underlying KAS cryptographic functionality to be used by an external operator/application as part of an approved
+KAS.
+KTS-IFC: The module does not establish SSPs using an approved key transport scheme (KTS). However, it does offer approved
+authenticated algorithms that can be used by an external operator/application as part of an approved KTS.
+AES-CTR Encryption: Externally loaded counter values shall have the properties required by SP 800-38A Section 6.5.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 30 of 88
+
+AES-GCM: The module provides APIs to use AES-GCM encryption as specified in SP 800-38D as an approved service according to
+the following scenarios of IG C.H:
+• 1a (GCM cipher suites in TLS 1.2),
+• 2 (for encryption: random IV generated by the internal Counter DRBG instance with a length of at least 96 bits), and
+• 5 (GCM cipher suites in TLS 1.3).
+The use of AES-GCM encryption with a user-provided IV is not approved. The APIs provided for scenarios 1a and 5 shall only be
+used in context of the TLS 1.2 and TLS 1.3 protocol, respectively.
+The module itself does not implement the full TLS protocol but just the AES-GCM mode of operation and the IV / nonce management
+logic according to RFC 5246 and RFC 5288 for TLS 1.2, and RFC 8446 for TLS 1.3. For this reason, the following statement of IG
+D.C case 3 is applicable: no parts of these protocols, other than the approved AES-GCM algorithm, have been tested by the CAVP
+and CMVP.
+The module ensures that an error is provided to the linked application before the IV exhausts the maximum number of values for a
+given key in all three scenarios. A new key shall be established in this case. The module itself is not capable of restoring the IV state
+after a power loss, therefore, in case the module’s power is lost and then restored, a new (session) key for use with the AES-GCM
+encryption shall be established by the Crypto Officer.
+Component Algorithms (CVLs): For the following algorithms (cf. Section 2.5 Algorithms) usage restrictions apply:
+• ECDSA signature generation without the computation of a hash: This component shall only be used within the context of a FIPS
+186-5 signature generation.
+• RSA signature generation without the computation of a hash: This component shall only be used within the context of a FIPS
+186-5 signature generation.
+• RSA decryption primitive: This component shall only be used within the context of a SP 800-56Br2 KTS.
+• KAS-ECC CDH-Component: This component shall only be used within the context of a SP 800-56Ar3 KAS.
+Legacy Algorithms: The following algorithms are only approved for legacy use (cf. Section 2.5 Algorithms):
+• FIPS 186-4 DSA signature verification and domain parameter verification,
+• FIPS 186-4 ECDSA signature verification with curve P-192 or using SHA-1 and ECDSA public key validation using curve P-192,
+• FIPS 186-4 RSA signature verification with a modulus size of 1024 bits or using SHA-1.
+These legacy algorithms shall only be used on data that was generated prior to the Legacy Date specified in FIPS 140-3 IG C.M.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 31 of 88
+
+SHA-1: SHA-1 shall only be used for digital signature generation where specifically allowed by NIST protocol-specific guidance. For
+all other applications, SHA-1 shall not be used for digital signature generation. When used for digital signature verification, SHA-1
+shall only be used in legacy applications. For non-digital-signature applications, SHA-1 shall only be used in applications that do not
+require collision resistance.
+2.8 RBG and Entropy
+Cert Vendor
+Number Name
+E172 SAP
+Table 12: Entropy Certificates
+Name Type Operational Environment Sample Entropy Conditioning
+Size per Component
+Sample
+SAP CommonCryptoLib Non- All operating environments listed in 512 bits Full SHA2-512 (see Section
+Entropy Collector 1.0.0 Physical Section 2.2 Tested and Vendor entropy 2.5 Algorithms for the
+Affirmed Module Version and CAVP Cert.)
+Identification.
+Table 13: Entropy Sources
+The entropy source is within the cryptographical boundary of the module. The module’s entropy source provides 512 bits of min-
+entropy per conditioned 512-bit output.
+The module implements an internal Counter DRBG instance using AES-256 with derivation function, but without support for
+reseeding and predication resistance (i.e., the Counter DRBG is only seeded once during module initialization). This DBRG instance
+is managed internally by the module and used for all random number generation in the approved security functions, for SSP
+generation, and SSP establishment. It is seeded entirely by the validated entropy source during module initialization and thus
+provides a security strength of 256 bits. After the allowed maximum number of random bits was requested from the Counter DRBG,
+further output is blocked, and the module shall be reinitialized to request additional outputs.
+The Counter DRBG’s additional input and personalization string used for its initialization are derived from additional outputs of the
+entropy source and, if available, data obtained from the operating system (“dev/urandom” on operating systems that provide this file)
+as well as data provided by the linked application during module initialization. Note that this additional data is not considered in the
+security strength estimate of the approved Counter DRBG.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 32 of 88
+
+In compliance with IG 2.4.A, the internal Counter DRBG is used by approved and non-approved services for the following purposes
+by the module:
+In Approved Services:
+• Blinding of RSA decryption and signature generation as well as ECDSA signature generation operations (see Section 12
+Mitigation of Other Attacks).
+• ECDSA signature generation (per-message secret number).
+• Generation of random bit strings with variable length (as requested by the operator).
+• IV generation for the CBC, CBC-CS3, CFB, OFB, CTR, and GCM modes of operation.
+• Key and domain parameter generation for the approved symmetric and asymmetric cryptographic functions (see Section 2.5
+Algorithms and Section 2.9 Key Generation).
+• Pair-Wise Consistency Tests (PCTs) for approved ECDSA, KAS-SSC ECC, KTS-IFC, and RSA.
+• Primality testing for RSA assurance checks (see Section 2.5 Algorithms and Section 2.10 Key Establishment).
+• RSA-OAEP encryption (seed).
+• RSA-PSS signature generation (salt).
+In Non-Approved Services:
+• DSA signature generation (per-message secret number).
+• Generation of random numbers / primes and primality testing within the implemented long number arithmetic functions.
+• Key generation for the non-approved symmetric and asymmetric cryptographic functions (see Section 2.5 Algorithms and
+Section 2.9 Key Generation).
+• Pair-Wise Consistency Tests (PCTs) for DSA and non-approved ECDSA, KAS-SSC ECC, KTS-IFC, and RSA key pairs.
+• RSA PKCS1-v1.5 encryption (PS).
+The state information of the internal Counter DRBG instance as well as its entropy inputs are considered as CSPs (also see
+Section 9.4 SSPs). The additional data used for deriving personalization string and additional input are not considered as SSPs as
+they cannot degrade the module’s security.
+The operator of the module is also able to instantiate their own non-approved Counter DRBG instance using AES-128, AES-192, or
+AES-256. This instance must be seeded entirely by the operator. It uses the derivation function and supports reseeding but does not
+support prediction resistance.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 33 of 88
+
+2.9 Key Generation
+The module’s key generation methods as well as the related vendor-affirmed CKG entries per IG D.H are specified in Section 2.5
+Algorithms and Section 2.6 Security Function Implementations. The approved services for key generation cover
+• symmetric key generation for AES,
+• asymmetric key pair generation for ECDSA, EdDSA, KAS-SSC ECC, KTS-IFC, and RSA as well as
+• asymmetric key pair and domain parameter generation for KAS-SSC FFC.
+For the pair-wise consistency tests performed after key pair generation please see Section 11.2 Administrator Guidance.
+All random numbers used during the key generation processes are taken from the approved internal Counter DRBG instance (see
+Section 2.8 RBG and Entropy). As the claimed security strength of this Counter DRBG is 256 bits and at the time of publication of
+this SP the claimed security strength of any approved algorithm may not be greater than 256 bits, no entropy caveat is applicable for
+key generation.
+All intermediate key generation values processed by the module’s approved services are considered as CSPs (also see Section 9.4
+SSPs). They are not output.
+2.10 Key Establishment
+The key establishment schemes in terms of the implemented Key Agreement Schemes Shared Secret Computation (KAS-SSC) and
+Key Transport Schemes (KTS) as specified in SP 800-56Ar3 and SP 800-56Br2 implemented by the module are listed in Section 2.5
+Algorithms and Section 2.6 Security Function Implementations. The module only supports the shared secret computation. It does not
+implement key derivation or key confirmation. It can act both in the initiator and responder roles.
+As required by IG D.F, for the implemented approved schemes, the module obtains all assurances required by the respective
+standards for which the module has the necessary inputs either using explicit assurance checks or by generating all values as
+specified in the respective algorithm standard. The coverage of the required assurances, other than the pair-wise consistency tests
+that are always performed when a key pair (i.e., both a private and a public key) is generated or imported (see Section 11.2
+Administrator Guidance for details), are explained in Table 14. When not stated otherwise, the assurances are obtained directly by
+the dedicated KAS-SSC and KTS APIs. Some assurances must be manually obtained by the operator of the module as the module
+does not have the necessary inputs to perform the validations by itself. For the implemented KAS-SSC, the owner’s private key and
+received public key are validated at the latest before generating the shared secret. It is also ensured that the owner’s static or
+ephemeral private / public key is validated before it is first exported.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 34 of 88
+
+Scheme  Owner’s private key  Owner’s public key  Received public key  Domain parameters
+SP 800-56Ar3
+N/A for named approved
+groups.
+
+| KAS-FFC-SSC          |     |     | SP 800-56Ar3,  |                        |
+| -------------------- | --- | --- | -------------- | ---------------------- |
+| (C(2e, 0s, FFC-DH))  |     |     | 5.6.2.2.2      | For FIPS 186-type FFC  |
+domain parameters,
+explicit domain parameter
+|     | SP 800-56Ar3,  | SP 800-56Ar3,  |     | validation (for the      |
+| --- | -------------- | -------------- | --- | ------------------------ |
+|     | 5.6.2.1.2      | 5.6.2.3.1      |     | unverifiable generation  |
+method of g) as specified
+in SP 800-89 Section 4.1
+| KAS-FFC-SSC          |     |     | SP 800-56Ar3,  |                          |
+| -------------------- | --- | --- | -------------- | ------------------------ |
+| (C(0e, 2s, FFC DH))  |     |     | 5.6.2.2.1      | respectively FIPS 186-4  |
+Section A.1.1.3 / A.2.2 is
+performed if the used
+seed is provided.
+KAS-ECC-SSC
+| (C(2e, 0s, ECC CDH))  |     | SP 800-56Ar3,  |     |     |
+| --------------------- | --- | -------------- | --- | --- |
+| KAS-ECC-SSC           |     | 5.6.2.3.3      |     |     |
+(C(0e, 2s, ECC CDH))
+SP 800-56Ar3,  Shall be obtained  SP 800-56Ar3,  N/A for approved named
+|     | 5.6.2.1.2  | manually (see  | 5.6.2.3.3  | curves.  |
+| --- | ---------- | -------------- | ---------- | -------- |
+KAS-ECC
+below) as the
+(ECC CDH primitive /
+owner’s public key is
+component)
+not input into this
+API.
+SP 800-56Br2
+| KTS-IFC  |     |     | SP 800-56Br2,  |     |
+| -------- | --- | --- | -------------- | --- |
+Shall be obtained manually (see below)
+(KTS-OAEP-basic)  before calling the KTS APIs, which only take  6.4.2.2 / SP 800-89, 5.3.3
+N/A for RSA.
+|     | the owner’s private key and received  |     | N/A as this Scheme does  |     |
+| --- | ------------------------------------- | --- | ------------------------ | --- |
+RSA Decryption Primitive
+|     | ciphertext as inputs.  |     | not allow encrypting.  |     |
+| --- | ---------------------- | --- | ---------------------- | --- |
+Table 14: Obtained Assurances for the Implemented Approved KAS-SSC and KTS
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 35 of 88
+
+The module further provides the following standalone functions, which can be used independently of the dedicated KAS-SSC and
+KTS APIs addressed in Table 14, to manually obtain assurances:
+• : rsakpv1-crt key pair validation as specified in SP 800-56Br2 Section
+sec_crypto_keypair_sp800_56b_validate_RSA
+6.4.1.2.3 for RSA key pairs.
+• : Full public key validation as specified in SP 800-56Ar3 Section 5.6.2.3.3
+sec_crypto_ecc_sp800_56a_checkKeyFull
+respectively SP 800-186 Section D.1.1.2 for ECDSA / KAS-SSC ECC key pairs respectively SP 800-186 Section D.1.3.2 for
+EdDSA key pairs.
+• : Validation of the probably primes p and q for KAS-SSC FFC (DSA) as specified in
+sec_crypto_ffc_parameterValidate
+FIPS 186-4 Section A.1.1.3.
+As the module only implements the shared secret computation part of the KAS (i.e., no key derivation or use of a nonce), the
+difference between using the KAS-SSC with static and ephemeral key pairs lies in the assurances obtained and the use of additional
+module-internal checks that prevent using the freshly generated ephemeral keys for multiple key establishments.
+Key generation is addressed in Section 2.9 Key Generation. SSP entry in form of plaintext SSP input from and output to the
+application linked to the module are addressed in Section 9.2 SSP Input-Output Methods. Key derivation is not supported by the
+module, and it does not contain any pre-loaded SSPs.
+2.11 Industry Protocols
+The module itself does not implement any industry protocols. However, note the information provided in Section 2.7 Algorithm
+Specific Information for the use of AES-GCM encryption in context of the TLS 1.2 and 1.3 protocols.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 36 of 88
+
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+Physical Logical Data That Passes
+Port Interface(s)
+N/A Data Input API input parameters
+N/A Data Output API output parameters
+N/A Control Input API calls
+N/A Status Output API output parameters for status and API return values
+Table 15: Ports and Interfaces
+As the module is a software library, its logical interfaces are realized in terms of a set of APIs. The above table maps the FIPS 140-3
+logical interfaces to the distinct parts of these APIs.
+All functionality of the module is made available to the calling application (i.e., the operator of the module) in terms of exported
+functions (APIs). Some of these functions are also used internally, e.g., the self-test service makes use of some of those functions
+when performing cryptographic algorithm self-tests. For a full reference of all exported APIs, please see the guidance documents
+referenced in Section 11.2 Administrator Guidance.
+Because the module is a software library, it does not have any physical ports or manual controls of its own and does not support any
+external input or output devices. It also does not have a maintenance access interface.
+3.2 Trusted Channel Specification
+The module does not implement a trusted channel.
+3.3 Control Interface Not Inhibited
+Not applicable as the module does not implement a control output interface.
+3.4 Additional Information
+The module uses technical means to inhibit the data output interface during pre-operational self-tests, during zeroization of non-
+temporary SSPs that are under control of the module, and when in an error state.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 37 of 88
+
+4 Roles, Services, and Authentication
+4.1 Authentication Methods
+The module does not implement operator authentication.
+
+4.2 Roles
+| Name            |     | Type  | Operator Type  | Authentication Methods  |     |     |
+| --------------- | --- | ----- | -------------- | ----------------------- | --- | --- |
+| Crypto Officer  |     | Role  | CO             | None                    |     |     |
+Table 16: Roles
+The module only supports the Crypto Officer role. As the module does not implement any operator identification or authentication
+mechanisms, the Crypto Officer role is implicitly assumed by the operator when calling any of the module’s APIs.
+
+Note that the module does not allow the operator to perform maintenance services and thus does not support a maintenance role.
+
+4.3 Approved Services
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+Initialize and  Configures and  Return  Additional input for  List of available API  HMAC  Crypto Officer
+self-test  initializes the  value 1  DRBG, memory  functions if all self- generation  - Counter
+module as well as  management callback  tests passed or test  Hash  DBRG seed:
+performs the pre- pointers, PAA and test  result in form of  generation  entropy
+operational self- mode configuration,  error code if any  XOF  source output:
+tests and the  path to the shared  test failed  generation  G
+|     | CASTs.  |     | library (for non-tested  |     | Random      | - Counter    |
+| --- | ------- | --- | ------------------------ | --- | ----------- | ------------ |
+|     |         |     | OEs)                     |     | number      | DRBG key: G  |
+|     |         |     |                          |     | generation  | - Counter    |
+|     |         |     |                          |     | AES         | DRBG V: G    |
+encryption /
+decryption
+AES GCM
+encryption /
+decryption
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     |     |     |     | Page 38 of 88  |
+| --- | --- | --- | --- | --- | --- | -------------- |
+
+Name Description Indicator Inputs Outputs Security SSP Access
+Functions
+(random IV)
+Ed25519
+signature
+generation
+Ed25519
+signature
+verification
+Ed448
+signature
+generation
+Ed448
+signature
+verification
+RSA PKCS1-
+v1.5
+signature
+verification
+RSA
+signature
+generation
+with pre-
+computed
+hash (CVL)
+ECDSA
+signature
+verification
+ECDSA
+signature
+generation
+with pre-
+computed
+hash (CVL)
+DSA
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 39 of 88
+
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+signature
+verification
+EdDSA public
+key validation
+ECDSA
+public key
+validation
+DSA domain
+parameter
+validation
+KTS-IFC
+KAS-SSC
+FFC
+KAS-SSC
+ECC
+Finalize and  Finalizes the  Return  -  -  None  Crypto Officer
+| zeroize  | module. Internal      | value 1  |     |     |     | - Counter    |
+| -------- | --------------------- | -------- | --- | --- | --- | ------------ |
+|          | resources are         |          |     |     |     | DRBG key: Z  |
+|          | zeroized / released.  |          |     |     |     | - Counter    |
+DRBG V: Z
+Show  Outputs the module  None  -  Module name and  None  Crypto Officer
+| versioning  | name and version.  |     |     | version  |     |     |
+| ----------- | ------------------ | --- | --- | -------- | --- | --- |
+information
+Show status  Informs about the  None  -  Status information  None  Crypto Officer
+module status, (e.g.,
+the status of each
+service call).
+Block cipher  Encrypt data using a  Return  Algorithm, mode of  Ciphertext,  Random  Crypto Officer
+encryption  symmetric block  value 1  operation, plaintext,  authentication tag  number  - AES keys:
+|     | cipher.  |     | key, IV (optional),     | (if any)  | generation    | W,E  |
+| --- | -------- | --- | ----------------------- | --------- | ------------- | ---- |
+|     |          |     | additional              |           | AES           |      |
+|     |          |     | authenticated data (if  |           | encryption /  |      |
+|     |          |     | any), authentication    |           | decryption    |      |
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     |     |     |     | Page 40 of 88  |
+| --- | --- | --- | --- | --- | --- | -------------- |
+
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+|     | tag (if any), padding  | AES GCM       |     |
+| --- | ---------------------- | ------------- | --- |
+|     | scheme                 | encryption /  |     |
+decryption
+(random IV)
+AES GCM
+encryption /
+decryption
+(TLS 1.2)
+AES GCM
+encryption /
+decryption
+(TLS 1.3)
+AES CFB
+encryption /
+decryption
+Block cipher  Decrypt data using  Return  Algorithm, mode of  Plaintext, tag check  AES  Crypto Officer
+decryption  a symmetric block  value 1  operation, ciphertext,  result  encryption /  - AES keys:
+| cipher.  | key, IV, additional     | decryption    | W,E  |
+| -------- | ----------------------- | ------------- | ---- |
+|          | authenticated data (if  | AES GCM       |      |
+|          | any), authentication    | encryption /  |      |
+|          | tag (if any), padding   | decryption    |      |
+|          | scheme                  | (random IV)   |      |
+AES GCM
+encryption /
+decryption
+(TLS 1.2)
+AES GCM
+encryption /
+decryption
+(TLS 1.3)
+AES CFB
+encryption /
+decryption
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     | Page 41 of 88  |
+| --- | --- | --- | -------------- |
+
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+Key transport  Asymmetric key  Return  Scheme, public key /  Ciphertext / keying  KTS-IFC  Crypto Officer
+material  value 1  private key (optional),  material  - KTS-IFC
+| encapsulation and  | keying material /  |     | private key:  |
+| ------------------ | ------------------ | --- | ------------- |
+| decapsulation.     | ciphertext         |     | G,R,W,E       |
+- KTS-IFC
+public key:
+G,R,W,E
+- Received
+KTS-IFC
+public key:
+W,E
+- Intermediate
+key generation
+values: G,Z
+- Keying
+material:
+R,W,E
+- Counter
+DRBG key: E
+- Counter
+DRBG V: E
+Signature  Digital signature  Return  Algorithm, domain  Signature  Random  Crypto Officer
+generation  generation.  value 1  parameters, private  number  - EdDSA
+|     | key, hash algorithm,  | generation  | private keys:  |
+| --- | --------------------- | ----------- | -------------- |
+|     | (hash of) message,    | Ed25519     | W,E            |
+|     | padding scheme        | signature   | - ECDSA        |
+|     |                       | generation  | private keys:  |
+|     |                       | Ed448       | W,E            |
+|     |                       | signature   | - RSA private  |
+|     |                       | generation  | keys: W,E      |
+|     |                       | RSA PKCS1-  | - Counter      |
+|     |                       | v1.5        | DRBG key: E    |
+signature
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     | Page 42 of 88  |
+| --- | --- | --- | -------------- |
+
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+|     | generation  | - Counter  |
+| --- | ----------- | ---------- |
+|     | RSA PSS     | DRBG V: E  |
+signature
+generation
+RSA
+signature
+generation
+with pre-
+computed
+hash (CVL)
+ECDSA
+signature
+generation
+ECDSA
+signature
+generation
+with pre-
+computed
+hash (CVL)
+Signature  Digital signature  Return  Algorithm, domain  Verification result  Ed25519  Crypto Officer
+verification  verification.  value 1  parameters, public  signature  - EdDSA
+| key, hash algorithm,  | verification  | public keys:  |
+| --------------------- | ------------- | ------------- |
+| (hash of) message,    | Ed448         | W,E           |
+| padding scheme,       | signature     | - ECDSA       |
+| signature             | verification  | public keys:  |
+|                       | RSA PKCS1-    | W,E           |
+|                       | v1.5          | - DSA public  |
+|                       | signature     | keys: W,E     |
+|                       | verification  | - RSA public  |
+|                       | RSA PSS       | keys: W,E     |
+|                       | signature     | - Counter     |
+|                       | verification  | DRBG key: E   |
+|                       | ECDSA         | - Counter     |
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 43 of 88
+
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+|     | signature     | DRBG V: E       |
+| --- | ------------- | --------------- |
+|     | verification  | - Intermediate  |
+|     | DSA           | key generation  |
+|     | signature     | values: G,Z     |
+verification
+EdDSA public
+key validation
+ECDSA
+public key
+validation
+DSA domain
+parameter
+validation
+Shared secret  ECC and FFC key  Return  Scheme, domain  Own public key,  Random  Crypto Officer
+computation  agreement.  value 1  parameters, own  shared secret  number  - KAS-ECC
+| private key (optional),  | generation  | private key:  |
+| ------------------------ | ----------- | ------------- |
+| received public key      | KAS-SSC     | G,R,W,E       |
+|                          | FFC         | - KAS-ECC     |
+|                          | KAS-SSC     | public key:   |
+|                          | ECC         | G,R,W,E       |
+- Received
+KAS-ECC
+public key:
+W,E
+- KAS-FFC
+private key:
+G,R,W,E
+- KAS-FFC
+public key:
+G,R,W,E
+- Received
+KAS-FFC
+public key:
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 44 of 88
+
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+W,E
+- Counter
+DRBG key: E
+- Counter
+DRBG V: E
+- Intermediate
+key generation
+values: G,Z
+- Shared
+secret: G,R
+- KAS-ECC
+domain
+parameters:
+R,W,E
+- KAS-FFC
+domain
+parameters:
+G,R,W,E
+Assurance  Perform assurance  Return  Domain parameters,  Check result  Random  Crypto Officer
+checks  checks as specified  value 1  public key, private key  number  - KTS-IFC
+| in Section 2.10 Key  | generation      | private key:  |
+| -------------------- | --------------- | ------------- |
+| Establishment.       | EdDSA public    | W,E           |
+|                      | key validation  | - KTS-IFC     |
+|                      | ECDSA           | public key:   |
+|                      | public key      | W,E           |
+|                      | validation      | - Received    |
+|                      | DSA domain      | KAS-ECC       |
+|                      | parameter       | public key:   |
+|                      | validation      | W,E           |
+- Received
+KAS-FFC
+public key:
+W,E
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     | Page 45 of 88  |
+| --- | --- | -------------- |
+
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+- Counter
+DRBG key: E
+- Counter
+DRBG V: E
+- KAS-ECC
+domain
+parameters:
+W,E
+- KAS-FFC
+domain
+parameters:
+W,E
+HMAC  HMAC generation.  Return  Hash algorithm, key,  HMAC value  HMAC  Crypto Officer
+generation  value 1  IPAD and OPAD  generation  - HMAC keys:
+|     |     |     | values, data  |     | W,E  |
+| --- | --- | --- | ------------- | --- | ---- |
+Hash  Hash generation.  Return  Hash algorithm, data  Hash value  Hash  Crypto Officer
+| generation  |     | value 1  |     | generation  |     |
+| ----------- | --- | -------- | --- | ----------- | --- |
+XOF  XOF generation.  Return  XOF algorithm, data,  XOF output  XOF  Crypto Officer
+| generation  |     | value 1  | output length  | generation  |     |
+| ----------- | --- | -------- | -------------- | ----------- | --- |
+Random  Random number  Return  Number of bytes to  Random data  Random  Crypto Officer
+| number      | generation.  | value 1  | generate  | number      | - Counter    |
+| ----------- | ------------ | -------- | --------- | ----------- | ------------ |
+| generation  |              |          |           | generation  | DRBG key: E  |
+- Counter
+DRBG V: E
+Signature key  Signature key pair  Return  Key type, key size,  Generated key pair  Random  Crypto Officer
+pair  generation  value 1  domain parameters,  number  - EdDSA
+| generation  |     |     | hash algorithm (for  | generation  | private keys:  |
+| ----------- | --- | --- | -------------------- | ----------- | -------------- |
+|             |     |     | DSA and EdDSA)       | EdDSA key   | G,R            |
+|             |     |     |                      | pair        | - EdDSA        |
+|             |     |     |                      | generation  | public keys:   |
+|             |     |     |                      | ECDSA key   | G,R            |
+|             |     |     |                      | pair        | - ECDSA        |
+|             |     |     |                      | generation  | private keys:  |
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     |     |     | Page 46 of 88  |
+| --- | --- | --- | --- | --- | -------------- |
+
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+|     |     |     |     | RSA key pair  | G,R      |
+| --- | --- | --- | --- | ------------- | -------- |
+|     |     |     |     | generation    | - ECDSA  |
+public keys:
+G,R
+- RSA private
+keys: G,R
+- RSA public
+keys: G,R
+- Intermediate
+key generation
+values: G,Z
+Symmetric key  Symmetric key  Return  Key type, key size  Generated key  Random  Crypto Officer
+| generation  | generation.  | value 1  |     | number      | - AES keys:  |
+| ----------- | ------------ | -------- | --- | ----------- | ------------ |
+|             |              |          |     | generation  | G,R          |
+|             |              |          |     | AES key     | - Counter    |
+|             |              |          |     | generation  | DRBG key: E  |
+- Counter
+DRBG V: E
+Export / import  Export / import of  Return  Context object / blob  Blob / context  None  Crypto Officer
+| cryptographic  | cryptographic     | value 1  | object  |     | - AES keys:  |
+| -------------- | ----------------- | -------- | ------- | --- | ------------ |
+| object         | context objects.  |          |         |     | R,W          |
+- HMAC keys:
+R,W
+- EdDSA
+private keys:
+R,W
+- EdDSA
+public keys:
+R,W
+- ECDSA
+private keys:
+R,W
+- ECDSA
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     |     |     | Page 47 of 88  |
+| --- | --- | --- | --- | --- | -------------- |
+
+Name Description Indicator Inputs Outputs Security SSP Access
+Functions
+public keys:
+R,W
+- DSA public
+keys: R,W
+- RSA private
+keys: R,W
+- RSA public
+keys: R,W
+- KAS-ECC
+private key:
+R,W
+- KAS-ECC
+public key:
+R,W
+- KAS-FFC
+private key:
+R,W
+- KAS-FFC
+public key:
+R,W
+- Received
+KAS-ECC
+public key:
+R,W
+- Received
+KAS-FFC
+public key:
+R,W
+- KTS-IFC
+private key:
+R,W
+- KTS-IFC
+public key:
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 48 of 88
+
+Name Description Indicator Inputs Outputs Security SSP Access
+Functions
+R,W
+- Received
+KTS-IFC
+public key:
+R,W
+Table 17: Approved Services
+For the table above, the following notation is used to indicate the type of SSP access:
+• G = Generate: The module generates or derives the SSP.
+• R = Read: The SSP is read from the module (e.g., the SSP is output).
+• W = Write: The SSP is updated, imported, or written to the module.
+• E = Execute: The module uses the SSP in performing a cryptographic operation.
+• Z = Zeroize: The module zeroizes the SSP.
+The module operator can identify whether a security service was performed as an approved or non-approved service using the
+implemented approved service indicator. The implemented service indicator is compliant with IG 2.4.C example scenario 1. This
+indicator is provided by every API that can determine from the passed parameters whether the service is approved or not. The
+expected return value for a successfully performed call of an approved security service is (value “1”). Other
+RC_FIPS_APPROVED
+successful approved and non-approved operations either return the value “0” or do not have a return code. Failed operations return a
+value less than “0”.
+Some APIs may be executed as either an approved or non-approved security service depending on the provided parameters. For
+example, for some algorithms there are restrictions concerning the key length or the underlying elliptic curves that are considered
+approved. The approved state of services further depends on the module’s mode of operation. For more information on this, please
+refer to Section 2.4 Modes of Operation describing the available modes of operation, and Section 2.5 Algorithms listing implemented
+approved and non-approved algorithms. Note that when key pairs are imported for digital signature generation / verification, the
+approved service indicator for both operations is set based on the properties of the private key.
+Other than for the self-tests of non-approved algorithms during module initialization or when manually invoked by the operator, the
+module does not utilize any non-approved algorithms as part of an approved service.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 49 of 88
+
+4.4 Non-Approved Services
+Name Description Algorithms Role
+Block cipher Encrypt data using a IDEA, RC2, RC5-32, ARIA128, ARIA192, ARIA256, SEED Crypto
+encryption symmetric block cipher. AES with the mode of operations Officer
+* ciphertext stealing (CTS) ECB or
+* OFB with a non-standard number of feedback bits.
+(non-compliant)
+AES-GCM with
+* user-provided IV for encryption (outside of the use within TLS
+1.2 / 1.3)
+* decryption without prior tag check, or
+* tags with a length of < 96 bits.
+(non-compliant)
+Block cipher Decrypt data using a IDEA, RC2, RC5-32, ARIA128, ARIA192, ARIA256, SEED Crypto
+decryption symmetric block cipher. AES with the mode of operations Officer
+* ciphertext stealing (CTS) ECB or
+* OFB with a non-standard number of feedback bits.
+(non-compliant)
+Key transport Asymmetric key material ElGamal Crypto
+encapsulation and KTS-IFC (OAEP) with Officer
+decapsulation. * modulus length not approved for KTS-IFC,
+* hash functions not approved for use with OAEP, or
+* user-provided seed (only encapsulation).
+(non-compliant)
+RSA key transport with
+* no padding (only encapsulation) or
+* padding not approved for use with RSA (i.e., non-OAEP
+padding).
+(non-compliant)
+Signature Digital signature generation. DSA signature generation using key sizes of L: 2048 / N: 224, L: Crypto
+generation 2048 / N: 256, and L: 3072 / N: 256 and hash functions SHA2- Officer
+224, SHA2-256, SHA2-384, SHA2-512, SHA3-224, SHA3-256,
+SHA3-384, and SHA3-512.
+(non-compliant)
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 50 of 88
+
+Name Description Algorithms Role
+RSA signature generation / verification with
+* modulus length not approved for signature generation
+respectively verification,
+* user-provided salt (only PSS generation),
+* padding not approved for signature generation,
+* hash functions not approved for signature generation
+respectively verification, or
+* pre-hashed messages (only verification).
+(non-compliant)
+ECDSA signature generation / verification with
+* curves not approved for signature generation respectively
+verification,
+* hash functions not approved for signature generation
+respectively verification,
+* using SHAKE-128 or SHAKE-256, or
+* pre-hashed messages (only verification).
+(non-compliant)
+Signature Digital signature verification. DSA signature verification with Crypto
+verification * groups not approved for signature verification, Officer
+* hash functions not approved for signature generation
+respectively verification, or
+* pre-hashed messages.
+(non-compliant)
+RSA signature generation / verification with
+* modulus length not approved for signature generation
+respectively verification,
+* user-provided salt (only PSS generation),
+* padding not approved for signature generation,
+* hash functions not approved for signature generation
+respectively verification, or
+* pre-hashed messages (only verification).
+(non-compliant)
+ECDSA signature generation / verification with
+* curves not approved for signature generation respectively
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 51 of 88
+
+Name Description Algorithms Role
+verification,
+* hash functions not approved for signature generation
+respectively verification,
+* using SHAKE-128 or SHAKE-256, or
+* pre-hashed messages (only verification).
+(non-compliant)
+Shared secret ECC and FFC key DSA key pair and domain parameter generation Crypto
+computation agreement. * with groups not approved for KAS-FFC or Officer
+* for use outside of KAS-FFC.
+(non-compliant)
+RSA key pair generation with modulus length not approved for
+key generation.
+(non-compliant)
+ECDSA key pair generation with curves not approved for key
+generation.
+(non-compliant)
+KAS-ECC-SSC with curves not approved for KAS-ECC.
+(non-compliant)
+KAS-FFC-SSC with groups not approved for KAS-FFC.
+(non-compliant)
+HMAC generation HMAC generation. HMAC generation with Crypto
+* key length less than 112 bits, Officer
+* IPAD and/or OPAD configured to values not specified in FIPS
+198-1,
+* non-approved hash functions, or
+* SHAKE128 or SHAKE256.
+(non-compliant)
+Hash generation Hash generation. MD2, MD4, MD5 Crypto
+RIPEMD-128, RIPEMD-160 Officer
+CRC32
+Random number Random number generation. Counter DRBG using AES-128, AES-192, or AES-256 with Crypto
+generation derivation function when seeded entirely by the calling Officer
+application.
+(non-compliant)
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 52 of 88
+
+Name Description Algorithms Role
+Signature key pair Signature key pair DSA key pair and domain parameter generation Crypto
+generation generation. * with groups not approved for KAS-FFC or Officer
+* for use outside of KAS-FFC.
+(non-compliant)
+RSA key pair generation with modulus length not approved for
+key generation.
+(non-compliant)
+ECDSA key pair generation with curves not approved for key
+generation.
+(non-compliant)
+Symmetric key Symmetric key generation. IDEA, RC2, RC5-32, ARIA128, ARIA192, ARIA256, SEED Crypto
+generation RC4 Officer
+ElGamal
+2-key / 3-key TDES
+(non-compliant)
+DES
+(non-compliant)
+Export / import Export / import of MD2, MD4, MD5 Crypto
+cryptographic cryptographic context objects RIPEMD-128, RIPEMD-160 Officer
+object of non-approved algorithms. CRC32
+IDEA, RC2, RC5-32, ARIA128, ARIA192, ARIA256, SEED
+DES
+(non-compliant)
+2-key / 3-key TDES
+(non-compliant)
+AES with the mode of operations
+* ciphertext stealing (CTS) ECB or
+* OFB with a non-standard number of feedback bits.
+(non-compliant)
+AES-GCM with
+* user-provided IV for encryption (outside of the use within TLS
+1.2 / 1.3)
+* decryption without prior tag check, or
+* tags with a length of < 96 bits.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 53 of 88
+
+Name Description Algorithms Role
+(non-compliant)
+RC4
+HMAC generation with
+* key length less than 112 bits,
+* IPAD and/or OPAD configured to values not specified in FIPS
+198-1,
+* non-approved hash functions, or
+* SHAKE128 or SHAKE256.
+(non-compliant)
+KAS-ECC-SSC with curves not approved for KAS-ECC.
+(non-compliant)
+KAS-FFC-SSC with groups not approved for KAS-FFC.
+(non-compliant)
+Counter DRBG using AES-128, AES-192, or AES-256 with
+derivation function when seeded entirely by the calling
+application.
+(non-compliant)
+Stream cipher Encrypt / decrypt data using a RC4 Crypto
+encryption / symmetric stream cipher. Officer
+decryption
+Table 18: Non-Approved Services
+Note that the approved internal Counter DRBG instance is used by some of the non-approved services per the allowance in IG 2.4.A.
+For a detailed description of the purposes for which this DRBG instance is used, please refer to Section 2.8 RBG and Entropy.
+4.5 External Software/Firmware Loaded
+The module does not support software/firmware loading.
+4.6 Bypass Actions and Status
+The module does not implement a bypass capability.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 54 of 88
+
+4.7 Cryptographic Output Actions and Status
+The module does not implement a self-initiated output capability.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 55 of 88
+
+5 Software/Firmware Security
+5.1 Integrity Techniques
+The module uses an HMAC-SHA2-256 (see Section 2.5 Algorithms for the CAVP certificate number) as the approved integrity
+technique for the software/firmware integrity test. The HMAC is computed over the entire shared library file during module
+initialization. The reference value for the integrity test is stored in a separate file, with the exact delivery format depending on the
+used platform (see Section 11.1 Installation, Initialization, and Startup Procedures for more details):
+• On Windows platforms, the module comprises the dynamic link library file slcryptokernel.dll accompanied by the file
+containing the reference value for the software/firmware integrity test.
+slcryptokernel.dll.sha256
+• On Linux and UNIX based platforms, the module comprises the shared library file
+libslcryptokernel.<extension>
+accompanied by the file containing the reference value for the
+libslcryptokernel.<extension>.sha256
+software/firmware integrity test. Where “<extension>” stands for the OS-specific extension for shared libraries. These extensions
+are “dylib” for macOS and “so” for the other Linux/Unix operating systems.
+5.2 Initiate on Demand
+The integrity test can be executed on demand by re-initializing the module. This process is described in more detail in Section 10.5
+Operator Initiation of Self-Tests.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 56 of 88
+
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Modifiable
+How Requirements are Satisfied:
+This module is expected to be run in operational environments where each user application runs in a virtually-separated,
+independent process with its own address space. By default, all tested operating systems (Windows as well as the Unix derivates)
+provide such a separation so that no other, unauthorized process can access or modify SSPs while the cryptographic module is in
+use. The virtual memory provided by the operating systems also ensures that every instance of the module has exclusive control
+over its own SSPs.
+The module does not spawn any processes or threads. It uses only memory within the virtual address space of the process and does
+not communicate with any other process in any way (e.g., using inter-process communication such as pipes). The application linked
+to the module and running in the same virtual memory area is expected to only interact with the module through the defined
+interfaces.
+6.2 Configuration Settings and Restrictions
+The operator of the module shall not configure the operating systems in a way that disables the process separation mechanisms
+referenced in Section 6.1 Operational Environment Type and Requirements.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 57 of 88
+
+7 Physical Security
+The module comprises only software. It runs on operational environments with a multiple-chip standalone embodiment. It has no
+physical protection mechanisms. Therefore, the physical security requirements are not applicable.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 58 of 88
+
+8 Non-Invasive Security
+The module does not implement any non-invasive security measures that are referenced in SP 800-140F.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 59 of 88
+
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+Storage Description Persistence
+Area Type
+Name
+RAM Volatile system memory shared with the linked application. Dynamic
+Table 19: Storage Areas
+The state of the internal Counter DRBG instance is stored at most until the end of the module’s runtime in volatile memory allocated
+by the module itself. All other SSPs used by the module are stored in the volatile memory shared with the linked application. SSPs
+passed to the module via memory pointers by the linked application are only accessed and used within a single API call. The module
+does not keep references to these SSPs after the API call is done.
+To allow chaining of related APIs (e.g., for encrypting multiple blocks of data) the state of certain security functions is stored in
+context objects that include any required SSPs (either by reference or directly as byte arrays). These objects are passed back and
+forth between the module and the linked application for each API call. Where necessary to allow for procedural zeroization of such
+objects, the module provides information about the location and size of allocated memory to the linked application (see also Section
+9.3 SSP Zeroization Methods).
+Note that the linked application mentioned above runs inside the module’s Tested Operational Environment’s Physical Perimeter
+(TOEPP) but outside its cryptographic boundary. It resides in the same volatile memory area as the module.
+9.2 SSP Input-Output Methods
+Name From To Format Distribution Entry SFI or
+Type Type Type Algorithm
+API Input Linked application in the RAM Plaintext Manual Electronic
+TOEPP
+API output RAM Linked application in the Plaintext Manual Electronic
+TOEPP
+Table 20: SSP Input-Output Methods
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 60 of 88
+
+SSPs are passed between the module and the linked application running via API input and output parameters in plaintext. The
+parameters contain pointers to memory locations inside the shared volatile memory. As required, the module does not output any
+SSPs to locations outside the TOEPP.
+For other key establishment methods, please refer to Section 2.10 Key Establishment.
+9.3 SSP Zeroization Methods
+Zeroization Description Rationale Operator Initiation
+Method
+Module: SSPs temporarily allocated by the To prevent the unintended reuse of SSPs stored in Not required as this
+Automatic module or derived from operator- volatile memory are explicitly overwritten with zeros zeroization is triggered
+supplied inputs for use within a before the memory is deallocated. This zeroing automatically by the
+single API call are automatically process typically takes place at the end of a module itself.
+zeroized by the module before the function call, ensuring that no residual data remains
+respective function returns. in memory after the function returns.
+Module: Zeroization of SSPs that are stored To prevent the unintended reuse of SSPs, those Finalizing / unloading
+Finalization under control of the module for stored in volatile memory are explicitly overwritten the module.
+longer than a single API call with zeros before the memory is deallocated. This
+(internal Counter DRBG instance). zeroing process occurs during the module_final()
+API function call or when the module is unloaded,
+ensuring that no residual data remains in memory
+after finalization or unloading.
+Procedural SSPs that are not under control of The operator can perform procedural zeroization Procedural zeroization
+the module can be procedurally SSPs that are not managed by the cryptographic is independent of the
+zeroized by the operator. module by overwriting the specific regions of module's control and
+volatile memory where these parameters reside must be triggered by
+with zeros. the operator.
+Table 21: SSP Zeroization Methods
+As detailed in Section 9.1 Storage Areas, the module does not store any references to SSPs other than for the internal Counter
+DRBG instance for longer than a single API call. The module does not provide user-callable means to zeroize SSPs that are under
+control of the module only for individual API calls because these SSPs are otherwise under full control of the linked application.
+SSPs that are:
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 61 of 88
+
+• Generated internally by the module (e.g., during intermediate steps of cryptographic operations), or
+• Derived from operator-supplied inputs within a single API call
+are automatically overwritten with zeroes before control is returned to the calling application. This ensures that no residual sensitive
+data remains in memory once the cryptographic operation is complete. This process is performed internally by the module and does
+not require caller intervention.
+The internal Counter DRBG instance can be explicitly zeroized by invoking the API function. This function
+module_final()
+securely terminates the module and overwrites the DRBG state with zeroes, ensuring complete zeroization.
+Additionally, when the module is unloaded—either by the application or due to process termination—the module’s destructor is
+automatically invoked. This destructor calls the same internal zeroization logic, ensuring that the DRBG state is securely overwritten
+with zeroes before the module is fully deallocated. A successful return from the function, or the confirmed
+module_final()
+unloading of the module, indicates that all persistent SSPs maintained by the module have been securely zeroized.
+The operator can procedurally zeroize SSPs not under control of the module by overwriting the volatile memory where they are
+located. Successful zeroization can be ensured by re-reading the zeroized memory and checking whether it was completely
+overwritten before it is deallocated.
+9.4 SSPs
+Name Description Size - Strength Type - Category Generated Established Used By
+By By
+AES keys Keys used for AES 128, 192, or 256 AES key - CSP AES key AES encryption /
+encryption / bits - 128, 192, or generation decryption
+decryption 256 bits AES GCM
+encryption /
+decryption
+(random IV)
+AES GCM
+encryption /
+decryption (TLS
+1.2)
+AES GCM
+encryption /
+decryption (TLS
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 62 of 88
+
+Name  Description  Size - Strength  Type - Category  Generated  Established  Used By
+By  By
+1.3)
+AES CFB
+encryption /
+decryption
+HMAC keys  Keys used for  >= 112 bits - >=  HMAC key - CSP      HMAC
+| HMAC generation  | 112 bits  |     |     | generation  |
+| ---------------- | --------- | --- | --- | ----------- |
+EdDSA private  Keys used for  32 or 57 bytes -  EdDSA private  EdDSA key    Ed25519
+keys  EdDSA signature  128 or 224 bits  key - CSP  pair  signature
+| generation  |     |     | generation  | generation  |
+| ----------- | --- | --- | ----------- | ----------- |
+Ed448 signature
+generation
+EdDSA public  Keys used for  32 or 57 bytes -  EdDSA public key  EdDSA key    Ed25519
+keys  EdDSA signature  128 or 224 bits  - PSP  pair  signature
+| verification  |     |     | generation  | verification  |
+| ------------- | --- | --- | ----------- | ------------- |
+Ed448 signature
+verification
+EdDSA public
+key validation
+ECDSA private  Keys used for  Up to 521 bits -  ECDSA private  ECDSA key    ECDSA
+keys  ECDSA signature  112 to 256 bits  key - CSP  pair  signature
+| generation  |     |     | generation  | generation  |
+| ----------- | --- | --- | ----------- | ----------- |
+ECDSA public  Keys used for  Up to 521 bits -  ECDSA public key  ECDSA key    ECDSA
+keys  ECDSA signature  <= 80 (P-192) or  - PSP  pair  signature
+| verification  | 112 to 256 bits  |     | generation  | verification  |
+| ------------- | ---------------- | --- | ----------- | ------------- |
+|               | (other curves)   |     |             | ECDSA public  |
+key validation
+DSA public keys  Keys used for DSA  Up to 3072 bits -  DSA public key -      DSA signature
+| signature     | <= 80 (L: 1024/N:  | PSP  |     | verification  |
+| ------------- | ------------------ | ---- | --- | ------------- |
+| verification  | 160) or 112 to     |      |     | DSA domain    |
+|               | 128 bits (other    |      |     | parameter     |
+|               | groups)            |      |     | validation    |
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     |     | Page 63 of 88  |
+| --- | --- | --- | --- | -------------- |
+
+Name  Description  Size - Strength  Type - Category  Generated  Established  Used By
+By  By
+RSA private  Keys used for RSA  Variable - 112 to  RSA private key -  RSA key pair    RSA PKCS1-
+| keys  | signature   | 256 bits  | CSP  | generation  | v1.5 signature  |
+| ----- | ----------- | --------- | ---- | ----------- | --------------- |
+|       | generation  |           |      |             | generation      |
+RSA PSS
+signature
+generation
+RSA signature
+generation with
+pre-computed
+hash (CVL)
+RSA public keys  Keys used for RSA  Variable - <= 80  RSA public key -  RSA key pair    RSA PKCS1-
+|     | signature     | (1024 bits        | PSP  | generation  | v1.5 signature  |
+| --- | ------------- | ----------------- | ---- | ----------- | --------------- |
+|     | verification  | modulus) or 112   |      |             | verification    |
+|     |               | to 256 bits       |      |             | RSA PSS         |
+|     |               | (longer modulus)  |      |             | signature       |
+verification
+KAS-ECC  Own private keys  Up to 521 bits -  ECDSA private  KAS-SSC    KAS-SSC ECC
+| private key  | used for KAS-ECC  | 112 to 256 bits  | key - CSP  | ECC  |     |
+| ------------ | ----------------- | ---------------- | ---------- | ---- | --- |
+KAS-ECC public  Own public keys  Up to 521 bits -  ECDSA public key  KAS-SSC    ECDSA public
+key  used for KAS-ECC  112 to 256 bits  - PSP  ECC  key validation
+KAS-SSC ECC
+KAS-FFC  Own private keys  Up to 3072 bits -  DSA private key -  KAS-SSC    KAS-SSC FFC
+| private key  | used for KAS-FFC  | 112 to 128 bits  | CSP  | FFC  |     |
+| ------------ | ----------------- | ---------------- | ---- | ---- | --- |
+KAS-FFC public  Own public keys  Up to 3072 bits -  DSA public key -  KAS-SSC    KAS-SSC FFC
+| key  | used for KAS-FFC  | 112 to 128 bits  | PSP  | FFC  |     |
+| ---- | ----------------- | ---------------- | ---- | ---- | --- |
+Received KAS- Received public  Up to 521 bits -  ECDSA public key      KAS-SSC ECC
+| ECC public key  | keys used for KAS- | 112 to 256 bits  | - PSP  |     |     |
+| --------------- | ------------------ | ---------------- | ------ | --- | --- |
+ECC
+Received KAS- Received public  Up to 3072 bits -  DSA public key -      KAS-SSC FFC
+| FFC public key  | keys used for KAS- | 112 to 128 bits  | PSP  |     |     |
+| --------------- | ------------------ | ---------------- | ---- | --- | --- |
+FFC
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     |     |     | Page 64 of 88  |
+| --- | --- | --- | --- | --- | -------------- |
+
+Name  Description  Size - Strength  Type - Category  Generated  Established  Used By
+|     |     |     |     | By  | By  |     |
+| --- | --- | --- | --- | --- | --- | --- |
+KTS-IFC private  Own private keys  Variable - 112 to  RSA private key -  KTS-IFC    KTS-IFC
+| key  | used for KTS-IFC  | 256 bits  | CSP  |     |     |     |
+| ---- | ----------------- | --------- | ---- | --- | --- | --- |
+KTS-IFC public  Own public keys  Variable - 112 to  RSA public key -  KTS-IFC    KTS-IFC
+| key  | used for KTS-IFC  | 256 bits  | PSP  |     |     |     |
+| ---- | ----------------- | --------- | ---- | --- | --- | --- |
+Received KTS- Received public  Variable - 112 to  RSA public key -      KTS-IFC
+| IFC public key  | keys used for KTS- | 256 bits  | PSP  |     |     |     |
+| --------------- | ------------------ | --------- | ---- | --- | --- | --- |
+IFC
+Shared secret  Output of KAS-ECC  Variable - 112 to  Shared secret -    KAS-SSC
+|     | and KAS-FFC  | 256 bits  | CSP  |     | FFC  |     |
+| --- | ------------ | --------- | ---- | --- | ---- | --- |
+KAS-SSC
+ECC
+Counter DRBG  Key of the internal  256 bits - 256 bits  Counter DRBG  Random    Random number
+| key  | state of the AES- |     | key - CSP  | number      |     | generation        |
+| ---- | ----------------- | --- | ---------- | ----------- | --- | ----------------- |
+|      | 256 Counter DRBG  |     |            | generation  |     | AES encryption /  |
+|      | instance          |     |            |             |     | decryption        |
+AES GCM
+encryption /
+decryption
+(random IV)
+AES CFB
+encryption /
+decryption
+RSA PKCS1-
+v1.5 signature
+generation
+RSA PSS
+signature
+generation
+ECDSA
+signature
+generation
+DSA domain
+parameter
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     |     |     |     | Page 65 of 88  |
+| --- | --- | --- | --- | --- | --- | -------------- |
+
+Name Description Size - Strength Type - Category Generated Established Used By
+By By
+validation
+EdDSA key pair
+generation
+ECDSA key pair
+generation
+RSA key pair
+generation
+AES key
+generation
+KAS-SSC FFC
+KTS-IFC
+KAS-SSC ECC
+Counter DRBG Value V of the 128 bits - 128 bits Counter DRBG Random Random number
+V internal state of the value V - CSP number generation
+AES-256 Counter generation AES encryption /
+DRBG instance decryption
+AES GCM
+encryption /
+decryption
+(random IV)
+AES CFB
+encryption /
+decryption
+RSA PKCS1-
+v1.5 signature
+generation
+RSA PSS
+signature
+generation
+ECDSA
+signature
+generation
+DSA domain
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 66 of 88
+
+Name Description Size - Strength Type - Category Generated Established Used By
+By By
+parameter
+validation
+EdDSA key pair
+generation
+ECDSA key pair
+generation
+RSA key pair
+generation
+AES key
+generation
+KAS-SSC FFC
+KTS-IFC
+KAS-SSC ECC
+Counter DBRG Output of the 512 bits - 512 bits Bit string - CSP Random Random number
+seed: entropy entropy source number generation
+source output generation
+Intermediate key Temporary values Variable - N/A Values used for EdDSA key
+generation used during key DSA, ECDSA, pair
+values generation EdDSA, RSA key generation
+generation - CSP ECDSA key
+pair
+generation
+RSA key pair
+generation
+KAS-SSC
+FFC
+KTS-IFC
+KAS-SSC
+ECC
+Keying material Input / output of Variable - N/A Keying material - KTS-IFC KTS-IFC
+KTS-IFC CSP
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 67 of 88
+
+Name  Description  Size - Strength  Type - Category  Generated  Established  Used By
+|     |     |     |     | By  | By  |
+| --- | --- | --- | --- | --- | --- |
+KAS-ECC  Domain parameters  Variable - N/A  Domain      KAS-SSC ECC
+| domain      | used by the KAS- |     | parameters - PSP  |     |     |
+| ----------- | ---------------- | --- | ----------------- | --- | --- |
+| parameters  | SSC ECC          |     |                   |     |     |
+KAS-FFC  Domain parameters  Variable - N/A  SP 800-56Ar3  KAS-SSC    KAS-SSC FFC
+| domain      | used by the KAS- |     | FFC domain        | FFC  |     |
+| ----------- | ---------------- | --- | ----------------- | ---- | --- |
+| parameters  | SSC FFC          |     | parameters - PSP  |      |     |
+Table 22: SSP Table 1
+Name  Input -  Storage  Storage Duration  Zeroization  Related SSPs
+Output
+| AES keys  | API    | RAM:Plaintext  | For a single API  | Module:    |     |
+| --------- | ------ | -------------- | ----------------- | ---------- | --- |
+|           | Input  |                | call              | Automatic  |     |
+API  Procedural
+output
+HMAC keys  API  RAM:Plaintext  For a single API  Procedural
+Input  call
+API
+output
+EdDSA private keys  API  RAM:Plaintext  For a single API  Module:  EdDSA public keys:Paired With
+|     | Input  |     | call  | Automatic  |     |
+| --- | ------ | --- | ----- | ---------- | --- |
+API  Procedural
+output
+EdDSA public keys  API  RAM:Plaintext  For a single API  Module:  EdDSA private keys:Paired With
+|     | Input  |     | call  | Automatic  |     |
+| --- | ------ | --- | ----- | ---------- | --- |
+API  Procedural
+output
+ECDSA private keys  API  RAM:Plaintext  For a single API  Procedural  ECDSA public keys:Paired With
+Input  call
+API
+output
+ECDSA public keys  API  RAM:Plaintext  For a single API  Procedural  ECDSA private keys:Paired With
+Input  call
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 68 of 88
+
+Name  Input -  Storage  Storage Duration  Zeroization  Related SSPs
+Output
+API
+output
+DSA public keys  API  RAM:Plaintext  For a single API  Procedural
+|     | Input  | call  |     |
+| --- | ------ | ----- | --- |
+API
+output
+RSA private keys  API  RAM:Plaintext  For a single API  Procedural  RSA public keys:Paired With
+|     | Input  | call  |     |
+| --- | ------ | ----- | --- |
+API
+output
+RSA public keys  API  RAM:Plaintext  For a single API  Procedural  RSA private keys:Paired With
+|     | Input  | call  |     |
+| --- | ------ | ----- | --- |
+API
+output
+KAS-ECC private key  API  RAM:Plaintext  For a single API  Procedural  KAS-ECC public key:Paired With
+|     | Input  | call  | Received KAS-ECC public  |
+| --- | ------ | ----- | ------------------------ |
+|     | API    |       | key:Used With            |
+output
+KAS-ECC public key  API  RAM:Plaintext  For a single API  Procedural  KAS-ECC private key:Paired With
+|     | Input  | call  |     |
+| --- | ------ | ----- | --- |
+API
+output
+KAS-FFC private key  API  RAM:Plaintext  For a single API  Procedural  KAS-FFC public key:Paired With
+|     | Input  | call  | Received KAS-FFC public  |
+| --- | ------ | ----- | ------------------------ |
+|     | API    |       | key:Used With            |
+output
+KAS-FFC public key  API  RAM:Plaintext  For a single API  Procedural  KAS-FFC private key:Paired With
+|     | Input  | call  |     |
+| --- | ------ | ----- | --- |
+API
+output
+Received KAS-ECC  API  RAM:Plaintext  For a single API  Procedural  KAS-ECC private key:Used With
+| public key  | Input  | call  |     |
+| ----------- | ------ | ----- | --- |
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 69 of 88
+
+Name Input - Storage Storage Duration Zeroization Related SSPs
+Output
+API
+output
+Received KAS-FFC public API RAM:Plaintext For a single API Procedural KAS-FFC private key:Used With
+key Input call
+API
+output
+KTS-IFC private key API RAM:Plaintext For a single API Procedural KTS-IFC public key:Paired With
+Input call KTS-IFC public key:Used With
+API
+output
+KTS-IFC public key API RAM:Plaintext For a single API Procedural KTS-IFC private key:Paired With
+Input call
+API
+output
+Received KTS-IFC public API RAM:Plaintext For a single API Procedural KTS-IFC private key:Used With
+key Input call
+API
+output
+Shared secret API RAM:Plaintext For a single API Procedural KAS-ECC private key:Derived
+output call From
+Received KAS-ECC public
+key:Derived From
+KAS-FFC private key:Derived
+From
+Received KAS-FFC public
+key:Derived From
+Counter DRBG key RAM:Plaintext Until finalization of Module: Counter DBRG seed: entropy
+the module Finalization source output:Derived From
+Counter DRBG V:Paired With
+Counter DRBG V RAM:Plaintext Until finalization of Module: Counter DRBG key:Paired With
+the module Finalization
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 70 of 88
+
+Name  Input -  Storage  Storage Duration  Zeroization  Related SSPs
+Output
+Counter DBRG seed:    RAM:Plaintext  For a single API  Module:
+| entropy source output  |     | call  | Automatic  |     |
+| ---------------------- | --- | ----- | ---------- | --- |
+Intermediate key    RAM:Plaintext  For a single API  Module:  Counter DRBG key:Derived From
+generation values  call  Automatic  EdDSA private keys:Generates
+ECDSA public keys:Generates
+RSA private keys:Generates
+RSA public keys:Generates
+ECDSA private keys:Generates
+EdDSA public keys:Generates
+KAS-ECC private key:Generates
+KAS-ECC public key:Generates
+KAS-FFC private key:Generates
+KAS-FFC public key:Generates
+KTS-IFC private key:Generates
+KTS-IFC public key:Generates
+Counter DRBG V:Derived From
+Keying material  API  RAM:Plaintext  For a single API  Procedural  KTS-IFC private key:Decrypts
+|     | Input  | call  |     | Received KTS-IFC public  |
+| --- | ------ | ----- | --- | ------------------------ |
+|     | API    |       |     | key:Encrypts             |
+output
+KAS-ECC domain  API  RAM:Plaintext  For a single API  Procedural  KAS-ECC private key:Used With
+| parameters  | Input   | call  |     | KAS-ECC public key:Used With  |
+| ----------- | ------- | ----- | --- | ----------------------------- |
+|             | API     |       |     | Received KAS-ECC public       |
+|             | output  |       |     | key:Used With                 |
+KAS-FFC domain  API  RAM:Plaintext  For a single API  Procedural  KAS-FFC private key:Used With
+| parameters  | Input   | call  |     | KAS-FFC public key:Used With  |
+| ----------- | ------- | ----- | --- | ----------------------------- |
+|             | API     |       |     | Received KAS-FFC public       |
+|             | output  |       |     | key:Used With                 |
+Table 23: SSP Table 2
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 71 of 88
+
+For the use of the above SSPs by the module’s approved services, please refer to Section 4.3 Approved Services. The module’s
+non-approved services do not access any of the module’s SSPs other than the Counter DRBG state, which is permitted per IG 2.4.A.
+For details on the use of the DRBG by the approved and non-approved services, please refer to Section 2.8 RBG and Entropy.
+Note that the HMAC key used for the integrity test is not considered as an SSP. Keys used by non-approved services are also not
+considered as SSPs.
+9.5 Transitions
+Information on the transitions for the CMVP-approved algorithms and security functions are provided in SP 800-57 Part 1 Revision 5
+and SP 800-131A Revision 2 as well as on the NIST website. At the time of publication of this Security Policy, the following
+transitions are identified, which take effect in 2031:
+• Transition of the minimum security strength from 112 to 128 bits.
+• Deprecation of SHA-1.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 72 of 88
+
+10 Self-Tests
+10.1 Pre-Operational Self-Tests
+| Algorithm or  | Test        | Test Method  |     | Test  | Indicator  | Details  |
+| ------------- | ----------- | ------------ | --- | ----- | ---------- | -------- |
+| Test          | Properties  |              |     | Type  |            |          |
+HMAC- Key length:  The integrity of the module binary is tested  SW/FW  Return code <  The HMAC-SHA2-256 is
+SHA2-256  32 bytes  by computing an HMAC over the entire  Integrity  0 in case of a  self-tested using a KAT
+(A5497)  shared library file. The correct reference  failure.  before this integrity test
+|     |     | value is stored in a separate file with the file  |     |     |     | is performed  |
+| --- | --- | ------------------------------------------------- | --- | --- | --- | ------------- |
+extension "sha256".
+Table 24: Pre-Operational Self-Tests
+The module only implements one pre-operational self-test. This test is performed under control of the module when the function
+ is called by the operator after the module was loaded. This function either returns   (value “1”)
+| crypt_init |     |     |     |     | RC_FIPS_APPROVED |     |
+| ---------- | --- | --- | --- | --- | ---------------- | --- |
+when all self-tests passed or an error code when something went wrong during initialization. Only when the return value is
+RC_FIPS_APPROVED , the module returns pointers to the exported APIs required to execute the module’s other security services.
+
+In addition to the pre-operational self-test described above, the module also automatically executes the Cryptographic Algorithm Self-
+Tests (CASTs) described in Section 10.2 Conditional Self-Tests during its initialization. In case of a failure in at least one of the self-
+tests executed during start-up, the module enters an error state (see Section 10.4 Error States for details).
+
+Please note that the module neither implements a pre-operational bypass test, as it does not implement a bypass functionality, nor a
+pre-operational critical function test, as all functions critical to its secure operation are already covered by other self-tests.
+
+10.2 Conditional Self-Tests
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  |     | Method  | Type  |     |     |     |
+| ----- | --- | ------- | ----- | --- | --- | --- |
+HMAC-SHA2-256  Key length: 20  KAT  CAST  Return  HMAC generation  Module
+| (A5497)  | bytes  |     | code < 0 in  |     |     | initialization  |
+| -------- | ------ | --- | ------------ | --- | --- | --------------- |
+case of a
+failure.
+| SHAKE-128  | N/A  | KAT  | CAST  Return  | XOF generation  |     | Module          |
+| ---------- | ---- | ---- | ------------- | --------------- | --- | --------------- |
+| (A5497)    |      |      | code < 0 in   |                 |     | initialization  |
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 73 of 88
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  |     | Method  | Type  |     |     |
+| ----- | --- | ------- | ----- | --- | --- |
+case of a
+failure.
+| SHAKE-256  | N/A  | KAT  | CAST  Return  | XOF generation  | Module          |
+| ---------- | ---- | ---- | ------------- | --------------- | --------------- |
+| (A5497)    |      |      | code < 0 in   |                 | initialization  |
+case of a
+failure.
+SHA-1 (A5497)  N/A  KAT  CAST  Return  Hash generation  Module
+code < 0 in  initialization
+case of a
+failure.
+| SHA2-224  | N/A  | KAT  | CAST  Return  | Hash generation  | Module          |
+| --------- | ---- | ---- | ------------- | ---------------- | --------------- |
+| (A5497)   |      |      | code < 0 in   |                  | initialization  |
+case of a
+failure.
+| SHA2-256  | N/A  | KAT  | CAST  Return  | Hash generation  | Module          |
+| --------- | ---- | ---- | ------------- | ---------------- | --------------- |
+| (A5497)   |      |      | code < 0 in   |                  | initialization  |
+case of a
+failure.
+| SHA2-384  | N/A  | KAT  | CAST  Return  | Hash generation  | Module          |
+| --------- | ---- | ---- | ------------- | ---------------- | --------------- |
+| (A5497)   |      |      | code < 0 in   |                  | initialization  |
+case of a
+failure.
+| SHA2-512  | N/A  | KAT  | CAST  Return  | Hash generation  | Module          |
+| --------- | ---- | ---- | ------------- | ---------------- | --------------- |
+| (A5497)   |      |      | code < 0 in   |                  | initialization  |
+case of a
+failure.
+| SHA3-224  | N/A  | KAT  | CAST  Return  | Hash generation  | Module          |
+| --------- | ---- | ---- | ------------- | ---------------- | --------------- |
+| (A5497)   |      |      | code < 0 in   |                  | initialization  |
+case of a
+failure.
+| SHA3-256  | N/A  | KAT  | CAST  Return  | Hash generation  | Module          |
+| --------- | ---- | ---- | ------------- | ---------------- | --------------- |
+| (A5497)   |      |      | code < 0 in   |                  | initialization  |
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     |     |     | Page 74 of 88  |
+| --- | --- | --- | --- | --- | -------------- |
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  |     | Method  | Type  |     |     |
+| ----- | --- | ------- | ----- | --- | --- |
+case of a
+failure.
+| SHA3-384  | N/A  | KAT  | CAST  Return  | Hash generation  | Module          |
+| --------- | ---- | ---- | ------------- | ---------------- | --------------- |
+| (A5497)   |      |      | code < 0 in   |                  | initialization  |
+case of a
+failure
+| SHA3-512  | N/A  | KAT  | CAST  Return  | Hash generation  | Module          |
+| --------- | ---- | ---- | ------------- | ---------------- | --------------- |
+| (A5497)   |      |      | code < 0 in   |                  | initialization  |
+case of a
+failure
+DSA SigVer  Group: FB (L:  KAT  CAST  Return  Signature verification using a fixed  Module
+(FIPS186-4)  2048/N: 224)  code < 0 in  32-byte hash  initialization
+(A5497)  case of a
+failure
+ECDSA SigGen  Curve: P-256  KAT  CAST  Return  Signature generation using a fixed  Module
+| (FIPS186-5)  |     |     | code < 0 in  | 32-byte hash  | initialization  |
+| ------------ | --- | --- | ------------ | ------------- | --------------- |
+(A5497)  case of a
+failure
+ECDSA SigVer  Curve: P-256  KAT  CAST  Return  Signature verification using a fixed  Module
+| (FIPS186-5)  |     |     | code < 0 in  | 32-byte hash  | initialization  |
+| ------------ | --- | --- | ------------ | ------------- | --------------- |
+(A5497)  case of a
+failure
+EDDSA SigGen  Curve:  KAT  CAST  Return  Signature generation  Module
+| (A5497) with  | Edwards25519  |     | code < 0 in  |     | initialization  |
+| ------------- | ------------- | --- | ------------ | --- | --------------- |
+Edwards25519  case of a
+failure
+EDDSA SigVer  Curve:  KAT  CAST  Return  Signature verification  Module
+| (A5497) with  | Edwards25519  |     | code < 0 in  |     | initialization  |
+| ------------- | ------------- | --- | ------------ | --- | --------------- |
+Edwards25519  case of a
+failure
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     |     |     | Page 75 of 88  |
+| --- | --- | --- | --- | --- | -------------- |
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  |     | Method  | Type  |     |     |
+| ----- | --- | ------- | ----- | --- | --- |
+EDDSA SigGen  Curve:  KAT  CAST  Return  Signature generation  Module
+| (A5497) with  | Edwards448  |     | code < 0 in  |     | initialization  |
+| ------------- | ----------- | --- | ------------ | --- | --------------- |
+Edwards448  case of a
+failure
+EDDSA SigVer  Curve:  KAT  CAST  Return  Signature verification  Module
+| (A5497) with  | Edwards448  |     | code < 0 in  |     | initialization  |
+| ------------- | ----------- | --- | ------------ | --- | --------------- |
+Edwards448  case of a
+failure
+RSA SigGen  Modulus size:  KAT  CAST  Return  Signature generation using a fixed  Module
+(FIPS186-5)  2048 bits,  code < 0 in  32-byte hash  initialization
+| (A5497)  | Padding: PKCS1- |     | case of a  |     |     |
+| -------- | --------------- | --- | ---------- | --- | --- |
+v1.5  failure
+RSA SigVer  Modulus size:  KAT  CAST  Return  Signature verification using a fixed  Module
+(FIPS186-5)  2048 bits,  code < 0 in  32-byte hash  initialization
+| (A5497)  | Padding: PKCS1- |     | case of a  |     |     |
+| -------- | --------------- | --- | ---------- | --- | --- |
+v1.5  failure
+KAS-ECC-SSC  Curve: P-256  KAT  CAST  Return  Shared secret computation with two  Module
+| Sp800-56Ar3  |     |     | code < 0 in  | fixed key pairs  | initialization  |
+| ------------ | --- | --- | ------------ | ---------------- | --------------- |
+(A5497)  case of a
+failure
+KAS-FFC-SSC  Group: FB (L:  KAT  CAST  Return  Shared secret computation with  Module
+Sp800-56Ar3  2048/N: 224) and  code < 0 in  fixed keys (with g^x > p)  initialization
+| (A5497)  | ffdhe2048  |     | case of a  |     |     |
+| -------- | ---------- | --- | ---------- | --- | --- |
+failure
+AES-ECB  Key length: 128,  KAT  CAST  Return  Encryption and decryption  Module
+| (A5497)  | 192, and 256 bits  |     | code < 0 in  |     | initialization  |
+| -------- | ------------------ | --- | ------------ | --- | --------------- |
+case of a
+failure
+AES-GCM  Key length: 128  KAT  CAST  Return  Encryption and decryption  Module
+| (A5497)  | bits  |     | code < 0 in  |     | initialization  |
+| -------- | ----- | --- | ------------ | --- | --------------- |
+case of a
+failure
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+|     |     |     |     |     | Page 76 of 88  |
+| --- | --- | --- | --- | --- | -------------- |
+
+Algorithm or Test Properties Test Test Indicator Details Conditions
+Test Method Type
+Counter DRBG Key length: 256 KAT CAST Return Instantiation with fixed entropy input, Module
+(A5497) bits code < 0 in generation of random bytes with initialization
+case of a additional input (generated bytes
+failure are tested against known answer),
+reseed with fix entropy input and
+again generation of random bytes,
+now without additional input
+(generated bytes are tested against
+known answer)
+DSA PQGGen Group: FB (L: KAT CAST Return Generation of p, q, and g with fixed Module
+(FIPS186-4) 2048/N: 224) code < 0 in randomness initialization
+(A5497) case of a
+failure
+DSA PQGVer Group: FB (L: KAT CAST Return Domain parameter validation of Module
+(FIPS186-4) 2048/N: 224) code < 0 in fixed, correct parameters initialization
+(A5497) case of a
+failure
+Entropy source: N/A Fault- CAST Return APT and RCT as specified in SP Module
+start-up / detection code < 0 in 800-90B as well as additional initialization
+continuous health test case of a variations thereof performed on
+tests failure 6000 symbols.
+RSA SigGen and Padding: PKCS1- PCT PCT Return RSA signature generation and After RSA and
+SigVer (FIPS186- v1.5 code < 0 in verification of a random 32-byte KTS-IFC key
+5) (A5497) case of a pseudo-hash pair generation
+failure and RSA key
+pair import
+RSA key-pair N/A PCT PCT Return Key-pair consistency check as After RSA and
+consistency (SP code < 0 in specified in Section 6.4.1.2.3 of SP KTS-IFC key
+800-56Br2) case of a 800-56Br2 pair generation
+failure
+ECDSA SigGen N/A PCT PCT Return ECDSA signature generation and After ECDSA
+and SigVer code < 0 in verification of a random 32-byte key pair
+pseudo-hash
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 77 of 88
+
+Algorithm or Test Properties Test Test Indicator Details Conditions
+Test Method Type
+(FIPS186-5) case of a generation and
+(A5497) failure import
+KAS-ECC pair- N/A PCT PCT Return Key-pair consistency check as After ECDSA
+wise consistency code < 0 in specified in Section 5.6.2.1.4 of SP and KAS-ECC
+(SP 800-56Ar3) case of a 800-56Ar3 key pair
+failure generation and
+import
+EdDSA SigGen N/A PCT PCT Return EdDSA signature generation and After EdDSA
+and SigVer code < 0 in verification of a fixed 7-byte key pair
+(FIPS186-5) case of a message generation and
+(A5497) failure import
+KAS-FFC pair- N/A PCT PCT Return Key-pair consistency check as After KAS-FFC
+wise consistency code < 0 in specified in Section 5.6.2.1.4 of SP key pair
+(SP 800-56Ar3) case of a 800-56Ar3 generation and
+failure import
+Table 25: Conditional Self-Tests
+Since the module does not implement the corresponding functionality, it does not implement a conditional software/firmware load
+test, manual entry test, bypass test, or critical function test.
+As explained in Section 2.2 Tested and Vendor Affirmed Module Version and Identification, the module can be configured to use
+different PAAs for certain algorithms. These PAAs must be configured before the module’s self-tests are performed during module
+initialization. During module initialization, the module performs the conditional self-tests using the activated PAAs. While the module
+is in its initialized state, re-configuration of the activated PAAs is blocked. Changing the activated PAAs thus requires a
+re-initialization of the module (see Section 11.2 Administrator Guidance for details).
+Note that the module also implements self-tests for some non-approved algorithms (e.g., MD5 and RC4), but these self-tests are not
+listed here.
+10.3 Periodic Self-Test Information
+Algorithm or Test Test Method Test Type Period Periodic Method
+HMAC-SHA2-256 The integrity of the SW/FW Integrity On demand Module reinitialization.
+(A5497) module binary is tested
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 78 of 88
+
+Algorithm or Test Test Method Test Type Period Periodic Method
+by computing an HMAC
+over the entire shared
+library file. The correct
+reference value is
+stored in a separate file
+with the file extension
+"sha256".
+Table 26: Pre-Operational Periodic Information
+Algorithm or Test Test Method Test Type Period Periodic Method
+HMAC-SHA2-256 KAT CAST On demand Module reinitialization.
+(A5497)
+SHAKE-128 (A5497) KAT CAST On demand Module reinitialization.
+SHAKE-256 (A5497) KAT CAST On demand Module reinitialization.
+SHA-1 (A5497) KAT CAST On demand Module reinitialization.
+SHA2-224 (A5497) KAT CAST On demand Module reinitialization.
+SHA2-256 (A5497) KAT CAST On demand Module reinitialization.
+SHA2-384 (A5497) KAT CAST On demand Module reinitialization.
+SHA2-512 (A5497) KAT CAST On demand Module reinitialization.
+SHA3-224 (A5497) KAT CAST On demand Module reinitialization.
+SHA3-256 (A5497) KAT CAST On demand Module reinitialization.
+SHA3-384 (A5497) KAT CAST On demand Module reinitialization.
+SHA3-512 (A5497) KAT CAST On demand Module reinitialization.
+DSA SigVer (FIPS186- KAT CAST On demand Module reinitialization.
+4) (A5497)
+ECDSA SigGen KAT CAST On demand Module reinitialization
+(FIPS186-5) (A5497)
+ECDSA SigVer KAT CAST On demand Module reinitialization
+(FIPS186-5) (A5497)
+EDDSA SigGen KAT CAST On demand Module reinitialization
+(A5497) with
+Edwards25519
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 79 of 88
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+EDDSA SigVer (A5497)  KAT  CAST  On demand  Module reinitialization
+with Edwards25519
+| EDDSA SigGen  | KAT  | CAST  | On demand  | Module reinitialization  |
+| ------------- | ---- | ----- | ---------- | ------------------------ |
+(A5497) with
+Edwards448
+EDDSA SigVer (A5497)  KAT  CAST  On demand  Module reinitialization
+with Edwards448
+RSA SigGen (FIPS186- KAT  CAST  On demand  Module reinitialization
+5) (A5497)
+RSA SigVer (FIPS186- KAT  CAST  On demand  Module reinitialization
+5) (A5497)
+KAS-ECC-SSC Sp800- KAT  CAST  On demand  Module reinitialization
+56Ar3 (A5497)
+KAS-FFC-SSC Sp800- KAT  CAST  On demand  Module reinitialization
+56Ar3 (A5497)
+AES-ECB (A5497)  KAT  CAST  On demand  Module reinitialization
+AES-GCM (A5497)  KAT  CAST  On demand  Module reinitialization
+Counter DRBG (A5497)  KAT  CAST  On demand  Module reinitialization
+| DSA PQGGen  | KAT  | CAST  | On demand  | Module reinitialization  |
+| ----------- | ---- | ----- | ---------- | ------------------------ |
+(FIPS186-4) (A5497)
+| DSA PQGVer  | KAT  | CAST  | On demand  | Module reinitialization  |
+| ----------- | ---- | ----- | ---------- | ------------------------ |
+(FIPS186-4) (A5497)
+Entropy source: start-up  Fault-detection test  CAST  On demand  Module reinitialization
+/ continuous health tests
+| RSA SigGen and       | PCT  | PCT  | On demand  | RSA and KTS-IFC key  |
+| -------------------- | ---- | ---- | ---------- | -------------------- |
+| SigVer (FIPS186-5)   |      |      |            | pair generation and  |
+| (A5497)              |      |      |            | import               |
+| RSA key-pair         | PCT  | PCT  | On demand  | RSA and KTS-IFC key  |
+| consistency (SP 800- |      |      |            | pair generation      |
+56Br2)
+| ECDSA SigGen and    | PCT  | PCT  | On demand  | ECDSA key pair         |
+| ------------------- | ---- | ---- | ---------- | ---------------------- |
+| SigVer (FIPS186-5)  |      |      |            | generation and import  |
+(A5497)
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 80 of 88
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| KAS-ECC pair-wise    |     | PCT  | PCT  | On demand  | ECDSA and KAS-ECC        |
+| -------------------- | --- | ---- | ---- | ---------- | ------------------------ |
+| consistency (SP 800- |     |      |      |            | key pair generation and  |
+| 56Ar3)               |     |      |      |            | import                   |
+| EdDSA SigGen and     |     | PCT  | PCT  | On demand  | EdDSA key pair           |
+| SigVer (FIPS186-5)   |     |      |      |            | generation and import    |
+(A5497)
+| KAS-FFC pair-wise    |     | PCT  | PCT  | On demand  | KAS-FFC key pair       |
+| -------------------- | --- | ---- | ---- | ---------- | ---------------------- |
+| consistency (SP 800- |     |      |      |            | generation and import  |
+56Ar3)
+Table 27: Conditional Periodic Information
+The module does not perform any periodic self-testing on its own. When desired, the operator can manually perform periodic self-
+testing using the means described in Section 10.5 Operator Initiation of Self-Tests.
+
+10.4 Error States
+| Name  | Description  |     | Conditions  | Recovery Method  | Indicator  |
+| ----- | ------------ | --- | ----------- | ---------------- | ---------- |
+Initialization  The module remains in its  Module initialization  Manually by calling the  Return code < 0 during
+error  uninitialized state. No  failed due to self-test  crypt_init function.  module initialization.
+|     | cryptographic services are  |     | failure.  |     |     |
+| --- | --------------------------- | --- | --------- | --- | --- |
+available.
+Operational  A conditional self-test performed  PCT failure.  The module  Return code < 0 returned by
+error  after module initialized failed.  automatically recovers  the function call that
+Output of the affected data is  from this error state.  invoked the failed self-test.
+inhibited.
+Table 28: Error States
+The module implements two different error states. In case of a failure during the self-tests performed during module start-up (i.e., the
+pre-operational integrity test and the CASTs), the module enters an error state that requires operator intervention to recover from. An
+indication of this error state is provided by the return code of the  crypt_init  function, which must be called during module
+initialization. If the module initialization fails due to failed self-tests or any other problem, the module does not return pointers to its
+other APIs, which are required to execute the module’s cryptographic security services. It also behaves as if it is still in its
+uninitialized state, thereby preventing the use of any previously returned function pointers. Exiting this error state is possible by re-
+initializing the module (see Section 10.5 Operator Initiation of Self-Tests for details).
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+  Page 81 of 88
+
+In case of a failure during a conditional self-test that is not automatically performed during start-up (see Section 10.2 Conditional Self-
+Tests), the module briefly enters a different, transient error state. An error indicator is provided by the return value of the function that
+invoked the self-test. Output of the generated or imported key pair that caused the conditional self-test error is inhibited. Afterwards,
+the module automatically recovers from this error state. The concerned conditional self-test is repeated the next time the
+corresponding operation is performed (e.g., the pair-wise consistency tests are performed for each generated key pair).
+Table 29 lists the expected error codes (error indicators) related to failures of performed self-tests. More detailed information about
+which self-tests performed during module initialization failed can be obtained using the API.
+sec_crypto_get_feature_info
+Error cause Returned error code
+Integrity test failure ERR_CRYPT__CHECKSUM
+Error reading shared library or checksum file ERR_CRYPT__CHECKSUMIO
+CAST failure ERR_CRYPT__ALGTEST
+Entropy source self-test failure ERR_CRYPT__RND
+PCT failure ERR_CRYPT__VALIDATION_FAILED
+Table 29: Error Causes and Expected Return Codes
+Please note that the module does not enter an error state when a failure unrelated to the conditional self-tests is detected after
+successful module initialization (e.g., because an invalid padding was detected, memory could not be allocated, or an assurance
+check failed). Instead, the function return values indicate to the operator the type of occurred failure.
+10.5 Operator Initiation of Self-Tests
+All self-tests listed in Section 10.3 Periodic Self-Test Information with “module initialization” listed as their execution condition can be
+executed on-demand using the ‘initialize and self-test’ service described in Section 4.3 Approved Services. The exact procedure to
+use this service depends on the current state of the module:
+• When the module is in its initialized state, the module must first be finalized using the function. Then, the module
+module_final
+must be re-initialized by calling function.
+crypt_init
+• When the module is not yet initialized or is in its error state, only the function must be called.
+crypt_init
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 82 of 88
+
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+Two files are provided for the installation of the module as explained in Section 2.2 Tested and Vendor Affirmed Module Version and
+Identification. The file names depend on the operating system for which the module is provided. The file names for the tested
+operational environments are listed in Table 30.
+Package Shared library file HMAC file SHA2-256 checksum
+D5E4BC00EB784AE9F0179361B7189B4959
+aix-6.1-ppc-64 libslcryptokernel.so libslcryptokernel.so.sha256
+33ACFFEF50D1789A659E6F5827A364
+1A5D901BEA61ED1D0BFC138A5BF9698C4
+aix-7.2-ppc-64 libslcryptokernel.so libslcryptokernel.so.sha256
+C076A88AADAD60AB94506A21062F5C2
+4B55441FA1F732499A20F979A00FEF335C
+hpux-b.11.31-ia-64 libslcryptokernel.so libslcryptokernel.so.sha256
+7E252804DFED956356959DFF1F157A
+5106BBAA77B89DB6B320CCF46706FF92C
+linux-gcc-11.2-armv8-64 libslcryptokernel.so libslcryptokernel.so.sha256
+D343DD55388AB1D58637D225F6E580D
+3AFF87073CFC5397525577A3141F60D8A9
+linux-gcc-4.3-ia-64 libslcryptokernel.so libslcryptokernel.so.sha256
+C08458D5791CB1E01FD73C715040E0
+B649BD3CED0C78473F27A102C48A957AD
+linux-gcc-4.3-s390x-64 libslcryptokernel.so libslcryptokernel.so.sha256
+A35399CDDCF239B31D1AEB89F93CB65
+FAAEA6FE2320E29990DDB52DE893E33D8
+linux-gcc-4.3-x86-64 libslcryptokernel.so libslcryptokernel.so.sha256
+5186E5F3C8DE255510355648E22D5FF
+8DA6D5355BB2A0DF40D105662696AF434
+linux-gcc-4.8-ppcle-64 libslcryptokernel.so libslcryptokernel.so.sha256
+A537D2E3E651556F0D3689F80CE1B29
+881BF8113DB20671975EF4EBF30957F8D9
+linux-musl-1.2.4-x86-64 libslcryptokernel.so libslcryptokernel.so.sha256
+916526D88A6BC1388AA6F3CD2F36E1
+DA40327726E62140992D4FDE9D3A9CA55
+macosx-arm-64 libslcryptokernel.dylib libslcryptokernel.dylib.sha256
+7020750F81F45D68E23B9BBC9D8DF7A
+FEBD7C3E85E0F0817D6B903B35E93060E
+macosx-x86-64 libslcryptokernel.dylib libslcryptokernel.dylib.sha25
+231368784028CAE2DE8C672076DFDF1
+39653C77CFF17DD9EFE61CF6F31F7FB1B
+sunos-5.10-sparc-64 libslcryptokernel.so libslcryptokernel.so.sha256
+AF580DF4D6585CECB68F65832278EDF
+F9260FB594EE2E62247518CFCC4EDA4A4
+sunos-5.10-x86-64 libslcryptokernel.so libslcryptokernel.so.sha256
+E803B5681D7C77042E68FCE47E60392
+42BD86658272851A24510F14316491B0805
+windows-x86-64 slcryptokernel.dll slcryptokernel.dll.sha256
+6B421012DF0C13E08A9F39E5AB92A
+Table 30: Module File Names and Checksums
+The module is delivered as part of multiple applications developed by SAP SE. Each application’s installation package contains the
+FIPS 140-3 certified module. The Crypto Officer should use the SHA2-256 checksum provided in Table 30 to check that the desired
+version of the module is installed.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 83 of 88
+
+The Crypto Officer should also make sure that the files are installed with the access permissions shown in Table 31. The following
+terms are used in this table:
+• Administrator: A Crypto Officer with administrative rights of the system on which the module is to be installed. This may also refer
+to any program executed using the administrator’s account on the system.
+• Non-Administrator: A Crypto Officer without administrative rights on the system on which the module is to be installed. This may
+also refer to any program executed without administrative rights on the system.
+File Non-Administrator Administrator
+Shared library Read, execute Read, write, execute
+HMAC file Read Read, write
+Table 31: File Access Permissions
+Afterwards, the module can be linked to the operator’s target application at link time or runtime as a shared library. After the module
+is linked and then loaded by the operating system, the Crypto Officer shall call the function to initialize the module
+crypt_init
+under consideration of the restrictions given in Section 2.4 Modes of Operation. Thereby, they can provide additional data to be used
+in the derivation of the additional input and personalization string used for the instantiation of the module’s internal Counter DRBG
+instance (see Section 2.8 RBG and Entropy).
+When the function is called, the module performs the self-tests as indicated in Section 10 Self-Tests to verify the
+crypt_init
+correct operation of the module's functionality and its integrity. The Crypto Officer shall make sure that the HMAC file, which contains
+the HMAC-SHA2-256 reference value for the integrity test, has not been modified. After the function terminates, the Crypto Officer
+shall check its return value. If this value does not equal “1”, then the module’s initialization has failed, and the module’s cryptographic
+functionality cannot be used. If initialization fails, the Crypto Officer should further examine the return value to determine the cause of
+failure and attempt to rectify the problem. If initialization succeeds, the Crypto Officer will receive a list of function pointers that allow
+using the module’s approved cryptographic methods.
+After the module’s successful initialization, the Crypto Officer may, at any time, finalize the module by calling and
+module_final
+initialize it by invoking again. As this constitutes a re-initialization of the module, they shall again follow the initialization
+crypt_init
+procedure outlined above. After the module has been finalized, the function pointers returned by the function are
+crypt_init
+disabled thereby preventing the further use of the module’s cryptographic security services.
+Detailed explanations of the functions and including their parameters and return values can be found
+crypt_init module_final
+in the guidance documentation (see Section 11.2 Administrator Guidance for details).
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 84 of 88
+
+11.2 Administrator Guidance
+The administrator and non-administrator guidance is provided in the following documents that are provided by SAP SE together with
+the module:
+• “FIPS PUB 140-3, Installation Guide of SAP CommonCryptoLib Crypto Kernel v8.6.1” (v1.2, dated 2024-07-26),
+• “FIPS PUB 140-3, Cryptographic Ports and Interfaces of SAP CommonCryptoLib Crypto Kernel v8.6.1” (v1.7, dated 2024-08-13).
+These documents provide a full reference of all Application Programming Interfaces (APIs) that can be used to invoke the module’s
+services. Important excerpts of these documents are also reproduced in this Security Policy (see Section 11.1 Installation,
+Initialization, and Startup Procedures).
+More information on the use of the implemented entropy source is provided in the document “FIPS PUB 140-3, SP 800-90B Non-
+Proprietary Public Use Document, SAP CommonCryptoLib Entropy Collector 1.0.0” (v1.3, dated 2024-08-07).
+Besides the information provided in these guidance documents and the previous sections of this Security Policy, the Crypto Officer
+shall also consider the following statements when intending to operate the module in an approved way:
+• The module shall be operated in its approved mode described in Section 2.4 Modes of Operation. It shall not be used in its non-
+compliant state.
+• The requirements for the implemented cryptographic algorithms citied in Section 2.7 Algorithm Specific Information shall be
+followed.
+• The application linked to the module shall only interact with the module through the defined interfaces and not modify any objects
+allocated by the module while they are in use or if a pointer to the objects is to be passed to the module for another API call.
+• The steps for procedural zeroization given in Section 9.3 SSP Zeroization Methods shall be observed.
+11.3 Non-Administrator Guidance
+The same set of guidance is applicable to administrator and non-administrator users of the module. Therefore, please refer to
+Section 11.2 Administrator Guidance for the non-administrator guidance.
+11.4 Design and Rules
+Please refer to Section 11.1 Installation, Initialization, and Startup Procedures and Section 11.2 Administrator Guidance for a
+description of the module’s rules of operation.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 85 of 88
+
+11.5 Maintenance Requirements
+The module does not require any maintenance.
+11.6 End of Life
+The module does not store any SSPs persistently. Secure sanitation of the module can thus be performed by using the ‘finalize and
+zeroize service to zeroize all SSPs that are under control of the module and by procedurally zeroizing of all other SSPs that are
+under control of the operator. For details, please see Section 4.3 Approved Services and Section 9.3 SSP Zeroization Methods.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 86 of 88
+
+12 Mitigation of Other Attacks
+12.1 Attack List
+The module implements the following measures to mitigate attacks other than those already addressed by functionality required by
+FIPS 140-3 Security Level 1:
+• The module implements blinding for RSA private key operations (decryption and signature generation) and ECDSA signature
+generation to mitigate timing attacks and other side-channel attacks. The blinding factor is randomly generated.
+12.2 Mitigation Effectiveness
+The use of a random blinding factor that is unknown to an attacker makes it more difficult to perform successful timing attacks on
+RSA private key and ECDSA signature generation operations, as the execution time is not only dependent on the private key value.
+However, it is important to note that blinding does not completely eliminate these attacks.
+12.3 Guidance and Constraints
+As blinding is performed transparently within the boundary of the cryptographic module, no user configuration or interaction is
+involved.
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+Page 87 of 88
+
+© 2025 SAP SE or an SAP affiliate company. All rights reserved.
+This document may be reproduced and distributed only in its original entirely without revision.
+The information contained herein may be changed without prior notice. Some software products marketed by SAP SE and its distributors contain proprietary software components of other software vendors. National product specifications may vary.
+These materials are provided by SAP SE or an SAP affiliate company for informational purposes only, without representation or warranty of any kind, and SAP or its affiliated companies shall not be liable for errors or omissions with respect to the materials. The only warranties for SAP or SAP affiliate company products
+and services are those that are set forth in the express warranty statements accompanying such products and services, if any. Nothing herein should be construed as constituting an additional warranty.
+In particular, SAP SE or its affiliated companies have no obligation to pursue any course of business outlined in this document or any related presentation, or to develop or release any functionality mentioned therein. This document, or any related presentation, and SAP SE’s or its affiliated companies’ strategy and
+possible future developments, products, and/or platform directions and functionality are all subject to change and may be changed by SAP SE or its affiliated companies at any time for any reason without notice. The information in this document is not a commitment, promise, or legal obligation to deliver any material,
+code, or functionality. All forward-looking statements are subject to various risks and uncertainties that could cause actual results to differ materially from expectations. Readers are cautioned not to place undue reliance on these forward-looking statements, and they should not be relied upon in making purchasing
+decisions.
+SAP and other SAP products and services mentioned herein as well as their respective logos are trademarks or registered trademarks of SAP SE (or an SAP affiliate company) in Germany and other countries. All other product and service names mentioned are the trademarks of their respective companies. See
+http://www.sap.com/corporate-en/legal/copyright/index.epx for additional trademark information and notices.

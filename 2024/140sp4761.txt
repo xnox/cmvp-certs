@@ -1,0 +1,1721 @@
+Mocana Cryptographic Suite B Module
+Version 7.0.0f_u1
+Non-Proprietary FIPS 140-3 Security Policy
+Document Version: 1.2
+Date: July 23, 2024
+DigiCert, Inc.
+2801 North Thanksgiving Way
+Suite 500
+Lehi, UT 84043
++1 800-896-7973
+Copyright DigiCert, Inc. 2024.
+May be reproduced only in its original entirety [without revision]
+
+Table of Contents
+1 General ............................................................................................................................ 4
+2 Cryptographic Module Specification .............................................................................. 5
+2.1 Operational Environment .................................................................................................... 5
+2.2 Cryptographic Boundary .................................................................................................... 6
+2.3 Modes of Operation ............................................................................................................. 7
+2.3.1 Configuration of the Approved Mode of Operation ............................................................. 8
+2.3.2 Configuration of the Non-Approved Modes of Operation ................................................... 8
+2.4 Security Functions ............................................................................................................... 8
+2.5 Overall Security Design ..................................................................................................... 14
+2.6 Rules of Operation ............................................................................................................. 14
+3 Cryptographic Module Interfaces ................................................................................. 17
+4 Roles, Services and Authentication ............................................................................... 17
+4.1 Assumption of Roles and Related Services ........................................................................ 17
+4.2 Services .............................................................................................................................. 20
+5 Software Security .......................................................................................................... 26
+6 Operational Environment ............................................................................................. 27
+7 Physical Security ........................................................................................................... 27
+8 Non-Invasive Security ................................................................................................... 27
+9 Sensitive Security Parameter (SSP) Management ........................................................ 27
+9.1 DRBG Entropy Source ...................................................................................................... 30
+10 Self-Tests .................................................................................................................... 30
+10.1 Pre-Operational Self-Tests ................................................................................................ 30
+10.2 Conditional Self-Tests ........................................................................................................ 31
+10.3 Error States and Indicators ............................................................................................... 32
+11 Life-Cycle Assurance ................................................................................................. 33
+11.1 (Cryptographic Officer Guidance) .................................................................................... 33
+12 Mitigation of Other Attacks ....................................................................................... 33
+13 References and Definitions ........................................................................................ 33
+Version 1.2 Page 2 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+List of Tables
+Table 1 – Security Level of Security Requirements ..................................................................................... 4
+Table 2 – Tested Operational Environments - Software ............................................................................... 5
+Table 3 – Vendor Affirmed Operational Environment ................................................................................. 6
+Table 4 – Approved Algorithms .................................................................................................................. 8
+Table 5 – Vendor Affirmed Algorithms Allowed in the Approved Mode of Operation ............................ 12
+Table 6 – Non-Approved Algorithms Not Allowed in the Approved Mode of Operation ......................... 12
+Table 7 – Security Function Implementation (SFI) ................................................................................... 13
+Table 8 – Ports and Interfaces ..................................................................................................................... 17
+Table 9 – Roles, Service Commands, Input and Output ............................................................................. 17
+Table 10 – Approved Services .................................................................................................................... 20
+Table 11 – Non-Approved Services ............................................................................................................ 25
+Table 12 – SSP Management Methods ....................................................................................................... 27
+Table 13 – SSPs .......................................................................................................................................... 28
+Table 14 – Non-Deterministic Random Number Generation Specification ............................................... 30
+Table 15 – Pre-Operational Self-Test ......................................................................................................... 30
+Table 16 – Conditional Self-Tests .............................................................................................................. 31
+Table 17 – Error States and Indicators ........................................................................................................ 32
+Table 18 – References ................................................................................................................................. 33
+Table 19 – Acronyms and Definitions ........................................................................................................ 35
+List of Figures
+Figure 1 – Cryptographic Module Interface Design ..................................................................................... 6
+Figure 2 – Logical Object ............................................................................................................................ 7
+Version 1.2 Page 3 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+1  General
+This document defines the non-proprietary Security Policy for the Mocana Cryptographic Suite B Module
+version 7.0.0f_u1 hereafter denoted the Module. It contains the security rules under which the module must
+operate and describes how this module meets the requirements specified in FIPS 140-3 for a Security Level
+1 module.
+Table 1 – Security Level of Security Requirements
+ISO/IEC 24759
+Security Requirement  Security Level
+Section
+| 1   |     |     |     | 1   |
+| --- | --- | --- | --- | --- |
+General
+| 2        |                                          | Cryptographic Module Specification   |                    | 1    |
+| -------- | ---------------------------------------- | ------------------------------------ | ------------------ | ---- |
+| 3        |                                          | Cryptographic Module Interfaces      |                    | 1    |
+| 4        |                                          | Roles, Services and, Authentication  |                    | 1    |
+| 5        |                                          | Software/Firmware Security           |                    | 1    |
+| 6        |                                          | Operational Environment              |                    | 1    |
+| 7        |                                          |                                      | Physical Security  | N/A  |
+| 8        |                                          | Non-Invasive Security                |                    | N/A  |
+| 9        | Sensitive Security Parameter Management  |                                      |                    | 1    |
+| 10       |                                          |                                      | Self-Tests         | 1    |
+| 11       |                                          | Life-Cycle Assurance                 |                    | 1    |
+| 12       |                                          | Mitigation of Other Attacks          |                    | N/A  |
+| Overall  |                                          |                                      |                    | 1    |
+
+The Module design corresponds to the Module security rules. The security rules enforced by the Module
+are described in this document.
+
+|     |     |     |              |               |
+| --- | --- | --- | ------------ | ------------- |
+|     |     |     | Version 1.2  | Page 4 of 36  |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+2 Cryptographic Module Specification
+The primary purpose of this Module is to provide approved cryptographic routines to consuming
+applications via an Application Programming Interface (API).
+The Module conforms to [ISO/IEC 19790:2012] Section 7.2 Cryptographic Module Specification.
+The Module is a software, multi-chip standalone cryptographic module that runs on a general-purpose
+computer which is the Tested Operational Environment’s Physical Perimeter (TOEPP).
+The cryptographic boundary of the Module is the single shared object (SO), libmss.so, associated signature
+file, a persistent status file, and the CPU when PAA is enabled.
+No components are excluded from the [ISO/IEC 19790:2012] A.2.2 requirements.
+The Module supports the normal mode of operation under which all of the algorithms, security functions,
+and services are available; degraded operation is not supported.
+The Module is intended for use by US Federal agencies or other markets that require FIPS 140-3 validated
+Security Level 1 software modules. The Module is intended to be used in dedicated purpose IOT (Internet
+of Things) devices and general-purpose computer systems.
+2.1 Operational Environment
+The Mocana Suite B Cryptographic Module is tested on the following operational environment(s):
+Table 2 – Tested Operational Environments - Software
+# Operating System Hardware Platform Processor PAA/PAI Hypervisor and
+Host OS
+1 Yocto Linux 3.1 Xerox Explorer 6.5 Intel Atom with PAA NA
+(32-bit) E3950
+2 Yocto Linux 3.1 Xerox Explorer 6.5 Intel Atom without PAA NA
+(32-bit) E3950
+3 Yocto Linux 3.1 Xerox Explorer 8.0 Intel Atom with PAA NA
+(32-bit) x6413E
+4 Yocto Linux 3.1 Xerox Explorer 8.0 Intel Atom without PAA NA
+(32-bit) x6413E
+5 Yocto Linux 3.1 Xerox Alexandra ARM Cortex without PAA NA
+(32-bit) Platform A53
+6 Buildroot Linux Ultra Charge & Ingenic without PAA NA
+2020.02.01 (32- Communication Base X1600E
+bit)
+7 Buildroot Linux Honeywell Cordless Ingenic without PAA NA
+2020.02.01 (32- Ultra X2000
+bit)
+DigiCert also performed the testing of the Module on the following Operational Environment(s) and claims
+vendor affirmation on them:
+Version 1.2 Page 5 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+Table 3 – Vendor Affirmed Operational Environment
+# Operating System Hardware Platform
+1 Ubuntu Linux 4.15 (64-bit) Intel NUC with processor: i7-8650U with and without PAA
+2 Yocto Linux 4.4.11 DVF99 using ARM926EJ-S
+3 Yocto Linux 4.4.11 DVF101 using ARM Cortex-A9 with Neon
+4 Wind River Linux 2.6.27.18 BCM111XX using ARM1176JZF-S
+The CMVP makes no statement as to the correct operation of the module or the security strengths of the
+generated keys when ported to an operational environment that is not listed on the validation certificate.
+2.2 Cryptographic Boundary
+The software block diagram in Figure 1 shows the module, interfaces with the Tested Operational
+Environment, and the delimitation of its cryptographic boundary, shown shaded in blue. The Cryptographic
+Boundary is shown in Figure 1 and is comprised of the shared library files (libmss.so) and the integrity
+check signature file (libmss.so.sig), the POST status file (mssp.bin), and the CPU when PAA is enabled.
+The dashed line in Figure 2 indicates the Logical Object.
+The Module's operations occur via API calls from calling applications running within the same process as
+the Module.
+Figure 1 – Cryptographic Module Interface Design
+Version 1.2 Page 6 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+Figure 2 – Logical Object
+2.3 Modes of Operation
+The Module supports approved and non-approved modes of normal operation:
+1. Approved mode: only approved or allowed security functions with sufficient key security strength
+can be used.
+2. Non-approved mode: When non-approved security functions or approved security functions with
+insufficient key security strength are used.
+The Module enters approved mode after pre-operational self-tests have successfully completed. Once the
+Module is operational, the mode of operation is implicitly assumed depending on the security function
+invoked and the security strength of the cryptographic keys. To provide an indicator of the current mode of
+operation, an asynchronous callout event mechanism is provided.
+The application using the Module can register for a FIPS_eventLog call-out function to be used as the
+approved-mode/non-approved-mode indicator. The application’s FIPS_eventLog function will be called
+from the Module at the beginning and end of each approved or non-approved service or algorithm. This
+FIPS_eventLog and the FIPS_EventType enumeration value provided as a parameter serves as a thread-
+safe status indicator of the current approved or non-approved mode of operation.
+The Module uses the scenario of a shared indicator for multiple services, per IG 2.4.C example #3. It uses
+a dedicated status output interface that is a software callback function. The calling application using the
+Module registers a callback function to be called at the beginning and end of all services and algorithm
+implementations. The callback function FIPS_eventLog() is called with an enumeration that specifies the
+start and stop of services and algorithms. It also specifies whether they are approved or non-approved. The
+specific crypto-algorithm ID is also provided to this callback function. By interpreting the enumeration and
+algo-ID in the callback function, the callback function is the software analog of a hardware LED. Whether
+that function actually turns on and off a H/W LED or logs these FIPS indicator events, is left to the calling
+application as appropriate for the application domain.
+Keys and CSPs shall not be shared between the approved and non-approved mode of operation.
+Version 1.2 Page 7 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+2.3.1  Configuration of the Approved Mode of Operation
+The approved mode of operation is configured at instantiation of the Module by the Cryptographic Officer
+role  by  execution  of  an  application  or  protocol  operating  system  process  that  uses  the  Module’s
+cryptographic functions.
+2.3.2  Configuration of the Non-Approved Modes of Operation
+The Module transitions to the non-approved mode of operation when one of the non-approved security
+functions is utilized. The Module can transition back to the approved mode of operation by utilizing an
+approved security function.
+2.4  Security Functions
+The Module implements the approved and non-approved but allowed cryptographic functions listed in the
+table(s) below.
+
+Table 4  – Approved Algorithms
+CAVP  Algorithm  Mode/Method  Description / Key Size(s) /  Use / Function
+| Cert  and Standard  |     | Key Strength(s)  |     |     |
+| ------------------- | --- | ---------------- | --- | --- |
+A4653  AES [197]  CBC [38A]  Key Sizes: 128, 192, 256  Encrypt, Decrypt
+|     |     | Key Sizes: 128, 192, 256  | Authenticated  |     |
+| --- | --- | ------------------------- | -------------- | --- |
+A4653  AES [197]  CCM [38C]  Tag Len: 32, 48, 64, 80, 96,  Encrypt,
+|     |     | 112, 128  | Authenticated Decrypt  |     |
+| --- | --- | --------- | ---------------------- | --- |
+A4653  AES [197]  CFB128 [38A]  Key Sizes: 128, 192, 256  Encrypt, Decrypt
+A4653  AES [197]  CTR [38A]  Key Sizes: 128, 192, 256  Encrypt, Decrypt
+Key Sizes: 128, 192, 256
+Message
+| A4653  AES [197]  | CMAC [38B]  | MAC Len:  32-128 Increment  |     |     |
+| ----------------- | ----------- | --------------------------- | --- | --- |
+Authentication
+8
+A4653  AES [197]  ECB [38A]  Key Sizes: 128, 192, 256  Encrypt, Decrypt
+A4653  AES [197]  OFB [38A]  Key Sizes: 128, 192, 256  Encrypt, Decrypt
+XTS1 [38E]
+| A4653  AES [197]  |           | Key Sizes: 128, 256       | Encrypt, Decrypt  |     |
+| ----------------- | --------- | ------------------------- | ----------------- | --- |
+|                   |           | Key Sizes: 128, 192, 256  | Authenticated     |     |
+| A4654             | GCM/GMAC  |                           |                   |     |
+AES [197]  Tag Len: 32, 64, 96, 104, 112,  Encrypt, Decrypt
+| A4655  | [38D]  |     |     |     |
+| ------ | ------ | --- | --- | --- |
+120, 128
+| CTR_DRBG  |      | Use_df (default), No_df    | Deterministic Random  |     |
+| --------- | ---- | -------------------------- | --------------------- | --- |
+| A4653     | CTR  |                            |                       |     |
+| [90A]     |      | AES-128, AES-192, AES-256  | Number Generation     |     |
+(L = 2048, N = 224)
+| A4653  DSA [186]  | (L = 2048, N = 256)  |     | KeyGen  |     |
+| ----------------- | -------------------- | --- | ------- | --- |
+(L = 3072, N= 256)
+
+1 The XTS algorithm implementation includes a check to ensure Key_1 ≠ Key_2 per IG C.I.
+|     |     | Version 1.2  |     | Page 8 of 36  |
+| --- | --- | ------------ | --- | ------------- |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+CAVP Algorithm Mode/Method Description / Key Size(s) / Use / Function
+Cert and Standard Key Strength(s)
+(L = 2048, N = 224) SHA2 (224, 256, 384, 512)
+(L = 2048, N = 256) SHA2 (256, 384, 512) PQG Gen
+(L = 3072, N= 256) SHA2 (256, 384, 512)
+(L = 2048, N = 224) SHA2 (224, 256, 384, 512)
+(L = 2048, N = 256) SHA2 (256, 384, 512)
+(L = 3072, N= 256) SHA2 (256, 384, 512)
+PQG Ver
+(L = 1024, N = 160) SHA-1, SHA2 (224, 256,
+384, 512) – Legacy Use
+(L = 2048, N = 224), SHA2 (224, 256, 384, 512)
+(L = 2048, N = 256), SHA2 (224, 256, 384, 512) SigGen
+(L = 3072, N= 256), SHA2 (224, 256, 384, 512)
+(L = 2048, N = 224) SHA2 (224, 256, 384, 512)
+(L = 2048, N = 256) SHA2 (224, 256, 384, 512)
+(L = 3072, N = 256) SHA2 (224, 256, 384, 512)
+(L = 2048, N = 224) SHA-1 – Legacy Use SigVer
+(L = 2048, N = 256) SHA-1 – Legacy Use
+(L = 3072, N = 256) SHA-1 – Legacy Use
+(L = 1024, N = 160) SHA-1, SHA2(224, 256, 384,
+512) – Legacy Use
+P-224, P-256, P-384, P-521 KeyGen
+P-192*, P-224, P-256, P-384, P-521 – *Legacy Use PKV
+P-224 SHA2 (224, 256, 384, 512)
+P-256 SHA2 (224, 256, 384, 512)
+SigGen
+P-384 SHA2 (224, 256, 384, 512)
+P-521 SHA2 (224, 256, 384, 512)
+A4653 ECDSA [186]
+P-192* SHA-1, SHA2 (224, 256, 384, 512) –
+*Legacy Use
+P-224 SHA-1, SHA2 (224, 256, 384, 512)
+SigVer
+P-256 SHA-1, SHA2 (224, 256, 384, 512)
+P-384 SHA-1, SHA2 (224, 256, 384, 512)
+P-521 SHA-1, SHA2 (224, 256, 384, 512)
+Pure EdDSA
+(excluding the pre-
+hash or context
+ED-25519 SHA-512 – 128-bits of security
+A4653 EDDSA [186] variants - RFC8032)
+ED-448 SHAKE256 – 224-bits of security
+KeyGen, KeyVer,
+SigGen, SigVer
+Key Sizes:
+Key Length = 112-65536 Message
+A4653 HMAC [198] SHA-1
+increment 8 Authentication, KDF
+MAC = 32–160 increment 8
+Key Sizes:
+Key Length = 112-65536 Message
+A4653 HMAC [198] SHA2-224
+increment 8 Authentication, KDF
+MAC = 32–224 increment 8
+Version 1.2 Page 9 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+CAVP  Algorithm  Mode/Method  Description / Key Size(s) /  Use / Function
+| Cert  and Standard  | Key Strength(s)  |     |     |
+| ------------------- | ---------------- | --- | --- |
+Key Sizes:
+|     | Key Length = 112-65536  | Message  |     |
+| --- | ----------------------- | -------- | --- |
+A4653  HMAC [198]  SHA2-256
+|     | increment 8  | Authentication, KDF   |     |
+| --- | ------------ | --------------------- | --- |
+MAC = 32–256 increment 8
+Key Sizes:
+|     | Key Length = 112-65536  | Message  |     |
+| --- | ----------------------- | -------- | --- |
+A4653  HMAC [198]  SHA2-384
+|     | increment 8   | Authentication, KDF   |     |
+| --- | ------------- | --------------------- | --- |
+MAC = 32–384 increment 8
+Key Sizes:
+|     | Key Length = 112-65536  | Message  |     |
+| --- | ----------------------- | -------- | --- |
+A4653  HMAC [198]  SHA2-512
+|     | increment 8  | Authentication, KDF   |     |
+| --- | ------------ | --------------------- | --- |
+MAC = 32–512 increment 8
+Key Sizes:
+|     | Key Length = 112-65536  | Message  |     |
+| --- | ----------------------- | -------- | --- |
+A4653  HMAC [198]  SHA3-224
+|     | increment 8  | Authentication, KDF   |     |
+| --- | ------------ | --------------------- | --- |
+MAC = 32–224 increment 8
+Key Sizes:
+|     | Key Length = 112-65536  | Message  |     |
+| --- | ----------------------- | -------- | --- |
+A4653  HMAC [198]  SHA3-256
+|     | increment 8  | Authentication, KDF   |     |
+| --- | ------------ | --------------------- | --- |
+MAC = 32–256 increment 8
+Key Sizes:
+|     | Key Length = 112-65536  | Message  |     |
+| --- | ----------------------- | -------- | --- |
+A4653  HMAC [198]  SHA3-384
+|     | increment 8   | Authentication, KDF   |     |
+| --- | ------------- | --------------------- | --- |
+MAC = 32–384 increment 8
+Key Sizes:
+|     | Key Length = 112-65536  | Message  |     |
+| --- | ----------------------- | -------- | --- |
+A4653  HMAC [198]  SHA3-512
+|     | increment 8  | Authentication, KDF   |     |
+| --- | ------------ | --------------------- | --- |
+MAC = 32–512 increment 8
+P-224, P-256, P-384, P-521
+HMAC SHA-1, SHA2-(224,
+Ephemeral
+KAS ECC [SP  Key Agreement
+Unified  256, 384, 512), SHA3-(224,
+800-56Arev3]  Scheme provides
+256, 384, 512)
+(Initiator,
+| A4653  per IG D.F  |     | between 112 and 256  |     |
+| ------------------ | --- | -------------------- | --- |
+Responder),
+Concatenation
+Scenario 2 path  bits of encryption
+KPG, Full with
+| (2)   |     | strength  |     |
+| ----- | --- | --------- | --- |
+twoStepKdf
+KDF mode: feedback,
+supports empty IV
+|     | Version 1.2  |     | Page 10 of 36  |
+| --- | ------------ | --- | -------------- |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+CAVP Algorithm Mode/Method Description / Key Size(s) / Use / Function
+Cert and Standard Key Strength(s)
+FB, FC
+MODP-2048, MODP-3072,
+MODP-4096, MODP-6144,
+Diffie-Hellman
+KAS FFC [SP MODP-8192 Key Agreement
+Ephemeral
+800-56Arev3] Scheme provides
+(Initiator, HMAC SHA-1, SHA2-(224,
+A4653 per IG D.F between 112 and 200
+Responder), 256, 384, 512), SHA3-(224,
+Scenario 2 path bits of encryption
+KPG, Full with 256, 384, 512)
+(2) strength
+twoStepKdf
+Concatenation
+KDF mode: feedback,
+supports empty IV
+HMAC SHA-1, SHA2-(224,
+256, 384, 512), SHA3-(224,
+KDF SP800- Key Based Key
+A4653 Feedback 256, 384, 512)
+108 [108] Derivation
+8-bit counter after fixed input
+data
+Modulus sizes: 2048, 3072, Asymmetric Key
+KeyGen
+4096 Generation
+Modulus 2048 SHA2 (224,
+256, 384, 512)
+Modulus 3072 SHA2 (224, Digital Signature
+PKCS1_v1.5
+256, 384, 512) Generation
+Modulus 4096 SHA2 (224,
+256, 384, 512)
+Modulus 2048 SHA2 (224,
+256, 384, 512)
+A4653 RSA [186]
+Modulus 3072 SHA2 (224, Digital Signature
+PSS
+256, 384, 512) Generation
+Modulus 4096 SHA2 (224,
+256, 384, 512)
+Modulus 1024* SHA-1*,
+SHA2-(224, 256, 384, 512)
+Modulus 2048 SHA-1*,
+SHA2-(224, 256, 384, 512)
+Digital Signature
+PKCS1_v1.5 Modulus 3072 SHA-1*,
+Verification
+SHA2-(224, 256, 384, 512)
+Modulus 4096 SHA-1*,
+SHA2-(224, 256, 384, 512)
+* Legacy Use
+Version 1.2 Page 11 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+CAVP Algorithm Mode/Method Description / Key Size(s) / Use / Function
+Cert and Standard Key Strength(s)
+Modulus 1024* SHA-1*,
+SHA2-(224, 256, 384, 512)
+Modulus 2048 SHA-1*,
+SHA2-(224, 256, 384, 512)
+Digital Signature
+PSS Modulus 3072 SHA-1*,
+Verification
+SHA2-(224, 256, 384, 512)
+Modulus 4096 SHA-1*,
+SHA2-(224, 256, 384, 512)
+* Legacy Use
+SHA-1, SHA2-
+224, SHA2-256, Message Digest
+A4653 SHS [180]
+SHA2-384, Generation
+SHA2-512
+SHA3-224
+SHA3-256
+SHA3-384
+A4653 SHA-3 [202] Hash Function
+SHA3-512
+SHAKE128
+SHAKE256
+Table 5 – Vendor Affirmed Algorithms Allowed in the Approved Mode of Operation
+Algorithm Description / Key Size(s) / Description
+Key Strength(s)
+CKG SP800-133rev3 SP800-133rev3 - Sections 4 and 5.1 Asymmetric
+signature key generation using unmodified DRBG
+output.
+CKG does not have certificate as IG D.H.states:
+"The module’s validation certificate shall have a CKG
+entry only if the module is generating keys for the
+symmetric-key algorithms."
+CKG SP800-133rev3 SP800-133rev3 - Sections 4 and 5.2 Asymmetric key
+establishment key generation using unmodified DRBG
+output.
+CKG does not have certificate as IG D.H.states:
+"The module’s validation certificate shall have a CKG
+entry only if the module is generating keys for the
+symmetric-key algorithms."
+Note: The module does not have any non-approved but allowed algorithms.
+Note: The module does not have any non-approved algorithms with no security claimed.
+Table 6 – Non-Approved Algorithms Not Allowed in the Approved Mode of Operation
+Version 1.2 Page 12 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+| Algorithm  | Use/Function                                       |     |     |     |     |
+| ---------- | -------------------------------------------------- | --- | --- | --- | --- |
+| AES EAX    | Authentication/Encryption, non-approved algorithm  |     |     |     |     |
+AES GCM 4K  256-bit encryption/decryption for 256k implementation
+AES GCM 64K
+| AES XCBC  | Message Authentication, non-approved algorithm  |     |     |     |     |
+| --------- | ----------------------------------------------- | --- | --- | --- | --- |
+| DES       | Encryption/Decryption, non-approved algorithm   |     |     |     |     |
+DH  Key agreement; key establishment methodology provides less than 112 bits of
+encryption strength; non-compliant
+| DSA  | SigGen using 2048/N=224 using SHA-1  |     |     |     |     |
+| ---- | ------------------------------------ | --- | --- | --- | --- |
+ECC CDH  Key agreement; key establishment methodology provides less than 112 bits of
+encryption strength; non-compliant
+| EDDH  | Curve 25519, Curve 448  |     |     |     |     |
+| ----- | ----------------------- | --- | --- | --- | --- |
+HMAC  HMAC generation with key size less than 112 bits; non-compliant
+| HMAC-MD5       | Non-approved algorithm                  |     |     |     |     |
+| -------------- | --------------------------------------- | --- | --- | --- | --- |
+| MD2, MD4, MD5  | Message Digest, non-approved algorithm  |     |     |     |     |
+| RNG            | FIPS 186-2 Random Number Generation     |     |     |     |     |
+RSA  Key wrapping; key establishment methodology provides less than 112 bits of
+encryption strength; non-compliant
+| RSA  | PKCS #1 v2.1 RSAES-OAEP encryption/decryption  |     |     |     |     |
+| ---- | ---------------------------------------------- | --- | --- | --- | --- |
+RSA (key  Key establishment methodology provides between 112 and 128 bit of encryption
+wrapping)  strength.  Per IG D.G the module wraps data sent by the requesting application via
+an API call. Data being wrapped is unknown. PKCS non-approved padding
+| Triple-DES  | Encryption/Decryption, non-approved algorithm.  |     |     |     |     |
+| ----------- | ----------------------------------------------- | --- | --- | --- | --- |
+Note:  All  the  various  AES  mode  (e.g.,  EAX,  XCBC,  XTS,  etc.)  use  the  same  underlying  AES
+implementation as the approved AES cert.
+
+The Module implements the approved security functions listed in the table below.
+Table 7  – Security Function Implementation (SFI)
+| Name  Type  | Description  | SF Properties  |     | Algorithms/CAVP  |     |
+| ----------- | ------------ | -------------- | --- | ---------------- | --- |
+Cert
+|     |     | P-224,  | P-256,  P-384,  | P-521  |     |
+| --- | --- | ------- | --------------- | ------ | --- |
+SP 800-56Arev3. KAS-
+|             |                          | curves providing between 112  |                       | KAS-ECC SP800- |     |
+| ----------- | ------------------------ | ----------------------------- | --------------------- | -------------- | --- |
+| KAS-1  KAS  | ECC per IG D.F Scenario  |                               |                       |                |     |
+|             |                          | and  196                      | bits  of  encryption  | 56Ar3/A4653    |     |
+2 path (2).
+strength
+|     |     | 2024-bit,  | 3072-bit,  | 4096-bit,  KAS-FFC SP800- |     |
+| --- | --- | ---------- | ---------- | ------------------------- | --- |
+SP 800-56Arev3. KAS-
+|             |                          | 6144-bit,  | 8192-bit  | keys  56Ar3/A4653  |     |
+| ----------- | ------------------------ | ---------- | --------- | ------------------ | --- |
+| KAS-2  KAS  | FFC per IG D.F Scenario  |            |           |                    |     |
+|             |                          | providing  | between   | 112  and           |     |
+2 path (2).
+200 bits of encryption strength
+
+|     |     | Version 1.2  |     |     | Page 13 of 36  |
+| --- | --- | ------------ | --- | --- | -------------- |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+2.5 Overall Security Design
+1. The Module provides one operator role: Cryptographic Officer.
+2. The Module does not provide any operator authentication.
+3. An operator does not have access to any cryptographic services prior to assuming an authorized role.
+4. The Module allows the operator to initiate power-up self-tests by power cycling power or reloading the
+Module into memory.
+5. Pre-operational self-tests do not require any operator action.
+6. Data outputs are inhibited during key generation, self-tests, zeroization, and error states. Because the
+logical interface is defined as the API of the Module and the API of the Module is single-threaded, key
+generation or zeroization must be complete before the API returns control to the calling application.
+7. Status information does not contain SSPs or sensitive data that if misused could lead to a compromise
+of the Module.
+8. There are no restrictions on which keys or SSPs are zeroized by the zeroization service.
+9. The Module does not support concurrent operators.
+10. The Module does not support a maintenance interface or role.
+11. The Module does not support manual SSP establishment method.
+12. The Module does not have any proprietary external input/output devices used for entry/output of data.
+13. The Module does not enter or output plaintext SSPs, except to/from the calling application via API
+parameters. The module does not support the entry or output of encrypted SSPs.
+14. The Module does not store any plaintext SSPs. SSPs provided to the Module by the calling processes
+are destroyed when released by the appropriate API function calls.
+15. The Module does not output intermediate key values.
+16. The Module does not provide bypass services or ports/interfaces.
+17. AES GCM IV uniqueness: The AES GCM implementation meets Option 1 of IG C.H. The Module
+supports TLS 1.2 GCM Cipher Suites for TLS, as described in RFCs 5116, 5288 and 5289. The counter
+portion of the IV is set by the Module within its cryptographic boundary.
+When the nonce explicit (counter) part of the IV exhausts the maximum number of possible values for
+a given session key this condition triggers a handshake to establish a new encryption key per RFC 5246.
+During operational testing, the Module was tested against an independent version of TLS and found to
+behave correctly.
+AES GCM keys are zeroized when the Module is power-cycled and for each new TLS session, a new
+AES GCM key is established.
+18. AES XTS is to be used only for storage purposes, per SP800-38E.
+2.6 Rules of Operation
+The Module shall be installed within the operating system confines and structures consistent with Mocana’s
+operating environment specific documentation. For example: on most linux systems, this means that the
+libmss.so shared library will be installed in the file system in “/lib” or “/lib64”, or it may be specified in the
+operating environment specific documentation to be installed in “/usr/local/lib” as appropriate for the target
+Version 1.2 Page 14 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+platform. The Module is automatically started when linked and loaded with an application using the
+cryptographic functions of the Module.
+To update or replace the module, all SSPs shall first be zeroized and the calling application shall be closed.
+SSP zeroization is performed through the Key Destruction service that is described below. API calls will
+overwrite the memory occupied by the key information with zeros before that memory is de-allocated. If
+the calling application is terminated prior to zeroization, the Linux kernel overwrites the keys in physical
+memory before the physical memory is allocated to another process. The key zeroization process is
+performed in a sufficient time to prevent compromise of SSPs, taking only a few milliseconds.
+The previous existing module files shall be removed prior to following the installation directions above, for
+the new module version.
+(RSA)
+The calling application of the Module must generate RSA key pairs of at least 2048 bits to operate in
+approved mode.
+(ECC)
+The calling application of the module must generate ECC keys using a P-Curve with a security strength of
+at least 112 bits to operate in the approved mode of operation.
+Version 1.2 Page 15 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+(Random Number Generation)
+The Module implements a CTR-based DRBG per SP800-90A for creation of symmetric and asymmetric
+keys.
+The Module accepts input from entropy sources external to the cryptographic boundary for use as seed
+material for the Module's approved DRBGs. External entropy can be added via several APIs available to
+the cryptographic module client application.
+The calling application of the Module shall use entropy sources that meet the security strength required for
+the random bit generation mechanism as shown in NIST SP 800-90A Table 3 (CTR_DRBG). A minimum
+of 384 bits of entropy must be provided by the calling application. The calling application shall provide full
+entropy for 256-bit keys. Due to the entropy being provided by an external source, the following caveat
+applies: There is no assurance of the minimum strength of generated SSPs (e.g., keys).
+The Module performs DRBG health tests (Instantiate, Generate, Reseed) as defined in section 11.3 of
+SP800-90A.
+(Key Management)
+The application that uses the module is responsible for appropriate destruction and zeroization of the keys.
+The Module provides API calls for key allocation and destruction. These API calls overwrite the memory
+occupied by the key information with zeros before that memory is de-allocated. See Key Destruction
+Service below.
+(Key/CSP Authorized Access and Use)
+An authorized application has access to all key data generated during the operation of the Module.
+(Key/CSP Storage)
+Private and public keys are provided to the module by the calling process and are destroyed when released
+by the appropriate API function calls. The module does not perform persistent storage of keys.
+(Key/CSP Zeroization)
+The application is responsible for calling the appropriate destruction functions from the API. These
+functions overwrite the memory with zeros and de-allocate the memory. In case of abnormal termination,
+the Linux kernel overwrites the keys in physical memory before the physical memory is allocated to another
+process.
+(Key Destruction Service)
+A context structure is associated with every cryptographic algorithm available in the Module. Context
+structures hold sensitive information such as cryptographic keys. These context structures must be
+destroyed via respective API calls when the application software no longer needs to use a specific algorithm.
+This API call will zeroize all sensitive information before freeing the dynamically allocated memory. This
+will occur while the application process is still in memory, but no longer needs the specific algorithm, which
+protects the sensitive information from compromise. See the Mocana Cryptographic API Reference for
+additional information.
+Version 1.2 Page 16 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+3  Cryptographic Module Interfaces
+The Module’s ports and associated defined logical interface categories are listed in Table 8. The module’s
+logical interface (API) provides logical separation of the input and output interfaces.
+
+Table 8 – Ports and Interfaces
+Physical Port  Logical Interface  Data that passes over port/interface
+| General Purpose  |     | Input parameters of API function calls  |     |     |
+| ---------------- | --- | --------------------------------------- | --- | --- |
+Data Input
+Computer
+| General Purpose  |     | Output parameters of API function calls  |     |     |
+| ---------------- | --- | ---------------------------------------- | --- | --- |
+Data Output
+Computer
+| General Purpose  |     | API Function Calls  |     |     |
+| ---------------- | --- | ------------------- | --- | --- |
+Control Input
+Computer
+| General Purpose  |     | API Function Calls  |     |     |
+| ---------------- | --- | ------------------- | --- | --- |
+Control Output
+Computer
+|     |     | For  approved  | mode,  function  | calls  |
+| --- | --- | -------------- | ---------------- | ------ |
+General Purpose
+|     | Status Output  | returning status information and return  |     |     |
+| --- | -------------- | ---------------------------------------- | --- | --- |
+Computer
+codes provided by API function calls
+| General Purpose  |     | None  |     |     |
+| ---------------- | --- | ----- | --- | --- |
+Power
+Computer
+
+4  Roles, Services and Authentication
+4.1  Assumption of Roles and Related Services
+The module is Level 1 and does not implement any Authentication techniques.
+The Module supports one operator role, Cryptographic Officer (CO). The cryptographic module does not
+support multiple concurrent users, bypass capability, or a maintenance role. The Cryptographic Officer role
+is implicitly identified by the service that is requested.
+
+Table 9 – Roles, Service Commands, Input and Output
+| Roles  Service  | Input  | Output  |     |     |
+| --------------- | ------ | ------- | --- | --- |
+CO  Asymmetric  Perform encryption of messages  Return encrypted message and
+Encryption  with input of RSA public key  status of OK or error condition
+and message
+CO  Asymmetric  Perform decryption of messages  Return decrypted message and
+Decryption  with input of RSA private key  status of OK or error condition
+and message
+CO  Asymmetric Key  Generate key command with  Return of the Key (public and
+Generation  input of random number and key  private) and status of OK or
+|     | size for RSA, DSA, ECDSA, or  | error condition  |     |     |
+| --- | ----------------------------- | ---------------- | --- | --- |
+EdDSA algorithm
+|     | Version 1.2  |     |     | Page 17 of 36  |
+| --- | ------------ | --- | --- | -------------- |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+| Roles  | Service  | Input  | Output  |     |
+| ------ | -------- | ------ | ------- | --- |
+CO  Asymmetric Key  Perform key verification with  Return of status of OK or error
+|     | Verification  | input of (DSA, ECDSA, or  | condition  |     |
+| --- | ------------- | ------------------------- | ---------- | --- |
+EdDSA) Public/Private key pairs
+Digital Signature
+CO  Signature command with input  Return of the Digital Signature
+|     |     | of (RSA, DSA, ECDSA, or  | and status of OK or error  |     |
+| --- | --- | ------------------------ | -------------------------- | --- |
+|     |     | EdDSA) private key and   | condition                  |     |
+message using RSA, DSA,
+ECDSA, or EdDSA algorithm
+|     |     | Verify command with input of  | Return of the Valid Signature    |     |
+| --- | --- | ----------------------------- | -------------------------------- | --- |
+|     |     | (RSA, DSA, ECDSA, or          | Indicator (True or False) and    |     |
+|     |     | EdDSA) public key and         | status of OK or error condition  |     |
+signature to be verified by RSA,
+DSA, ECDSA, or EdDSA
+algorithm
+CO  Event Logging  Install callback function  Return status of algorithm is
+Approved or non-Approved
+CO  Integrity Status  Integrity Command to perform  Return OK or error condition
+Integrity Check with no input
+parameter
+CO  Key Agreement  Generate command with input of  Return secret shared symmetric
+|     |     | random number for DH or  | key and status of OK or error  |     |
+| --- | --- | ------------------------ | ------------------------------ | --- |
+|     |     | ECDH algorithm           | condition                      |     |
+CO  Key Derivation  Derive key material using input  Return key material and status of
+|     | (HMAC)  | psuedorandom key material to  | OK or error condition  |     |
+| --- | ------- | ----------------------------- | ---------------------- | --- |
+expand into additional key
+material
+CO  Keyed Message  Generate a keyed-hash message  Return keyed-hash with status of
+|     | Digest (CMAC)  | authentication code using input  | OK or error condition  |     |
+| --- | -------------- | -------------------------------- | ---------------------- | --- |
+of AES key and message
+CO  Keyed Message  Generate a keyed-hash message  Return keyed-hash with status of
+|     | Digest (GMAC)  | authentication code using input  | OK or error condition  |     |
+| --- | -------------- | -------------------------------- | ---------------------- | --- |
+of AES key and message
+CO  Keyed Message  Generate a keyed-hash message  Return keyed-hash with status of
+|     | Digest (HMAC)  | authentication code using input  | OK or error condition  |     |
+| --- | -------------- | -------------------------------- | ---------------------- | --- |
+of HMAC key and message
+CO  Message  Authenticate command with  Return MAC and status of OK
+|     | Authentication  | input of a message, None, and  | or error condition  |     |
+| --- | --------------- | ------------------------------ | ------------------- | --- |
+AAD using CMAC, GMAC, and
+HMAC algorithm
+CO  Message Digest  Hash command with input data  Return hash with status of OK or
+|     |     | of a message using a SHA-2 or  | error condition  |     |
+| --- | --- | ------------------------------ | ---------------- | --- |
+SHA-3 algorithm
+CO  Random Number  Generate command with input of  Return random number with OK
+|     | Generation  | entropy      | or error condition  |                |
+| --- | ----------- | ------------ | ------------------- | -------------- |
+|     |             | Version 1.2  |                     | Page 18 of 36  |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+| Roles  | Service  | Input  | Output  |     |
+| ------ | -------- | ------ | ------- | --- |
+CO  Self-tests  Execute command with input of  Return OK or error condition
+list of CAST tests to be
+performed
+CO  Show module’s  Version command with no input  SW Version: xxx and Git
+|     | versioning  | parameter  | repository name  |     |
+| --- | ----------- | ---------- | ---------------- | --- |
+information
+CO  Show status  Status command with no input  Overall status of tests run -
+|     |     | parameter  | either OK or error condition   |     |
+| --- | --- | ---------- | ------------------------------ | --- |
+CO  Symmetric  Encrypt command with AES,  Return the ciphertext and status
+Encryption   input data, input size, key, key  of OK or error condition
+size, mode of operation
+Symmetric  Decrypt command with AES,  Return the plaintext and status of
+CO  Decryption  input data, input size, key, key  OK or error condition
+size, mode of operation
+Zeroize   Zeroize command, no input  Return OK or an error condition
+CO
+parameter
+
+|     |     |              |     |                |
+| --- | --- | ------------ | --- | -------------- |
+|     |     | Version 1.2  |     | Page 19 of 36  |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+4.2  Services
+All services implemented by the Module are listed in Table 10 and Table 11 below.
+The SSPs modes of access shown in Table 10 are defined as:
+•  G =   Generate: The Module generates or derives the SSP.
+•  R =   Read: The SSP is read from the Module (e.g., the SSP is output).
+•  W = Write: The SSP is updated, imported, or written to the Module.
+•  E =   Execute: The Module uses the SSP in performing a cryptographic operation.
+•
+Z =   Zeroize: The Module zeroizes the SSP
+Table 10 – Approved Services
+Access
+rights
+|     |     | Approved  | Keys  |     |     |
+| --- | --- | --------- | ----- | --- | --- |
+to
+| Service  | Description  | Security  | and/or  | Roles  | Indicator  |
+| -------- | ------------ | --------- | ------- | ------ | ---------- |
+Keys
+|     |     | Functions  | SSPs  |     |     |
+| --- | --- | ---------- | ----- | --- | --- |
+and/or
+SSPs
+| Asymmetric  | Perform encryption and  | RSA  | RSA  |     |     |
+| ----------- | ----------------------- | ---- | ---- | --- | --- |
+Encryption and  decryption of messages using  Encryption  Public  CO  W, E
+| Decryption  | public and private keys  |     | Key  |     |     |
+| ----------- | ------------------------ | --- | ---- | --- | --- |
+Approved
+|     |     | RSA         | RSA      |           |     |
+| --- | --- | ----------- | -------- | --------- | --- |
+|     |     | Decryption  | Private  | CO  W, E  |     |
+Key
+| Asymmetric  | Generate and verify Public /  | ECDSA Key  | ECDSA  |     |     |
+| ----------- | ----------------------------- | ---------- | ------ | --- | --- |
+Key  Private Asymmetric key pairs.  Generation  Private  CO  G, R
+| Generation and  |     |     | Key  |     |           |
+| --------------- | --- | --- | ---- | --- | --------- |
+| Verification    |     |     |      |     | Approved  |
+ECDSA
+|     |     |     | Public  | CO  G, R  |     |
+| --- | --- | --- | ------- | --------- | --- |
+Key
+|     |     | ECDSA Key     | ECDSA    |           |     |
+| --- | --- | ------------- | -------- | --------- | --- |
+|     |     | Verification  | Private  | CO  W, E  |     |
+Key
+Approved
+ECDSA
+|     |     |     | Public  | CO  W, E  |     |
+| --- | --- | --- | ------- | --------- | --- |
+Key
+| Asymmetric  | Generate and verify Public /  | EdDSA Key  | EdDSA  |     |     |
+| ----------- | ----------------------------- | ---------- | ------ | --- | --- |
+Key  Private Asymmetric key pairs.  Generation  Private  CO  G, R
+| Generation and  |     |     | Key  |     |           |
+| --------------- | --- | --- | ---- | --- | --------- |
+| Verification    |     |     |      |     | Approved  |
+EdDSA
+|     |     |     | Public  | CO  G, R  |     |
+| --- | --- | --- | ------- | --------- | --- |
+Key
+|     |     | EdDSA Key     | EdDSA    |           |           |
+| --- | --- | ------------- | -------- | --------- | --------- |
+|     |     | Verification  | Private  | CO  W, E  | Approved  |
+Key
+|     |     | Version 1.2  |     |     | Page 20 of 36  |
+| --- | --- | ------------ | --- | --- | -------------- |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+Access
+rights
+|     |     | Approved  | Keys  |     |     |
+| --- | --- | --------- | ----- | --- | --- |
+to
+| Service  | Description  | Security  | and/or  | Roles  | Indicator  |
+| -------- | ------------ | --------- | ------- | ------ | ---------- |
+Keys
+|     |     | Functions  | SSPs  |     |     |
+| --- | --- | ---------- | ----- | --- | --- |
+and/or
+SSPs
+EdDSA
+|     |     |     | Public  | CO  W, E  |     |
+| --- | --- | --- | ------- | --------- | --- |
+Key
+| Asymmetric  | Generate and verify Public /  | RSA Key  | RSA  |     |     |
+| ----------- | ----------------------------- | -------- | ---- | --- | --- |
+Key  Private Asymmetric key pairs.  Generation  Private  CO  W, E
+| Generation and  |     |     | Key  |     |           |
+| --------------- | --- | --- | ---- | --- | --------- |
+| Verification    |     |     |      |     | Approved  |
+RSA
+|     |     |     | Public  | CO  G, R  |     |
+| --- | --- | --- | ------- | --------- | --- |
+Key
+| Asymmetric  | Generate and verify Public /  | DSA Key  | DSA  |     |     |
+| ----------- | ----------------------------- | -------- | ---- | --- | --- |
+Key  Private Asymmetric key pairs.  Generation  Private  CO  G, R
+| Generation and  |     |     | Key  |     |     |
+| --------------- | --- | --- | ---- | --- | --- |
+Approved
+Verification
+DSA
+|     |     |     | Public  | CO  G, R  |     |
+| --- | --- | --- | ------- | --------- | --- |
+Key
+|     |     | DSA Key       | DSA      |           |     |
+| --- | --- | ------------- | -------- | --------- | --- |
+|     |     | Verification  | Private  | CO  W, E  |     |
+Key
+Approved
+DSA
+|     |     |     | Public  | CO  W, E  |     |
+| --- | --- | --- | ------- | --------- | --- |
+Key
+| Digital  | Perform digital signature  | DSA  | DSA  |     |     |
+| -------- | -------------------------- | ---- | ---- | --- | --- |
+Signature  generation and digital  Signature  Private  CO  W, E
+|          | signature verification     | Generation    | Key     |           |           |
+| -------- | -------------------------- | ------------- | ------- | --------- | --------- |
+|          | functions.                 |               |         |           | Approved  |
+|          |                            | DSA           | DSA     |           |           |
+|          |                            | Signature     | Public  | CO  W, E  |           |
+|          |                            | Verification  | Key     |           |           |
+| Digital  | Perform digital signature  | ECDSA         | ECDSA   |           |           |
+Signature  generation and digital  Signature  Private  CO  W, E
+|     | signature verification  | Generation  | Key  |     |     |
+| --- | ----------------------- | ----------- | ---- | --- | --- |
+Approved
+functions.
+|          |                            | ECDSA         | ECDSA   |           |     |
+| -------- | -------------------------- | ------------- | ------- | --------- | --- |
+|          |                            | Signature     | Public  | CO  W, E  |     |
+|          |                            | Verification  | Key     |           |     |
+| Digital  | Perform digital signature  | EdDSA         | EdDSA   |           |     |
+Signature  generation and digital  Signature  Private  CO  W, E
+|     | signature verification  | Generation    | Key     |           |                |
+| --- | ----------------------- | ------------- | ------- | --------- | -------------- |
+|     | functions.              |               |         |           | Approved       |
+|     |                         | EdDSA         | EdDSA   |           |                |
+|     |                         | Signature     | Public  | CO  W, E  |                |
+|     |                         | Verification  | Key     |           |                |
+|     |                         | Version 1.2   |         |           | Page 21 of 36  |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+Access
+rights
+|     |     | Approved  | Keys  |     |     |
+| --- | --- | --------- | ----- | --- | --- |
+to
+| Service  | Description  | Security  | and/or  | Roles  | Indicator  |
+| -------- | ------------ | --------- | ------- | ------ | ---------- |
+Keys
+|     |     | Functions  | SSPs  |     |     |
+| --- | --- | ---------- | ----- | --- | --- |
+and/or
+SSPs
+| Digital  | Perform digital signature  | RSA  | RSA  |     |     |
+| -------- | -------------------------- | ---- | ---- | --- | --- |
+Signature  generation and digital  Signature  Private  CO  W, E
+|     | signature verification  | Generation  | Key  |     |     |
+| --- | ----------------------- | ----------- | ---- | --- | --- |
+Approved
+functions.
+|                   |                             | RSA           | RSA     |           |      |
+| ----------------- | --------------------------- | ------------- | ------- | --------- | ---- |
+|                   |                             | Signature     | Public  | CO  W, E  |      |
+|                   |                             | Verification  | Key     |           |      |
+| Integrity Status  | Perform integrity test and  |               |         |           |      |
+|                   |                             | N/A           | N/A     | CO  E     | N/A  |
+return the status
+| Key Agreement  | Generate a secret key to be  | DH Key      | FCC      |              |     |
+| -------------- | ---------------------------- | ----------- | -------- | ------------ | --- |
+|                | used between two or more     | Generation  | Private  | CO  R, G, E  |     |
+|                | parties based on the key-    |             | Key      |              |     |
+agreement protocol
+FFC
+|     |     |     | Public  | CO  R, G, E  |     |
+| --- | --- | --- | ------- | ------------ | --- |
+Key
+|     |     | DH Key    | FCC      |           |     |
+| --- | --- | --------- | -------- | --------- | --- |
+|     |     | Exchange  | Private  | CO  W, E  |     |
+Key
+FFC
+|     |     |     | Public  | CO  W, E  |     |
+| --- | --- | --- | ------- | --------- | --- |
+Key
+|     |     | ECC CDH  | ECC  |     |     |
+| --- | --- | -------- | ---- | --- | --- |
+|     |     | Key      | CDH  |     |     |
+Approved
+CO  R, G, E
+|     |     | Generation  | Private  |     |     |
+| --- | --- | ----------- | -------- | --- | --- |
+Key
+ECC
+CDH
+CO  R, G, E
+Public
+Key
+|     |     | ECC CDH  | ECC  |     |     |
+| --- | --- | -------- | ---- | --- | --- |
+|     |     | Key      | CDH  |     |     |
+CO  W, E
+|     |     | Exchange  | Private  |     |     |
+| --- | --- | --------- | -------- | --- | --- |
+Key
+ECC
+CDH
+CO  W, E
+Public
+Key
+| Key Agreement  | Generate a secret key to be  | DH Shared  |     |     |     |
+| -------------- | ---------------------------- | ---------- | --- | --- | --- |
+DH
+|     | used between two or more  | Secret  |         |           |           |
+| --- | ------------------------- | ------- | ------- | --------- | --------- |
+|     |                           |         | Shared  | CO  R, G  | Approved  |
+parties based on the key-
+Secret
+agreement protocol
+|     |     | Version 1.2  |     |     | Page 22 of 36  |
+| --- | --- | ------------ | --- | --- | -------------- |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+Access
+rights
+|     |     | Approved  | Keys  |     |     |
+| --- | --- | --------- | ----- | --- | --- |
+to
+| Service  | Description  | Security  | and/or  | Roles  | Indicator  |
+| -------- | ------------ | --------- | ------- | ------ | ---------- |
+Keys
+|     |     | Functions  | SSPs  |     |     |
+| --- | --- | ---------- | ----- | --- | --- |
+and/or
+SSPs
+| Key Agreement   | Generate a secret key to be     | ECC CDH        | ECC     |           |           |
+| --------------- | ------------------------------- | -------------- | ------- | --------- | --------- |
+|                 | used between two or more        | Shared Secret  | CDH     |           |           |
+|                 |                                 |                |         | CO  R, G  | Approved  |
+|                 | parties based on the key-       |                | Shared  |           |           |
+|                 | agreement protocol              |                | Secret  |           |           |
+| Key Derivation  | Extract input key material and  | HMAC-          |         |           |           |
+| (HMAC)          | expand into additional keys     | SHA-1,         |         |           |           |
+HMAC-
+SHA2-224, -
+|     |     | 256, -384,   | HMAC- |     |     |
+| --- | --- | ------------ | ----- | --- | --- |
+KDF
+-512,
+|     |     |       | psuedor | CO  W, E  | Approved  |
+| --- | --- | ----- | ------- | --------- | --------- |
+|     |     | HMAC- | andom   |           |           |
+SHA3-224, -
+Key
+256, -384, -
+512,
+Shake128,
+Shake256
+| Keyed Message  | Generate a keyed-hash  | AES-CMAC  |     |     |     |
+| -------------- | ---------------------- | --------- | --- | --- | --- |
+AES
+| Digest  | message authentication code  |     |     | CO  W, E  | Approved  |
+| ------- | ---------------------------- | --- | --- | --------- | --------- |
+Key
+(CMAC)
+| Keyed Message  | Generate a keyed-hash  | AES-GMAC  |     |     |     |
+| -------------- | ---------------------- | --------- | --- | --- | --- |
+AES
+| Digest  | message authentication code  |     |     | CO  W, E  | Approved  |
+| ------- | ---------------------------- | --- | --- | --------- | --------- |
+Key
+(GMAC)
+| Keyed Message  | Generate a keyed-hash        | HMAC-    |     |     |     |
+| -------------- | ---------------------------- | -------- | --- | --- | --- |
+| Digest         | message authentication code  | SHA-1,   |     |     |     |
+(HMAC)
+HMAC-
+SHA2-224, -
+256, -384,
+|     |     | -512,  |  HMAC  |           |           |
+| --- | --- | ------ | ------ | --------- | --------- |
+|     |     |        |        | CO  W, E  | Approved  |
+Key
+HMAC-
+SHA3-224, -
+256, -384, -
+512,
+Shake128,
+Shake256
+| Message Hash  | Generate a SHA-1, SHA-2, or  | SHA-1,     |     |     |     |
+| ------------- | ---------------------------- | ---------- | --- | --- | --- |
+|               | SHA-3 message digest         | SHA2-224,  |     |     |     |
+SHA2-256,
+SHA2-384,
+N/A
+|     |     | SHA2-512,  |     | CO  N/A   | Approved  |
+| --- | --- | ---------- | --- | --------- | --------- |
+SHA3-224,
+SHA3-256,
+SHA3-384,
+SHA3-512
+|     |     | Version 1.2  |     |     | Page 23 of 36  |
+| --- | --- | ------------ | --- | --- | -------------- |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+Access
+rights
+|     |     | Approved  | Keys  |     |     |
+| --- | --- | --------- | ----- | --- | --- |
+to
+| Service  | Description  | Security  | and/or  | Roles  | Indicator  |
+| -------- | ------------ | --------- | ------- | ------ | ---------- |
+Keys
+|     |     | Functions  | SSPs  |     |     |
+| --- | --- | ---------- | ----- | --- | --- |
+and/or
+SSPs
+| Random      | Generate and Re-seed random  | AES-CTR     | Seed,  |        |           |
+| ----------- | ---------------------------- | ----------- | ------ | ------ | --------- |
+| Number      | numbers.                     | DRBG        | Nonce  |        |           |
+| Generation  |                              | Generation  | and    | CO  R  | Approved  |
+DRBG
+Values
+|             |                                | AES-CTR  | DRBG     |        |           |
+| ----------- | ------------------------------ | -------- | -------- | ------ | --------- |
+|             |                                | DRBG Re- | Entropy  | CO  W  | Approved  |
+|             |                                | seed     | Input    |        |           |
+| Self-tests  | Initiate self-tests (Software  |          |          |        |           |
+Integrity Check, DRBG KAT,
+|     |     | N/A  | N/A  | CO  R, E   | Approved  |
+| --- | --- | ---- | ---- | ---------- | --------- |
+SHA-256 KAT, HMAC-SHA-
+256 KAT)
+| Show Status  | Return status of the module    |      |      |         |      |
+| ------------ | ------------------------------ | ---- | ---- | ------- | ---- |
+|              | state, exit codes, kernel log  | N/A  | N/A  | CO   E  | N/A  |
+(dmesg).
+Show Version
+Return module version
+|     |     | N/A  | N/A  | CO  E  | N/A  |
+| --- | --- | ---- | ---- | ------ | ---- |
+information
+Symmetric
+|     | Perform encryption and  | AES-CBC,  |     |     |     |
+| --- | ----------------------- | --------- | --- | --- | --- |
+Encryption/
+|              | decryption on a block of data  | AES-CTR,  |     |     |     |
+| ------------ | ------------------------------ | --------- | --- | --- | --- |
+| Decryption   | using the shared key           | AES-ECB,  |     |     |     |
+AES
+|     |     | AES-CFB,  |     | CO  W, E  |     |
+| --- | --- | --------- | --- | --------- | --- |
+Keys
+AES-OFB,
+AES-XTS
+Encryption
+Approved
+AES-CBC,
+AES-CTR,
+AES-ECB,
+AES
+|     |     | AES-CFB,  |     | CO  W, E  |     |
+| --- | --- | --------- | --- | --------- | --- |
+Keys
+AES-OFB,
+AES-XTS
+Decryption
+| Symmetric    | Perform encryption and         |     |     |     |     |
+| ------------ | ------------------------------ | --- | --- | --- | --- |
+| Encryption/  | decryption on a block of data  |     |     |     |     |
+AES
+Decryption  using shared key and message  AES-CCM  CO  W, E  Approved
+Keys
+| with  Message  | authentication code  |     |     |     |     |
+| -------------- | -------------------- | --- | --- | --- | --- |
+Digest (CCM)
+| Symmetric    | Perform encryption and         |     |     |     |     |
+| ------------ | ------------------------------ | --- | --- | --- | --- |
+| Encryption/  | decryption on a block of data  |     |     |     |     |
+AES
+Decryption  using shared key and message  AES-GCM  CO  W, E  Approved
+Keys
+| with  Message  | authentication code  |     |     |     |     |
+| -------------- | -------------------- | --- | --- | --- | --- |
+Digest (GCM)
+| Zeroize  | Destroys all SSPs  | N/A  | All  |        |           |
+| -------- | ------------------ | ---- | ---- | ------ | --------- |
+|          |                    |      |      | CO  Z  | Approved  |
+SSPs
+|     |     | Version 1.2  |     |     | Page 24 of 36  |
+| --- | --- | ------------ | --- | --- | -------------- |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+Table 11 – Non-Approved Services
+| Service  | Description              | Algorithm Accessed  | Role  Indicator  |
+| -------- | ------------------------ | ------------------- | ---------------- |
+| Digital  | SigGen using 2048/N=224  | DSA                 | CO  Non-         |
+Signature  Approved
+using SHA-1
+Key Agreement  Generate a secret key to be  EDDH Key Generation/Key  CO  Non-
+|     | used between 2 or more  | Exchange  | Approved  |
+| --- | ----------------------- | --------- | --------- |
+parties based on the key-
+agreement protocol
+| Key Agreement  | Key agreement; key  | DH, ECC CDH  | CO  Non- |
+| -------------- | ------------------- | ------------ | -------- |
+establishment methodology  Approved
+provides less than 112 bit of
+encryption strength; non-
+compliant
+Keyed Message  AES GCM encryption and  AES-GCM 4k / GMAC 4k  CO  Non-
+| Digest  | decryption for 256  |     | Approved  |
+| ------- | ------------------- | --- | --------- |
+AES-GCM 64k / GMAC 64k
+implementations
+| Keyed Message  | HMAC generation with key     | HMAC-MD5  | CO  Non-  |
+| -------------- | ---------------------------- | --------- | --------- |
+| Digest         | size less than 112 bit; non- |           | Approved  |
+compliant
+Key Wrapping  Key wrapping; key  RSA Encryption/Decryption  CO  Non-
+establishment methodology  Approved
+non-compliant
+Message Digest  Generate an MD2, MD4, or  MD2, MD4, MD5  CO  Non-
+MD5 message digest  Approved
+| Random  | FIPS 186-2 Random  | RNG  | CO  Non-  |
+| ------- | ------------------ | ---- | --------- |
+| Number  | Number Generation  |      | Approved  |
+Generation
+Symmetric  Non Approved Algorithm  AES-EAX, AES-XCBC, DES  CO  Non-
+Encryption/  Approved
+Decryption
+| Symmetric  | Non Approved Algorithm  | Triple-DES   | CO  Non- |
+| ---------- | ----------------------- | ------------ | -------- |
+Encryption/  Approved
+Decryption
+
+|     |     | Version 1.2  | Page 25 of 36  |
+| --- | --- | ------------ | -------------- |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+5 Software Security
+The Module is composed of the following single software component packaged as a shared object (also
+known as a shared library).
+• libmss.so – This is the shared library that contains the cryptographic module code, data, and
+constants.
+• libmss.so.sig – This is the Integrity check signature file that contains an HMAC-SHA-256 of the
+crypto module.
+• mssp.bin – This is the POST status file. It contains persistent results of the first-run of POST. See
+POST-integrity-check algorithm self-test.
+Integrity Check:
+The shared library is protected with the authentication technique HMAC-SHA-256 described in
+.
+The HMAC for the shared library is calculated during the manufacturing (build) process of the shared
+library. This HMAC value is stored either within the resulting “libmss.so” shared object or as a separate
+“libmss.so.sig” file dependent upon the development tools and target operating systems constraints.
+During the load of the shared object, the integrity check of the library code and constants occurs in the
+module startup function. It verifies the integrity of the shared library by executing the HMAC-SHA-256
+fingerprint algorithm on the libmss.so file and comparing the result with the signature. This integrity
+check is performed as part of the function FIPS_powerupSelfTest(). This function is called automatically
+by the host O/S upon loading the shared object into memory as shown below.
+#ifdef __ENABLE_MOCANA_FIPS_LIB_CONSTRUCTOR__
+static void FIPS_constructor() __attribute__((constructor));
+void FIPS_constructor()
+{
+FIPS_powerupSelfTest();
+}
+#endif
+The operator can also explicitly initiate the integrity test on demand by calling the API function:
+FIPS_StartupSelftestIntegrity(void).
+Pre-Integrity Check Power up Self Tests:
+To fulfill the Implementation Guidance 10.3.A, the algorithms used to perform the integrity check are
+executed before the module integrity check. These are lists in more detail in Table 14. The following
+algorithm KAT tests are performed in the FIPS_powerupSelfTest implementation before the integrity
+check:
+• SHA-256
+• HMAC-SHA-256
+Note: Although not used by the integrity check, the DRBG KAT test is also run during this initial
+FIPS_powerupSelfTest().
+Post-Integrity Check Algorithm Self Tests:
+As a startup optimization, the self-tests for all other approved algorithms are implemented as Conditional
+self-tests (see Table 16). These CASTs are performed on-demand. The first time a FIPS algorithm is used,
+the CAST test for that algorithm is tested before the FIPS algorithm processing is done.
+Version 1.2 Page 26 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+After the CAST test for each algorithm is run, the status of each algorithm CAST test is stored as an array
+within the FIPS module so that subsequent usage of each algorithm can detect the CAST test for that
+module has completed successfully and no longer needs to run. If the CAST test fails for an algorithm,
+then a global CAST status is set to a failure code and subsequent calls to FIPS cryptographic functions
+will fail.
+The FIPS module provides an API to allow the Cryptographic Officer to initiate the FIPS powerup self-
+tests on demand. This includes all CAST tests. Additionally, an API is provided to enable the
+Cryptographic Officer to persist the state of these self-tests. The state of the self-test is stored in the
+mssp.bin file. During Module startup, the presence of the previously saved state of self-tests is detected. If
+the saved-state is more recent than the O/S boot time, then the saved state information for the self-tests is
+loaded as the starting state. This will enable a cryptographic officer to execute a single run of all
+conditional self-tests after each boot of the operating system, and subsequent applications using the same
+Module will not have to re-run the conditional self-tests. Note that the Pre-Integrity Check Power up Self
+Tests, and Integrity Check described above are always run within each instance of the Module.
+6 Operational Environment
+The Module has a modifiable operational environment under the FIPS 140-3 definitions. The tested
+operational environments - Software are listed in Table 2 above. In addition, Mocana claims that the Module
+can be ported on the Operational Environment(s) listed in Table 3; no statement is made regarding the
+correct operation of the Module on the Vendor Affirmed Operational Environments.
+7 Physical Security
+The FIPS 140-3 Physical Security requirements are not applicable because the Mocana Cryptographic Suite
+B Module is software only.
+8 Non-Invasive Security
+The Module does not implement any mitigation method against non-invasive attacks.
+9 Sensitive Security Parameter (SSP) Management
+The SSPs access methods are described in Table 12 below:
+Table 12 – SSP Management Methods
+Method Description
+G1 Generated external (logical) to the Module and input from calling application
+G2 Derived from the DRBG input per SP800-90Ar1
+G3 Derived from the DRBG output
+G4 FIPS 186-4 compliant DSA key generation, using the internal CAVP validated DRBG
+G5 FIPS 186-4 compliant RSA key generation, using the internal CAVP validated DRBG
+G6 FIPS 186-4 compliant ECDSA key generation, using the internal CAVP validated DRBG.
+G7 FIPS 186-5 compliant EdDSA key generation, using the internal CAVP validated DRBG.
+G8 Diffie-Hellman shared secret generation using the internal CAVP validated 56Arev3 protocol
+Version 1.2 Page 27 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+| Method  | Description  |     |     |     |     |     |
+| ------- | ------------ | --- | --- | --- | --- | --- |
+G9  EC Diffie-Hellman shared secret generation using the internal CAVP validated 56Arev3
+protocol
+| S1  | Only stored in volatile memory (RAM).  |     |     |     |     |     |
+| --- | -------------------------------------- | --- | --- | --- | --- | --- |
+| E1  | Input in plaintext (client key)        |     |     |     |     |     |
+| E2  | Output in plaintext                    |     |     |     |     |     |
+| E3  | Output in plaintext public key         |     |     |     |     |     |
+Z1  Zeroized by the Key destruction service by overwriting with a fixed pattern of zeros.
+
+All SSPs used by the Module are described in this section. All usage of these SSPs by the Module is
+described in the services detailed in Section 4.2.
+Table 13 – SSPs
+Key/SSP  Strength  Security  Gener- Import  Establish- Storage  Zeroiza Use & Related
+| Name/Type  |     | Function  | ation  /Export  | ment  | -tion  | keys  |
+| ---------- | --- | --------- | --------------- | ----- | ------ | ----- |
+and Cert.
+Number
+FFC Private  112 to  KAS  G3  N/A  N/A  S1  Z1  Used to derive the
+| Key  | 200 bits  |     |     |     |     | secret key during  |
+| ---- | --------- | --- | --- | --- | --- | ------------------ |
+DH key agreement
+protocol
+| DH Shared  | 112 to    | KAS  | N/A  E2  | G8  | S1  Z1  | Shared secret  |
+| ---------- | --------- | ---- | -------- | --- | ------- | -------------- |
+| Secret     | 200 bits  |      |          |     |         | computation    |
+established as part
+of DH key
+agreement scheme
+| FFC Public  | 112 to     |      |             |      |         | Used to derive the  |
+| ----------- | ---------- | ---- | ----------- | ---- | ------- | ------------------- |
+| Key         | 200 bits   |      |             |      |         | secret key during   |
+|             |            | KAS  | G3  E1, E2  | N/A  | S1  Z1  |                     |
+DH key agreement
+protocol
+| ECC CDH      |     |     |     |     |     | Used to derive the  |
+| ------------ | --- | --- | --- | --- | --- | ------------------- |
+| Private Key  |     |     |     |     |     | secret session key  |
+112 to
+|     |     | KAS  | G3  E1  | N/A  | S1  Z1  | during ECC CDH  |
+| --- | --- | ---- | ------- | ---- | ------- | --------------- |
+256 bits
+key agreement
+protocol
+| ECC CDH        | 112 to    | KAS  | N/A  E1  | G9  | S1  Z1  | Shared secret  |
+| -------------- | --------- | ---- | -------- | --- | ------- | -------------- |
+| Shared Secret  | 256 bits  |      |          |     |         | computation    |
+Used to derive the
+secret session key
+| ECC CDH     | 112 to    |      |             |      |         |                 |
+| ----------- | --------- | ---- | ----------- | ---- | ------- | --------------- |
+|             |           | KAS  | G3  E1, E2  | N/A  | S1  Z1  | during ECC CDH  |
+| Public Key  | 256 bits  |      |             |      |         |                 |
+key agreement
+protocol
+DRBG  384 bits  CTR  N/A  E1  N/A  S1   Z1  Used to seed the
+| Entropy Input  | for 384  | DRBG  |     |     |     | DRBG for key  |
+| -------------- | -------- | ----- | --- | --- | --- | ------------- |
+|                | entropy  |       |     |     |     | generation    |
+bits
+|     |     |     | Version 1.2  |     |     | Page 28 of 36  |
+| --- | --- | --- | ------------ | --- | --- | -------------- |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+Key/SSP  Strength  Security  Gener- Import  Establish- Storage  Zeroiza Use & Related
+| Name/Type  |     | Function  | ation  /Export  | ment  | -tion  | keys  |
+| ---------- | --- | --------- | --------------- | ----- | ------ | ----- |
+and Cert.
+Number
+Seed, Nonce  384 bits  CTR  G2  N/A  N/A  S1  Z1  Used by the
+| and DRBG  | for 384  | DRBG  |     |     |     | DRBG to generate  |
+| --------- | -------- | ----- | --- | --- | --- | ----------------- |
+| values    | entropy  |       |     |     |     | random bits       |
+bits
+RSA Private  112 to  RSA  G1, G5  E1, E2  N/A  S1  Z1  Used to create
+| Key  | 256 bits   |     |     |     |     | RSA digital  |
+| ---- | ---------- | --- | --- | --- | --- | ------------ |
+signatures
+| RSA Public  | 112 to    |      |             |      |         | Used to verify  |
+| ----------- | --------- | ---- | ----------- | ---- | ------- | --------------- |
+|             |           | RSA  | G5  E1, E3  | N/A  | S1  Z1  |                 |
+| Key         | 256 bits  |      |             |      |         | RSA signatures  |
+DSA Private  112 to  DSA  G1, G4  E1, E2  N/A  S1  Z1  Used to create
+| Key  | 128 bits  |     |     |     |     | DSA digital  |
+| ---- | --------- | --- | --- | --- | --- | ------------ |
+signatures
+| DSA Public  | 112 to    |      |             | N/A  |         | Used to verify  |
+| ----------- | --------- | ---- | ----------- | ---- | ------- | --------------- |
+|             |           | DSA  | G4  E1, E3  |      | S1  Z1  |                 |
+| Key         | 128 bits  |      |             |      |         | DSA signatures  |
+ECDSA  112 to  ECDSA  G1, G6  E1, E2  N/A  S1  Z1  Used to create
+| Private Key  | 256 bits  |     |     |     |     | ECDSA digital  |
+| ------------ | --------- | --- | --- | --- | --- | -------------- |
+signatures
+| ECDSA       | 112 to    |        |             | N/A  |         | Used to verify    |
+| ----------- | --------- | ------ | ----------- | ---- | ------- | ----------------- |
+|             |           | ECDSA  | G6  E1, E3  |      | S1  Z1  |                   |
+| Public Key  | 256 bits  |        |             |      |         | ECDSA signatures  |
+EdDSA  128 to  EdDSA  G1, G7  E1, E2  N/A  S1  Z1  Used to create
+| Private Key  | 224 bits  |     |     |     |     | EdDSA digital  |
+| ------------ | --------- | --- | --- | --- | --- | -------------- |
+signatures
+| EdDSA       | 128 to    |        |             | N/A  |         | Used to verify    |
+| ----------- | --------- | ------ | ----------- | ---- | ------- | ----------------- |
+|             |           | EdDSA  | G7  E1, E3  |      | S1  Z1  |                   |
+| Public Key  | 224 bits  |        |             |      |         | EdDSA signatures  |
+| AES Keys    | 128 to    | AES    | G1  E1      | N/A  | S1  Z1  | Used during AES   |
+|             | 256 bits  |        |             |      |         | encryption,       |
+decryption,
+CMAC and
+GMAC operations
+| HMAC Key   | 112 to    | HMAC  | G1  E1  | N/A  | S1  Z1  | Used during  |
+| ---------- | --------- | ----- | ------- | ---- | ------- | ------------ |
+|            | 256 bits  |       |         |      |         | HMAC-SHA-1,  |
+HMAC-SHA-224,
+256, 384, 512,
+HMAC-SHA3-
+224, 256, 384, 512
+operations
+HMAC-KDF  112 to  HMAC- G1  E1  N/A  S1  Z1  Used in deriving
+| Psuedorando | 256 bits  | KDF  |     |     |     | other keys per SP  |
+| ----------- | --------- | ---- | --- | --- | --- | ------------------ |
+| m Key       |           |      |     |     |     | 800-108 with       |
+HMAC-SHA2-
+224, 256, 384,
+512, HMAC-
+SHA3-224, 256,
+384, 512
+operations
+|     |     |     | Version 1.2  |     |     | Page 29 of 36  |
+| --- | --- | --- | ------------ | --- | --- | -------------- |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+9.1 DRBG Entropy Source
+Table 14 – Non-Deterministic Random Number Generation Specification
+Entropy Source Minimum number Details
+of bits of entropy
+External Entropy 384 The calling application of the Module shall use entropy sources that meet the
+Source (API) security strength required for the random bit generation mechanism. A
+minimum of 384 bits of entropy must be provided by the calling application.
+The module does not exercise control over the amount or quality of the
+entropy that is provided to it.
+10 Self-Tests
+The Module performs self-tests to ensure the proper operation of the Module. Per FIPS 140-3 these are
+categorized as either pre-operational self-tests or conditional self-tests.
+10.1 Pre-Operational Self-Tests
+Security Level 1 - Pre-operational self-tests are available on demand by power cycling or reloading the
+Module into memory. The Module is available to perform services only after successfully completing the
+pre-operational self-tests.
+The Module performs the following pre-operational self-tests:
+Table 15 – Pre-Operational Self-Test
+Security Method Description Error state
+Function
+DRBG AES-256 KAT Critical Function Test (Instantiation, Generation, ES2
+CTR-DRBG Reseed): This CAST is performed before the Software
+Integrity Check. This is the first KAT performed
+HMAC-SHA-256 KAT Software Integrity on shared lib .so file, result is ES1
+(Cert. A4653) compared against the hash value in the signature .sig file.
+Note: The module does not perform pre-operational bypass tests. Bypass is not implemented.
+Version 1.2 Page 30 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+10.2  Conditional Self-Tests
+The Module performs the following conditional self-tests:
+Table 16 – Conditional Self-Tests
+| Security  | Method  | Description  | Error state  |
+| --------- | ------- | ------------ | ------------ |
+Function
+AES-ECB, CBC,  KAT  AES encryption and decryption KAT – Inclusive to AES,  ES2
+| OFB, CFB, CTR  |     | CBC, CFB, CTR, ECB, OFB with 256-bit key  |     |
+| -------------- | --- | ----------------------------------------- | --- |
+AES-XTS  KAT  AES encryption and decryption KAT with 128-bit key  ES2
+AES-CCM,  KAT  AES encryption and decryption with CBC-MAC  ES2
+| CMAC      |      | authentication with 128-bit key                        |      |
+| --------- | ---- | ------------------------------------------------------ | ---- |
+| AES-GCM,  | KAT  | AES encryption and decryption with GMAC                | ES2  |
+| GMAC      |      | authentication with 128-bit key – for both 4k and 64k  |      |
+versions
+DH  KAT  Diffie Hellman key exchange-agreement protocol tested  ES2
+by comparing the shared secret key followed by testing
+the key derivation function used in deriving the keying
+material.
+DRBG: AES-256  KAT  Critical Function Test (Instantiation, Generation,  ES2
+CTR-DRBG  Reseed): This CAST is performed before the Software
+Integrity Check. This is the first KAT performed
+DSA  KAT  Digital Signature Algorithm tested using a public-private  ES2
+key pair to perform a Signature and verify the resultant
+Signature against a known value.
+Digital Signature Algorithm tested using a public-private
+| DSA  | PCT  |     | ES3  |
+| ---- | ---- | --- | ---- |
+key pair to perform a Signature and verify the resultant
+Signature
+ECC CDH  KAT  Elliptic Curve Cryptography Co-factor Diffie Hellman  ES2
+key exchange-agreement protocol tested by comparing
+the shared secret key by testing the key derivation
+function used in deriving the keying material.
+ECDSA  KAT  Elliptic Curve Digital Signature Algorithm tested using a  ES2
+public-private key pair to perform a Signature and verify
+the resultant Signature against a known value.
+| ECDSA  | PCT  | ECDSA P-224 Pairwise Consistency Test                   | ES3  |
+| ------ | ---- | ------------------------------------------------------- | ---- |
+|        |      | Edwards Curve Digital Signature Algorithm tested using  | ES2  |
+| EdDSA  | KAT  |                                                         |      |
+a public-private key pair to perform a Signature and
+verify the resultant Signature against a known value.
+| EdDSA      | PCT  | EdDSA Pairwise Consistency Test                         | ES3  |
+| ---------- | ---- | ------------------------------------------------------- | ---- |
+|            |      | Calculate a cryptographic hash-based authentication on  | ES2  |
+| HMAC-SHA2  | KAT  |                                                         |      |
+data for SHA-1, SHA-224, SHA-256*, SHA-384, SHA-
+512
+|     |     | Version 1.2  | Page 31 of 36  |
+| --- | --- | ------------ | -------------- |
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+* HMAC-SHA-256 instantiation: This CAST is
+performed before the Software Integrity Check. This is
+the third KAT performed.
+HMAC-SHA3 KAT Calculate a cryptographic hash-based authentication on ES2
+data for SHA3-224, SHA3-256, SHA3-384, SHA3-512,
+SHAKE-128, SHAKE-256
+HMAC-KDF- KAT Extract and expand the input key into additional keys ES2
+SHA using SHA-1, SHA-224, -256, -384, -512
+HMAC-KDF- KAT Extract and expand the input key into additional keys ES2
+SHA3 using SHA3-224, SHA3-256, SHA3-384, SHA3-512,
+SHAKE-128, SHAKE-256
+SHA KAT Calculate a cryptographic hash function on the data for ES2
+SHA-1, SHA-224, SHA-256*, SHA-384, SHA-512
+* SHA-256 instantiation: This CAST is performed before
+the Software Integrity Check. This is the second KAT
+performed.
+SHA3 KAT Calculate a cryptographic hash function on the data for ES2
+SHA3-224, SHA3-256, SHA3-384, SHA3-512, SHAKE-
+128, SHAKE-256
+Triple-DES CBC KAT 3-key Triple-DES encryption and decryption tested using ES2
+a 192-bit key
+RSA KAT 2048-bit RSA PKCSv1.5 with SHA-224 - no hash - ES2
+Signature Generation and Signature Verification
+RSA PCT RSA Pairwise Consistency Test Signature Generation and ES3
+Signature Verification
+RSA KAT 3072-bit RSA Encryption and Decryption per IG D.G. ES2
+10.3 Error States and Indicators
+The self-tests error states and status indicator are described in table below:
+Table 17 – Error States and Indicators
+Error Description Indicator
+state
+ES1 The Module fails the software integrity pre- The Module enters the disable Crypto Module “Error
+operational self-test. State” and outputs status of
+ERR_FIPS_INTEGRITY_FAIL, otherwise it
+indicates successful completion by outputting the
+OK status.
+ES2 The Module fails the software CAST test with a The Module enters the disable Crypto Module “Error
+specified error number. State” and outputs a specific error status; otherwise,
+it indicates successful completion by enable Crypto
+Module with OK status.
+ES3 Module fails all other self-tests not listed above. The Module enters the disable Crypto Module “Error
+State” and outputs a specific error status; otherwise,
+it indicates successful completion by enable Crypto
+Module with OK status.
+Version 1.2 Page 32 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+11 Life-Cycle Assurance
+Installation is performed by placing the module in the target file system during the OEM or ISV’s
+manufacturing process. The module initialization is performed automatically by the operating system’s
+loader when a calling application is loaded into memory. Operation of the module is controlled by the
+calling application’s use of the module’s API functions.
+There is no specific guidance for Administrator or non-Administrators. The module is provided with
+supporting documentation which includes an API Reference document and Operating Environment
+document.
+11.1 (Cryptographic Officer Guidance)
+The Cryptographic Officer will install the Module and associated signature of the Module into the proper
+location within the computer system. For example, the shared memory library and signature file may be
+installed in the /usr/local/lib directory, which is protected by Linux access control mechanisms. The Module
+is protected from modification by the integrity self-test performed during start-up. The Module is initialized
+by the operating system upon loading the Module into memory for use by calling applications.
+The Module must be operated in the approved mode to ensure that FIPS 140-3 validated cryptographic
+algorithms and security functions are used.
+12 Mitigation of Other Attacks
+The Module does not implement any mitigation method against other attacks beyond the requirements for
+FIPS 140-3 Level 1 cryptographic modules.
+13 References and Definitions
+The following standards are referred to in this Security Policy.
+Table 18 – References
+Abbreviation Full Specification Name
+[FIPS140-3] Security Requirements for Cryptographic Modules, March 22, 2019
+[ISO19790] International Standard, ISO/IEC 19790, Information technology — Security techniques
+— Test requirements for cryptographic modules, Third edition, March 2017
+[ISO24759] International Standard, ISO/IEC 24759, Information technology — Security techniques
+— Test requirements for cryptographic modules, Second and Corrected version, 15
+December 2015
+[IG] Implementation Guidance for FIPS PUB 140-3 and the Cryptographic Module
+Validation Program, 10/07/22
+[108] NIST Special Publication 800-108, Recommendation for Key Derivation Using
+Pseudorandom Functions (Revised), October 2009
+[131A] Transitions: Recommendation for Transitioning the Use of Cryptographic Algorithms
+and Key Lengths, Revision 2, March 2019
+Version 1.2 Page 33 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+Abbreviation Full Specification Name
+[132] NIST Special Publication 800-132, Recommendation for Password-Based Key
+Derivation, Part 1: Storage Applications, December 2010
+[133] NIST Special Publication 800-133, Recommendation for Cryptographic Key
+Generation, Revision 2, June 2020
+[135] National Institute of Standards and Technology, Recommendation for Existing
+Application-Specific Key Derivation Functions, Special Publication 800-135rev1,
+December 2011.
+[186] National Institute of Standards and Technology, Digital Signature Standard (DSS),
+Federal Information Processing Standards Publication 186-4, July 2013.
+[197] National Institute of Standards and Technology, Advanced Encryption Standard (AES),
+Federal Information Processing Standards Publication 197, November 26, 2001
+[198] National Institute of Standards and Technology, The Keyed-Hash Message
+Authentication Code (HMAC), Federal Information Processing Standards Publication
+198-1, July, 2008
+[180] National Institute of Standards and Technology, Secure Hash Standard, Federal
+Information Processing Standards Publication 180-4, August, 2015
+[202] FEDERAL INFORMATION PROCESSING STANDARDS PUBLICATION, SHA-3
+Standard: Permutation-Based Hash and Extendable-Output Functions, FIPS PUB 202,
+August 2015
+[38A] National Institute of Standards and Technology, Recommendation for Block Cipher
+Modes of Operation, Methods and Techniques, Special Publication 800-38A,
+December 2001
+[38B] National Institute of Standards and Technology, Recommendation for Block Cipher
+Modes of Operation: The CMAC Mode for Authentication, Special Publication 800-
+38B, May 2005
+[38C] National Institute of Standards and Technology, Recommendation for Block Cipher
+Modes of Operation: The CCM Mode for Authentication and Confidentiality, Special
+Publication 800-38C, May 2004
+[38D] National Institute of Standards and Technology, Recommendation for Block Cipher
+Modes of Operation: Galois/Counter Mode (GCM) and GMAC, Special Publication
+800-38D, November 2007
+[38E] National Institute of Standards and Technology, Recommendation for Block Cipher
+Modes of Operation: The XTS-AES Mode for Confidentiality on Storage Devices,
+Special Publication 800-38E, January 2010
+[38F] National Institute of Standards and Technology, Recommendation for Block Cipher
+Modes of Operation: Methods for Key Wrapping, Special Publication 800-38F,
+December 2012
+[56Ar3] NIST Special Publication 800-56A Revision 3, Recommendation for Pair-Wise Key
+Establishment Schemes Using Discrete Logarithm Cryptography, April 2018
+[56Br2] NIST Special Publication 800-56B Revision 2, Recommendation for Pair-Wise Key
+Establishment Schemes Using Finite Field Cryptography, March 2019
+Version 1.2 Page 34 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+Abbreviation Full Specification Name
+[56Cr2] NIST Special Publication 800-56C Revision 2, Recommendation for Pair-Wise Key
+Establishment Schemes Using Discrete Logarithm Cryptography, August 2020
+[67] National Institute of Standards and Technology, Recommendation for the Triple Data
+Encryption Algorithm (TDEA) Block Cipher, Special Publication 800-67, May 2004
+[90A] National Institute of Standards and Technology, Recommendation for Random Number
+Generation Using Deterministic Random Bit Generators, Special Publication 800-90A,
+Revision 1, June 2015.
+[90B] National Institute of Standards and Technology, Recommendation for the Entropy
+Sources Used for Random Bit Generation, Special Publication 800-90B, January 2018.
+Table 19 – Acronyms and Definitions
+Acronym Definition
+AES Advanced Encryption Standard
+AES-NI Advanced Encryption Standard New Instructions
+API Application Program Interface
+CBC Cipher Block Chaining
+CCM Counter with Cipher Block Chaining-Message Authentication Code
+CMAC Cipher-based Message Authentication Code
+CMVP Cryptographic Module Validation Program
+CSP Critical Security Parameter
+CTR Counter Mode
+DES Data Encryption Standard
+DH Diffie-Hellman
+DRBG Deterministic Random Bit Generator
+DSA Digital Signature Algorithm
+ECC CDH Elliptic Curve Cryptography Cofactor Diffie-Hellman
+ECDSA Elliptic Curve Digital Signature Algorithm
+EdDSA Edwards-curve Digital Signature Algorithm
+EMC Electromagnetic Compatibility
+EMI Electromagnetic Interference
+FIPS Federal Information Processing Standard
+GCM Galois Counter Mode
+HMAC Hash Message Authentication Code
+IG Implementation Guidance
+Version 1.2 Page 35 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).
+
+Acronym Definition
+KAT Known Answer Test
+KDF Key Derivation Function
+KVM Kernel-based Virtual Machine
+PAA Processor Algorithm Acceleration
+PCT Pair-wise Consistency Test
+RNG Random Number Generator
+RSA Rivest, Shamir and Adleman Algorithm
+SHA Secure Hash Algorithm
+SHS Secure Hash Standard
+SO Shared Object
+TDES Triple-DES
+XTS XEX-based Tweaked-codebook mode with ciphertext Stealing
+Version 1.2 Page 36 of 36
+Copyright DigiCert, Inc. 2024 – May be reproduced only in its original entirety (without revision).

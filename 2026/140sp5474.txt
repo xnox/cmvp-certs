@@ -1,0 +1,1479 @@
+Google, Inc.
+Knuckle Cryptographic Module
+FIPS 140-3 Non-Proprietary Security Policy
+Page 1 of 33
+Google, LLC 2026 Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Table of Contents
+1 General ................................................................................................................................... 4
+1.1 Overview .......................................................................................................................... 4
+1.2 Security Levels ................................................................................................................. 5
+2 Cryptographic Module Specification ........................................................................................ 5
+2.1 Description ....................................................................................................................... 5
+2.2 Tested and Vendor Affirmed Module Version and Identification ........................................ 7
+2.3 Excluded Components ...................................................................................................... 7
+2.4 Modes of Operation .......................................................................................................... 7
+2.5 Algorithms ........................................................................................................................ 7
+2.6 Security Function Implementations ................................................................................... 9
+2.7 Algorithm Specific Information .........................................................................................10
+2.8 RBG and Entropy ............................................................................................................12
+2.9 Key Generation................................................................................................................12
+2.10 Key Establishment .........................................................................................................12
+2.11 Industry Protocols ..........................................................................................................12
+3 Cryptographic Module Interfaces............................................................................................13
+3.1 Ports and Interfaces ........................................................................................................13
+4 Roles, Services, and Authentication .......................................................................................13
+4.1 Authentication Methods ...................................................................................................13
+4.2 Roles ...............................................................................................................................14
+4.3 Approved Services ..........................................................................................................14
+4.5 External Software/Firmware Loaded ................................................................................20
+4.6 Bypass Actions and Status ..............................................................................................20
+4.7 Cryptographic Output Actions and Status ........................................................................21
+5 Software/Firmware Security ...................................................................................................21
+5.1 Integrity Techniques ........................................................................................................21
+5.2 Initiate on Demand ..........................................................................................................21
+6 Operational Environment........................................................................................................21
+6.1 Operational Environment Type and Requirements ..........................................................21
+6.2 Configuration Settings and Restrictions ...........................................................................21
+7 Physical Security ....................................................................................................................22
+7.1 Mechanisms and Actions Required..................................................................................22
+8 Non-Invasive Security ............................................................................................................22
+8.1 Mitigation Techniques ......................................................................................................22
+Page 2 of 33
+Google, LLC 2026 Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+9 Sensitive Security Parameters Management ..........................................................................22
+9.1 Storage Areas .................................................................................................................22
+9.2 SSP Input-Output Methods ..............................................................................................22
+9.3 SSP Zeroization Methods ................................................................................................23
+9.4 SSPs ...............................................................................................................................23
+10 Self-Tests .............................................................................................................................25
+10.1 Pre-Operational Self-Tests ............................................................................................25
+10.2 Conditional Self-Tests ....................................................................................................25
+10.3 Periodic Self-Test Information ........................................................................................29
+10.4 Error States ...................................................................................................................31
+10.5 Operator Initiation of Self-Tests .....................................................................................32
+11 Life-Cycle Assurance ...........................................................................................................32
+11.1 Installation, Initialization, and Startup Procedures ..........................................................32
+11.2 Administrator Guidance .................................................................................................32
+11.3 Non-Administrator Guidance ..........................................................................................32
+11.4 Design and Rules ..........................................................................................................32
+11.5 End of Life .....................................................................................................................32
+12 Mitigation of Other Attacks ...................................................................................................33
+12.1 Attack List ......................................................................................................................33
+Page 3 of 33
+Google, LLC 2026 Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+List of Tables
+Table 1: Security Levels ............................................................................................................. 5
+Table 2: Tested Module Identification – Hardware ..................................................................... 7
+Table 3: Modes List and Description .......................................................................................... 7
+Table 4: Approved Algorithms .................................................................................................... 8
+Table 5: Vendor-Affirmed Algorithms ......................................................................................... 8
+Table 6: Security Function Implementations ..............................................................................10
+Table 7: Entropy Certificates .....................................................................................................12
+Table 8: Entropy Sources ..........................................................................................................12
+Table 9: Ports and Interfaces ....................................................................................................13
+Table 10: Roles .........................................................................................................................14
+Table 11: Approved Services ....................................................................................................20
+Table 12: Mechanisms and Actions Required ...........................................................................22
+Table 13: Storage Areas ...........................................................................................................22
+Table 14: SSP Input-Output Methods ........................................................................................22
+Table 15: SSP Zeroization Methods ..........................................................................................23
+Table 16: SSP Table 1 ..............................................................................................................24
+Table 17: SSP Table 2 ..............................................................................................................25
+Table 18: Pre-Operational Self-Tests ........................................................................................25
+Table 19: Conditional Self-Tests ...............................................................................................29
+Table 20: Pre-Operational Periodic Information .........................................................................29
+Table 21: Conditional Periodic Information ................................................................................30
+Table 22: Error States ...............................................................................................................31
+List of Figures
+Figure 1: Block Diagram ............................................................................................................. 6
+Figure 2: Knuckle Application Specific Integrated Circuit (ASIC) ................................................ 6
+1 General
+This document describes the cryptographic module security policy for Google LLC. Knuckle
+Cryptographic Module (Hardware version: A1) (also referred to as the “module” hereafter) with
+Google Knuckle ASIC Security Firmware (Firmware version: 1.1.1). It contains specifications of
+the security rules, under which the cryptographic module operates, including the security rules
+derived from the requirements of the FIPS 140-3 standard.
+1.1 Overview
+The Knuckle Cryptographic Module is defined as a sub-chip cryptographic subsystem module.
+The module implements a combination of hard and soft cryptographic functions and algorithms
+in the Knuckle Application Specific Integrated Circuit (ASIC) (P/N: GCNX-3200AB-CB5T). The
+cryptographic functions are split between:
+Page 4 of 33
+Google, LLC 2026 Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+●  Firmware algorithms implemented within the ARM Crypto Cell IP block with firmware
+management functions executing in the ARM M3 CPU;
+●  ROM and
+●  NPC IP block which performs crypto offload for AES XTS
+
+1.2 Security Levels
+
+| Section  | Title                                    | Security Level  |
+| -------- | ---------------------------------------- | --------------- |
+| 1        | General                                  | 1               |
+| 2        | Cryptographic module specification       | 1               |
+| 3        | Cryptographic module interfaces          | 1               |
+| 4        | Roles, services, and authentication      | 1               |
+| 5        | Software/Firmware security               | 1               |
+| 6        | Operational environment                  | 1               |
+| 7        | Physical security                        | 1               |
+| 8        | Non-invasive security                    | N/A             |
+| 9        | Sensitive security parameter management  | 1               |
+| 10       | Self-tests                               | 1               |
+| 11       | Life-cycle assurance                     | 1               |
+| 12       | Mitigation of other attacks              | N/A             |
+|          | Overall Level                            | 1               |
+Table 1: Security Levels
+
+2 Cryptographic Module Specification
+2.1 Description
+
+Purpose and Use:
+
+The Knuckle Cryptographic Module is defined as a sub-chip cryptographic subsystem within a
+single-chip physical embodiment. The module is the primary component of a PCIe-based NVMe
+controller which provides AES-XTS encryption of data-at-rest and key management functionality
+per Trusted Computing Group (TCG) Opal specifications. The NVMe controller also includes a
+Google Titan chip for providing a Root of Trust (RoT) and boot security.
+
+The Module is intended for use by US Federal agencies or other markets that require FIPS 140-
+3 validated storage devices. The Module is intended to be used in a storage system.
+
+Module Type: Hardware
+
+Module Embodiment: Single Chip
+
+Module Characteristics: SubChip
+
+Cryptographic Boundary:
+
+Page 5 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Figure 1 below depicts the cryptographic boundary of the module (red outline).
+Tested Operational Environment’s Physical Perimeter (TOEPP):
+Figure 1: Block Diagram
+Figure 2: Knuckle Application Specific Integrated Circuit (ASIC)
+Page 6 of 33
+Google, LLC 2026 Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+2.2 Tested and Vendor Affirmed Module Version and Identification
+
+Tested Module Identification – Hardware:
+
+| Model and/or Part  |     | Hardware  | Firmware  | Processors              |     | Features  |
+| ------------------ | --- | --------- | --------- | ----------------------- | --- | --------- |
+| Number             |     | Version   | Version   |                         |     |           |
+| GCNX-3200AB-CB5T   |     | A1        | 1.1.1     | ARM Cortex M3 CPU with  |     | N/A       |
+| ASIC               |     |           |           | Trustzone               |     |           |
+Table 2: Tested Module Identification – Hardware
+
+2.3 Excluded Components
+
+No components have been excluded from the cryptographic boundary of the module.
+
+2.4 Modes of Operation
+
+Modes List and Description:
+
+| Mode  | Description  |     |     |     | Type  | Status     |
+| ----- | ------------ | --- | --- | --- | ----- | ---------- |
+| Name  |              |     |     |     |       | Indicator  |
+Approved  The module only supports approved cryptography  Approved  Successful
+Mode  and thus only supports an Approved Mode of  completion of
+|     | operation by default; The module enters the  |     |     |     |     | self-tests  |
+| --- | -------------------------------------------- | --- | --- | --- | --- | ----------- |
+Approved mode of operation upon successful
+completion of self-tests
+Table 3: Modes List and Description
+
+2.5 Algorithms
+
+Approved Algorithms:
+
+| Algorithm  | CAVP  | Properties  |     |     |     | Reference  |
+| ---------- | ----- | ----------- | --- | --- | --- | ---------- |
+Cert
+| AES-CBC  | A6544  | Direction - Encrypt  |     |     |     | SP 800-38A  |
+| -------- | ------ | -------------------- | --- | --- | --- | ----------- |
+Key Length - 256
+| AES-CBC  | A6545  | Direction - Decrypt, Encrypt  |     |     |     | SP 800-38A  |
+| -------- | ------ | ----------------------------- | --- | --- | --- | ----------- |
+Key Length - 256
+| AES-CMAC  | A6545  | Direction - Generation  |     |     |     | SP 800-38B  |
+| --------- | ------ | ----------------------- | --- | --- | --- | ----------- |
+Key Length - 256
+| AES-CTR  | A6545  | Direction - Decrypt, Encrypt  |     |     |     | SP 800-38A  |
+| -------- | ------ | ----------------------------- | --- | --- | --- | ----------- |
+Key Length - 256
+Page 7 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+| Algorithm  | CAVP  | Properties  |     | Reference  |
+| ---------- | ----- | ----------- | --- | ---------- |
+Cert
+| AES-ECB  | A6545  | Direction - Decrypt, Encrypt  |     | SP 800-38A  |
+| -------- | ------ | ----------------------------- | --- | ----------- |
+Key Length - 256
+| AES-KW  | A6544  | Direction - Encrypt  |     | SP 800-38F  |
+| ------- | ------ | -------------------- | --- | ----------- |
+Key Length - 256
+| AES-KW  | A6545  | Direction - Decrypt  |     | SP 800-38F  |
+| ------- | ------ | -------------------- | --- | ----------- |
+Key Length - 256
+AES-XTS Testing  A6543  Direction - Decrypt, Encrypt  SP 800-38E
+| Revision 2.0  |     | Key Length - 256  |     |     |
+| ------------- | --- | ----------------- | --- | --- |
+Counter DRBG  A6544  Prediction Resistance - Yes  SP 800-90A
+|     |     | Mode - AES-256  |     | Rev. 1  |
+| --- | --- | --------------- | --- | ------- |
+Derivation Function Enabled - Yes
+HMAC-SHA2-384  A6544  Key Length - Key Length: 256  FIPS 198-1
+HMAC-SHA2-384  A6545  Key Length - Key Length: 256  FIPS 198-1
+| KDF SP800-108  | A6545  | KDF Mode - Counter                      |     | SP 800-108  |
+| -------------- | ------ | --------------------------------------- | --- | ----------- |
+|                |        | Supported Lengths - Supported Lengths:  |     | Rev. 1      |
+256-1536 Increment 256
+PBKDF  A6544  Iteration Count - Iteration Count: 128- SP 800-132
+16384 Increment 128
+Password Length - Password Length: 8-32
+Increment 8
+| RSA SigVer   | A6545  | Modulo - 3072                    |     | FIPS 186-5  |
+| ------------ | ------ | -------------------------------- | --- | ----------- |
+| (FIPS186-5)  |        | Signature Type - pkcs1v1.5, pss  |     |             |
+SHA2-384  A6545  Message Length - Message Length: 8- FIPS 180-4
+2048 Increment 8, 2048-65280 Increment
+256
+Table 4: Approved Algorithms
+
+There are algorithms, modes, and keys that have been CAVP tested but not used by the
+module. Only the algorithms, modes/methods, and key lengths/curves/moduli shown in this
+table are used by the module.
+
+Vendor-Affirmed Algorithms:
+
+| Name   | Properties  | Implementation  | Reference                              |     |
+| ------ | ----------- | --------------- | -------------------------------------- | --- |
+| CKG -  | Key         | N/A             | NIST SP800-133r2 Section 4: symmetric  |     |
+Section 4  Type:Symmetric  key generation using the output of an
+approved DRBG
+| CKG -  | Key  | N/A  | NIST SP800-133r2 Section 6.3:  |     |
+| ------ | ---- | ---- | ------------------------------ | --- |
+Section  Type:Symmetric  Symmetric Keys Produced by Combining
+| 6.3  |     |     | (Multiple) Keys and Other Data  |     |
+| ---- | --- | --- | ------------------------------- | --- |
+Table 5: Vendor-Affirmed Algorithms
+
+Non-Approved, Allowed Algorithms:
+
+Page 8 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+The module does not support any Non-Approved, Allowed Algorithms.
+
+Non-Approved, Allowed Algorithms with No Security Claimed:
+
+The module does not support any Non-Approved, Allowed Algorithms with No Security Claimed.
+
+Non-Approved, Not Allowed Algorithms:
+
+The module does not support any Non-Approved, Not Allowed Algorithms.
+
+2.6 Security Function Implementations
+
+| Name       | Type     | Description  | Properties   | Algorithms  |
+| ---------- | -------- | ------------ | ------------ | ----------- |
+| Symmetric  | BC-Auth  | Data         | AES:[SP 800- | AES-XTS     |
+Encryption/Decryption  BC-UnAuth  Encryption and  38A]  Testing
+|     |     | Decryption  |     | Revision 2.0:  |
+| --- | --- | ----------- | --- | -------------- |
+|     |     | using AES   |     | (A6543)        |
+AES-CBC:
+(A6544,
+A6545)
+AES-CTR:
+(A6545)
+AES-ECB:
+(A6545)
+AES-CMAC:
+(A6545)
+| Hash Generation  | SHA  | Hashing using  | SHS:[FIPS  | SHA2-384:     |
+| ---------------- | ---- | -------------- | ---------- | ------------- |
+|                  |      | SHA2-384       | 180-4]     | (A6545)       |
+| Keyed Hash       | MAC  | Hash based     | HMAC:FIPS  | HMAC-SHA2-    |
+| Generation       |      | MAC            | 198-1      | 384: (A6544,  |
+|                  |      | Generation     |            | A6545)        |
+using HMAC-
+SHA2-384
+| Random Bit  | DRBG  | Random Bit     | DRBG:[SP       | Counter        |
+| ----------- | ----- | -------------- | -------------- | -------------- |
+| Generation  |       | Generation     | 800- 90Arev1]  | DRBG:          |
+|             |       | using Counter  |                | (A6544)        |
+|             |       | DRBG           |                | CKG - Section  |
+4 : ()
+Key Type:
+Symmetric
+CKG - Section
+6.3: ()
+Key Type:
+Symmetric
+Key Derivation 1  KBKDF  Key Based Key  KBKDF:[SP  KDF SP800-
+|     |     | Derivation  | 800-108]  | 108: (A6545)  |
+| --- | --- | ----------- | --------- | ------------- |
+Page 9 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Name Type Description Properties Algorithms
+Key Derivation 2 PBKDF Password PBKDF2:[SP PBKDF:
+Based Key 800-132] (A6544)
+Derivation
+Signature Verification DigSig-SigVer Digital RSA:[FIPS RSA SigVer
+Signature 186-5] (FIPS186-5):
+Verification (A6545)
+using RSA
+KTS KTS-Unwrap Key Wrapping AES:[SP 800- AES-KW:
+KTS-Wrap and Key 38F] (A6544,
+Unwrapping A6545)
+using AES-KW
+Table 6: Security Function Implementations
+2.7 Algorithm Specific Information
+IG D.H
+CKG is supported for the following sections per NIST SP 800-133r2 as documented in the
+Security Policy Section 2.5, Vendor Affirmed Algorithms Table: Section 4 (symmetric key
+generation using the output of an approved DRBG).
+IG D.J
+The module receives entropy from a source within its cryptographic boundary in accordance
+with IG 9.3.A 1.a. The entropy source is a hardware True Random Number Generator (TRNG)
+integrated within the module. It generates raw entropy that is used to seed the NIST SP 800-
+90Ar1 Counter DRBG (AES-256). Per the ESV Cert #E289 the min-entropy per bit provided by
+the entropy source is 0.76214 bits and 3219 bits per 4224 bit-block which is sufficient for
+generation of keys with a security strength of up to 256 bits. Given that 256 bits is the maximum
+key length supported by the module, the entropy provided is deemed sufficient and a caveat per
+IG 9.3.A thus does not apply.
+IG D.L
+Per the IG, the Entropy Input, DRBG Seed and Counter DRBG State values - V and Key have
+been defined as CSPs. Per Additional Requirement #2. in the IG, the module has been tested
+with a derivation function.
+IG D.M
+In accordance with IG D.M, the SP 800-108 KDF is used only for generation of symmetric keys.
+IG D.G
+The SSP establishment method supported by the module in accordance with IG D.G has been
+documented in the Security Policy Section 2.6, Security Function Implementations Table (KTS).
+IG D.N
+The module is compliant with IG D.N and NIST SP 800-132 Section 5.4 Option 1a. The iteration
+count values used per NIST SP 800-132 Section 5.2 are set whereby the iteration count shall be
+Page 10 of 33
+Google, LLC 2026 Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+selected as large as possible, as long as the time required to generate the key using the
+entered password is acceptable for the users. The derived key must possess a minimum-
+security strength of 112 bits. The module supports NIST SP 800-133r2 Section 6.2.2. In
+accordance with NIST SP 800-132 requirements, usage of the derived keys is restricted to
+storage applications alone.
+The module supports a minimum 8-character long password and a maximum length of 32-
+characters. The ASCII system comprises of 94 printable characters (letters, digits, punctuation,
+and symbols). For a 8-character password/passphrase chosen from 94 printable ASCII
+characters, the total combinations are: 94^8. Thus, the probability of guessing the correct
+password/passphrase on a random attempt is: 1/94^8 ~ 1.64e^-16.
+In accordance with NIST SP 800-132, passwords shorter than 10 characters are usually
+considered to be weak. There are many other properties that may render a password weak. For
+example, it is not advisable to use sequences of numbers or sequences of letters as passwords.
+Easily accessed personal information, such as the user’s name, phone number, and date of
+birth, should not be used directly as a password.
+Passphrases frequently consist solely of letters, but they make up for their lack of entropy by
+being much longer than passwords, typically 20 to 30 characters. Passphrases shorter than 20
+characters are usually considered weak.
+IG 2.3.B
+The module meets the following applicable requirements per IG 2.3.B:
+The physical perimeter of the module is defined as the single chip i.e. the ASIC within which the
+sub-chip module is contained as explained in Section 2.1.
+The ports and interfaces have been defined at the HMI and listed in the Security Policy Section
+3.1, Ports and Interfaces Table. The operational testing for the module was performed at the
+HMI as well (i.e. at the sub-chip boundary).
+The Sensitive Security Parameter requirements have been applied at the sub-chip crypto
+subsystem boundary as well per IG 9.5.A (although the IG does state: Transferring SSPs
+including the entropy input between a sub-chip cryptographic subsystem HMI and an
+intervening functional subsystem for Security Levels 1 and 2 on the same single chip does not
+require meeting the sensitive security parameter establishment requirements, per IG 9.5.A).
+Versioning information has been provided for the single-chip in the OE field in the module
+information section of the validation report (i.e. on the module certificate), as well as in the
+hardware version column in the Security Policy Section 2.2, Tested Module Identification -
+Hardware Table.
+Additional Comment #2 in the IG also applies to the module and is satisfied per the module's
+design i.e. the FIPS 140-3 requirements have been applied at the HMI of the sub-chip
+cryptographic subsystem; not at the boundary of the single-chip in the event that the sub-chip
+cryptographic subsystem enters an error state.
+IG C.I
+Page 11 of 33
+Google, LLC 2026 Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Per IG C.I, usage in accordance with [SP800-38E], the XTS-AES algorithm is only used for
+confidentiality on storage devices. The Module complies with [FIPS140-3_IG] C.I by explicitly
+checking that Key_1 ≠ Key_2 before using the keys in the XTS-AES algorithm to process data
+with them. Key 1 and Key 2 are generated independently.
+2.8 RBG and Entropy
+Cert Vendor
+Number Name
+E289 Google LLC
+Table 7: Entropy Certificates
+Name Type Operational Sample Entropy Conditioning
+Environment Size per Component
+Sample
+GCNX-3200AB- Physical GCNX-3200AB-CB5T, 1 bit 0.76214 N/A
+CB5T Knuckle Version A1
+TRNG
+Table 8: Entropy Sources
+The seed value comes from a 4224-bit raw entropy source value. This means 2^4224 possible
+permutations of the value. That entropy is post-processed by approved algorithms found in the
+NIST document NIST SP.800-90Ar1, with a nonce, personalization string and additional data.
+This results in a DRBG seed of 384 bits of entropy or 2^384 possible permutations. The module
+supports an approved Counter DRBG algorithm per NIST 800-90Ar1. The security strength of
+the random SSP value is 256 bits or 2^256 possible values. Thus, the number of operations
+needed to guess the seed value will exceed the number of operations required to determine the
+resulting DRBG SSP.
+2.9 Key Generation
+Keys are derived in the ROM using KDF. The only keys generated using a DRBG are the AES-
+XTS keys.
+2.10 Key Establishment
+The module supports KTS (per IG D.G) as specified in the Section 2.6 Security Functions
+Implementation Table.
+2.11 Industry Protocols
+The module does not implement any industry protocols.
+Page 12 of 33
+Google, LLC 2026 Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+Physical Port Logical Data That Passes
+Interface(s)
+Thermistors Data Input Used for reading of external component temperatures; not
+connected to any thermal area but provide variable data at
+the time read
+SPI NOR Flash Data Input Firmware/System tables; SPI NOR 0 is used to store the
+(Serial Port module firmware image
+Interface)
+UART Control Used for console IO (Messages with system info, states
+Input and operator commands)
+Status
+Output
+Power Power Provides 0.8V and 1.8V power to the chip which in turn
+provides power to the module
+PCIe ports Data Input Host-facing PCIe Interface: endpoint for communication
+Data Output with the host; SSD-facing PCIe Interfaces: for
+communication with the attached NVMe SSDs; PCIe
+Registers: Access to configuration registers for the PCIe
+interfaces
+Table 9: Ports and Interfaces
+All data and control inputs, and data and status outputs of the cryptographic module and
+services are directed through the module’s defined ports/interfaces. The module does not
+support a control output interface.
+4 Roles, Services, and Authentication
+4.1 Authentication Methods
+N/A for this module.
+The module does not support authentication. The module supports a Crypto Officer (CO) role
+alone.
+Page 13 of 33
+Google, LLC 2026 Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+4.2 Roles
+
+| Name                 |     | Type  | Operator Type   | Authentication Methods  |     |
+| -------------------- | --- | ----- | --------------- | ----------------------- | --- |
+| Crypto Officer (CO)  |     | Role  | Crypto Officer  | None                    |     |
+Table 10: Roles
+
+The Crypto Officer (CO) role can be implicitly assumed via service invocation and is authorized
+to access all services provided by the module. The module does not support a Maintenance or
+User role.
+
+4.3 Approved Services
+
+| Name  | Descripti | Indicat Inputs  | Outputs  | Security   | SSP  |
+| ----- | --------- | --------------- | -------- | ---------- | ---- |
+|       | on        | or              |          | Functions  | Acc  |
+ess
+Symmetric  AES  Implicit  Depending on  Plaintext/Cip Symmetric  Cryp
+Encryption/De services  indicat the mode: An  hertext  Encryption/De to
+| cryption  | provided  | or via  encryption/de    |     | cryption  | Offic |
+| --------- | --------- | ------------------------ | --- | --------- | ----- |
+|           | directly  | succes cryption key,     |     |           | er    |
+|           | by the    | sful  IV, a buffer,      |     |           | (CO)  |
+|           | ARM 710   | comple length to         |     |           | -     |
+|           | crypto    | tion of  encrypt/decry   |     |           | KEK   |
+|           | cell.     | the  pt,                 |     |           | (KD   |
+|           | They      | service  plaintext/ciphe |     |           | R):   |
+|           | include   | combin rtext             |     |           | G,E   |
+|           | ECB,      | ed with                  |     |           |       |
+|           | CBC,      | the                      |     |           |       |
+|           | CTR and   | Approv                   |     |           |       |
+|           | CMAC      | ed                       |     |           |       |
+Mode
+indicat
+or
+| Hash        | SHA2-      | Implicit  Data to be  | 48 byte hash  | Hash        | Cryp  |
+| ----------- | ---------- | --------------------- | ------------- | ----------- | ----- |
+| Generation  | 384 hash   | indicat hashed        | value         | Generation  | to    |
+|             | of         | or via                |               |             | Offic |
+|             | passed     | succes                |               |             | er    |
+|             | buffer;    | sful                  |               |             | (CO)  |
+|             | Generally  | comple                |               |             |       |
+|             | used to    | tion of               |               |             |       |
+|             | generate   | the                   |               |             |       |
+|             | a hash of  | service               |               |             |       |
+|             | the ROM    | combin                |               |             |       |
+|             | metal at   | ed with               |               |             |       |
+|             | boot to    | the                   |               |             |       |
+|             | compare    | Approv                |               |             |       |
+|             | the hash   | ed                    |               |             |       |
+Page 14 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+| Name  | Descripti | Indicat Inputs  | Outputs  | Security   | SSP  |
+| ----- | --------- | --------------- | -------- | ---------- | ---- |
+|       | on        | or              |          | Functions  | Acc  |
+ess
+|     | of the    | Mode    |     |     |     |
+| --- | --------- | ------- | --- | --- | --- |
+|     | ROM       | indicat |     |     |     |
+|     | with the  | or      |     |     |     |
+hash
+value
+burned
+into the
+OTP as
+the first
+internal
+integrity
+check
+Keyed Hash  HMAC;  Implicit  The KEK PSP  48-byte  Keyed Hash  Cryp
+Generation  This uses  indicat from the  HMAC value  Generation  to
+|     | the KEK   | or via  OtpSmmary         |     |     | Offic |
+| --- | --------- | ------------------------- | --- | --- | ----- |
+|     | key       | succes and the buffer     |     |     | er    |
+|     | found in  | sful  on which the        |     |     | (CO)  |
+|     | the       | comple MAC                |     |     | -     |
+|     | OtpSum    | tion of  operation is to  |     |     | FAK:  |
+|     | mary as   | the  be performed         |     |     | G,E   |
+|     | its key   | service                   |     |     |       |
+combin
+ed with
+the
+Approv
+ed
+Mode
+indicat
+or
+Random Bit  Random  Implicit  DRBG context  Random  Random Bit  Cryp
+Generation  bit/numb indicat is instantiated  value of the  Generation  to
+|     | er        | or via  with the 48-    | desired       |     | Offic  |
+| --- | --------- | ----------------------- | ------------- | --- | ------ |
+|     | generatio | succes byte             | length        |     | er     |
+|     | n is      | sful  processed         | requested at  |     | (CO)   |
+|     | performe  | comple raw 528 byte     | input         |     | -      |
+|     | d with    | tion of  entropy from   |               |     | DRB    |
+|     | DRBG      | the  the entropy        |               |     | G      |
+|     | and its   | service  source along   |               |     | Entr   |
+|     | correspo  | combin with a           |               |     | opy    |
+|     | nding     | ed with  personalizatio |               |     | Input  |
+|     | DRBG      | the  n string and       |               |     | : G,E  |
+|     | context   | Approv additional       |               |     | -      |
+|     |           | ed  data; The only      |               |     | DRB    |
+|     |           | Mode  usage input       |               |     | G      |
+via the API is  Seed
+Page 15 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+| Name  | Descripti | Indicat Inputs  | Outputs  | Security   | SSP  |
+| ----- | --------- | --------------- | -------- | ---------- | ---- |
+|       | on        | or              |          | Functions  | Acc  |
+ess
+|     |     | indicat the desired  |     |     | : G,E  |
+| --- | --- | -------------------- | --- | --- | ------ |
+|     |     | or  length of the    |     |     | -      |
+random  DRB
+number  G
+State
+- V :
+G,E
+-
+DRB
+G
+State
+-
+Key:
+G,E
+Key Derivation  Used  Implicit  Hidden  1536 key  Key Derivation  Cryp
+|     | only by  | indicat secure KDR  | bits that  | 1   | to  |
+| --- | -------- | ------------------- | ---------- | --- | --- |
+the ROM  or via  data; Label  make up the  Key Derivation  Offic
+|              | and        | succes created from     | keys          | 2    | er     |
+| ------------ | ---------- | ----------------------- | ------------- | ---- | ------ |
+|              | includes   | sful  a portion of      | described in  |      | (CO)   |
+|              | the        | comple the sha386 of    | the SSP       |      | -      |
+|              | hidden     | tion of  the ROM;       | column here   |      | KDR    |
+|              | ARM        | the  Context            |               |      | : G,E  |
+|              | processe   | service  created from   |               |      |        |
+|              | d and      | combin a portion of     |               |      |        |
+|              | hidden     | ed with  the sha386 of  |               |      |        |
+|              | KDR        | the  the ROM            |               |      |        |
+|              | value as   | Approv                  |               |      |        |
+|              | part of    | ed                      |               |      |        |
+|              | the key    | Mode                    |               |      |        |
+|              | generatio  | indicat                 |               |      |        |
+|              | n          | or                      |               |      |        |
+| Key          | Using the  | Implicit  Wrapping:     | Wrapping:     | KTS  | Cryp   |
+| Wrapping/Unw | PS  KEK    | indicat KEK, Key to     | SSP that      |      | to     |
+| rapping      | in the     | or via  be wrapped;     | represents    |      | Offic  |
+|              | OtpSum     | succes Unwrapping:      | the wrapped   |      | er     |
+|              | mary,      | sful  same KEK as       | Key;          |      | (CO)   |
+|              | wraps      | comple wrapping         | Unwrapping:   |      | -      |
+|              | the        | tion of  used and the   | SSP that      |      | KEK    |
+|              | passed     | the  wrapped Key        | represents    |      | (KD    |
+|              | key using  | service                 | the           |      | R):    |
+|              | the        | combin                  | unwrapped     |      | G,E    |
+|              | cipher     | ed with                 | key           |      | -      |
+|              | block      | the                     |               |      | FWK    |
+|              | method     | Approv                  |               |      | : G,E  |
+|              | based on   | ed                      |               |      |        |
+Page 16 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+| Name  | Descripti | Indicat Inputs  | Outputs  | Security   | SSP  |
+| ----- | --------- | --------------- | -------- | ---------- | ---- |
+|       | on        | or              |          | Functions  | Acc  |
+ess
+|     | NIST      | Mode    |     |     |     |
+| --- | --------- | ------- | --- | --- | --- |
+|     | 800-38F;  | indicat |     |     |     |
+|     | Key is    | or      |     |     |     |
+unwrapp
+ed using
+the same
+internal
+KEK
+Signature  Used to  Implicit  RSA Public  Status/succe Signature  Cryp
+Verification  authentic indicat Key and  ss or failure  Verification  to
+|     | ate the   | or via  certificate  | of the         |     | Offic |
+| --- | --------- | -------------------- | -------------- | --- | ----- |
+|     | firmware  | succes data          | signature      |     | er    |
+|     | on load   | sful                 | verification   |     | (CO)  |
+|     |           | comple               | operation or   |     |       |
+|     |           | tion of              | Root-of-       |     |       |
+|     |           | the                  | Trust          |     |       |
+|     |           | service              | Authenticatio  |     |       |
+|     |           | combin               | n (as part of  |     |       |
+|     |           | ed with              | the firmware   |     |       |
+|     |           | the                  | load           |     |       |
+|     |           | Approv               | process)       |     |       |
+ed
+Mode
+indicat
+or
+| On-demand      | From        | Implicit  Execution of  | UART             | None  | Cryp  |
+| -------------- | ----------- | ----------------------- | ---------------- | ----- | ----- |
+| Self-Tests     | both the    | indicat the on-         | results; If      |       | to    |
+| (Perform Self- | UART        | or via  Demand          | any test fails,  |       | Offic |
+| tests)         | and via     | succes NVMe             | the module       |       | er    |
+|                | NVMe        | sful  command via       | enters the       |       | (CO)  |
+|                | (over       | comple the UART         | error state      |       |       |
+|                | PCIe        | tion of                 | and all          |       |       |
+|                | interface   | the                     | cryptographi     |       |       |
+|                | s), the     | service                 | c operations     |       |       |
+|                | CO can      | combin                  | are              |       |       |
+|                | requisitio  | ed with                 | prohibited       |       |       |
+|                | n the on-   | the                     |                  |       |       |
+|                | demand      | Approv                  |                  |       |       |
+|                | to be run;  | ed                      |                  |       |       |
+|                | If the      | Mode                    |                  |       |       |
+|                | crypto      | indicat                 |                  |       |       |
+|                | module is   | or                      |                  |       |       |
+already
+in the
+error
+Page 17 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+| Name  | Descripti | Indicat Inputs  | Outputs  | Security   | SSP  |
+| ----- | --------- | --------------- | -------- | ---------- | ---- |
+|       | on        | or              |          | Functions  | Acc  |
+ess
+state, all
+tests will
+fail; If not
+and the
+on-
+demand
+test fails
+any of
+the self-
+tests, the
+crypto
+module
+will go
+into the
+error
+state and
+the
+system
+will lock
+Show Status  The  Implicit  Execution of  Output/result None  Cryp
+|     | module       | indicat the on-    | s (i.e.          |     | to    |
+| --- | ------------ | ------------------ | ---------------- | --- | ----- |
+|     | denotes      | or via  Demand     | success/failu    |     | Offic |
+|     | status i.e.  | succes NVMe        | re indicator     |     | er    |
+|     | indication   | sful  command via  | for self-tests)  |     | (CO)  |
+|     | that it is   | comple the UART    | sent to the      |     |       |
+|     | in the       | tion of            | UART post        |     |       |
+|     | Approved     | the                | command          |     |       |
+|     | mode of      | service            | execution        |     |       |
+|     | operation    | combin             |                  |     |       |
+|     | after        | ed with            |                  |     |       |
+|     | successf     | the                |                  |     |       |
+|     | ul           | Approv             |                  |     |       |
+|     | completio    | ed                 |                  |     |       |
+|     | n of all     | Mode               |                  |     |       |
+|     | self-tests;  | indicat            |                  |     |       |
+|     | If any       | or                 |                  |     |       |
+self-tests
+were to
+fail, the
+module
+returns
+the error
+indicator
+as the
+status
+output
+Page 18 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+| Name  | Descripti | Indicat Inputs  | Outputs  | Security   | SSP  |
+| ----- | --------- | --------------- | -------- | ---------- | ---- |
+|       | on        | or              |          | Functions  | Acc  |
+ess
+| Show         | All        | Implicit  Execution of  | module       | None  | Cryp  |
+| ------------ | ---------- | ----------------------- | ------------ | ----- | ----- |
+| module's     | versionin  | indicat the ver         | name,        |       | to    |
+| versioning   | g          | or via  command on      | hardware     |       | Offic |
+| information  | informati  | succes the UART         | version and  |       | er    |
+| (Show        | on         | sful                    | firmware     |       | (CO)  |
+| Version)     | (module    | comple                  | version      |       |       |
+|              | name,      | tion of                 |              |       |       |
+|              | hardware   | the                     |              |       |       |
+|              | version    | service                 |              |       |       |
+|              | and        | combin                  |              |       |       |
+|              | firmware   | ed with                 |              |       |       |
+|              | version)   | the                     |              |       |       |
+|              | is         | Approv                  |              |       |       |
+|              | returned   | ed                      |              |       |       |
+|              | in the     | Mode                    |              |       |       |
+|              | output to  | indicat                 |              |       |       |
+|              | the        | or                      |              |       |       |
+UART as
+a
+response
+to the ver
+comman
+d
+| Zeroise       | Performe   | Implicit  Power       | N/A  | None  | Cryp  |
+| ------------- | ---------- | --------------------- | ---- | ----- | ----- |
+| (Perform      | d via a    | indicat cycle/reboot  |      |       | to    |
+| zeroisation)  | reboot     | or via                |      |       | Offic |
+|               | since all  | succes                |      |       | er    |
+|               | SSPs are   | sful                  |      |       | (CO)  |
+|               | stored     | comple                |      |       | -     |
+|               | ephemer    | tion of               |      |       | KDR   |
+|               | ally       | the                   |      |       | : Z   |
+|               |            | service               |      |       | -     |
+|               |            | combin                |      |       | FAK:  |
+|               |            | ed with               |      |       | Z     |
+|               |            | the                   |      |       | -     |
+|               |            | Approv                |      |       | FWK   |
+|               |            | ed                    |      |       | : Z   |
+|               |            | Mode                  |      |       | -     |
+|               |            | indicat               |      |       | KEK   |
+|               |            | or                    |      |       | (KD   |
+R): Z
+-
+DRB
+G
+Entr
+opy
+Page 19 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Name Descripti Indicat Inputs Outputs Security SSP
+on or Functions Acc
+ess
+Input
+: Z
+-
+DRB
+G
+Seed
+: Z
+-
+DRB
+G
+State
+- V :
+Z
+-
+DRB
+G
+State
+-
+Key:
+Z
+Table 11: Approved Services
+The abbreviations of the access rights to the module’s SSPs listed in the table above have the
+following interpretations:
+G = Generate: The module generates or derives the SSP.
+R = Read: The SSP is read from the module (e.g., the SSP is output).
+W = Write: The SSP is updated, imported, or written to the module.
+E = Execute: The module uses the SSP in performing a cryptographic operation.
+Z = Zeroise: The module zeroises the SSP.
+4.5 External Software/Firmware Loaded
+The module supports loading of firmware at every boot (the same firmware i.e. entire firmware
+image is loaded on each boot). An RSA mod 3072 SHA2-384 signature verification is performed
+by the module in support of the same. The RSA public key used for the same is stored within
+the module and considered a non-SSP. Any firmware loaded into this module that is not shown
+on the module certificate, is out of the scope of this validation and requires a separate FIPS
+140-3 validation.
+4.6 Bypass Actions and Status
+The module does not support a bypass capability.
+Page 20 of 33
+Google, LLC 2026 Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+4.7 Cryptographic Output Actions and Status
+The module does not support any self-initiated cryptographic output capability.
+5 Software/Firmware Security
+5.1 Integrity Techniques
+In the firmware release process at Google, the firmware is integrity checked by comparing the
+three firmware libraries that are within the cryptographic boundary (part of the firmware loaded
+on each boot as an image/binary) by a SHA2-256 comparison against the ‘golden’ hash values
+for each library. If the comparison fails, that release will not occur.
+The module is integrity protected by the ISO 19790/FIPS 140-3 requirements as follows:
+First, the metal that makes up the ROM is hashed (SHA2-384, the hash is considered a non-
+SSP) and then compared to a hash value burned into the OTP.
+The next stage in integrity checking is by the ROM (metal) running (as always) a conditional
+self-test on RSA prior to use that is then used to verify the M30 boot loader prior to loading.
+This only verifies that the metal (ROM) has not changed. If this test were to fail, the module is
+rendered unusable. The integrity of the M30 boot loader is verified by the ROM. The M30 boot
+loader then does an RSA mod 3072 SHA2-384 signature verification (using the RSA public key,
+a non-SSP) on the M31 boot loader and the M30 main firmware i.e. the module firmware.
+5.2 Initiate on Demand
+The integrity test can be called on demand by invoking the Perform Self-Tests (On-demand
+Self-Tests) service and by rebooting the module.
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Limited
+How Requirements are Satisfied:
+The Module has a limited operational environment. The Module includes a firmware load
+function to support necessary updates for Google Knuckle ASIC Security Firmware (Firmware
+version 1.1.1) and Google Knuckle ASIC ROM (version A1).
+6.2 Configuration Settings and Restrictions
+Page 21 of 33
+Google, LLC 2026 Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Once the module leaves manufacturing, the module cannot be configured or its operating
+environment changed by any external operation or operator.
+7 Physical Security
+7.1 Mechanisms and Actions Required
+Mechanism Inspection Inspection
+Frequency Guidance
+Standard passivation applied to the ASIC None None
+Table 12: Mechanisms and Actions Required
+The module has a single chip physical embodiment. The single chip has been developed with
+production grade components.
+8 Non-Invasive Security
+8.1 Mitigation Techniques
+The module does not support any non-invasive attack mitigations and thus the requirements per
+this section do not apply.
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+Storage Description Persistence
+Area Type
+Name
+SRAM OtpSummary (burned on every boot), DRBG Context Dynamic
+ROM Code in metal Static
+Table 13: Storage Areas
+9.2 SSP Input-Output Methods
+Name From To Format Distribution Entry SFI or
+Type Type Type Algorithm
+OtpSummary External location SRAM Plaintext Automated Electronic
+(within the SoC)
+Table 14: SSP Input-Output Methods
+Page 22 of 33
+Google, LLC 2026 Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+9.3 SSP Zeroization Methods
+
+| Zeroization  | Description  |     |     | Rationale  |     | Operator    |
+| ------------ | ------------ | --- | --- | ---------- | --- | ----------- |
+| Method       |              |     |     |            |     | Initiation  |
+Reboot  Zeroisation can be  SSPs stored ephemerally within  Operator
+performed via a reboot of  the module can be zeroised upon  Initiated
+|     | the module  |     |     | reboot  |     |     |
+| --- | ----------- | --- | --- | ------- | --- | --- |
+Table 15: SSP Zeroization Methods
+
+9.4 SSPs
+
+Name  Description  Size -  Type -  Generate Establishe Used By
+|                   |     | Strengt   | Categor   | d By      | d By  |                   |
+| ----------------- | --- | --------- | --------- | --------- | ----- | ----------------- |
+|                   |     | h         | y         |           |       |                   |
+| KDR  Device Root  |     | 256 bits  | Key       | Random    |       | Key Derivation 1  |
+| Key               |     | - 256     | Derivatio | Bit       |       | Key Derivation 2  |
+|                   |     | bits      | n         | Generatio |       |                   |
+|                   |     |           | Symmetri  | n         |       |                   |
+c Key -
+CSP
+| FAK  Firmware  |     | 256 bits  | Symmetri | Key         |     | Keyed Hash  |
+| -------------- | --- | --------- | -------- | ----------- | --- | ----------- |
+| Authenticatio  |     | - 256     | c Key -  | Derivation  |     | Generation  |
+| n Key          |     | bits      | CSP      | 1           |     |             |
+Key
+Derivation
+2
+| KEK  Key           |     | 256 bits  | Symmetri | Key         |     | KTS  |
+| ------------------ | --- | --------- | -------- | ----------- | --- | ---- |
+| (KDR)  Encryption  |     | - 256     | c Key -  | Derivation  |     |      |
+| Key;  Used         |     | bits      | CSP      | 1           |     |      |
+| to wrap and        |     |           |          | Key         |     |      |
+| unwrap XTS         |     |           |          | Derivation  |     |      |
+| MEKs stored        |     |           |          | 2           |     |      |
+in SPI
+| FWK  Firmware  |     | 256 bits  | Symmetri | Key         |     | KTS  |
+| -------------- | --- | --------- | -------- | ----------- | --- | ---- |
+| Encryption     |     | - 256     | c Key -  | Derivation  |     |      |
+| Key            |     | bits      | CSP      | 1           |     |      |
+| Wrapping       |     |           |          | Key         |     |      |
+| Key            |     |           |          | Derivation  |     |      |
+2
+| MEK  Media  |     | 256 bits  | Symmetri | Random    |     | Symmetric           |
+| ----------- | --- | --------- | -------- | --------- | --- | ------------------- |
+| Encryption  |     | - 256     | c Key -  | Bit       |     | Encryption/Decrypti |
+| Key (AES-   |     | bits      | CSP      | Generatio |     | on                  |
+| XTS key)    |     |           |          | n         |     |                     |
+Page 23 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Name  Description  Size -  Type -  Generate Establishe Used By
+|          |               | Strengt   | Categor   | d By  | d By  |             |
+| -------- | ------------- | --------- | --------- | ----- | ----- | ----------- |
+|          |               | h         | y         |       |       |             |
+| DRBG     | Entropy       | 4224      | Entropy   |       |       | Random Bit  |
+| Entrop   | Input to the  | bits -    | Input  -  |       |       | Generation  |
+| y Input  | seed the      | 256 bits  | CSP       |       |       |             |
+Counter
+DRBG from
+the entropy
+source; Per
+Resolution
+3. in IG D.L
+| DRBG  | Seed         | 384 bits  | Seed  -  | Random    |     | Random Bit  |
+| ----- | ------------ | --------- | -------- | --------- | --- | ----------- |
+| Seed  | provided to  | - 256     | CSP      | Bit       |     | Generation  |
+|       | the Counter  | bits      |          | Generatio |     |             |
+|       | DRBG         |           |          | n         |     |             |
+(derived
+from the
+Entropy
+Input); Per
+Resolution
+3. in IG D.L
+| DRBG     | DRBG           | 128 bits   | DRBG      | Random    |     | Random Bit  |
+| -------- | -------------- | ---------- | --------- | --------- | --- | ----------- |
+| State -  | Internal       | - 128      | Internal  | Bit       |     | Generation  |
+| V        | State Value -  | bits       | State     | Generatio |     |             |
+|          | V; Per         |            | Value  -  | n         |     |             |
+|          | Resolution     |            | CSP       |           |     |             |
+3. in IG D.L
+| DRBG     | DRBG           | 256 bits  | DRBG      | Random    |     | Random Bit  |
+| -------- | -------------- | --------- | --------- | --------- | --- | ----------- |
+| State -  | Internal       | - 256     | Internal  | Bit       |     | Generation  |
+| Key      | State Value -  | bits      | State     | Generatio |     |             |
+|          | Key; Per       |           | Value -   | n         |     |             |
+|          | Resolution     |           | CSP       |           |     |             |
+3. in IG D.L
+Table 16: SSP Table 1
+
+| Name  | Input -  | Storage         |     | Storage   | Zeroization  | Related SSPs  |
+| ----- | -------- | --------------- | --- | --------- | ------------ | ------------- |
+|       | Output   |                 |     | Duration  |              |               |
+| KDR   |          | SRAM:Plaintext  |     | Until     | Reboot       |               |
+reboot
+FAK  OtpSummary  SRAM:Plaintext  Until next  Reboot  KDR:Derived From
+Reboot
+KEK  OtpSummary  SRAM:Plaintext  Until next  Reboot  KDR:Derived From
+| (KDR)  |     |     |     | reboot  |     |     |
+| ------ | --- | --- | --- | ------- | --- | --- |
+FWK  OtpSummary  SRAM:Plaintext  Until next  Reboot  KDR:Derived From
+reboot
+Page 24 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+| Name  | Input -  | Storage         | Storage   | Zeroization  | Related SSPs  |
+| ----- | -------- | --------------- | --------- | ------------ | ------------- |
+|       | Output   |                 | Duration  |              |               |
+| MEK   |          | SRAM:Plaintext  | Until     | Reboot       |               |
+reboot
+| DRBG     |     | SRAM:Plaintext  | Until   | Reboot  | DRBG Seed:Used  |
+| -------- | --- | --------------- | ------- | ------- | --------------- |
+| Entropy  |     |                 | reboot  |         | to derive       |
+Input
+| DRBG  |     | SRAM:Plaintext  | Until   | Reboot  | DRBG Entropy   |
+| ----- | --- | --------------- | ------- | ------- | -------------- |
+| Seed  |     |                 | reboot  |         | Input:Derived  |
+From
+DRBG State - V
+:Used to derive
+DRBG State -
+Key:Used to derive
+| DRBG       |     | SRAM:Plaintext  | Until   | Reboot  | DRBG          |
+| ---------- | --- | --------------- | ------- | ------- | ------------- |
+| State - V  |     |                 | reboot  |         | Seed:Derived  |
+From
+DRBG State -
+Key:Paired With
+| DRBG     |     | SRAM:Plaintext  | Until   | Reboot  | DRBG          |
+| -------- | --- | --------------- | ------- | ------- | ------------- |
+| State -  |     |                 | reboot  |         | Seed:Derived  |
+| Key      |     |                 |         |         | From          |
+DRBG State - V
+:Paired With
+Table 17: SSP Table 2
+
+10 Self-Tests
+10.1 Pre-Operational Self-Tests
+
+Algorithm or Test  Test Properties  Test  Test Type  Indicator  Details
+Method
+Firmware Integrity  RSA SigVer PSS mod  KAT  SW/FW  -  Verify
+| Test  | 3072  |     |     | Integrity  |     |
+| ----- | ----- | --- | --- | ---------- | --- |
+Table 18: Pre-Operational Self-Tests
+
+The module performs pre-operational self-tests automatically at power-on. An operator can
+execute a specific UART command for invocation of the pre-operational and conditional self-
+tests on demand. While the module is executing self-tests, services are not available, and input
+and output are inhibited.
+
+10.2 Conditional Self-Tests
+
+Page 25 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+| Algorit Test  | Test  Tes | Indicator  | Details  | Conditi |
+| ------------- | --------- | ---------- | -------- | ------- |
+| hm or  Proper | Metho t   |            |          | ons     |
+| Test  ties    | d  Typ    |            |          |         |
+e
+AES- Key  Known  CA crypto_hw_data_path_xts_aes Encrypt  On boot
+| XTS  Length:  | Answe ST  | _enc_self_test (Test 16)  |     |     |
+| ------------- | --------- | ------------------------- | --- | --- |
+| Testin 256    | r Test    | passed                    |     |     |
+g  bits
+Revisi
+on 2.0
+(A6543
+) -
+Encryp
+t
+AES- Key  Known  CA crypto_hw_data_path_xts_aes Decrypt  On boot
+| XTS  Length:  | Answe ST  | _dec_self_test (Test 15)  |     |     |
+| ------------- | --------- | ------------------------- | --- | --- |
+| Testin 256    | r Test    | passed                    |     |     |
+g  bits
+Revisi
+on 2.0
+(A6543
+) -
+Decryp
+t
+AES- Key  Known  CA crypto_rom_aes_cbc_encrypt_ Encrypt  Prior to
+| CBC  Length:  | Answe ST  | kat (Test 4) passed  |     | first use  |
+| ------------- | --------- | -------------------- | --- | ---------- |
+| (A6544 256    | r Test    |                      |     |            |
+)  bits
+AES- Key  Known  CA crypto_rom_kwf_kat (Test 9)  Encrypt  Prior to
+| KW  Length:  | Answe ST  | passed  |     | first use  |
+| ------------ | --------- | ------- | --- | ---------- |
+| (A6544 256   | r Test    |         |     |            |
+)  bits
+Counte Key  Known  CA crypto_fsl_drbg_kat (Test 12)  Generate,  On boot
+| r  Length:   | Answe ST  | passed  | Reseed,      |     |
+| ------------ | --------- | ------- | ------------ | --- |
+| DRBG  256    | r Test    |         | Instantiate  |     |
+| (A6544 bits  |           |         | functions    |     |
+)
+HMAC Key  Known  CA crypto_rom_hmac_kat (Test 7)  MAC  Prior to
+| - Length:  | Answe ST  | passed  | generation/veri | first use  |
+| ---------- | --------- | ------- | --------------- | ---------- |
+| SHA2- 384  | r Test    |         | fication        |            |
+384  bits
+(A6544
+)
+PBKD Key  Known  CA crypto_fsl_pbkdf_kat (Test 14)  Key Derivation  Prior to
+| F  Length:  | Answe ST  | passed  |     | first use  |
+| ----------- | --------- | ------- | --- | ---------- |
+| (A6544 256  | r Test    |         |     |            |
+)  bits
+Page 26 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+| Algorit Test  | Test  Tes | Indicator  | Details  | Conditi |
+| ------------- | --------- | ---------- | -------- | ------- |
+| hm or  Proper | Metho t   |            |          | ons     |
+| Test  ties    | d  Typ    |            |          |         |
+e
+AES- Key  Known  CA crypto_rom_aes_cbc_encrypt_ Encrypt  Prior to
+| CBC  Length:  | Answe ST  | kat (Test 4) passed  |     | first use  |
+| ------------- | --------- | -------------------- | --- | ---------- |
+| (A6545 256    | r Test    |                      |     |            |
+) -  bits
+Encryp
+t
+AES- Key  Known  CA crypto_rom_aes_cbc_decrypt_ Decrypt  Prior to
+| CBC  Length:  | Answe ST  | kat (Test 5) passed  |     | first use  |
+| ------------- | --------- | -------------------- | --- | ---------- |
+| (A6545 256    | r Test    |                      |     |            |
+) -  bits
+Decryp
+t
+AES- Key  Known  CA crypto_rom_cmac_kat (Test 6)  MAC  Prior to
+| CMAC  Length:  | Answe ST  | passed  | generation/veri | first use  |
+| -------------- | --------- | ------- | --------------- | ---------- |
+| (A6545 256     | r Test    |         | fication        |            |
+)  bits
+AES- Key  Known  CA crypto_rom_aes_ctr_enc_kat  Encrypt  Prior to
+| CTR  Length:  | Answe ST  | (Test 0) passed  |     | first use  |
+| ------------- | --------- | ---------------- | --- | ---------- |
+| (A6545 256    | r Test    |                  |     |            |
+) -  bits
+Encryp
+t
+AES- Key  Known  CA crypto_rom_aes_ctr_dec_kat  Decrypt  Prior to
+| CTR  Length:  | Answe ST  | (Test 1) passed  |     | first use  |
+| ------------- | --------- | ---------------- | --- | ---------- |
+| (A6545 256    | r Test    |                  |     |            |
+) -  bits
+Decryp
+t
+AES- Key  Known  CA crypto_rom_aes_ecb_enc_kat  Encrypt  Prior to
+| ECB  Length:  | Answe ST  | (Test 2) passed  |     | first use  |
+| ------------- | --------- | ---------------- | --- | ---------- |
+| (A6545 256    | r Test    |                  |     |            |
+) -  bits
+Encryp
+t
+AES- Key  Known  CA crypto_rom_aes_ecb_dec_kat  Decrypt  Prior to
+| ECB  Length:  | Answe ST  | (Test 3) passed  |     | first use  |
+| ------------- | --------- | ---------------- | --- | ---------- |
+| (A6545 256    | r Test    |                  |     |            |
+) -  bits
+Decryp
+t
+AES- Key  Known  CA crypto_fsl_kwf_kat (Test 13)  Decrypt  Prior to
+| KW  Length:  | Answe ST  | passed  |     | first use  |
+| ------------ | --------- | ------- | --- | ---------- |
+| (A6545 256   | r Test    |         |     |            |
+)  bits
+Page 27 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+| Algorit Test  | Test  Tes | Indicator  | Details  | Conditi |
+| ------------- | --------- | ---------- | -------- | ------- |
+| hm or  Proper | Metho t   |            |          | ons     |
+| Test  ties    | d  Typ    |            |          |         |
+e
+HMAC Key  Known  CA crypto_rom_hmac_kat (Test 7)  MAC  Prior to
+| - Length:  | Answe ST  | passed  | generation/veri | first use  |
+| ---------- | --------- | ------- | --------------- | ---------- |
+| SHA2- 384  | r Test    |         | fication        |            |
+384  bits
+(A6545
+)
+KDF  Key  Known  CA crypto_rom_kdf_kat (Test 8)  Key Derivation  Prior to
+| SP800 Length:  | Answe ST  | passed  |     | first use  |
+| -------------- | --------- | ------- | --- | ---------- |
+| -108  256      | r Test    |         |     |            |
+(A6545 bits
+)
+RSA  Modulo Known  CA crypto_rom_rsa_kat (Test 10)  Verify  On boot
+| SigVer  : 3072  | Answe ST  | passed  |     |     |
+| --------------- | --------- | ------- | --- | --- |
+| (FIPS1 bits     | r Test    |         |     |     |
+86-5)  SHA2-
+(A6545 384
+)
+SHA2- SHA2- Known  CA crypto_rom_sha_kat (Test 11)  Hash  On boot
+| 384  384  | Answe ST  | passed  |     |     |
+| --------- | --------- | ------- | --- | --- |
+| (A6545    | r Test    |         |     |     |
+)
+| NIST  False   | Repeti CA | Entropy health tests are         | -   | On boot  |
+| ------------- | --------- | -------------------------------- | --- | -------- |
+| SP  positive  | tion  ST  | provided implicitly through      |     | and if   |
+| 800- rate of  | Count     | successful execution of the      |     | the age  |
+| 90B  2^-40    | Test      | start-up or reseed health test,  |     | of the   |
+| Health        | (RCT)     | as the entropy source runs to    |     | seed     |
+| Test -        |           | fulfill a single health test     |     | has      |
+| RCT           |           | request before being disabled    |     | passed   |
+its limit
+| NIST  False   | Adapti CA | Entropy health tests are         | -   | On boot  |
+| ------------- | --------- | -------------------------------- | --- | -------- |
+| SP  positive  | ve  ST    | provided implicitly through      |     | and if   |
+| 800- rate of  | Propor    | successful execution of the      |     | the age  |
+| 90B  2^-40    | tion      | start-up or reseed health test,  |     | of the   |
+| Health        | Test      | as the entropy source runs to    |     | seed     |
+| Test -        | (APT)     | fulfill a single health test     |     | has      |
+| APT           |           | request before being disabled    |     | passed   |
+its limit
+| NIST  False   | Develo CA | Entropy health tests are         | -   | On boot  |
+| ------------- | --------- | -------------------------------- | --- | -------- |
+| SP  positive  | per  ST   | provided implicitly through      |     | and if   |
+| 800- rate of  | Define    | successful execution of the      |     | the age  |
+| 90B  2^-40    | d Test    | start-up or reseed health test,  |     | of the   |
+| Health        |           | as the entropy source runs to    |     | seed     |
+| Test -        |           | fulfill a single health test     |     | has      |
+| Develo        |           | request before being disabled    |     |          |
+Page 28 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+| Algorit Test  | Test  Tes | Indicator  |     | Details  | Conditi |
+| ------------- | --------- | ---------- | --- | -------- | ------- |
+| hm or  Proper | Metho t   |            |     |          | ons     |
+| Test  ties    | d  Typ    |            |     |          |         |
+e
+| per    |     |     |     |     | passed     |
+| ------ | --- | --- | --- | --- | ---------- |
+| Define |     |     |     |     | its limit  |
+d
+Table 19: Conditional Self-Tests
+
+10.3 Periodic Self-Test Information
+
+| Algorithm or  | Test Method  | Test Type  | Period  | Periodic  |     |
+| ------------- | ------------ | ---------- | ------- | --------- | --- |
+Test  Method
+| Firmware  | KAT  | SW/FW Integrity  | On Demand  | Manually via a  |     |
+| --------- | ---- | ---------------- | ---------- | --------------- | --- |
+Integrity Test  reboot
+Table 20: Pre-Operational Periodic Information
+
+| Algorithm or  | Test Method  | Test Type  | Period  | Periodic  |     |
+| ------------- | ------------ | ---------- | ------- | --------- | --- |
+Test  Method
+| AES-XTS           | Known Answer  | CAST  | On Demand  | Manually, via a  |     |
+| ----------------- | ------------- | ----- | ---------- | ---------------- | --- |
+| Testing Revision  | Test          |       |            | reboot           |     |
+2.0 (A6543) -
+Encrypt
+| AES-XTS           | Known Answer  | CAST  | On Demand  | Manually, via a  |     |
+| ----------------- | ------------- | ----- | ---------- | ---------------- | --- |
+| Testing Revision  | Test          |       |            | reboot           |     |
+2.0 (A6543) -
+Decrypt
+| AES-CBC  | Known Answer  | CAST  | On Demand  | Manually, via  |     |
+| -------- | ------------- | ----- | ---------- | -------------- | --- |
+| (A6544)  | Test          |       |            | service        |     |
+invocation
+| AES-KW   | Known Answer  | CAST  | On Demand  | Manually, via  |     |
+| -------- | ------------- | ----- | ---------- | -------------- | --- |
+| (A6544)  | Test          |       |            | service        |     |
+invocation
+Counter DRBG  Known Answer  CAST  On Demand  Manually, via a
+| (A6544)      | Test          |       |            | reboot         |     |
+| ------------ | ------------- | ----- | ---------- | -------------- | --- |
+| HMAC-SHA2-   | Known Answer  | CAST  | On Demand  | Manually, via  |     |
+| 384 (A6544)  | Test          |       |            | service        |     |
+invocation
+| PBKDF (A6544)  | Known Answer  | CAST  | On Demand  | Manually, via  |     |
+| -------------- | ------------- | ----- | ---------- | -------------- | --- |
+Test  service
+invocation
+| AES-CBC    | Known Answer  | CAST  | On Demand  | Manually, via  |     |
+| ---------- | ------------- | ----- | ---------- | -------------- | --- |
+| (A6545) -  | Test          |       |            | service        |     |
+Encrypt  invocation
+Page 29 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+| Algorithm or  | Test Method   | Test Type  | Period     | Periodic       |
+| ------------- | ------------- | ---------- | ---------- | -------------- |
+| Test          |               |            |            | Method         |
+| AES-CBC       | Known Answer  | CAST       | On Demand  | Manually, via  |
+| (A6545) -     | Test          |            |            | service        |
+| Decrypt       |               |            |            | invocation     |
+| AES-CMAC      | Known Answer  | CAST       | On Demand  | Manually, via  |
+| (A6545)       | Test          |            |            | service        |
+invocation
+| AES-CTR    | Known Answer  | CAST  | On Demand  | Manually, via  |
+| ---------- | ------------- | ----- | ---------- | -------------- |
+| (A6545) -  | Test          |       |            | service        |
+| Encrypt    |               |       |            | invocation     |
+| AES-CTR    | Known Answer  | CAST  | On Demand  | Manually, via  |
+| (A6545) -  | Test          |       |            | service        |
+| Decrypt    |               |       |            | invocation     |
+| AES-ECB    | Known Answer  | CAST  | On Demand  | Manually, via  |
+| (A6545) -  | Test          |       |            | service        |
+| Encrypt    |               |       |            | invocation     |
+| AES-ECB    | Known Answer  | CAST  | On Demand  | Manually, via  |
+| (A6545) -  | Test          |       |            | service        |
+| Decrypt    |               |       |            | invocation     |
+| AES-KW     | Known Answer  | CAST  | On Demand  | Manually, via  |
+| (A6545)    | Test          |       |            | service        |
+invocation
+| HMAC-SHA2-   | Known Answer  | CAST  | On Demand  | Manually, via  |
+| ------------ | ------------- | ----- | ---------- | -------------- |
+| 384 (A6545)  | Test          |       |            | service        |
+invocation
+| KDF SP800-108  | Known Answer  | CAST  | On Demand  | Manually, via  |
+| -------------- | ------------- | ----- | ---------- | -------------- |
+| (A6545)        | Test          |       |            | service        |
+invocation
+| RSA SigVer   | Known Answer  | CAST  | On Demand  | Manually, via a  |
+| ------------ | ------------- | ----- | ---------- | ---------------- |
+| (FIPS186-5)  | Test          |       |            | reboot           |
+(A6545)
+| SHA2-384  | Known Answer  | CAST  | On Demand  | Manually, via a  |
+| --------- | ------------- | ----- | ---------- | ---------------- |
+| (A6545)   | Test          |       |            | reboot           |
+NIST SP 800- Repetition Count  CAST  On Demand  Manually, via a
+| 90B Health Test  | Test (RCT)  |     |     | reboot  |
+| ---------------- | ----------- | --- | --- | ------- |
+- RCT
+| NIST SP 800-     | Adaptive         | CAST  | On Demand  | Manually, via a  |
+| ---------------- | ---------------- | ----- | ---------- | ---------------- |
+| 90B Health Test  | Proportion Test  |       |            | reboot           |
+| - APT            | (APT)            |       |            |                  |
+| NIST SP 800-     | Developer        | CAST  | On Demand  | Manually, via a  |
+| 90B Health Test  | Defined Test     |       |            | reboot           |
+- Developer
+Defined
+Table 21: Conditional Periodic Information
+
+Page 30 of 33
+Google, LLC 2026                                                          Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+10.4 Error States
+Name Description Conditions Recovery Indicator
+Method
+Hard In the event that any self-test Failure of a Usually An error message
+Error in the self-test unrecoverable; sent by the
+State firmware/ROM/M30/M31 boot the CO can module on the
+loaders fails, the module attempt to reboot UART port for a
+inhibits all data output and the ASIC but if CAST failure (an
+enters the Hard Error State; the failure indicator of the
+In the event that the integrity persists, the form "msg:
+test fails the error handing module will be <Algorithm name>
+depends on the boot stage at considered to be Pre-Use Cypher
+which the failure has been unrecoverable Test Failed!" for
+encountered i.e. a failure in RSA SigVer,
+the integrity check performed DRBG and AES-
+on the ROM/M30 bootloader XTS and an
+will result in the module indicator of the
+redirecting to a Boot Failure form ""<Algorithm
+Menu from where the CO will name> Cypher
+need to load a new firmware Test Failed!" for
+image on next boot (still the all other
+equivalent of a Hard Error algorithms) and
+state); A failure in the M31 the module
+bootloader integrity check becomes
+results in the module also unresponsive and
+entering the hard error state gets stuck in case
+of a firmware
+integrity test
+failure (in case of
+the integrity failure
+in the ROM/M30
+bootloader the
+module also re-
+directs to a Boot
+Failure Menu)
+Soft In the event of a failure in the Failure of a If at any point the If at any point an
+Error NIST SP 800-90B Health NIST SP health tests fail, error occurs (to
+State Tests for the entropy source, 800-90B the block is include a health
+the module enters the Soft Health Test zeroized and an test failure) the
+Error State error is signaled return value will
+via the function's be non-zero
+return value and
+the source (and
+the module as a
+whole) continues
+to be operational
+Table 22: Error States
+Page 31 of 33
+Google, LLC 2026 Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+10.5 Operator Initiation of Self-Tests
+Operator initiated self-tests i.e., on-demand self-tests, are done using a UART command with a
+test mask and all tests can be run if desired.
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+The module is shipped from the factory fully installed and initialized for Security Level 1, ready
+to be operational in the Approved mode.
+All the firmware except the ROM metal is placed into the SPI NOR in manufacturing. Powering
+on the secure system performs all configuration and self-test requirements.
+11.2 Administrator Guidance
+The Crypto Officer is the only administrator, and the guidance will be available to that officer(s)
+only. The module handles its own error state which can only be resolved by a system reset. If
+that does not resolve issues within the module, it must be removed and destroyed. The only
+guidance for the CO would be how to run the self-tests on demand (see the On-demand Self-
+Tests service in Section 4.3 Approved Services Table). In general, in the event of any self-test
+failure that cannot be recovered by a reset, the module must be returned to Google and
+destroyed.
+11.3 Non-Administrator Guidance
+The module only supports an Administrator role (i.e. the Crypto Officer).
+11.4 Design and Rules
+No additional rules apply.
+11.5 End of Life
+The module can be securely sanitized by zeroising it.
+Page 32 of 33
+Google, LLC 2026 Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+12 Mitigation of Other Attacks
+12.1 Attack List
+The module does not mitigate against any other attacks and thus the requirements per this
+section do not apply.
+Page 33 of 33
+Google, LLC 2026 Document Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).

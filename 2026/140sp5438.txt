@@ -1,0 +1,3475 @@
+Amazon Web Services, Inc.
+Amazon Linux 2023 OpenSSL FIPS Provider
+FIPS 140-3 Non-Proprietary Security Policy
+Document Version 1.6
+Last update: 2026-07-20
+Prepared by:
+atsec information security corporation
+4516 Seton Center Pkwy, Suite 250
+Austin, TX 78759
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 1 of 68
+
+www.atsec.com
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 2 of 68
+
+Table of Contents
+1 General ............................................................................................................................................................... 6
+1.1 Overview ............................................................................................................................................................ 6
+1.2 Security Levels .................................................................................................................................................... 6
+1.3 Additional Information ...................................................................................................................................... 6
+2 Cryptographic Module Specification .................................................................................................................. 7
+2.1 Description ......................................................................................................................................................... 7
+2.2 Tested and Vendor Affirmed Module Version and Identification .................................................................. 8
+2.3 Excluded Components ....................................................................................................................................... 9
+2.4 Modes of Operation............................................................................................................................................ 9
+2.5 Algorithms .......................................................................................................................................................... 9
+2.6 Security Function Implementations ................................................................................................................ 14
+2.7 Algorithm Specific Information ...................................................................................................................... 19
+2.7.1 AES GCM IV ............................................................................................................................................. 19
+2.7.2 AES XTS .................................................................................................................................................... 20
+2.7.3 Key Derivation using SP 800-132 PBKDF2 ............................................................................................. 20
+2.7.4 SP 800-56Ar3 Assurances ......................................................................................................................... 20
+2.7.5 SHA-3 ........................................................................................................................................................ 21
+2.7.6 RSA Signatures .......................................................................................................................................... 21
+2.7.7 Authenticated Encryption/Decryption .................................................................................................... 21
+2.7.8 KAS-SSC .................................................................................................................................................... 21
+2.7.9 Legacy Algorithms .................................................................................................................................... 21
+2.8 RBG and Entropy ............................................................................................................................................. 22
+2.9 Key Generation ................................................................................................................................................ 22
+2.10 Key Establishment .......................................................................................................................................... 22
+2.11 Industry Protocols .......................................................................................................................................... 22
+3 Cryptographic Module Interfaces ..................................................................................................................... 24
+3.1 Ports and Interfaces .......................................................................................................................................... 24
+4 Roles, Services, and Authentication ................................................................................................................. 25
+4.1 Authentication Methods .................................................................................................................................. 25
+4.2 Roles .................................................................................................................................................................. 25
+4.3 Approved Services ............................................................................................................................................ 25
+4.4 Non-Approved Services ................................................................................................................................... 33
+4.5 External Software/Firmware Loaded ............................................................................................................... 34
+5 Software/Firmware Security ............................................................................................................................. 35
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 3 of 68
+
+5.1 Integrity Techniques ........................................................................................................................................ 35
+5.2 Initiate on Demand .......................................................................................................................................... 35
+6 Operational Environment ................................................................................................................................ 36
+6.1 Operational Environment Type and Requirements ....................................................................................... 36
+6.2 Configuration Settings and Restrictions .......................................................................................................... 36
+7 Physical Security .............................................................................................................................................. 37
+8 Non-Invasive Security ...................................................................................................................................... 38
+9 Sensitive Security Parameters Management ..................................................................................................... 39
+9.1 Storage Areas .................................................................................................................................................... 39
+9.2 SSP Input-Output Methods ............................................................................................................................. 39
+9.3 SSP Zeroization Methods ................................................................................................................................. 39
+9.4 SSPs ................................................................................................................................................................... 40
+9.5 Transitions ........................................................................................................................................................ 47
+10 Self-Tests ........................................................................................................................................................ 48
+10.1 Pre-Operational Self-Tests ............................................................................................................................. 48
+10.2 Conditional Self-Tests .................................................................................................................................... 48
+10.3 Periodic Self-Test Information ...................................................................................................................... 58
+10.4 Error States ..................................................................................................................................................... 63
+10.5 Operator Initiation of Self-Tests .................................................................................................................... 64
+11 Life-Cycle Assurance ...................................................................................................................................... 65
+11.1 Installation, Initialization, and Startup Procedures ...................................................................................... 65
+11.2 Administrator Guidance ................................................................................................................................ 65
+11.3 Non-Administrator Guidance ........................................................................................................................ 65
+11.4 End of Life ...................................................................................................................................................... 65
+12 Mitigation of Other Attacks ........................................................................................................................... 66
+12.1 Attack List....................................................................................................................................................... 66
+Appendix A. Glossary and Abbreviations ............................................................................................................ 67
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 4 of 68
+
+List of Tables
+Table 1: Security Levels ................................................................................................................................................ 6
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets) ............................... 8
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid .............................................................. 8
+Table 4: Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid ............................................ 9
+Table 5: Modes List and Description ........................................................................................................................... 9
+Table 6: Approved Algorithms ................................................................................................................................... 13
+Table 7: Vendor-Affirmed Algorithms ...................................................................................................................... 13
+Table 8: Non-Approved, Not Allowed Algorithms ................................................................................................... 14
+Table 9: Security Function Implementations ............................................................................................................ 19
+Table 10: Entropy Certificates ................................................................................................................................... 22
+Table 11: Entropy Sources .......................................................................................................................................... 22
+Table 12: Ports and Interfaces .................................................................................................................................... 24
+Table 13: Roles ............................................................................................................................................................ 25
+Table 14: Approved Services ...................................................................................................................................... 33
+Table 15: Non-Approved Services ............................................................................................................................. 34
+Table 16: Storage Areas .............................................................................................................................................. 39
+Table 17: SSP Input-Output Methods ....................................................................................................................... 39
+Table 18: SSP Zeroization Methods ........................................................................................................................... 40
+Table 19: SSP Table 1 ................................................................................................................................................. 43
+Table 20: SSP Table 2 ................................................................................................................................................. 47
+Table 21: Pre-Operational Self-Tests ......................................................................................................................... 48
+Table 22: Conditional Self-Tests ................................................................................................................................ 58
+Table 23: Pre-Operational Periodic Information ...................................................................................................... 58
+Table 24: Conditional Periodic Information ............................................................................................................. 63
+Table 25: Error States ................................................................................................................................................. 64
+List of Figures
+Figure 1: Block Diagram ............................................................................................................................................... 8
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 5 of 68
+
+1 General
+1.1 Overview
+This document is the non-proprietary FIPS 140-3 Security Policy for the Amazon Linux 2023 OpenSSL FIPS
+Provider. It contains the security rules under which the module must operate and describes how this module
+meets the requirements as specified in FIPS PUB 140-3 (Federal Information Processing Standards Publication
+140-3) for an overall Security Level 1 module.
+This Non-Proprietary Security Policy may be reproduced and distributed, but only whole and intact and
+including this notice. Other documentation is proprietary to their authors.
+1.2 Security Levels
+| Section  | Title                                    | Security Level  |
+| -------- | ---------------------------------------- | --------------- |
+| 1        | General                                  | 1               |
+| 2        | Cryptographic module specification       | 1               |
+| 3        | Cryptographic module interfaces          | 1               |
+| 4        | Roles, services, and authentication      | 1               |
+| 5        | Software/Firmware security               | 1               |
+| 6        | Operational environment                  | 1               |
+| 7        | Physical security                        | N/A             |
+| 8        | Non-invasive security                    | N/A             |
+| 9        | Sensitive security parameter management  | 1               |
+| 10       | Self-tests                               | 1               |
+| 11       | Life-cycle assurance                     | 1               |
+| 12       | Mitigation of other attacks              | 1               |
+|          | Overall Level                            | 1               |
+Table 1: Security Levels
+1.3 Additional Information
+In preparing the Security Policy document, the laboratory formatted the vendor-supplied documentation for
+consolidation without altering the technical statements therein contained. The further refining of the Security
+Policy document was conducted iteratively throughout the conformance testing, wherein the Security Policy
+was submitted to the vendor, who would then edit, modify, and add technical contents. The vendor would also
+supply additional documentation, which the laboratory formatted into the existing Security Policy, and
+resubmitted to the vendor for their final editing.
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 6 of 68
+
+2 Cryptographic Module Specification
+2.1 Description
+Purpose and Use:
+The Amazon Linux 2023 OpenSSL FIPS Provider (hereafter referred to as “the module”) is defined as a software
+module in a multi-chip standalone embodiment. It provides a C language application program interface (API)
+for use by other applications that require cryptographic functionality. The module consists of one software
+component, the “FIPS provider”, which implements the FIPS requirements and the cryptographic functionality
+provided to the operator.
+Module Type: Software
+Module Embodiment: Multi-Chip Standalone
+Cryptographic Boundary:
+The cryptographic boundary of the module is defined as the fips.so shared library, which contains the compiled
+code implementing the FIPS provider.
+Tested Operational Environment’s Physical Perimeter (TOEPP):
+The TOEPP of the module is defined as the general-purpose computer on which the module is installed.
+Figure 1 shows a block diagram that represents the design of the module when the module is operational and
+providing services to other user space applications. In this diagram, the physical perimeter of the operational
+environment (a general-purpose computer on which the module is installed) is indicated by a purple dashed
+line. The cryptographic boundary is represented by the components painted in orange blocks, which consists
+only of the shared library implementing the FIPS provider (fips.so).
+Green lines indicate the flow of data between the cryptographic module and its operator application, through
+the logical interfaces defined in Section 3 Cryptographic Module Interfaces.
+Components in white are only included in the diagram for informational purposes. They are not included in the
+cryptographic boundary (and therefore not part of the module’s validation). For example, the kernel is
+responsible for managing system calls issued by the module itself, as well as other applications using the module
+for cryptographic services.
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 7 of 68
+
+Figure 1: Block Diagram
+2.2 Tested and Vendor Affirmed Module Version and Identification
+Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets):
+Package or File Name  Software/ Firmware Version  Features  Integrity Test
+fips.so on Amazon Linux 2023 3.2.2-799901ad7ab41d45  N/A  HMAC-SHA-256
+with AWS Graviton3
+fips.so on Amazon Linux 2023 3.2.2-799901ad7ab41d45  N/A  HMAC-SHA-256
+with Intel Xeon Platinum
+8375C
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets)
+Tested Operational Environments - Software, Firmware, Hybrid:
+Operating System  Hardware  Processors  PAA/PAI Hypervisor Version(s)
+|               | Platform   |                          | or Host OS  |                   |
+| ------------- | ---------- | ------------------------ | ----------- | ----------------- |
+| Amazon Linux  | EC2        | AWS Graviton3 (ARMv8-A)  | Yes  N/A    | 3.2.2-            |
+| 2023          | c7g.metal  |                          |             | 799901ad7ab41d45  |
+Amazon Linux  EC2 c6i.metal Intel Xeon Platinum 8375C (Sunny  Yes  N/A  3.2.2-
+| 2023          |            | Cove)                    |          | 799901ad7ab41d45  |
+| ------------- | ---------- | ------------------------ | -------- | ----------------- |
+| Amazon Linux  | EC2        | AWS Graviton3 (ARMv8-A)  | No  N/A  | 3.2.2-            |
+| 2023          | c7g.metal  |                          |          | 799901ad7ab41d45  |
+Amazon Linux  EC2 c6i.metal Intel Xeon Platinum 8375C (Sunny  No  N/A  3.2.2-
+| 2023  |     | Cove)  |     | 799901ad7ab41d45  |
+| ----- | --- | ------ | --- | ----------------- |
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid
+Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid:
+Operating System  Hardware Platform
+Amazon Linux 2023 AWS Snowball with AMD EPYC 9R14
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 8 of 68
+
+Operating System Hardware Platform
+Amazon Linux 2023 AWS Snowball with AMD EPYC 7702
+Amazon Linux 2023 AWS Snowcone with Intel Denverton Atom C3558
+Table 4: Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid
+CMVP makes no statement as to the correct operation of the module or the security strengths of the generated
+keys when so ported if the specific operational environment is not listed on the validation certificate.
+2.3 Excluded Components
+There are no components excluded from the requirements of the FIPS 140-3 standard.
+2.4 Modes of Operation
+Modes List and Description:
+Mode Name Description Type Status Indicator
+Approved Automatically entered whenever an Approved Equivalent to the indicator (specified in
+mode approved service is requested Section 4.3) of the requested service
+Non-approved Automatically entered whenever a non- Non- Equivalent to the indicator (specified in
+mode approved service is requested Approved Section 4.3) of the requested service
+Table 5: Modes List and Description
+After passing all pre-operational self-tests and cryptographic algorithm self-tests executed on start-up, the
+module automatically transitions to the approved mode. No operator intervention is required to reach this
+point.
+In the operational state, the module accepts service requests from calling applications through its logical
+interfaces. At any point in the operational state, a calling application can end its process, causing the module to
+end its operation.
+Mode Change Instructions and Status:
+The module automatically switches between the approved and non-approved modes depending on the services
+requested by the operator. The status indicator of the mode of operation is equivalent to the indicator of the
+service that was requested.
+2.5 Algorithms
+Approved Algorithms:
+Algorithm CAVP Cert Properties Reference
+AES-CBC A7438, A7442, A7443, Direction - Decrypt, Encrypt SP 800-38A
+A7492, A7493, A7494 Key Length - 128, 192, 256
+AES-CBC-CS1 A7438, A7442, A7443, Direction - decrypt, encrypt SP 800-38A
+A7492, A7493, A7494 Key Length - 128, 192, 256
+AES-CBC-CS2 A7438, A7442, A7443, Direction - decrypt, encrypt SP 800-38A
+A7492, A7493, A7494 Key Length - 128, 192, 256
+AES-CBC-CS3 A7438, A7442, A7443, Direction - decrypt, encrypt SP 800-38A
+A7492, A7493, A7494 Key Length - 128, 192, 256
+AES-CCM A7438, A7442, A7443, Key Length - 128, 192, 256 SP 800-38C
+A7492, A7493, A7494
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 9 of 68
+
+| Algorithm  | CAVP Cert  | Properties  | Reference  |
+| ---------- | ---------- | ----------- | ---------- |
+AES-CFB1  A7438, A7442, A7443,  Direction - Decrypt, Encrypt  SP 800-38A
+|     | A7492, A7493, A7494  | Key Length - 128, 192, 256  |     |
+| --- | -------------------- | --------------------------- | --- |
+AES-CFB128  A7438, A7442, A7443,  Direction - Decrypt, Encrypt  SP 800-38A
+|     | A7492, A7493, A7494  | Key Length - 128, 192, 256  |     |
+| --- | -------------------- | --------------------------- | --- |
+AES-CFB8  A7438, A7442, A7443,  Direction - Decrypt, Encrypt  SP 800-38A
+|     | A7492, A7493, A7494  | Key Length - 128, 192, 256  |     |
+| --- | -------------------- | --------------------------- | --- |
+AES-CMAC  A7438, A7442, A7443,  Direction - Generation, Verification  SP 800-38B
+|     | A7492, A7493, A7494  | Key Length - 128, 192, 256  |     |
+| --- | -------------------- | --------------------------- | --- |
+AES-CTR  A7438, A7442, A7443,  Direction - Decrypt, Encrypt  SP 800-38A
+|     | A7492, A7493, A7494  | Key Length - 128, 192, 256  |     |
+| --- | -------------------- | --------------------------- | --- |
+AES-ECB  A7438, A7442, A7443,  Direction - Decrypt, Encrypt  SP 800-38A
+|     | A7453, A7492, A7493,  | Key Length - 128, 192, 256  |     |
+| --- | --------------------- | --------------------------- | --- |
+A7494, A7508, A7509,
+A7510, A7511
+AES-GCM  A7447, A7448, A7449,  Direction - Decrypt, Encrypt  SP 800-38D
+|     | A7450, A7499, A7500,  | IV Generation - External, Internal  |     |
+| --- | --------------------- | ----------------------------------- | --- |
+|     | A7501, A7502, A7503,  | Key Length - 128, 192, 256          |     |
+A7504, A7505, A7506, A7507 IV Generation Mode - 8.2.2
+AES-GMAC  A7447, A7448, A7449,  Direction - Decrypt, Encrypt  SP 800-38D
+|     | A7450, A7499, A7500,  | IV Generation - External    |     |
+| --- | --------------------- | --------------------------- | --- |
+|     | A7501, A7502, A7503,  | Key Length - 128, 192, 256  |     |
+A7504, A7505, A7506, A7507
+AES-KW  A7438, A7442, A7443,  Direction - Decrypt, Encrypt  SP 800-38F
+|     | A7492, A7493, A7494  | Key Length - 128, 192, 256  |     |
+| --- | -------------------- | --------------------------- | --- |
+AES-KWP  A7438, A7442, A7443,  Direction - Decrypt, Encrypt  SP 800-38F
+|     | A7492, A7493, A7494  | Key Length - 128, 192, 256  |     |
+| --- | -------------------- | --------------------------- | --- |
+AES-OFB  A7438, A7442, A7443,  Direction - Decrypt, Encrypt  SP 800-38A
+|     | A7492, A7493, A7494  | Key Length - 128, 192, 256  |     |
+| --- | -------------------- | --------------------------- | --- |
+AES-XTS  A7438, A7442, A7443,  Direction - Decrypt, Encrypt  SP 800-38E
+| Testing Revision A7492, A7493, A7494  |     | Key Length - 128, 256  |     |
+| ------------------------------------- | --- | ---------------------- | --- |
+2.0
+Counter DRBG  A7441  Prediction Resistance - No, Yes  SP 800-90A
+|     |     | Mode - AES-128, AES-192, AES-256  | Rev. 1  |
+| --- | --- | --------------------------------- | ------- |
+Derivation Function Enabled - No, Yes
+ECDSA KeyGen A7445, A7451, A7495,  Curve - P-224, P-256, P-384, P-521  FIPS 186-5
+(FIPS186-5)  A7496, A7497, A7498  Secret Generation Mode - testing candidates
+ECDSA KeyVer  A7445, A7451, A7495,  Curve - P-224, P-256, P-384, P-521  FIPS 186-5
+| (FIPS186-5)  | A7496, A7497, A7498  |     |     |
+| ------------ | -------------------- | --- | --- |
+ECDSA SigGen  A7445, A7451, A7495,  Curve - P-224, P-256, P-384, P-521  FIPS 186-5
+(FIPS186-5)  A7496, A7497, A7498  Hash Algorithm - SHA2-224, SHA2-256, SHA2-384, SHA2-
+512, SHA2-512/224, SHA2-512/256
+Component - No
+ECDSA SigGen  A7446, A7452  Curve - P-224, P-256, P-384, P-521  FIPS 186-5
+(FIPS186-5)  Hash Algorithm - SHA3-224, SHA3-256, SHA3-384, SHA3-
+512
+Component - No
+ECDSA SigVer  A7445, A7451, A7495,  Curve - P-224, P-256, P-384, P-521  FIPS 186-5
+(FIPS186-5)  A7496, A7497, A7498  Hash Algorithm - SHA2-224, SHA2-256, SHA2-384, SHA2-
+512, SHA2-512/224, SHA2-512/256
+ECDSA SigVer  A7446, A7452  Curve - P-224, P-256, P-384, P-521  FIPS 186-5
+(FIPS186-5)  Hash Algorithm - SHA3-224, SHA3-256, SHA3-384, SHA3-
+512
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 10 of 68
+
+| Algorithm  | CAVP Cert  | Properties  | Reference  |
+| ---------- | ---------- | ----------- | ---------- |
+Hash DRBG  A7441  Prediction Resistance - No, Yes  SP 800-90A
+|     |     | Mode - SHA-1, SHA2-256, SHA2-512  | Rev. 1  |
+| --- | --- | --------------------------------- | ------- |
+HMAC DRBG  A7441  Prediction Resistance - No, Yes  SP 800-90A
+|     |     | Mode - SHA-1, SHA2-256, SHA2-512  | Rev. 1  |
+| --- | --- | --------------------------------- | ------- |
+HMAC-SHA-1  A7445, A7451, A7495,  Key Length - Key Length: 112-524288 Increment 8  FIPS 198-1
+A7496, A7497, A7498
+HMAC-SHA2- A7445, A7451, A7495,  Key Length - Key Length: 112-524288 Increment 8  FIPS 198-1
+| 224  | A7496, A7497, A7498  |     |     |
+| ---- | -------------------- | --- | --- |
+HMAC-SHA2- A7444, A7445, A7451,  Key Length - Key Length: 112-524288 Increment 8  FIPS 198-1
+| 256  | A7495, A7496, A7497, A7498  |     |     |
+| ---- | --------------------------- | --- | --- |
+HMAC-SHA2- A7445, A7451, A7495,  Key Length - Key Length: 112-524288 Increment 8  FIPS 198-1
+| 384  | A7496, A7497, A7498  |     |     |
+| ---- | -------------------- | --- | --- |
+HMAC-SHA2- A7445, A7451, A7495,  Key Length - Key Length: 112-524288 Increment 8  FIPS 198-1
+| 512  | A7496, A7497, A7498  |     |     |
+| ---- | -------------------- | --- | --- |
+HMAC-SHA2- A7445, A7451, A7495,  Key Length - Key Length: 112-524288 Increment 8  FIPS 198-1
+| 512/224  | A7496, A7497, A7498  |     |     |
+| -------- | -------------------- | --- | --- |
+HMAC-SHA2- A7445, A7451, A7495,  Key Length - Key Length: 112-524288 Increment 8  FIPS 198-1
+| 512/256  | A7496, A7497, A7498  |     |     |
+| -------- | -------------------- | --- | --- |
+HMAC-SHA3- A7446, A7452  Key Length - Key Length: 112-524288 Increment 8  FIPS 198-1
+224
+HMAC-SHA3- A7446, A7452  Key Length - Key Length: 112-524288 Increment 8  FIPS 198-1
+256
+HMAC-SHA3- A7446, A7452  Key Length - Key Length: 112-524288 Increment 8  FIPS 198-1
+384
+HMAC-SHA3- A7446, A7452  Key Length - Key Length: 112-524288 Increment 8  FIPS 198-1
+512
+KAS-ECC-SSC  A7445, A7451, A7495,  Domain Parameter Generation Methods - P-224, P-256, P- SP 800-56A
+| Sp800-56Ar3  | A7496, A7497, A7498  | 384, P-521  | Rev. 3  |
+| ------------ | -------------------- | ----------- | ------- |
+Scheme -
+ephemeralUnified -
+KAS Role - initiator, responder
+KAS-FFC-SSC  A7456  Domain Parameter Generation Methods - ffdhe2048,  SP 800-56A
+Sp800-56Ar3  ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192, MODP-2048,  Rev. 3
+MODP-3072, MODP-4096, MODP-6144, MODP-8192
+Scheme -
+dhEphem -
+KAS Role - initiator, responder
+| KDA HKDF  | A7440  | Derived Key Length - 2048  | SP 800-56C  |
+| --------- | ------ | -------------------------- | ----------- |
+Sp800-56Cr1  Shared Secret Length - Shared Secret Length: 224-2048  Rev. 2
+Increment 8
+HMAC Algorithm - SHA-1, SHA2-224, SHA2-256, SHA2-
+384, SHA2-512, SHA2-512/224, SHA2-512/256, SHA3-224,
+SHA3-256, SHA3-384
+| KDA OneStep  | A7455  | Derived Key Length - 2048  | SP 800-56C  |
+| ------------ | ------ | -------------------------- | ----------- |
+SP800-56Cr2  Shared Secret Length - Shared Secret Length: 224-2048  Rev. 2
+Increment 8
+KDA TwoStep  A7455  MAC Salting Methods - default, random  SP 800-56C
+| SP800-56Cr2  |     | KDF Mode - feedback  | Rev. 2  |
+| ------------ | --- | -------------------- | ------- |
+Derived Key Length - 2048
+Shared Secret Length - Shared Secret Length: 224-2048
+Increment 8
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 11 of 68
+
+| Algorithm  | CAVP Cert  | Properties  | Reference  |
+| ---------- | ---------- | ----------- | ---------- |
+KDF ANS 9.42  A7445, A7451, A7495,  KDF Type - DER  SP 800-135
+(CVL)  A7496, A7497, A7498  Hash Algorithm - SHA-1, SHA2-224, SHA2-256, SHA2-384,  Rev. 1
+SHA2-512, SHA2-512/224, SHA2-512/256
+Key Data Length - Key Data Length: 8-4096 Increment 8
+| KDF ANS 9.42  | A7446, A7452  | KDF Type - DER  | SP 800-135  |
+| ------------- | ------------- | --------------- | ----------- |
+(CVL)  Hash Algorithm - SHA3-224, SHA3-256, SHA3-384, SHA3- Rev. 1
+512
+Key Data Length - Key Data Length: 8-4096 Increment 8
+KDF ANS 9.63  A7445, A7451, A7495,  Hash Algorithm - SHA2-224, SHA2-256, SHA2-384, SHA2- SP 800-135
+(CVL)  A7496, A7497, A7498  512, SHA2-512/224, SHA2-512/256  Rev. 1
+Key Data Length - Key Data Length: 128-4096 Increment 8
+KDF ANS 9.63  A7446, A7452  Hash Algorithm - SHA3-224, SHA3-256, SHA3-384, SHA3- SP 800-135
+| (CVL)  |     | 512  | Rev. 1  |
+| ------ | --- | ---- | ------- |
+Key Data Length - Key Data Length: 128-4096 Increment 8
+KDF SP800-108  A7454  KDF Mode - Counter, Feedback  SP 800-108
+Supported Lengths - Supported Lengths: 8, 72, 128, 776, 3456, Rev. 1
+4096
+KDF SSH (CVL) A7453, A7508, A7509,  Cipher - AES-128, AES-192, AES-256  SP 800-135
+A7510, A7511  Hash Algorithm - SHA-1, SHA2-256, SHA2-384, SHA2-512  Rev. 1
+PBKDF  A7445, A7446, A7451,  Iteration Count - Iteration Count: 1000-10000 Increment 1  SP 800-132
+|     | A7452, A7495, A7496,  | Password Length - Password Length: 8-128 Increment 1  |     |
+| --- | --------------------- | ----------------------------------------------------- | --- |
+A7497, A7498
+RSA KeyGen  A7445, A7451, A7495,  Key Generation Mode - probableWithProbableAux  FIPS 186-5
+| (FIPS186-5)  | A7496, A7497, A7498  | Modulo - 2048, 3072, 4096  |     |
+| ------------ | -------------------- | -------------------------- | --- |
+Primality Tests - 2powSecStr
+Private Key Format - standard
+RSA SigGen  A7445, A7446, A7451,  Modulo - 2048, 3072, 4096  FIPS 186-5
+| (FIPS186-5)  | A7452, A7495, A7496,  | Signature Type - pkcs1v1.5, pss  |     |
+| ------------ | --------------------- | -------------------------------- | --- |
+A7497, A7498
+RSA SigVer  A7445, A7451, A7495,  Signature Type - PKCS 1.5, PKCSPSS  FIPS 186-4
+| (FIPS186-4)  | A7496, A7497, A7498  | Modulo - 1024  |     |
+| ------------ | -------------------- | -------------- | --- |
+RSA SigVer  A7445, A7446, A7451,  Modulo - 2048, 3072, 4096  FIPS 186-5
+| (FIPS186-5)  | A7452, A7495, A7496,  | Signature Type - pkcs1v1.5, pss  |     |
+| ------------ | --------------------- | -------------------------------- | --- |
+A7497, A7498
+Safe Primes Key A7456  Safe Prime Groups - ffdhe2048, ffdhe3072, ffdhe4096,  SP 800-56A
+Generation  ffdhe6144, ffdhe8192, MODP-2048, MODP-3072, MODP- Rev. 3
+4096, MODP-6144, MODP-8192
+Safe Primes Key A7456  Safe Prime Groups - ffdhe2048, ffdhe3072, ffdhe4096,  SP 800-56A
+Verification  ffdhe6144, ffdhe8192, MODP-2048, MODP-3072, MODP- Rev. 3
+4096, MODP-6144, MODP-8192
+SHA-1  A7445, A7451, A7495,  Message Length - Message Length: 0-65536 Increment 8  FIPS 180-4
+|     | A7496, A7497, A7498  | Large Message Sizes - 1, 2, 4, 8  |     |
+| --- | -------------------- | --------------------------------- | --- |
+SHA2-224  A7445, A7451, A7495,  Message Length - Message Length: 0-65536 Increment 8  FIPS 180-4
+|     | A7496, A7497, A7498  | Large Message Sizes - 1, 2, 4, 8  |     |
+| --- | -------------------- | --------------------------------- | --- |
+SHA2-256  A7444, A7445, A7451,  Message Length - Message Length: 0-65536 Increment 8  FIPS 180-4
+A7495, A7496, A7497, A7498 Large Message Sizes - 1, 2, 4, 8
+SHA2-384  A7445, A7451, A7495,  Message Length - Message Length: 0-65536 Increment 8  FIPS 180-4
+|     | A7496, A7497, A7498  | Large Message Sizes - 1, 2, 4, 8  |     |
+| --- | -------------------- | --------------------------------- | --- |
+SHA2-512  A7445, A7451, A7495,  Message Length - Message Length: 0-65536 Increment 8  FIPS 180-4
+|     | A7496, A7497, A7498  | Large Message Sizes - 1, 2, 4, 8  |     |
+| --- | -------------------- | --------------------------------- | --- |
+SHA2-512/224  A7445, A7451, A7495,  Message Length - Message Length: 0-65536 Increment 8  FIPS 180-4
+|     | A7496, A7497, A7498  | Large Message Sizes - 1, 2, 4, 8  |     |
+| --- | -------------------- | --------------------------------- | --- |
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 12 of 68
+
+| Algorithm  | CAVP Cert  | Properties  |     |     | Reference  |
+| ---------- | ---------- | ----------- | --- | --- | ---------- |
+SHA2-512/256  A7445, A7451, A7495,  Message Length - Message Length: 0-65536 Increment 8  FIPS 180-4
+|     | A7496, A7497, A7498  | Large Message Sizes - 1, 2, 4, 8  |     |     |     |
+| --- | -------------------- | --------------------------------- | --- | --- | --- |
+SHA3-224  A7446, A7452  Message Length - Message Length: 0-65536 Increment 8  FIPS 202
+Large Message Sizes - 1, 2, 4, 8
+SHA3-256  A7446, A7452  Message Length - Message Length: 0-65536 Increment 8  FIPS 202
+Large Message Sizes - 1, 2, 4, 8
+SHA3-384  A7446, A7452  Message Length - Message Length: 0-65536 Increment 8  FIPS 202
+Large Message Sizes - 1, 2, 4, 8
+SHA3-512  A7446, A7452  Message Length - Message Length: 0-65536 Increment 8  FIPS 202
+Large Message Sizes - 1, 2, 4, 8
+SHAKE-128  A7446, A7452  Output Length - Output Length: 16-65536 Increment 8  FIPS 202
+SHAKE-256  A7446, A7452  Output Length - Output Length: 16-65536 Increment 8  FIPS 202
+TLS v1.2 KDF  A7445, A7451, A7495,  Hash Algorithm - SHA2-256, SHA2-384, SHA2-512  SP 800-135
+| RFC7627 (CVL)  | A7496, A7497, A7498  |     |     |     | Rev. 1  |
+| -------------- | -------------------- | --- | --- | --- | ------- |
+TLS v1.3 KDF  A7440  HMAC Algorithm - SHA2-256, SHA2-384  SP 800-135
+| (CVL)  |     | KDF Running Modes - DHE, PSK, PSK-DHE  |     |     | Rev. 1  |
+| ------ | --- | -------------------------------------- | --- | --- | ------- |
+Table 6: Approved Algorithms
+The table above lists all approved cryptographic algorithms of the module, including specific key lengths
+employed for approved services (see Approved Services table in Section 4.3 Approved Services, and
+implemented modes or methods of operation of the algorithms.
+Vendor-Affirmed Algorithms:
+| Name  |     | Properties  | Implementation Reference  |     |     |
+| ----- | --- | ----------- | ------------------------- | --- | --- |
+Asymmetric Cryptographic Key Generation  Key  N/A  SP 800-133Rev2 section 4,
+| (CKG)  |     | Type:Asymmetric  |     | example 1  |     |
+| ------ | --- | ---------------- | --- | ---------- | --- |
+Table 7: Vendor-Affirmed Algorithms
+Non-Approved, Allowed Algorithms:
+N/A for this module.
+The module does not implement non-approved algorithms that are allowed in the approved mode of operation.
+Non-Approved, Allowed Algorithms with No Security Claimed:
+N/A for this module.
+The module does not implement non-approved algorithms that are allowed in the approved mode of operation
+with no security claimed.
+Non-Approved, Not Allowed Algorithms:
+| Name  |     |     | Use and Function  |     |     |
+| ----- | --- | --- | ----------------- | --- | --- |
+AES GCM (external IV)  Authenticated encryption (not CAVP tested)
+| HMAC (< 112-bit keys)  |     |     | Message authentication  |     |     |
+| ---------------------- | --- | --- | ----------------------- | --- | --- |
+KBKDF, KDA OneStep, KDA TwoStep, HKDF, ANS X9.42 KDF, ANS X9.63  Key derivation
+KDF (< 112-bit keys)
+KDA OneStep, KDA TwoStep (SHAKE128, SHAKE256)  Key derivation
+| ANS X9.42 KDF (SHAKE128, SHAKE256)         |     |     | Key derivation  |     |     |
+| ------------------------------------------ | --- | --- | --------------- | --- | --- |
+| ANS X9.63 KDF (SHA-1, SHAKE128, SHAKE256)  |     |     | Key derivation  |     |     |
+SSH KDF (SHA-512/224, SHA-512/256, SHA-3, SHAKE128, SHAKE256)  Key derivation
+TLS 1.2 KDF (SHA-1, SHA-224, SHA-512/224, SHA-512/256, SHA-3)  Key derivation
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 13 of 68
+
+Name Use and Function
+TLS 1.2 KDF without Extended Master Secret (SHA-1, SHA-224, SHA- Key derivation
+512/224, SHA-512/256, SHA-256, SHA-384, SHA-3)
+TLS 1.3 KDF (SHA-1, SHA-224, SHA-512, SHA-512/224, SHA-512/256, Key derivation
+SHA-3)
+PBKDF2 (< 8 characters password; < 128 salt length; < 1000 iterations; < 112- Password-based key derivation
+bit keys)
+RSA (KAS1, KAS2 schemes) Shared secret computation (not CAVP tested)
+RSA and ECDSA (pre-hashed message) Signature generation; Signature verification
+RSA-PSS (invalid salt length) Signature generation; Signature verification
+RSA-OAEP Asymmetric encryption; Asymmetric
+decryption (not CAVP tested)
+Table 8: Non-Approved, Not Allowed Algorithms
+The table above lists all non-approved cryptographic algorithms of the module employed by the non-approved
+services of the Non-Approved Services table in Section 4.4 Non-Approved Services.
+2.6 Security Function Implementations
+Name Type Description Properties Algorithms
+Encryption with AES BC-UnAuth Encryption using AES AES-CBC: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-CBC-CS1: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-CBC-CS2: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-CBC-CS3: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-CFB1: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-CFB128: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-CFB8: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-CTR: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-ECB: (A7438,
+A7442, A7443, A7453,
+A7492, A7493, A7494,
+A7508, A7509, A7510,
+A7511)
+AES-KW: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-KWP: (A7438,
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 14 of 68
+
+Name Type Description Properties Algorithms
+A7442, A7443, A7492,
+A7493, A7494)
+AES-OFB: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-XTS Testing
+Revision 2.0: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+Decryption with AES BC-UnAuth Decryption using AES AES-CBC: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-CBC-CS1: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-CBC-CS2: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-CBC-CS3: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-CFB1: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-CFB128: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-CFB8: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-CTR: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-ECB: (A7438,
+A7442, A7443, A7453,
+A7492, A7493, A7494,
+A7508, A7509, A7510,
+A7511)
+AES-KW: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-KWP: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-OFB: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-XTS Testing
+Revision 2.0: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+Authenticated BC-Auth Authenticated AES-CCM: (A7438,
+Encryption with AES encryption using AES A7442, A7443, A7492,
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 15 of 68
+
+Name Type Description Properties Algorithms
+A7493, A7494)
+AES-GCM: (A7447,
+A7448, A7449, A7450,
+A7499, A7500, A7501,
+A7502, A7503, A7504,
+A7505, A7506, A7507)
+AES-KW: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-KWP: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+Authenticated BC-Auth Authenticated AES-CCM: (A7438,
+Decryption with AES decryption using AES A7442, A7443, A7492,
+A7493, A7494)
+AES-GCM: (A7447,
+A7448, A7449, A7450,
+A7499, A7500, A7501,
+A7502, A7503, A7504,
+A7505, A7506, A7507)
+AES-KW: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+AES-KWP: (A7438,
+A7442, A7443, A7492,
+A7493, A7494)
+KAS-FFC-SSC Shared KAS-SSC Compute shared secret IG:IG D.F Scenario 2, KAS-FFC-SSC Sp800-
+secret computation using DH path (1) 56Ar3: (A7456)
+KAS-ECC-SSC Shared KAS-SSC Compute shared secret IG:IG D.F Scenario 2, KAS-ECC-SSC Sp800-
+secret computation using ECDH path (1) 56Ar3: (A7445, A7451,
+A7495, A7496, A7497,
+A7498)
+Hashing SHA Compute message SHA-1: (A7445, A7451,
+digest using SHA A7495, A7496, A7497,
+A7498)
+SHA2-224: (A7445,
+A7451, A7495, A7496,
+A7497, A7498)
+SHA2-256: (A7444,
+A7445, A7451, A7495,
+A7496, A7497, A7498)
+SHA2-384: (A7445,
+A7451, A7495, A7496,
+A7497, A7498)
+SHA2-512: (A7445,
+A7451, A7495, A7496,
+A7497, A7498)
+SHA2-512/224: (A7445,
+A7451, A7495, A7496,
+A7497, A7498)
+SHA2-512/256: (A7445,
+A7451, A7495, A7496,
+A7497, A7498)
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 16 of 68
+
+Name Type Description Properties Algorithms
+SHA3-224: (A7446,
+A7452)
+SHA3-256: (A7446,
+A7452)
+SHA3-384: (A7446,
+A7452)
+SHA3-512: (A7446,
+A7452)
+MAC Generation with MAC Compute MAC tags AES-GMAC: (A7447,
+AES-GMAC using AES-GMAC A7448, A7449, A7450,
+A7499, A7500, A7501,
+A7502, A7503, A7504,
+A7505, A7506, A7507)
+MAC Verification with MAC Compute MAC tags AES-GMAC: (A7447,
+AES-GMAC using AES-GMAC A7448, A7449, A7450,
+A7499, A7500, A7501,
+A7502, A7503, A7504,
+A7505, A7506, A7507)
+MAC Generation with MAC Compute MAC tags AES-CMAC: (A7438,
+AES-CMAC or HMAC using HMAC or AES- A7442, A7443, A7492,
+CMAC A7493, A7494)
+HMAC-SHA-1: (A7445,
+A7451, A7495, A7496,
+A7497, A7498)
+HMAC-SHA2-224:
+(A7445, A7451, A7495,
+A7496, A7497, A7498)
+HMAC-SHA2-256:
+(A7444, A7445, A7451,
+A7495, A7496, A7497,
+A7498)
+HMAC-SHA2-384:
+(A7445, A7451, A7495,
+A7496, A7497, A7498)
+HMAC-SHA2-512:
+(A7445, A7451, A7495,
+A7496, A7497, A7498)
+HMAC-SHA2-512/224:
+(A7445, A7451, A7495,
+A7496, A7497, A7498)
+HMAC-SHA2-512/256:
+(A7445, A7451, A7495,
+A7496, A7497, A7498)
+HMAC-SHA3-224:
+(A7446, A7452)
+HMAC-SHA3-256:
+(A7446, A7452)
+HMAC-SHA3-384:
+(A7446, A7452)
+HMAC-SHA3-512:
+(A7446, A7452)
+Key Pair Generation AsymKeyPair-KeyGen Generate a key pair for RSA KeyGen (FIPS186-
+with RSA CKG RSA 5): (A7445, A7451,
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 17 of 68
+
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+A7495, A7496, A7497,
+A7498)
+Key Pair Generation  AsymKeyPair-KeyGen  Generate a key pair for    ECDSA KeyGen
+| with ECDSA  | CKG  | ECDSA  |     | (FIPS186-5): (A7445,  |
+| ----------- | ---- | ------ | --- | --------------------- |
+A7451, A7495, A7496,
+A7497, A7498)
+Public Key Verification AsymKeyPair-KeyVer  Verify public key for    ECDSA KeyVer
+| with ECDSA  |     | ECDSA  |     | (FIPS186-5): (A7445,  |
+| ----------- | --- | ------ | --- | --------------------- |
+A7451, A7495, A7496,
+A7497, A7498)
+Signature Generation  DigSig-SigGen  Generate a signature    RSA SigGen (FIPS186-
+| with RSA  |     | using RSA  |     | 5): (A7445, A7446,  |
+| --------- | --- | ---------- | --- | ------------------- |
+A7451, A7452, A7495,
+A7496, A7497, A7498)
+Signature Verification  DigSig-SigVer  Verify a signature using   RSA SigVer (FIPS186-
+| with RSA  |     | RSA  |     | 5): (A7445, A7446,  |
+| --------- | --- | ---- | --- | ------------------- |
+A7451, A7452, A7495,
+A7496, A7497, A7498)
+Signature Generation  DigSig-SigGen  Generate a signature    ECDSA SigGen
+| with ECDSA  |     | using ECDSA  |     | (FIPS186-5): (A7445,  |
+| ----------- | --- | ------------ | --- | --------------------- |
+A7446, A7451, A7452,
+A7495, A7496, A7497,
+A7498)
+Signature Verification  DigSig-SigVer  Verify a signature using   ECDSA SigVer
+| with ECDSA  |     | ECDSA  |     | (FIPS186-5): (A7445,  |
+| ----------- | --- | ------ | --- | --------------------- |
+A7446, A7451, A7452,
+A7495, A7496, A7497,
+A7498)
+Extendable Output  XOF  Compute message    SHAKE-128: (A7446,
+| Function  |     | digests from XOFs  |     | A7452)  |
+| --------- | --- | ------------------ | --- | ------- |
+SHAKE-256: (A7446,
+A7452)
+| Random Number         | DRBG  | Generate random      |     | Counter DRBG:  |
+| --------------------- | ----- | -------------------- | --- | -------------- |
+| Generation with DRBG  |       | numbers using DRBGs  |     | (A7441)        |
+Hash DRBG: (A7441)
+HMAC DRBG: (A7441)
+Key derivation with  KBKDF  Derive keys from a key    KDF SP800-108:
+| KBKDF  |     | materials  |     | (A7454)  |
+| ------ | --- | ---------- | --- | -------- |
+Key derivation with  KAS-56CKDF  Derive keys using    KDA HKDF Sp800-
+| HKDF  |     | HKDF  |     | 56Cr1: (A7440)  |
+| ----- | --- | ----- | --- | --------------- |
+Key derivation with  KAS-135KDF  Derive keys from TLS    TLS v1.3 KDF: (A7440)
+| TLS 1.3 KDF  |     | 1.3 KDF  |     |     |
+| ------------ | --- | -------- | --- | --- |
+Key derivation with  KAS-135KDF  Derive keys from SSH    KDF SSH: (A7453,
+| SSH KDF  |     | KDF  |     | A7508, A7509, A7510,  |
+| -------- | --- | ---- | --- | --------------------- |
+A7511)
+Key derivation with  KAS-135KDF  Derive keys from ANS    KDF ANS 9.63: (A7445,
+| X9.63 KDF  |     | X9.63 KDF  |     | A7446, A7451, A7452,  |
+| ---------- | --- | ---------- | --- | --------------------- |
+A7495, A7496, A7497,
+A7498)
+Key derivation with  KAS-135KDF  Derive keys from ANS    KDF ANS 9.42: (A7445,
+| X9.42 KDF  |     | X9.42 KDF  |     | A7446, A7451, A7452,  |
+| ---------- | --- | ---------- | --- | --------------------- |
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 18 of 68
+
+Name Type Description Properties Algorithms
+A7495, A7496, A7497,
+A7498)
+Key derivation with PBKDF Derive keys from PBKDF: (A7445,
+PBKDF PBKDF A7446, A7451, A7452,
+A7495, A7496, A7497,
+A7498)
+Key Pair Generation AsymKeyPair-KeyGen Generate a key pair Safe Primes Key
+with Safe Primes CKG from safe primes Generation: (A7456)
+Key Pair Verification AsymKeyPair-KeyVer Verify a key pair using Safe Primes Key
+with Safe Primes safe primes Verification: (A7456)
+Key derivation using KAS-56CKDF Key derivation using KDA OneStep SP800-
+KDA OneStep KDA OneStep 56Cr2: (A7455)
+Key derivation using KAS-56CKDF Key derivation using KDA TwoStep SP800-
+KDA TwoStep KDA TwoStep 56Cr2: (A7455)
+Key derivation with KAS-135KDF Derive keys from TLS TLS v1.2 KDF
+TLS 1.2 KDF 1.2 KDF RFC7627: (A7445,
+A7451, A7495, A7496,
+A7497, A7498)
+Signature Verification DigSig-SigVer Legacy digital signature RSA SigVer (FIPS186-
+(Legacy) verification 4): (A7445, A7451,
+A7495, A7496, A7497,
+A7498)
+Table 9: Security Function Implementations
+2.7 Algorithm Specific Information
+2.7.1 AES GCM IV
+For TLS 1.2, the module offers the AES GCM implementation and uses the context of Scenario 1 of FIPS 140-3
+IG C.H. OpenSSL 3 is compliant with SP 800-52r2 Section 3.3.1 and the mechanism for IV generation is
+compliant with RFC 5288 and 8446.
+The module does not implement the TLS protocol. The module’s implementation of AES GCM is used together
+with an application that runs outside the module’s cryptographic boundary. The design of the TLS protocol
+implicitly ensures that the counter (the nonce_explicit part of the IV) does not exhaust the maximum number
+of possible values for a given session key. If the counter exhaustion condition is observed, the module returns
+an error indication to the calling application, which will then need to either abort the connection, or trigger a
+handshake to establish a new encryption key.
+In the event the module’s power is lost and restored, the consuming application must ensure that a new key for
+use with the AES GCM key encryption or decryption under this scenario shall be established.
+Alternatively, the Crypto Officer can use the module’s API to perform AES GCM encryption using internal IV
+generation. These IVs are always 96 bits and generated using the approved DRBG internal to the module’s
+boundary, compliant to Scenario 2 of FIPS 140-3 IG C.H.
+The module also provides a non-approved AES GCM encryption service which accepts arbitrary external IVs
+from the operator. This service can be requested by invoking the EVP_EncryptInit_ex2 API function with a
+non-NULL iv value. When this is the case, the API will set a non-approved service indicator.
+Finally, for TLS 1.3, the AES GCM implementation uses the context of Scenario 5 of FIPS 140-3 IG C.H. The
+protocol that provides this compliance is TLS 1.3, defined in RFC8446 of August 2018, using the cipher-suites
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 19 of 68
+
+that explicitly select AES GCM as the encryption/decryption cipher (Appendix B.4 of RFC8446). The module
+supports acceptable AES GCM cipher suites from Section 3.3.1 of SP800-52r2. TLS 1.3 employs separate 64-bit
+sequence numbers, one for protocol records that are received, and one for protocol records that are sent to a
+peer. These sequence numbers are set at zero at the beginning of a TLS 1.3 connection and each time when the
+AES-GCM key is changed. After reading or writing a record, the respective sequence number is incremented by
+one. The protocol specification determines that the sequence number should not wrap, and if this condition is
+observed, then the protocol implementation must either trigger a re-key of the session (i.e., a new key for AES-
+GCM) or terminate the connection.
+2.7.2 AES XTS
+The length of a single data unit encrypted or decrypted with AES XTS shall not exceed 2²⁰ AES blocks, that is
+16MB, of data per XTS instance. An XTS instance is defined in Section 4 of SP 800-38E.
+To meet the requirement stated in IG C.I, the module implements a check that ensures, before performing any
+cryptographic operation, that the two AES keys used in AES XTS mode are not identical. Key_1 and Key_2 shall
+be generated and/or established independently according to the rules for component symmetric keys from NIST
+SP 800-133r2, Section 6.3.
+The XTS mode shall only be used for the cryptographic protection of data on storage devices. It shall not be
+used for other purposes, such as the encryption of data in transit.
+2.7.3 Key Derivation using SP 800-132 PBKDF2
+The module provides password-based key derivation (PBKDF2), compliant with SP 800-132. The module
+supports option 1a from Section 5.4 of SP 800-132, in which the Master Key (MK) or a segment of it is used
+directly as the Data Protection Key (DPK). In accordance to SP 800-132 and FIPS 140-3 IG D.N, the following
+requirements are met:
+• Derived keys shall be used only for storage applications, and shall not be used for any other purposes. The
+length of the MK or DPK is 112 bits or more (this is verified by the module).
+• Passwords or passphrases, used as an input for the PBKDF2, shall not be used as cryptographic keys.
+• The length of the password or passphrase is at least 8 characters (this is verified by the module), and may
+consist of lowercase, uppercase, and numeric characters. Assuming the worst-case scenario of all digits, the
+probability is estimated to be at most 10-8. Combined with the minimum iteration count as described in the
+fifth bullet point, this provides an acceptable trade-off between user experience and security against brute-
+force attacks.
+• A portion of the salt shall be generated randomly using the SP 800-90Ar1 DRBG provided by the module.
+The minimum length required is 128 bits (this is verified by the module).
+• The iteration count is selected as large as possible, as long as the time required to generate the key using the
+entered password is acceptable for the users. The minimum value is 1000 (this is verified by the module).
+If any of these requirements are not met, the requested service is non-approved (see Non-Approved Services
+table in Section 4.4 Non-Approved Services).
+2.7.4 SP 800-56Ar3 Assurances
+To comply with the assurances found in Section 5.6.2 of SP 800-56Ar3, the operator must use the module
+together with an application that implements the TLS protocol. Additionally, the module’s approved key pair
+generation service (see Approved Services table in Section 4.3 Approved Services) must be used to generate
+ephemeral Diffie-Hellman or EC Diffie-Hellman key pairs, or the key pairs must be obtained from another
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 20 of 68
+
+FIPS-validated module. As part of this service, the module will internally perform the full public key validation
+of the generated public key.
+The module’s shared secret computation service will internally perform the full public key validation of the
+peer public key, complying with Sections 5.6.2.2.1 and 5.6.2.2.2 of SP 800-56Ar3.
+2.7.5 SHA-3
+To meet the requirement stated in IG C.C, the module implements the SHA-3 algorithms as both standalone
+and part of higher-level algorithms. As detailed in Section 2.6 Security Function Implementations with
+corresponding certificates, the cryptographic algorithms that use of SHA-3 include RSA signature generation
+and verification, ECDSA signature generation and verification, KBKDF, HKDF, X9.63 KDF, X9.42 KDF,
+PBKDF, OneStep KDA, TwoStep KDA, and HMAC. In addition, the implementation of the extendable output
+functions SHAKE128 and SHAKE256 were verified to have a standalone usage.
+2.7.6 RSA Signatures
+To meet the requirement stated in IG C.F, the module implements only the approved modulus sizes of 2048,
+3072, and 4096 bits for signature generation. For signature verification, the module implements only the
+approved module sizes of 1024, 2048, 3072, and 4096 bits. Each algorithm was tested, and corresponding
+certificates can be found detailed in Section 2.6 Security Function Implementations.
+2.7.7 Authenticated Encryption/Decryption
+The module does not establish SSPs using an approved key transport scheme (KTS). However, it does offer
+approved authenticated algorithms that can be used by an external operator/application as part of an approved
+KTS. The authenticated encryption/decryption functions are specified in Section 2.6 Security Function
+Implementations.
+2.7.8 KAS-SSC
+The module does not establish SSPs using an approved key agreement scheme (KAS). However, it does offer all
+of the underlying KAS cryptographic functionality to be used by an external operator/application as part of an
+approved KAS. The KAS-SSC methods are specified in Section 2.6 Security Function Implementations.
+2.7.9 Legacy Algorithms
+Algorithms designated as “Legacy” can only be used on data that was generated prior to the Legacy Date
+specified in FIPS 140-3 IG C.M. Digital signature generation using SHA-1 is non-approved and not allowed in
+approved services. Digital signature verification using SHA-1 is approved for legacy usage only.
+SHA-1 is only approved in the module when used for Message Digest (Hashing), Message Authentication
+Generation with HMAC, Key derivation with KBKDF, Key derivation with TLS 1.3 KDF, Key derivation with
+SSH KDF, Key derivation with X9.42 KDF, Key derivation with PBKDF, Key derivation using KDA OneStep,
+Key derivation using KDA TwoStep and Signature Verification (Legacy). The use of SHA-1 for Digital Signature
+Generation is non-approved in the module.
+The CAVP certificates for the legacy algorithms are listed in the Approved Algorithms table.
+See section 9.5 regarding algorithm transitions.
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 21 of 68
+
+2.8 RBG and Entropy
+Cert Vendor Name
+Number
+E125 Amazon Web Services, Inc.
+Table 10: Entropy Certificates
+Name Type Operational Environment Sample Entropy Conditioning Component
+Size per
+Sample
+Amazon OpenSSL Non- Amazon Linux 2023 on EC2 c7g.metal 256 Full SHA-3 (A4551); HMAC-
+CPU Time Jitter Physical with AWS Graviton 3; Amazon Linux bits entropy SHA-512 DRBG (A4551);
+RNG Entropy 2023 on EC2 c6i.metal with Intel Xeon AES-256 CTR DRBG (A4604)
+Source Platinum 8375C
+Table 11: Entropy Sources
+The module employs two Deterministic Random Bit Generator (DRBG) implementations based on SP 800-
+90Ar1. These DRBGs are used internally by the module (e.g. to generate seeds for asymmetric key pairs and
+random numbers for security functions). They can also be accessed using the specified API functions. The
+following parameters are used:
+1. Private DRBG: AES-256 CTR_DRBG with derivation function. This DRBG is used to generate secret
+random values (e.g. during asymmetric key pair generation). It can be accessed using RAND_priv_bytes.
+2. Public DRBG: AES-256 CTR_DRBG with derivation function. This DRBG is used to generate general
+purpose random values that do not need to remain secret (e.g. initialization vectors). It can be accessed
+using RAND_bytes.
+These DRBGs use 384 bits from the entropy source for initial seeding and 256 bits for each subsequent reseed.
+Outputs of multiple GetEntropy() calls are concatenated to receive the entropy input length greater than 256
+bits. The output is truncated to get the entropy input string which is not a multiple of 256. This entropy source
+is located within the module’s physical perimeter but outside of the module’s cryptographic boundary. As per
+the Public document of entropy certificate E125, the entropy source provides full entropy of 256 bits.
+2.9 Key Generation
+The key generation methods implemented by the module are specified in the Vendor-Affirmed Algorithms
+table. The key derivation methods implemented by the module are specified in the Security Function
+Implementations table.
+Intermediate key generation values are not output from the module and are explicitly zeroized after processing
+the service.
+2.10 Key Establishment
+Key Establishment methods are specified in the Security Function Implementations table.
+2.11 Industry Protocols
+The module implements the SSH key derivation function for use in the SSH protocol (RFC 4253 and RFC 6668).
+GCM with internal IV generation in the approved mode is compliant with versions 1.2 and 1.3 of the TLS
+protocol (RFC 5288 and 8446) and shall only be used in conjunction with the TLS protocol. Additionally, the
+module implements the TLS 1.2 and TLS 1.3 key derivation functions for use in the TLS protocol.
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 22 of 68
+
+For Diffie-Hellman, the module supports the use of the following safe primes:
+IKE (RFC 3526):
+• MODP-2048 (ID = 14)
+• MODP-3072 (ID = 15)
+• MODP-4096 (ID = 16)
+• MODP-6144 (ID = 17)
+• MODP-8192 (ID = 18)
+TLS (RFC 7919)
+• ffdhe2048 (ID = 256)
+• ffdhe3072 (ID = 257)
+• ffdhe4096 (ID = 258)
+• ffdhe6144 (ID = 259)
+• ffdhe8192 (ID = 260)
+For Elliptic Curve Diffie-Hellman, the module supports the NIST-defined P-224, P-256, P-384, and P-521
+curves.
+No parts of the SSH, TLS, or IKE protocols, other than those mentioned above, have been tested by the CAVP
+and CMVP.
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 23 of 68
+
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+Physical Logical Data That Passes
+Port Interface(s)
+N/A Data Input API input parameters
+N/A Data Output API output parameters
+N/A Control Input API function calls
+N/A Status Output API return codes, error queue
+Table 12: Ports and Interfaces
+The logical interfaces are the APIs through which the applications request services. These logical interfaces are
+logically separated from each other by the API design. The module does not implement a control output
+interface.
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 24 of 68
+
+4 Roles, Services, and Authentication
+4.1 Authentication Methods
+The module does not support authentication methods.
+4.2 Roles
+|     | Name            | Type  | Operator Type  | Authentication Methods  |     |
+| --- | --------------- | ----- | -------------- | ----------------------- | --- |
+|     | Crypto Officer  | Role  | CO             | None                    |     |
+Table 13: Roles
+The module supports the Crypto Officer role only. This sole role is implicitly and always assumed by the
+operator of the module when performing a service. The module does not support multiple concurrent operators.
+4.3 Approved Services
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+Message  Compute a  EVP_DigestFinal_ex returns 1  Message Digest  Hashing  Crypto
+| digest  message digest  |     |     |     | value  | Officer  |
+| ----------------------- | --- | --- | --- | ------ | -------- |
+XOF  Compute  EVP_DigestFinalXOF_ex returns 1  Message Digest  Extendabl Crypto
+| output of XOF  |     |     |     | , output  value  | e Output  Officer  |
+| -------------- | --- | --- | --- | ---------------- | ------------------ |
+|                |     |     |     | length           | Function           |
+Encryption Encrypt a  EVP_EncryptFinal_ex returns 1  Plaintex Cipherte Encryptio Crypto
+| plaintext  |     |     |     | t, AES  xt  | n with  Officer  |
+| ---------- | --- | --- | --- | ----------- | ---------------- |
+|            |     |     |     | key         | AES  - AES key:  |
+W,E
+Decryption Decrypt a  EVP_DecryptFinal_ex returns 1  Ciphert Plaintext Decryptio Crypto
+| plaintext  |     |     |     | ext, AES  | n with  Officer  |
+| ---------- | --- | --- | --- | --------- | ---------------- |
+|            |     |     |     | key       | AES  - AES key:  |
+W,E
+Authentica Encrypt and  AES GCM:  AES  Cipherte Authentic Crypto
+ted  authenticate a  EVP_CIPHER_REDHAT_FIPS_INDICATOR_A key, IV  xt, MAC  ated  Officer
+Encryption plaintext  PPROVED; Others: EVP_EncryptFinal_ex  (only  tag (only Encryptio - AES key:
+|     | returns 1  |     |     | CCM  CCM  | n with  W,E     |
+| --- | ---------- | --- | --- | --------- | --------------- |
+|     |            |     |     | and  and  | AES  - AES-GCM  |
+GCM),  GCM)  IV: W,E
+plaintex
+t
+Authentica Decrypt and  AES GCM:  AES  Plaintext Authentic Crypto
+ted  authenticate a  EVP_CIPHER_REDHAT_FIPS_INDICATOR_A key,  or failure ated  Officer
+Decryption ciphertext  PPROVED; Others: EVP_DecryptFinal_ex  cipherte Decryptio - AES key:
+|     | returns 1  |     |     | xt, MAC  | n with  W,E     |
+| --- | ---------- | --- | --- | -------- | --------------- |
+|     |            |     |     | tag      | AES  - AES-GCM  |
+(only  IV: W,E
+CCM
+and
+GCM),
+IV (only
+CCM
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 25 of 68
+
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+and
+GCM)
+| Message  Computes a  | HMAC:  | Message MAC tag MAC  | Crypto  |
+| -------------------- | ------ | -------------------- | ------- |
+Authentica MAC tag  EVP_MAC_REDHAT_FIPS_INDICATOR_APPR , AES or  Generatio Officer
+tion Code  OVED; Others: EVP_MAC_final returns 1  HMAC  n with  - AES key:
+| Generation  |     | key  | AES- W,E  |
+| ----------- | --- | ---- | --------- |
+GMAC  - HMAC
+MAC  key: W,E
+Verificatio - AES-GCM
+n with  IV: W,E
+AES-
+GMAC
+MAC
+Generatio
+n with
+AES-
+CMAC or
+HMAC
+Message  Computes a  EVP_MAC_final returns 1  Message MAC tag MAC  Crypto
+| Authentica MAC tag  |     | , AES  | Verificatio Officer  |
+| ------------------- | --- | ------ | -------------------- |
+| tion Code           |     | key    | n with  - AES key:   |
+| Verificatio         |     |        | AES- W,E             |
+| n                   |     |        | GMAC  - AES-GCM      |
+IV: W,E
+Key  Derive a key  EVP_KDF_REDHAT_FIPS_INDICATOR_APPR Key- KBKDF  Key  Crypto
+derivation  from a key- OVED  derivati Derived  derivation  Officer
+| with  derivation key  |     | on key  key  | with  - Key-       |
+| --------------------- | --- | ------------ | ------------------ |
+| KBKDF  using KBKDF    |     |              | KBKDF  derivation  |
+key: W,E
+- KBKDF
+Derived key:
+G,R
+Key  Derive a key  EVP_KDF_REDHAT_FIPS_INDICATOR_APPR Shared  HKDF  Key  Crypto
+derivation  from a shared  OVED  secret  Derived  derivation  Officer
+| with HKDF secret using  |     | key  | with  - HKDF  |
+| ----------------------- | --- | ---- | ------------- |
+HKDF  HKDF  Derived key:
+G,R
+- Shared
+secret: W,E
+Key  Derive a key  EVP_KDF_REDHAT_FIPS_INDICATOR_APPR Shared  TLS  Key  Crypto
+derivation  from a shared  OVED  secret  Derived  derivation  Officer
+| with TLS  secret using  |     | key  | with TLS  - Shared    |
+| ----------------------- | --- | ---- | --------------------- |
+| KDF  TLS KDF            |     |      | 1.2 KDF  secret: W,E  |
+Key  - TLS
+derivation  Derived key:
+with TLS  G,R
+1.3 KDF
+Key  Derive a key  EVP_KDF_REDHAT_FIPS_INDICATOR_APPR Shared  SSH  Key  Crypto
+derivation  from a shared  OVED  secret  Derived  derivation  Officer
+| with SSH  secret using  |     | key  | with SSH  - Shared  |
+| ----------------------- | --- | ---- | ------------------- |
+| KDF  SSH KDF            |     |      | KDF  secret: W,E    |
+- SSH
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 26 of 68
+
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+Derived key:
+G,R
+Key  Derive a key  EVP_KDF_REDHAT_FIPS_INDICATOR_APPR Shared  X9.63  Key  Crypto
+derivation  from a shared  OVED  secret  Derived  derivation  Officer
+| with X9.63  secret using  | key  | with X9.63 - Shared  |
+| ------------------------- | ---- | -------------------- |
+| KDF  X9.63 KDF            |      | KDF  secret: W,E     |
+- X9.63
+Derived key:
+G,R
+Key  Derive a key  EVP_KDF_REDHAT_FIPS_INDICATOR_APPR Shared  X9.42  Key  Crypto
+derivation  from a shared  OVED  secret  Derived  derivation  Officer
+| using X9.42 secret using  | key  | with X9.42 - Shared  |
+| ------------------------- | ---- | -------------------- |
+| KDF  X9.42 KDF            |      | KDF  secret: W,E     |
+- X9.42
+Derived key:
+G,R
+Key  Derive a key  EVP_KDF_REDHAT_FIPS_INDICATOR_APPR Shared  KDA  Key  Crypto
+derivation  from a shared  OVED  secret  OneStep  derivation  Officer
+| with KDA  secret using  | Derived  | using KDA - KDA   |
+| ----------------------- | -------- | ----------------- |
+| OneStep  KDA OneStep    | key      | OneStep  OneStep  |
+Derived key:
+G,R
+- Shared
+secret: W,E
+Key  Derive a key  EVP_KDF_REDHAT_FIPS_INDICATOR_APPR Shared  KDA  Key  Crypto
+derivation  from a shared  OVED  secret  TwoStep derivation  Officer
+| with KDA  secret using  | Derived  | using KDA - KDA   |
+| ----------------------- | -------- | ----------------- |
+| TwoStep  KDA OneStep    | key      | TwoStep  TwoStep  |
+Derived key:
+G,R
+- Shared
+secret: W,E
+Password- Derive a key  EVP_KDF_REDHAT_FIPS_INDICATOR_APPR Passwor PBKDF  Key  Crypto
+based key  from a  OVED  d, salt,  Derived  derivation  Officer
+| derivation  password  | iteration key  | with  - Password:  |
+| --------------------- | -------------- | ------------------ |
+|                       | count          | PBKDF  W,E         |
+- PBKDF
+Derived key:
+G,R
+Random  Generate  EVP_RAND_generate returns 1  Seed,  Random  Random  Crypto
+| number  random bytes  | Output  bytes  | Number  Officer      |
+| --------------------- | -------------- | -------------------- |
+| generation            | length         | Generatio - Entropy  |
+n with  input: W,E
+DRBG  - DRBG
+seed: G,E
+- Internal
+state (V,
+Key): G,E
+- Internal
+state (V, C):
+G,E
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 27 of 68
+
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+Shared  Compute a  EVP_PKEY_derive returns 1  DH  Shared  KAS-FFC- Crypto
+| secret  shared secret  |     | private  secret  | SSC  Officer            |
+| ---------------------- | --- | ---------------- | ----------------------- |
+| computatio             |     | key, DH          | Shared  - Shared        |
+| n                      |     | public           | secret  secret: G,R     |
+|                        |     | key; EC          | computati - DH private  |
+|                        |     | private          | on  key: W,E            |
+|                        |     | key, EC          | KAS-ECC- - DH public    |
+|                        |     | public           | SSC  key: W,E           |
+|                        |     | key              | Shared  - EC private    |
+secret  key: W,E
+computati - EC public
+on  key: W,E
+Signature  Generate a  RSA: OSSL_RH_FIPSINDICATOR_APPROVED  Message Signatur Signature  Crypto
+| generation  signature  | and                                | , RSA or e  | Generatio Officer  |
+| ---------------------- | ---------------------------------- | ----------- | ------------------ |
+|                        | EVP_SIGNATURE_REDHAT_FIPS_INDICATO | EC          | n with  - RSA      |
+|                        | R_APPROVED; ECDSA:                 | private     | RSA  private key:  |
+|                        | OSSL_RH_FIPSINDICATOR_APPROVED     | key         | Signature  W,E     |
+Generatio - EC private
+n with  key: W,E
+ECDSA
+Signature  Verify a  RSA: OSSL_RH_FIPSINDICATOR_APPROVED  Message Pass/fail  Signature  Crypto
+| verification siganture  | and  | ,   | Verificatio Officer  |
+| ----------------------- | ---- | --- | -------------------- |
+EVP_SIGNATURE_REDHAT_FIPS_INDICATO signatur n with  - RSA public
+|     | R_APPROVED; ECDSA:  | e, RSA  | RSA  key: W,E  |
+| --- | ------------------- | ------- | -------------- |
+OSSL_RH_FIPSINDICATOR_APPROVED  or EC  Signature  - EC public
+|     |     | public  | Verificatio key: W,E  |
+| --- | --- | ------- | --------------------- |
+|     |     | key     | n with                |
+ECDSA
+Signature
+Verificatio
+n (Legacy)
+Key pair  Generate a key  EVP_PKEY_generate returns 1  Group;  DH key  Key Pair  Crypto
+| generation  pair  |     | Curve;  pair; EC  | Generatio Officer  |
+| ----------------- | --- | ----------------- | ------------------ |
+Modulu key pair; n with  - Module
+s bits  RSA key RSA  Generated
+|     |     | pair  | Key Pair  DH private  |
+| --- | --- | ----- | --------------------- |
+Generatio key: G,R
+n with  - Module
+ECDSA  Generated
+Key Pair  DH public
+Generatio key: G,R
+n with  - Module
+Safe  Generated
+Primes  RSA private
+key: G,R
+- Module
+Generated
+RSA public
+key: G,R
+- Module
+Generated
+EC private
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 28 of 68
+
+Name Description Indicator Inputs Outputs Security SSP Access
+Functions
+key: G,R
+- Module
+Generated
+EC public
+key: G,R
+-
+Intermediat
+e key
+generation
+value: G,E,Z
+Public key Verify an EC EVP_PKEY_public_check or EC Pass/fail Public Key Crypto
+verification public key EVP_PKEY_private_check or EVP_PKEY_check public Verificatio Officer
+returns 1 key n with - EC public
+ECDSA key: W,E
+Key pair Verify a DH EVP_PKEY_public_check or DH Pass/fail Key Pair Crypto
+verification key pair EVP_PKEY_private_check or EVP_PKEY_check public Verificatio Officer
+returns 1 key; DH n with - DH private
+private Safe key: W,E
+key Primes - DH public
+key: W,E
+Show Show the name None N/A Name None Unauthentic
+version and version and ated
+information version
+(i.e., via informat
+list_provider_i ion
+nfo())
+Show Return the None N/A Module None Unauthentic
+status module status status ated
+Self-tests Perform CASTs None N/A Pass/fail Encryptio Unauthentic
+and integrity results of n with ated
+test self-tests AES
+Decryptio
+n with
+AES
+Authentic
+ated
+Encryptio
+n with
+AES
+Authentic
+ated
+Decryptio
+n with
+AES
+KAS-FFC-
+SSC
+Shared
+secret
+computati
+on
+KAS-ECC-
+SSC
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 29 of 68
+
+Name Description Indicator Inputs Outputs Security SSP Access
+Functions
+Shared
+secret
+computati
+on
+Hashing
+MAC
+Generatio
+n with
+AES-
+CMAC or
+HMAC
+MAC
+Generatio
+n with
+AES-
+GMAC
+MAC
+Verificatio
+n with
+AES-
+GMAC
+Key Pair
+Generatio
+n with
+RSA
+Key Pair
+Generatio
+n with
+ECDSA
+Public Key
+Verificatio
+n with
+ECDSA
+Signature
+Generatio
+n with
+RSA
+Signature
+Verificatio
+n with
+RSA
+Signature
+Verificatio
+n (Legacy)
+Signature
+Generatio
+n with
+ECDSA
+Signature
+Verificatio
+n with
+ECDSA
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 30 of 68
+
+Name Description Indicator Inputs Outputs Security SSP Access
+Functions
+Random
+Number
+Generatio
+n with
+DRBG
+Key
+derivation
+with
+KBKDF
+Key
+derivation
+with
+HKDF
+Key
+derivation
+with TLS
+1.2 KDF
+Key
+derivation
+with TLS
+1.3 KDF
+Key
+derivation
+with SSH
+KDF
+Key
+derivation
+with X9.63
+KDF
+Key
+derivation
+with X9.42
+KDF
+Key
+derivation
+with
+PBKDF
+Key Pair
+Generatio
+n with
+Safe
+Primes
+Key
+derivation
+using KDA
+OneStep
+Key
+derivation
+using KDA
+TwoStep
+Zeroization Zeroize any None Any SSP None None Unauthentic
+SSP ated
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 31 of 68
+
+Name Description Indicator Inputs Outputs Security SSP Access
+Functions
+- AES key: Z
+- HMAC
+key: Z
+- Key-
+derivation
+key: Z
+- Shared
+secret: Z
+- Password:
+Z
+- KBKDF
+Derived key:
+Z
+- HKDF
+Derived key:
+Z
+- X9.63
+Derived key:
+Z
+- X9.42
+Derived key:
+Z
+- SSH
+Derived key:
+Z
+- KDA
+OneStep
+Derived key:
+Z
+- KDA
+TwoStep
+Derived key:
+Z
+- TLS
+Derived key:
+Z
+- PBKDF
+Derived key:
+Z
+- Entropy
+input: Z
+- DRBG
+seed: Z
+- Internal
+state (V,
+Key): Z
+- Internal
+state (V, C):
+Z
+- DH private
+key: Z
+- DH public
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 32 of 68
+
+Name Description Indicator Inputs Outputs Security SSP Access
+Functions
+key: Z
+- EC private
+key: Z
+- EC public
+key: Z
+- RSA
+private key:
+Z
+- RSA public
+key: Z
+-
+Intermediat
+e key
+generation
+value: Z
+Table 14: Approved Services
+The module provides services to operators that assume the available role. All services are described in detail in
+the API documentation (manual pages). The convention below applies when specifying the access permissions
+(types) that the service has for each SSP.
+• Generate (G): The module generates or derives the SSP.
+• Read (R): The SSP is read from the module (e.g. the SSP is output).
+• Write (W): The SSP is updated, imported, or written to the module.
+• Execute (E): The module uses the SSP in performing a cryptographic operation.
+• Zeroize (Z): The module zeroizes the SSP.
+• N/A: The module does not access any SSP or key during its operation.
+To interact with the module, a calling application must use the EVP API layer provided by OpenSSL. This layer
+will delegate the request to the FIPS provider, which will in turn perform the requested service. Additionally,
+this EVP API layer can be used to retrieve the approved service indicator for the module. The
+redhat_ossl_query_fipsindicator() function indicates whether an EVP API function is approved. After a
+cryptographic service was performed by the module, the API context (listed in the left column of the bullets
+below) associated with this request can contain a parameter (listed in the right column of the bullets below)
+which represents the approved service indicator:
+• EVP_CIPHER_CTX: OSSL_CIPHER_PARAM_REDHAT_FIPS_INDICATOR
+• EVP_MAC_CTX: OSSL_MAC_PARAM_REDHAT_FIPS_INDICATOR
+• EVP_KDF_CTX: OSSL_KDF_PARAM_REDHAT_FIPS_INDICATOR
+• EVP_PKEY_CTX: OSSL_KEM_PARAM_REDHAT_FIPS_INDICATOR
+• EVP_PKEY_CTX: OSSL_SIGNATURE_PARAM_REDHAT_FIPS_INDICATOR
+• EVP_PKEY_CTX: OSSL_ASYM_CIPHER_PARAM_REDHAT_FIPS_INDICATOR
+The exact process to use these functions and parameters are described in the module’s manual pages.
+4.4 Non-Approved Services
+Name Description Algorithms Role
+Encryption Encrypt a plaintext AES GCM (external IV) CO
+Message Compute a MAC tag HMAC (< 112-bit keys) CO
+authentication
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 33 of 68
+
+Name Description Algorithms Role
+Key derivation Derive a key from a key- KBKDF, KDA OneStep, KDA TwoStep, HKDF, ANS X9.42 CO
+derivation key or a shared KDF, ANS X9.63 KDF (< 112-bit keys)
+secret KDA OneStep, KDA TwoStep (SHAKE128, SHAKE256)
+ANS X9.42 KDF (SHAKE128, SHAKE256)
+ANS X9.63 KDF (SHA-1, SHAKE128, SHAKE256)
+SSH KDF (SHA-512/224, SHA-512/256, SHA-3, SHAKE128,
+SHAKE256)
+TLS 1.2 KDF (SHA-1, SHA-224, SHA-512/224, SHA-512/256,
+SHA-3)
+TLS 1.2 KDF without Extended Master Secret (SHA-1, SHA-
+224, SHA-512/224, SHA-512/256, SHA-256, SHA-384, SHA-
+3)
+TLS 1.3 KDF (SHA-1, SHA-224, SHA-512, SHA-512/224,
+SHA-512/256, SHA-3)
+Password-based key Derive a key from a password PBKDF2 (< 8 characters password; < 128 salt length; < 1000 CO
+derivation iterations; < 112-bit keys)
+Shared secret Compute a shared secret RSA (KAS1, KAS2 schemes) CO
+computation
+Signature generation Generate a signature RSA and ECDSA (pre-hashed message) CO
+RSA-PSS (invalid salt length)
+Signature verification Verify a signature RSA and ECDSA (pre-hashed message) CO
+RSA-PSS (invalid salt length)
+Asymmetric Encrypt a plaintext RSA-OAEP CO
+encryption
+Asymmetric Decrypt a ciphertext RSA-OAEP CO
+decryption
+Table 15: Non-Approved Services
+The table above lists the non-approved services in this module, the algorithms involved, the roles that can
+request the service. In this table, CO specifies the Crypto Officer role.
+4.5 External Software/Firmware Loaded
+The module does not support External Software/Firmware loading.
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 34 of 68
+
+5 Software/Firmware Security
+5.1 Integrity Techniques
+The integrity of the module is verified by comparing a HMAC SHA-256 value calculated at run time with the
+HMAC SHA-256 value embedded in the fips.so file that was computed at build time. The key used for the
+HMAC SHA-256 integrity check is embedded in the fips.so file.
+5.2 Initiate on Demand
+Integrity tests are performed as part of the pre-operational self-tests, which are executed when the module is
+initialized. The integrity test may be invoked on-demand by unloading and subsequently re-initializing the
+module. This will perform (among others) the software integrity test.
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 35 of 68
+
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Modifiable
+How Requirements are Satisfied:
+Any SSPs contained within the module are protected by the process isolation and memory separation
+mechanisms provided by the Linux kernel, and only the module has control over these SSPs.
+6.2 Configuration Settings and Restrictions
+The module shall be installed as stated in Section 11 Life-Cycle Assurance. If properly installed, the operating
+system provides process isolation and memory protection mechanisms that ensure appropriate separation for
+memory access among the processes on the system. Each process has control over its own data and uncontrolled
+access to the data of other processes is prevented.
+Instrumentation tools like the ptrace system call, gdb and strace, userspace live patching, as well as other
+tracing mechanisms offered by the Linux environment such as ftrace or systemtap, shall not be used in the
+operational environment. The use of any of these tools implies that the cryptographic module is running in a
+non-validated operational environment.
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 36 of 68
+
+7 Physical Security
+The module is comprised of software only, and therefore this section is not applicable.
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 37 of 68
+
+8 Non-Invasive Security
+This module does not implement any non-invasive security mechanism, and therefore this section is not
+applicable.
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 38 of 68
+
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+| Storage Description  |     |     |     |     |     | Persistence  |
+| -------------------- | --- | --- | --- | --- | --- | ------------ |
+| Area                 |     |     |     |     |     | Type         |
+Name
+RAM  Temporary storage for SSPs used by the module as part of service execution. SSPs are stored until they  Dynamic
+are zeroized by the operator (using a zeroization call or removing power from the module) or zeroized
+automatically.
+Table 16: Storage Areas
+The module does not perform persistent storage of SSPs. The SSPs are temporarily stored in the RAM in
+plaintext form.
+9.2 SSP Input-Output Methods
+| Name  | From  |     | To  |     | Format  Distribution Entry  | SFI or     |
+| ----- | ----- | --- | --- | --- | --------------------------- | ---------- |
+|       |       |     |     |     | Type  Type  Type            | Algorithm  |
+API input  Operator calling application  Cryptographic module  Plaintext Manual  Electronic
+| parameters  | (TOEPP)  |     |     |     |     |     |
+| ----------- | -------- | --- | --- | --- | --- | --- |
+API output  Cryptographic module  Operator calling application  Plaintext Manual  Electronic
+| parameters  |     |     | (TOEPP)  |     |     |     |
+| ----------- | --- | --- | -------- | --- | --- | --- |
+Table 17: SSP Input-Output Methods
+9.3 SSP Zeroization Methods
+| Zeroization  | Description  | Rationale  |     | Operator Initiation  |     |     |
+| ------------ | ------------ | ---------- | --- | -------------------- | --- | --- |
+Method
+Free cipher  Zeroizes the SSPs  Memory occupied by SSPs is  By calling the appropriate zeroization functions: AES key:
+handle  contained within  overwritten with zeroes,  EVP_CIPHER_CTX_free and EVP_MAC_CTX_free;
+the cipher handle  which renders the SSP values  HMAC key: EVP_MAC_CTX_free; Key-derivation key:
+irretrievable. The completion  EVP_KDF_CTX_free; Shared secret: EVP_KDF_CTX_free;
+|     |     | of the zeroization routine      |     | Password: EVP_KDF_CTX_free; KBKDF Derived key:  |     |     |
+| --- | --- | ------------------------------- | --- | ----------------------------------------------- | --- | --- |
+|     |     | indicates that the zeroization  |     | EVP_KDF_CTX_free; HKDF Derived key:             |     |     |
+|     |     | procedure succeeded.            |     | EVP_KDF_CTX_free; TLS Derived key:              |     |     |
+EVP_KDF_CTX_free; SSH Derived key:
+EVP_KDF_CTX_free; X9.63 Derived key:
+EVP_KDF_CTX_free; X9.42 Derived key:
+EVP_KDF_CTX_free; PBKDF Derived key:
+EVP_KDF_CTX_free; KDA OneStep Derived key:
+EVP_KDF_CTX_free; KDA TwoStep Derived key:
+EVP_KDF_CTX_free; Entropy input:
+EVP_RAND_CTX_free; DRBG seed:
+EVP_RAND_CTX_free; Internal state:
+EVP_RAND_CTX_free; DH public & private key:
+EVP_PKEY_free; EC public & private key:
+EVP_PKEY_free; RSA public & private key:
+EVP_PKEY_free
+| Automatic  | Automatically    | Memory occupied by SSPs is  |     | N/A  |     |     |
+| ---------- | ---------------- | --------------------------- | --- | ---- | --- | --- |
+|            | zeroized by the  | overwritten with zeroes,    |     |      |     |     |
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 39 of 68
+
+| Zeroization  | Description  | Rationale  | Operator Initiation  |     |     |
+| ------------ | ------------ | ---------- | -------------------- | --- | --- |
+Method
+|     | module when no  | which renders the SSP values  |     |     |     |
+| --- | --------------- | ----------------------------- | --- | --- | --- |
+|     | longer needed   | irretrievable                 |     |     |     |
+Remove  De-allocates the  Volatile memory used by the  By unloading the module
+| power from  | volatile memory     | module is overwritten within  |     |     |     |
+| ----------- | ------------------- | ----------------------------- | --- | --- | --- |
+| the module  | used to store SSPs  | nanoseconds when the          |     |     |     |
+module is unloaded. The
+successful completion of the
+removal of power from the
+module indicates that
+zeroization has completed.
+Table 18: SSP Zeroization Methods
+All data output is inhibited during zeroization.
+9.4 SSPs
+Name  Description  Size - Strength  Type -  Generated  Established By Used By
+Category  By
+AES key  AES key used for  XTS: 256, 512 bits; Other  Symmetric      Encryption with
+|     | encryption,      | modes: 128, 192, 256 bits -  | key - CSP  |     | AES            |
+| --- | ---------------- | ---------------------------- | ---------- | --- | -------------- |
+|     | decryption, and  | XTS: 128, 256 bits; Other    |            |     | Decryption     |
+|     | computing MAC    | modes: 128, 192, 256 bits    |            |     | with AES       |
+|     | tags             |                              |            |     | Authenticated  |
+Encryption with
+AES
+Authenticated
+Decryption
+with AES
+MAC
+Generation with
+AES-CMAC or
+HMAC
+HMAC key  HMAC key used  112-524288 bits - 112-256  Symmetric      MAC
+|     | for computing  | bits  | key - CSP  |     | Generation with  |
+| --- | -------------- | ----- | ---------- | --- | ---------------- |
+|     | MAC tag        |       |            |     | AES-CMAC or      |
+HMAC
+Shared secret  Shared secret  224-8192 bits - 112-256  Shared secret    KAS-FFC-SSC Key derivation
+|     | generated by (EC) bits  |     | - CSP  | Shared secret  | with HKDF       |
+| --- | ----------------------- | --- | ------ | -------------- | --------------- |
+|     | Diffie-Hellman          |     |        | computation    | Key derivation  |
+KAS-ECC-SSC with TLS 1.3
+|     |     |     |     | Shared secret  | KDF             |
+| --- | --- | --- | --- | -------------- | --------------- |
+|     |     |     |     | computation    | Key derivation  |
+with SSH KDF
+Key derivation
+with X9.63 KDF
+Key derivation
+with X9.42 KDF
+Key derivation
+using KDA
+OneStep
+Key derivation
+using KDA
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 40 of 68
+
+Name  Description  Size - Strength  Type -  Generated  Established By Used By
+|     |     |     | Category  | By  |     |
+| --- | --- | --- | --------- | --- | --- |
+TwoStep
+Key derivation
+with TLS 1.2
+KDF
+Key- Symmetric key  112-4096 bits - 112-256  Symmetric      Key derivation
+| derivation key used to derive  |     | bits  | key - CSP  |     | with KBKDF  |
+| ------------------------------ | --- | ----- | ---------- | --- | ----------- |
+symmetric keys
+Password  Password used to  8-128 characters - N/A  Password -      Key derivation
+|     | derive symmetric  |     | CSP  |     | with PBKDF  |
+| --- | ----------------- | --- | ---- | --- | ----------- |
+keys
+KBKDF  Symmetric key  112-4096 bits - 112-256  Symmetric  Key
+| Derived key  | derived from a  | bits  | key - CSP  | derivation  |     |
+| ------------ | --------------- | ----- | ---------- | ----------- | --- |
+|              | key-derivation  |       |            | with KBKDF  |     |
+key
+HKDF  Symmetric key  112-4096 bits - 112-256  Symmetric  Key
+| Derived key  | derived from a  | bits  | key - CSP  | derivation  |     |
+| ------------ | --------------- | ----- | ---------- | ----------- | --- |
+|              | shared secret   |       |            | with HKDF   |     |
+TLS Derived  Symmetric key  112-4096 bits - 112-256  Symmetric  Key
+| key  | derived from a  | bits  | key - CSP  | derivation    |     |
+| ---- | --------------- | ----- | ---------- | ------------- | --- |
+|      | shared secret   |       |            | with TLS 1.2  |     |
+KDF
+Key
+derivation
+with TLS 1.3
+KDF
+SSH Derived  Symmetric key  112-4096 bits - 112-256  Symmetric  Key
+| key  | derived from a  | bits  | key - CSP  | derivation  |     |
+| ---- | --------------- | ----- | ---------- | ----------- | --- |
+|      | shared secret   |       |            | with SSH    |     |
+KDF
+X9.63 Derived Symmetric key  112-4096 bits - 112-256  Symmetric  Key
+| key  | derived from a  | bits  | key - CSP  | derivation  |     |
+| ---- | --------------- | ----- | ---------- | ----------- | --- |
+|      | shared secret   |       |            | with X9.63  |     |
+KDF
+X9.42 Derived Symmetric key  112-4096 bits - 112-256  Symmetric  Key
+| key  | derived from a  | bits  | key - CSP  | derivation  |     |
+| ---- | --------------- | ----- | ---------- | ----------- | --- |
+|      | shared secret   |       |            | with X9.42  |     |
+KDF
+PBKDF  Symmetric key  112-4096 bits - 112-256  Symmetric  Key
+| Derived key  | derived from a  | bits  | key - CSP  | derivation  |     |
+| ------------ | --------------- | ----- | ---------- | ----------- | --- |
+|              | password        |       |            | with PBKDF  |     |
+KDA OneStep Symmetric key  112-4096 bits - 112-256  Symmetric  Key
+| Derived key  | derived from a  | bits  | key - CSP  | derivation  |     |
+| ------------ | --------------- | ----- | ---------- | ----------- | --- |
+|              | shared secret   |       |            | using KDA   |     |
+OneStep
+KDA TwoStep Symmetric key  112-4096 bits - 112-256  Symmetric  Key
+| Derived key  | derived from a  | bits  | key - CSP  | derivation  |     |
+| ------------ | --------------- | ----- | ---------- | ----------- | --- |
+|              | shared secret   |       |            | using KDA   |     |
+TwoStep
+Entropy input Entropy input  128-384 bits - 128-256 bits Entropy      Random
+|     | used to seed the  |     | input - CSP  |     | Number           |
+| --- | ----------------- | --- | ------------ | --- | ---------------- |
+|     | DRBGs             |     |              |     | Generation with  |
+DRBG
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 41 of 68
+
+Name  Description  Size - Strength  Type -  Generated  Established By Used By
+|     |     |     | Category  | By  |     |
+| --- | --- | --- | --------- | --- | --- |
+DRBG seed  DRBG seed  CTR_DRBG: 256, 320, 384  Seed - CSP  Random    Random
+|     | derived from  | bits; Hash_DRBG: 440, 888  |     | Number  | Number  |
+| --- | ------------- | -------------------------- | --- | ------- | ------- |
+entropy input  bits; HMAC_DRBG: 160,  Generation  Generation with
+|     |     | 256, 512 bits -  |     | with DRBG  | DRBG  |
+| --- | --- | ---------------- | --- | ---------- | ----- |
+CTR_DRBG: 128, 192, 256
+bits; Hash_DRBG: 128, 256
+bits; HMAC_DRBG: 128,
+256 bits
+Internal state  Internal state of  CTR_DRBG: 256, 320, 348  Internal state  Random    Random
+(V, Key)  CTR_DRBG and  bits; HMAC_DRBG: 320,  - CSP  Number  Number
+|     | HMAC_DRBG  | 512, 1024 bits -         |     | Generation  | Generation with  |
+| --- | ---------- | ------------------------ | --- | ----------- | ---------------- |
+|     | instances  | CTR_DRBG: 128, 192, 256  |     | with DRBG   | DRBG             |
+bits; HMAC_DRBG: 128,
+256 bits
+Internal state  Internal state of  880, 1776 bits - 128, 256  Internal state  Random    Random
+| (V, C)  | Hash_DRBG  | bits  | - CSP  | Number      | Number           |
+| ------- | ---------- | ----- | ------ | ----------- | ---------------- |
+|         |            |       |        | Generation  | Generation with  |
+|         |            |       |        | with DRBG   | DRBG             |
+DH private  Private key used  2048-8192 bits - 112-200  Private key -      KAS-FFC-SSC
+| key  | for Diffie- | bits  | CSP  |     | Shared secret  |
+| ---- | ----------- | ----- | ---- | --- | -------------- |
+|      | Hellman     |       |      |     | computation    |
+Key Pair
+Verification
+with Safe
+Primes
+DH public  Public key used  2048-8192 bits - 112-200  Public key -      KAS-FFC-SSC
+| key  | for Diffie- | bits  | PSP  |     | Shared secret  |
+| ---- | ----------- | ----- | ---- | --- | -------------- |
+|      | Hellman     |       |      |     | computation    |
+Key Pair
+Verification
+with Safe
+Primes
+EC private  Private key used  P-224, P-256, P-384, P-521 Private key -      KAS-ECC-SSC
+key  for ECDH and  - 112, 128, 192, 256 bits  CSP  Shared secret
+|     | ECDSA  |     |     |     | computation  |
+| --- | ------ | --- | --- | --- | ------------ |
+Public Key
+Verification
+with ECDSA
+Signature
+Generation with
+ECDSA
+EC public key Public key used  P-224, P-256, P-384, P-521 Public key -      KAS-ECC-SSC
+|     | for ECDH and  | - 112, 128, 192, 256 bits  | PSP  |     | Shared secret  |
+| --- | ------------- | -------------------------- | ---- | --- | -------------- |
+|     | ECDSA         |                            |      |     | computation    |
+Public Key
+Verification
+with ECDSA
+Signature
+Verification
+with ECDSA
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 42 of 68
+
+Name  Description  Size - Strength  Type -  Generated  Established By Used By
+|     |     |     | Category  | By  |     |
+| --- | --- | --- | --------- | --- | --- |
+RSA private  Private key used  2048-16384 bits - 112-256  Private key -      Signature
+| key  | for RSA signature  | bits  | CSP  |     | Generation with  |
+| ---- | ------------------ | ----- | ---- | --- | ---------------- |
+|      | generation         |       |      |     | RSA              |
+RSA public  Public key used  Signature verification:  Public key -      Signature
+key  for RSA signature  1024-16384 bits; Key pair  PSP  Verification
+|     | verification  | generation: 2048-16384  |     |     | with RSA  |
+| --- | ------------- | ----------------------- | --- | --- | --------- |
+bits - Signature
+verification: 80-256 bits;
+Key pair generation: 112-
+256 bits
+Module  Private key used  2048-8192 bits - 112-200  Private key -  Key Pair
+| Generated DH for Diffie- |          | bits  | CSP  | Generation  |     |
+| ------------------------ | -------- | ----- | ---- | ----------- | --- |
+| private key              | Hellman  |       |      | with Safe   |     |
+Primes
+Module  Public key used  2048-8192 bits - 112-200  Public key -  Key Pair
+| Generated DH for Diffie- |          | bits  | PSP  | Generation  |     |
+| ------------------------ | -------- | ----- | ---- | ----------- | --- |
+| public key               | Hellman  |       |      | with Safe   |     |
+Primes
+Module  Private key used  P-224, P-256, P-384, P-521 Private key -  Key Pair
+| Generated EC  | for ECDH and  | - 112, 128, 192, 256 bits  | CSP  | Generation  |     |
+| ------------- | ------------- | -------------------------- | ---- | ----------- | --- |
+| private key   | ECDSA         |                            |      | with ECDSA  |     |
+Module  Public key used  P-224, P-256, P-384, P-521 Public key -  Key Pair
+| Generated EC  | for ECDH and  | - 112, 128, 192, 256 bits  | PSP  | Generation  |     |
+| ------------- | ------------- | -------------------------- | ---- | ----------- | --- |
+| public key    | ECDSA         |                            |      | with ECDSA  |     |
+Module  Private key used  2048-16384 bits - 112-256  Private key -  Key Pair
+| Generated    | for RSA signature  | bits  | CSP  | Generation  |     |
+| ------------ | ------------------ | ----- | ---- | ----------- | --- |
+| RSA private  | generation         |       |      | with RSA    |     |
+key
+Module  Public key used  Signature verification:  Public key -  Key Pair
+| Generated   | for RSA signature  | 1024-16384 bits; Key pair  | PSP  | Generation  |     |
+| ----------- | ------------------ | -------------------------- | ---- | ----------- | --- |
+| RSA public  | verification       | generation: 2048-16384     |      | with RSA    |     |
+| key         |                    | bits - Signature           |      |             |     |
+verification: 80-256 bits;
+Key pair generation: 112-
+256 bits
+Intermediate  Temporary value  2048-16384 bits - 112-256  Intermediate  Key Pair    Key Pair
+key  generated during  bits  value - CSP  Generation  Generation with
+| generation  | key pair    |     |     | with RSA    | RSA              |
+| ----------- | ----------- | --- | --- | ----------- | ---------------- |
+| value       | generation  |     |     | Key Pair    | Key Pair         |
+|             | services    |     |     | Generation  | Generation with  |
+|             |             |     |     | with ECDSA  | ECDSA            |
+|             |             |     |     | Key Pair    | Key Pair         |
+|             |             |     |     | Generation  | Generation with  |
+|             |             |     |     | with Safe   | Safe Primes      |
+Primes
+AES-GCM IV  Initialization  96 bits - N/A  Initialization  Random    Authenticated
+|     | Vector used with  |     | Vector - PSP  | Number      | Encryption with  |
+| --- | ----------------- | --- | ------------- | ----------- | ---------------- |
+|     | AES-GCM           |     |               | Generation  | AES              |
+|     |                   |     |               | with DRBG   | Authenticated    |
+Decryption
+with AES
+Table 19: SSP Table 1
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 43 of 68
+
+Name  Input -  Storage  Storage Duration  Zeroization  Related SSPs
+Output
+AES key  API input  RAM:Plaintext For the duration of the  Free cipher
+|     | parameters  | service  | handle  |     |
+| --- | ----------- | -------- | ------- | --- |
+Remove power
+from the module
+HMAC key  API input  RAM:Plaintext For the duration of the  Free cipher
+|     | parameters  | service  | handle  |     |
+| --- | ----------- | -------- | ------- | --- |
+Remove power
+from the module
+Shared secret  API input  RAM:Plaintext For the duration of the  Free cipher  DH private key:Established
+|     | parameters  | service  | handle           | By                         |
+| --- | ----------- | -------- | ---------------- | -------------------------- |
+|     | API output  |          | Remove power     | DH public key:Established  |
+|     | parameters  |          | from the module  | By                         |
+EC private key:Established
+By
+EC public key:Established
+By
+HKDF Derived key:Derives
+KDA OneStep Derived
+key:Derives
+KDA TwoStep Derived
+key:Derives
+TLS Derived key:Derives
+SSH Derived key:Derives
+X9.63 Derived key:Derives
+X9.42 Derived key:Derives
+Key-derivation key API input  RAM:Plaintext For the duration of the  Free cipher  KBKDF Derived
+|     | parameters  | service  | handle  | key:Derives  |
+| --- | ----------- | -------- | ------- | ------------ |
+Remove power
+from the module
+Password  API input  RAM:Plaintext For the duration of the  Free cipher  PBKDF Derived
+|     | parameters  | service  | handle  | key:Derives  |
+| --- | ----------- | -------- | ------- | ------------ |
+Remove power
+from the module
+KBKDF Derived  API output  RAM:Plaintext For the duration of the  Free cipher  Key-derivation key:Derived
+| key  | parameters  | service  | handle  | From  |
+| ---- | ----------- | -------- | ------- | ----- |
+Remove power
+from the module
+HKDF Derived key API output  RAM:Plaintext For the duration of the  Free cipher  Shared secret:Derived From
+|     | parameters  | service  | handle  |     |
+| --- | ----------- | -------- | ------- | --- |
+Remove power
+from the module
+TLS Derived key  API output  RAM:Plaintext For the duration of the  Free cipher  Shared secret:Derived From
+|     | parameters  | service  | handle  |     |
+| --- | ----------- | -------- | ------- | --- |
+Remove power
+from the module
+SSH Derived key  API output  RAM:Plaintext For the duration of the  Free cipher  Shared secret:Derived From
+|     | parameters  | service  | handle  |     |
+| --- | ----------- | -------- | ------- | --- |
+Remove power
+from the module
+X9.63 Derived key  API output  RAM:Plaintext For the duration of the  Free cipher  Shared secret:Derived From
+|     | parameters  | service  | handle  |     |
+| --- | ----------- | -------- | ------- | --- |
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 44 of 68
+
+Name  Input -  Storage  Storage Duration  Zeroization  Related SSPs
+Output
+Remove power
+from the module
+X9.42 Derived key  API output  RAM:Plaintext For the duration of the  Free cipher  Shared secret:Derived From
+|     | parameters  | service  | handle  |     |
+| --- | ----------- | -------- | ------- | --- |
+Remove power
+from the module
+PBKDF Derived  API output  RAM:Plaintext For the duration of the  Free cipher  Password:Derived From
+| key  | parameters  | service  | handle  |     |
+| ---- | ----------- | -------- | ------- | --- |
+Remove power
+from the module
+KDA OneStep  API output  RAM:Plaintext For the duration of the  Free cipher  Shared secret:Derived From
+| Derived key  | parameters  | service  | handle  |     |
+| ------------ | ----------- | -------- | ------- | --- |
+Remove power
+from the module
+KDA TwoStep  API output  RAM:Plaintext For the duration of the  Free cipher  Shared secret:Derived From
+| Derived key  | parameters  | service  | handle  |     |
+| ------------ | ----------- | -------- | ------- | --- |
+Remove power
+from the module
+Entropy input    RAM:Plaintext From generation until  Automatic  DRBG seed:Derives
+|     |     | DRBG seed is created  | Remove power  |     |
+| --- | --- | --------------------- | ------------- | --- |
+from the module
+DRBG seed    RAM:Plaintext While the DRBG is  Automatic  Entropy input:Derived
+|     |     | instantiated  | Remove power     | From                |
+| --- | --- | ------------- | ---------------- | ------------------- |
+|     |     |               | from the module  | Internal state (V,  |
+Key):Generates
+Internal state (V,
+C):Generates
+Internal state (V,    RAM:Plaintext From DRBG  Free cipher  DRBG seed:Generated
+| Key)  |     | instantiation until  | handle        | From  |
+| ----- | --- | -------------------- | ------------- | ----- |
+|       |     | DRBG termination     | Remove power  |       |
+from the module
+Internal state (V,    RAM:Plaintext From DRBG  Free cipher  DRBG seed:Generated
+| C)  |     | instantiation until  | handle        | From  |
+| --- | --- | -------------------- | ------------- | ----- |
+|     |     | DRBG termination     | Remove power  |       |
+from the module
+DH private key  API input  RAM:Plaintext For the duration of the  Free cipher  Module Generated DH
+|     | parameters  | service  | handle           | public key:Paired With      |
+| --- | ----------- | -------- | ---------------- | --------------------------- |
+|     | API output  |          | Remove power     | Intermediate key            |
+|     | parameters  |          | from the module  | generation value:Generated  |
+From
+DH public key  API input  RAM:Plaintext For the duration of the  Free cipher  Module Generated DH
+|     | parameters  | service  | handle           | private key:Paired With     |
+| --- | ----------- | -------- | ---------------- | --------------------------- |
+|     | API output  |          | Remove power     | Intermediate key            |
+|     | parameters  |          | from the module  | generation value:Generated  |
+From
+EC private key  API input  RAM:Plaintext For the duration of the  Free cipher  Module Generated EC
+|     | parameters  | service  | handle           | public key:Paired With      |
+| --- | ----------- | -------- | ---------------- | --------------------------- |
+|     | API output  |          | Remove power     | Intermediate key            |
+|     | parameters  |          | from the module  | generation value:Generated  |
+From
+EC public key  API input  RAM:Plaintext For the duration of the  Free cipher  Module Generated EC
+|     | parameters  | service  | handle  | private key:Paired With  |
+| --- | ----------- | -------- | ------- | ------------------------ |
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 45 of 68
+
+Name  Input -  Storage  Storage Duration  Zeroization  Related SSPs
+Output
+|     | API output  |     | Remove power     | Intermediate key            |
+| --- | ----------- | --- | ---------------- | --------------------------- |
+|     | parameters  |     | from the module  | generation value:Generated  |
+From
+RSA private key  API input  RAM:Plaintext For the duration of the  Free cipher  Module Generated RSA
+|     | parameters  | service  | handle           | public key:Paired With      |
+| --- | ----------- | -------- | ---------------- | --------------------------- |
+|     | API output  |          | Remove power     | Intermediate key            |
+|     | parameters  |          | from the module  | generation value:Generated  |
+From
+RSA public key  API input  RAM:Plaintext For the duration of the  Free cipher  Module Generated RSA
+|     | parameters  | service  | handle           | private key:Paired With     |
+| --- | ----------- | -------- | ---------------- | --------------------------- |
+|     | API output  |          | Remove power     | Intermediate key            |
+|     | parameters  |          | from the module  | generation value:Generated  |
+From
+Module Generated  API input  RAM:Plaintext For the duration of the  Free cipher  Module Generated DH
+DH private key  parameters  service  handle  public key:Paired With
+|     | API output  |     | Remove power     | Intermediate key            |
+| --- | ----------- | --- | ---------------- | --------------------------- |
+|     | parameters  |     | from the module  | generation value:Generated  |
+From
+Module Generated  API input  RAM:Plaintext For the duration of the  Free cipher  Module Generated DH
+DH public key  parameters  service  handle  private key:Paired With
+|     | API output  |     | Remove power     | Intermediate key            |
+| --- | ----------- | --- | ---------------- | --------------------------- |
+|     | parameters  |     | from the module  | generation value:Generated  |
+From
+Module Generated  API input  RAM:Plaintext For the duration of the  Free cipher  Module Generated EC
+EC private key  parameters  service  handle  public key:Paired With
+|     | API output  |     | Remove power     | Intermediate key            |
+| --- | ----------- | --- | ---------------- | --------------------------- |
+|     | parameters  |     | from the module  | generation value:Generated  |
+From
+Module Generated  API input  RAM:Plaintext For the duration of the  Free cipher  Module Generated EC
+EC public key  parameters  service  handle  private key:Paired With
+|     | API output  |     | Remove power     | Intermediate key            |
+| --- | ----------- | --- | ---------------- | --------------------------- |
+|     | parameters  |     | from the module  | generation value:Generated  |
+From
+Module Generated  API input  RAM:Plaintext For the duration of the  Free cipher  Module Generated RSA
+RSA private key  parameters  service  handle  public key:Paired With
+|     | API output  |     | Remove power     | Intermediate key            |
+| --- | ----------- | --- | ---------------- | --------------------------- |
+|     | parameters  |     | from the module  | generation value:Generated  |
+From
+Module Generated  API input  RAM:Plaintext For the duration of the  Free cipher  Module Generated RSA
+RSA public key  parameters  service  handle  private key:Paired With
+|     | API output  |     | Remove power     | Intermediate key            |
+| --- | ----------- | --- | ---------------- | --------------------------- |
+|     | parameters  |     | from the module  | generation value:Generated  |
+From
+Intermediate key    RAM:Plaintext For the duration of the  Automatic  DH private key:Generates
+| generation value  |     | service  |     | DH public key:Generates  |
+| ----------------- | --- | -------- | --- | ------------------------ |
+EC private key:Generates
+EC public key:Generates
+RSA private key:Generates
+RSA public key:Generates
+AES-GCM IV  API input  RAM:Plaintext For the duration of the  Free cipher  AES key:Used With
+|     | parameters  | service  | handle  |     |
+| --- | ----------- | -------- | ------- | --- |
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 46 of 68
+
+Name Input - Storage Storage Duration Zeroization Related SSPs
+Output
+API output Remove power
+parameters from the module
+Table 20: SSP Table 2
+9.5 Transitions
+The SHA-1 algorithm as implemented by the module will be non-approved for all purposes, starting
+January 1, 2031.
+The FIPS 186-4, has been superseded by FIPS 186-5. FIPS 186-4 was withdrawn on February 3, 2024.
+The details regarding usage of Legacy algorithms are specified in Section 2.7.
+Keys with security strength less than 128 bits will be non-approved for all purposes starting January
+1, 2031.
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 47 of 68
+
+10 Self-Tests
+10.1 Pre-Operational Self-Tests
+Algorithm or Test  Test  Test Method  Test Type  Indicator  Details
+Properties
+HMAC-SHA2-256 (A7496) - 256-bit  Message  SW/FW  Module becomes  Integrity test for
+| x86  | key  authentication  | Integrity  | operational  | fips.so  |
+| ---- | -------------------- | ---------- | ------------ | -------- |
+HMAC-SHA2-256 (A7451) - 256-bit  Message  SW/FW  Module becomes  Integrity test for
+| arm64  | key  authentication  | Integrity  | operational  | fips.so  |
+| ------ | -------------------- | ---------- | ------------ | -------- |
+Table 21: Pre-Operational Self-Tests
+The pre-operational software integrity tests are performed automatically when the module is initialized, before
+the module transitions into the operational state. While the module is executing the self-tests, services are not
+available, and data output (via the data output interface) is inhibited until the tests are successfully completed.
+The module transitions to the operational state only after the pre-operational self-tests are passed successfully.
+10.2 Conditional Self-Tests
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+Test  Method Type
+SHA-1 (A7445)  SHA-1  KAT  CAST Module  Message digest  Test runs at
+|     |     | becomes      |     | power-on before     |
+| --- | --- | ------------ | --- | ------------------- |
+|     |     | operational  |     | the integrity test  |
+SHA-1 (A7451)  SHA-1  KAT  CAST Module  Message digest  Test runs at
+|     |     | becomes      |     | power-on before     |
+| --- | --- | ------------ | --- | ------------------- |
+|     |     | operational  |     | the integrity test  |
+SHA-1 (A7495)  SHA-1  KAT  CAST Module  Message digest  Test runs at
+|     |     | becomes      |     | power-on before     |
+| --- | --- | ------------ | --- | ------------------- |
+|     |     | operational  |     | the integrity test  |
+SHA-1 (A7496)  SHA-1  KAT  CAST Module  Message digest  Test runs at
+|     |     | becomes      |     | power-on before     |
+| --- | --- | ------------ | --- | ------------------- |
+|     |     | operational  |     | the integrity test  |
+SHA-1 (A7497)  SHA-1  KAT  CAST Module  Message digest  Test runs at
+|     |     | becomes      |     | power-on before     |
+| --- | --- | ------------ | --- | ------------------- |
+|     |     | operational  |     | the integrity test  |
+SHA-1 (A7498)  SHA-1  KAT  CAST Module  Message digest  Test runs at
+|     |     | becomes      |     | power-on before     |
+| --- | --- | ------------ | --- | ------------------- |
+|     |     | operational  |     | the integrity test  |
+SHA2-512  SHA2-512  KAT  CAST Module  Message digest  Test runs at
+| (A7445)  |     | becomes      |     | power-on before     |
+| -------- | --- | ------------ | --- | ------------------- |
+|          |     | operational  |     | the integrity test  |
+SHA2-512  SHA2-512  KAT  CAST Module  Message digest  Test runs at
+| (A7451)  |     | becomes      |     | power-on before     |
+| -------- | --- | ------------ | --- | ------------------- |
+|          |     | operational  |     | the integrity test  |
+SHA2-512  SHA2-512  KAT  CAST Module  Message digest  Test runs at
+| (A7495)  |     | becomes      |     | power-on before     |
+| -------- | --- | ------------ | --- | ------------------- |
+|          |     | operational  |     | the integrity test  |
+SHA2-512  SHA2-512  KAT  CAST Module  Message digest  Test runs at
+| (A7496)  |     | becomes      |     | power-on before     |
+| -------- | --- | ------------ | --- | ------------------- |
+|          |     | operational  |     | the integrity test  |
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 48 of 68
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+Test  Method Type
+SHA2-512  SHA2-512  KAT  CAST Module  Message digest  Test runs at
+| (A7497)  | becomes      | power-on before     |
+| -------- | ------------ | ------------------- |
+|          | operational  | the integrity test  |
+SHA2-512  SHA2-512  KAT  CAST Module  Message digest  Test runs at
+| (A7498)  | becomes      | power-on before     |
+| -------- | ------------ | ------------------- |
+|          | operational  | the integrity test  |
+SHA3-256  SHA3-256  KAT  CAST Module  Message digest  Test runs at
+| (A7446)  | becomes      | power-on before     |
+| -------- | ------------ | ------------------- |
+|          | operational  | the integrity test  |
+SHA3-256  SHA3-256  KAT  CAST Module  Message digest  Test runs at
+| (A7452)  | becomes      | power-on before     |
+| -------- | ------------ | ------------------- |
+|          | operational  | the integrity test  |
+HMAC-SHA2- SHA-256  KAT  CAST Module  Message authentication  Test runs at
+| 256 (A7444)  | becomes      | power-on before     |
+| ------------ | ------------ | ------------------- |
+|              | operational  | the integrity test  |
+HMAC-SHA2- SHA-256  KAT  CAST Module  Message authentication  Test runs at
+| 256 (A7445)  | becomes      | power-on before     |
+| ------------ | ------------ | ------------------- |
+|              | operational  | the integrity test  |
+HMAC-SHA2- SHA-256  KAT  CAST Module  Message authentication  Test runs at
+| 256 (A7451)  | becomes      | power-on before     |
+| ------------ | ------------ | ------------------- |
+|              | operational  | the integrity test  |
+HMAC-SHA2- SHA-256  KAT  CAST Module  Message authentication  Test runs at
+| 256 (A7495)  | becomes      | power-on before     |
+| ------------ | ------------ | ------------------- |
+|              | operational  | the integrity test  |
+HMAC-SHA2- SHA-256  KAT  CAST Module  Message authentication  Test runs at
+| 256 (A7496)  | becomes      | power-on before     |
+| ------------ | ------------ | ------------------- |
+|              | operational  | the integrity test  |
+HMAC-SHA2- SHA-256  KAT  CAST Module  Message authentication  Test runs at
+| 256 (A7497)  | becomes      | power-on before     |
+| ------------ | ------------ | ------------------- |
+|              | operational  | the integrity test  |
+HMAC-SHA2- SHA-256  KAT  CAST Module  Message authentication  Test runs at
+| 256 (A7498)  | becomes      | power-on before     |
+| ------------ | ------------ | ------------------- |
+|              | operational  | the integrity test  |
+HMAC-SHA3- SHA3-256  KAT  CAST Module  Message authentication  Test runs at
+| 256 (A7446)  | becomes      | power-on before     |
+| ------------ | ------------ | ------------------- |
+|              | operational  | the integrity test  |
+HMAC-SHA3- SHA3-256  KAT  CAST Module  Message authentication  Test runs at
+| 256 (A7452)  | becomes      | power-on before     |
+| ------------ | ------------ | ------------------- |
+|              | operational  | the integrity test  |
+AES-GCM  128-bit keys, encrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7447) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Encrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7447) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Decrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, encrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7448) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Encrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7448) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Decrypt    | operational  | the integrity test  |
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 49 of 68
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+Test  Method Type
+AES-GCM  128-bit keys, encrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7449) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Encrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7449) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Decrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, encrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7450) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Encrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7450) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Decrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, encrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7499) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Encrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7499) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Decrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, encrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7500) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Encrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7500) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Decrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, encrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7501) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Encrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7501) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Decrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, encrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7502) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Encrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7502) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Decrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, encrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7503) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Encrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7503) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Decrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, encrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7504) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Encrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7504) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Decrypt    | operational  | the integrity test  |
+AES-GCM  128-bit keys, encrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7505) -  | becomes      | power-on before     |
+| ---------- | ------------ | ------------------- |
+| Encrypt    | operational  | the integrity test  |
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 50 of 68
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+Test  Method Type
+AES-GCM  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7505) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Decrypt    |     | operational  | the integrity test  |
+AES-GCM  128-bit keys, encrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7506) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Encrypt    |     | operational  | the integrity test  |
+AES-GCM  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7506) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Decrypt    |     | operational  | the integrity test  |
+AES-GCM  128-bit keys, encrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7507) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Encrypt    |     | operational  | the integrity test  |
+AES-GCM  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7507) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Decrypt    |     | operational  | the integrity test  |
+AES-ECB  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7438) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Decrypt    |     | operational  | the integrity test  |
+AES-ECB  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7442) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Decrypt    |     | operational  | the integrity test  |
+AES-ECB  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7443) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Decrypt    |     | operational  | the integrity test  |
+AES-ECB  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7453) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Decrypt    |     | operational  | the integrity test  |
+AES-ECB  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7492) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Decrypt    |     | operational  | the integrity test  |
+AES-ECB  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7493) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Decrypt    |     | operational  | the integrity test  |
+AES-ECB  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7494) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Decrypt    |     | operational  | the integrity test  |
+AES-ECB  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7508) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Decrypt    |     | operational  | the integrity test  |
+AES-ECB  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7509) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Decrypt    |     | operational  | the integrity test  |
+AES-ECB  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7510) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Decrypt    |     | operational  | the integrity test  |
+AES-ECB  128-bit keys, decrypt  KAT  CAST Module  Symmetric operation  Test runs at
+| (A7511) -  |     | becomes      | power-on before     |
+| ---------- | --- | ------------ | ------------------- |
+| Decrypt    |     | operational  | the integrity test  |
+KDF SP800-108  Counter mode;  KAT  CAST Module  Key based key derivation  Test runs at
+| (A7454)  | HMAC-SHA-256;      | becomes      | power-on before     |
+| -------- | ------------------ | ------------ | ------------------- |
+|          | 128-bit input key  | operational  | the integrity test  |
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 51 of 68
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+Test  Method Type
+KDA HKDF  SHA2-224, SHA2- KAT  CAST Module  Shared secret key derivation  Test runs at
+| Sp800-56Cr1  | 256; 48-bit, 392-bit  | becomes      |     | power-on before     |
+| ------------ | --------------------- | ------------ | --- | ------------------- |
+| (A7440)      | input secret          | operational  |     | the integrity test  |
+KDA TwoStep  HMAC-SHA2-256,  KAT  CAST Module  Password-based key derivation  Test runs at
+| SP800-56Cr2  | 48-bit input secret  | becomes      |     | power-on before     |
+| ------------ | -------------------- | ------------ | --- | ------------------- |
+| (A7455)      |                      | operational  |     | the integrity test  |
+KDA OneStep  SHA-224; 392-bit  KAT  CAST Module  Shared secret key derivation  Test runs at
+| SP800-56Cr2  | input secret  | becomes      |     | power-on before     |
+| ------------ | ------------- | ------------ | --- | ------------------- |
+| (A7455)      |               | operational  |     | the integrity test  |
+KDF SSH  SHA-1; 1056-bit input KAT  CAST Module  Industry-based SSH KDF key  Test runs at
+| (A7453)  | secret  | becomes      | derivation  | power-on before     |
+| -------- | ------- | ------------ | ----------- | ------------------- |
+|          |         | operational  |             | the integrity test  |
+KDF SSH  SHA-1; 1056-bit input KAT  CAST Module  Industry-based SSH KDF key  Test runs at
+| (A7508)  | secret  | becomes      | derivation  | power-on before     |
+| -------- | ------- | ------------ | ----------- | ------------------- |
+|          |         | operational  |             | the integrity test  |
+KDF SSH  SHA-1; 1056-bit input KAT  CAST Module  Industry-based SSH KDF key  Test runs at
+| (A7509)  | secret  | becomes      | derivation  | power-on before     |
+| -------- | ------- | ------------ | ----------- | ------------------- |
+|          |         | operational  |             | the integrity test  |
+KDF SSH  SHA-1; 1056-bit input KAT  CAST Module  Industry-based SSH KDF key  Test runs at
+| (A7510)  | secret  | becomes      | derivation  | power-on before     |
+| -------- | ------- | ------------ | ----------- | ------------------- |
+|          |         | operational  |             | the integrity test  |
+KDF SSH  SHA-1; 1056-bit input KAT  CAST Module  Industry-based SSH KDF key  Test runs at
+| (A7511)  | secret  | becomes      | derivation  | power-on before     |
+| -------- | ------- | ------------ | ----------- | ------------------- |
+|          |         | operational  |             | the integrity test  |
+TLS v1.2 KDF  SHA-256; 384-bit  KAT  CAST Module  Industry-based TLS v1.2 KDF  Test runs at
+RFC7627  input secret  becomes  key derivation  power-on before
+| (A7445)  |     | operational  |     | the integrity test  |
+| -------- | --- | ------------ | --- | ------------------- |
+TLS v1.2 KDF  SHA-256; 384-bit  KAT  CAST Module  Industry-based TLS v1.2 KDF  Test runs at
+RFC7627  input secret  becomes  key derivation  power-on before
+| (A7451)  |     | operational  |     | the integrity test  |
+| -------- | --- | ------------ | --- | ------------------- |
+TLS v1.2 KDF  SHA-256; 384-bit  KAT  CAST Module  Industry-based TLS v1.2 KDF  Test runs at
+RFC7627  input secret  becomes  key derivation  power-on before
+| (A7495)  |     | operational  |     | the integrity test  |
+| -------- | --- | ------------ | --- | ------------------- |
+TLS v1.2 KDF  SHA-256; 384-bit  KAT  CAST Module  Industry-based TLS v1.2 KDF  Test runs at
+RFC7627  input secret  becomes  key derivation  power-on before
+| (A7496)  |     | operational  |     | the integrity test  |
+| -------- | --- | ------------ | --- | ------------------- |
+TLS v1.2 KDF  SHA-256; 384-bit  KAT  CAST Module  Industry-based TLS v1.2 KDF  Test runs at
+RFC7627  input secret  becomes  key derivation  power-on before
+| (A7497)  |     | operational  |     | the integrity test  |
+| -------- | --- | ------------ | --- | ------------------- |
+TLS v1.2 KDF  SHA-256; 384-bit  KAT  CAST Module  Industry-based TLS v1.2 KDF  Test runs at
+RFC7627  input secret  becomes  key derivation  power-on before
+| (A7498)  |     | operational  |     | the integrity test  |
+| -------- | --- | ------------ | --- | ------------------- |
+TLS v1.3 KDF  Extract and expand  KAT  CAST Module  Industry-based TLS v1.3 KDF  Test runs at
+(A7440)  modes; SHA-256  becomes  key derivation  power-on before
+|     |     | operational  |     | the integrity test  |
+| --- | --- | ------------ | --- | ------------------- |
+PBKDF (A7445)  SHA-256; 24  KAT  CAST Module  Password-based key derivation  Test runs at
+|     | character password;      | becomes      |     | power-on before     |
+| --- | ------------------------ | ------------ | --- | ------------------- |
+|     | 288-bit salt; Iteration  | operational  |     | the integrity test  |
+count: 4096
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 52 of 68
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+Test  Method Type
+PBKDF (A7446)  SHA-256; 24  KAT  CAST Module  Password-based key derivation  Test runs at
+|     | character password;      | becomes      |     | power-on before     |
+| --- | ------------------------ | ------------ | --- | ------------------- |
+|     | 288-bit salt; Iteration  | operational  |     | the integrity test  |
+count: 4096
+PBKDF (A7451)  SHA-256; 24  KAT  CAST Module  Password-based key derivation  Test runs at
+|     | character password;      | becomes      |     | power-on before     |
+| --- | ------------------------ | ------------ | --- | ------------------- |
+|     | 288-bit salt; Iteration  | operational  |     | the integrity test  |
+count: 4096
+PBKDF (A7452)  SHA-256; 24  KAT  CAST Module  Password-based key derivation  Test runs at
+|     | character password;      | becomes      |     | power-on before     |
+| --- | ------------------------ | ------------ | --- | ------------------- |
+|     | 288-bit salt; Iteration  | operational  |     | the integrity test  |
+count: 4096
+PBKDF (A7495)  SHA-256; 24  KAT  CAST Module  Password-based key derivation  Test runs at
+|     | character password;      | becomes      |     | power-on before     |
+| --- | ------------------------ | ------------ | --- | ------------------- |
+|     | 288-bit salt; Iteration  | operational  |     | the integrity test  |
+count: 4096
+PBKDF (A7496)  SHA-256; 24  KAT  CAST Module  Password-based key derivation  Test runs at
+|     | character password;      | becomes      |     | power-on before     |
+| --- | ------------------------ | ------------ | --- | ------------------- |
+|     | 288-bit salt; Iteration  | operational  |     | the integrity test  |
+count: 4096
+PBKDF (A7497)  SHA-256; 24  KAT  CAST Module  Password-based key derivation  Test runs at
+|     | character password;      | becomes      |     | power-on before     |
+| --- | ------------------------ | ------------ | --- | ------------------- |
+|     | 288-bit salt; Iteration  | operational  |     | the integrity test  |
+count: 4096
+PBKDF (A7498)  SHA-256; 24  KAT  CAST Module  Password-based key derivation  Test runs at
+|     | character password;      | becomes      |     | power-on before     |
+| --- | ------------------------ | ------------ | --- | ------------------- |
+|     | 288-bit salt; Iteration  | operational  |     | the integrity test  |
+count: 4096
+Counter DRBG  AES-128 with  KAT  CAST Module  Compliant with SP 800-90Ar1  Test runs at
+(A7441)  prediction resistance  becomes  including health test per section power-on before
+|     |     | operational  | 11.3 (instantiate, generate,  | the integrity test  |
+| --- | --- | ------------ | ----------------------------- | ------------------- |
+reseed)
+Hash DRBG  SHA-256 with  KAT  CAST Module  Compliant with SP 800-90Ar1  Test runs at
+(A7441)  prediction resistance  becomes  including health test per section power-on before
+|     |     | operational  | 11.3 (instantiate, generate,  | the integrity test  |
+| --- | --- | ------------ | ----------------------------- | ------------------- |
+reseed)
+HMAC DRBG  HMAC-SHA-256  KAT  CAST Module  Compliant with SP 800-90Ar1  Test runs at
+(A7441)  with prediction  becomes  including health test per section power-on before
+resistance  operational  11.3 (instantiate, generate,  the integrity test
+reseed)
+KAS-FFC-SSC  ffdhe2048  KAT  CAST Module  Shared secret computation  Test runs at
+| Sp800-56Ar3  |     | becomes      |     | power-on before     |
+| ------------ | --- | ------------ | --- | ------------------- |
+| (A7456)      |     | operational  |     | the integrity test  |
+KAS-ECC-SSC  P-256  KAT  CAST Module  Shared secret computation  Test runs at
+| Sp800-56Ar3  |     | becomes      |     | power-on before     |
+| ------------ | --- | ------------ | --- | ------------------- |
+| (A7445)      |     | operational  |     | the integrity test  |
+KAS-ECC-SSC  P-256  KAT  CAST Module  Shared secret computation  Test runs at
+| Sp800-56Ar3  |     | becomes      |     | power-on before     |
+| ------------ | --- | ------------ | --- | ------------------- |
+| (A7451)      |     | operational  |     | the integrity test  |
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 53 of 68
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+Test  Method Type
+KAS-ECC-SSC  P-256  KAT  CAST Module  Shared secret computation  Test runs at
+| Sp800-56Ar3  |     | becomes      | power-on before     |
+| ------------ | --- | ------------ | ------------------- |
+| (A7495)      |     | operational  | the integrity test  |
+KAS-ECC-SSC  P-256  KAT  CAST Module  Shared secret computation  Test runs at
+| Sp800-56Ar3  |     | becomes      | power-on before     |
+| ------------ | --- | ------------ | ------------------- |
+| (A7496)      |     | operational  | the integrity test  |
+KAS-ECC-SSC  P-256  KAT  CAST Module  Shared secret computation  Test runs at
+| Sp800-56Ar3  |     | becomes      | power-on before     |
+| ------------ | --- | ------------ | ------------------- |
+| (A7497)      |     | operational  | the integrity test  |
+KAS-ECC-SSC  P-256  KAT  CAST Module  Shared secret computation  Test runs at
+| Sp800-56Ar3  |     | becomes      | power-on before     |
+| ------------ | --- | ------------ | ------------------- |
+| (A7498)      |     | operational  | the integrity test  |
+RSA KeyGen  N/A  PCT  PCT  Successful key  Signature generation &  Key pair
+| (FIPS186-5)  |     | pair generation verification  | generation  |
+| ------------ | --- | ----------------------------- | ----------- |
+(A7445)
+RSA KeyGen  N/A  PCT  PCT  Successful key  Signature generation &  Key pair
+| (FIPS186-5)  |     | pair generation verification  | generation  |
+| ------------ | --- | ----------------------------- | ----------- |
+(A7451)
+RSA KeyGen  N/A  PCT  PCT  Successful key  Signature generation &  Key pair
+| (FIPS186-5)  |     | pair generation verification  | generation  |
+| ------------ | --- | ----------------------------- | ----------- |
+(A7495)
+RSA KeyGen  N/A  PCT  PCT  Successful key  Signature generation &  Key pair
+| (FIPS186-5)  |     | pair generation verification  | generation  |
+| ------------ | --- | ----------------------------- | ----------- |
+(A7496)
+RSA KeyGen  N/A  PCT  PCT  Successful key  Signature generation &  Key pair
+| (FIPS186-5)  |     | pair generation verification  | generation  |
+| ------------ | --- | ----------------------------- | ----------- |
+(A7497)
+RSA KeyGen  N/A  PCT  PCT  Successful key  Signature generation &  Key pair
+| (FIPS186-5)  |     | pair generation verification  | generation  |
+| ------------ | --- | ----------------------------- | ----------- |
+(A7498)
+RSA SigGen  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7445)      | key                | operational  | the integrity test  |
+RSA SigGen  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7446)      | key                | operational  | the integrity test  |
+RSA SigGen  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7451)      | key                | operational  | the integrity test  |
+RSA SigGen  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7452)      | key                | operational  | the integrity test  |
+RSA SigGen  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7495)      | key                | operational  | the integrity test  |
+RSA SigGen  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7496)      | key                | operational  | the integrity test  |
+RSA SigGen  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7497)      | key                | operational  | the integrity test  |
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 54 of 68
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+Test  Method Type
+RSA SigGen  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7498)      | key                | operational  | the integrity test  |
+RSA SigVer  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7445)      | key                | operational  | the integrity test  |
+RSA SigVer  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7446)      | key                | operational  | the integrity test  |
+RSA SigVer  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7451)      | key                | operational  | the integrity test  |
+RSA SigVer  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7452)      | key                | operational  | the integrity test  |
+RSA SigVer  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7495)      | key                | operational  | the integrity test  |
+RSA SigVer  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7496)      | key                | operational  | the integrity test  |
+RSA SigVer  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7497)      | key                | operational  | the integrity test  |
+RSA SigVer  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7498)      | key                | operational  | the integrity test  |
+RSA SigVer  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-4)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7445)      | key                | operational  | the integrity test  |
+RSA SigVer  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-4)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7451)      | key                | operational  | the integrity test  |
+RSA SigVer  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-4)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7495)      | key                | operational  | the integrity test  |
+RSA SigVer  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-4)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7496)      | key                | operational  | the integrity test  |
+RSA SigVer  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-4)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7497)      | key                | operational  | the integrity test  |
+RSA SigVer  PKCS#1 v1.5 with  KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-4)  | SHA-256; 2048-bit  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7498)      | key                | operational  | the integrity test  |
+ECDSA KeyGen  SHA2-256  PCT  PCT  Successful key  Signature generation &  Key pair
+(FIPS186-5)  pair generation verification; SP 800-56Arev3  generation
+(A7445)  Section 5.6.2.1.4
+ECDSA KeyGen  SHA2-256  PCT  PCT  Successful key  Signature generation &  Key pair
+(FIPS186-5)  pair generation verification; SP 800-56Arev3  generation
+(A7451)  Section 5.6.2.1.4
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 55 of 68
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+Test  Method Type
+ECDSA KeyGen  SHA2-256  PCT  PCT  Successful key  Signature generation &  Key pair
+(FIPS186-5)  pair generation verification; SP 800-56Arev3  generation
+(A7495)  Section 5.6.2.1.4
+ECDSA KeyGen  SHA2-256  PCT  PCT  Successful key  Signature generation &  Key pair
+(FIPS186-5)  pair generation verification; SP 800-56Arev3  generation
+(A7496)  Section 5.6.2.1.4
+ECDSA KeyGen  SHA2-256  PCT  PCT  Successful key  Signature generation &  Key pair
+(FIPS186-5)  pair generation verification; SP 800-56Arev3  generation
+(A7497)  Section 5.6.2.1.4
+ECDSA KeyGen  SHA2-256  PCT  PCT  Successful key  Signature generation &  Key pair
+(FIPS186-5)  pair generation verification; SP 800-56Arev3  generation
+(A7498)  Section 5.6.2.1.4
+ECDSA SigGen  SHA-256; P-224, P- KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7445)      |                    | operational  | the integrity test  |
+ECDSA SigGen  SHA-256; P-224, P- KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7446)      |                    | operational  | the integrity test  |
+ECDSA SigGen  SHA-256; P-224, P- KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7451)      |                    | operational  | the integrity test  |
+ECDSA SigGen  SHA-256; P-224, P- KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7452)      |                    | operational  | the integrity test  |
+ECDSA SigGen  SHA-256; P-224, P- KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7495)      |                    | operational  | the integrity test  |
+ECDSA SigGen  SHA-256; P-224, P- KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7496)      |                    | operational  | the integrity test  |
+ECDSA SigGen  SHA-256; P-224, P- KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7497)      |                    | operational  | the integrity test  |
+ECDSA SigGen  SHA-256; P-224, P- KAT  CAST Module  Digital signature generation  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7498)      |                    | operational  | the integrity test  |
+ECDSA SigVer  SHA-256; P-224, P- KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7445)      |                    | operational  | the integrity test  |
+ECDSA SigVer  SHA-256; P-224, P- KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7446)      |                    | operational  | the integrity test  |
+ECDSA SigVer  SHA-256; P-224, P- KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7451)      |                    | operational  | the integrity test  |
+ECDSA SigVer  SHA-256; P-224, P- KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7452)      |                    | operational  | the integrity test  |
+ECDSA SigVer  SHA-256; P-224, P- KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      | power-on before     |
+| ------------ | ------------------ | ------------ | ------------------- |
+| (A7495)      |                    | operational  | the integrity test  |
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 56 of 68
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+Test  Method Type
+ECDSA SigVer  SHA-256; P-224, P- KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      |     | power-on before     |
+| ------------ | ------------------ | ------------ | --- | ------------------- |
+| (A7496)      |                    | operational  |     | the integrity test  |
+ECDSA SigVer  SHA-256; P-224, P- KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      |     | power-on before     |
+| ------------ | ------------------ | ------------ | --- | ------------------- |
+| (A7497)      |                    | operational  |     | the integrity test  |
+ECDSA SigVer  SHA-256; P-224, P- KAT  CAST Module  Digital signature verification  Test runs at
+| (FIPS186-5)  | 256, P-384, P-521  | becomes      |     | power-on before     |
+| ------------ | ------------------ | ------------ | --- | ------------------- |
+| (A7498)      |                    | operational  |     | the integrity test  |
+Safe Primes Key  N/A  PCT  PCT  Successful key  SP 800-56Arev3 Section  Key pair
+| Generation  |     | pair generation 5.6.2.1.4  |     | generation  |
+| ----------- | --- | -------------------------- | --- | ----------- |
+(A7456)
+KDF ANS 9.63  SHA-256; 192-bit  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+| (A7445)  | input secret  | becomes      | derivation  | power-on before     |
+| -------- | ------------- | ------------ | ----------- | ------------------- |
+|          |               | operational  |             | the integrity test  |
+KDF ANS 9.63  SHA-256; 192-bit  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+| (A7446)  | input secret  | becomes      | derivation  | power-on before     |
+| -------- | ------------- | ------------ | ----------- | ------------------- |
+|          |               | operational  |             | the integrity test  |
+KDF ANS 9.63  SHA-256; 192-bit  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+| (A7451)  | input secret  | becomes      | derivation  | power-on before     |
+| -------- | ------------- | ------------ | ----------- | ------------------- |
+|          |               | operational  |             | the integrity test  |
+KDF ANS 9.63  SHA-256; 192-bit  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+| (A7452)  | input secret  | becomes      | derivation  | power-on before     |
+| -------- | ------------- | ------------ | ----------- | ------------------- |
+|          |               | operational  |             | the integrity test  |
+KDF ANS 9.63  SHA-256; 192-bit  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+| (A7495)  | input secret  | becomes      | derivation  | power-on before     |
+| -------- | ------------- | ------------ | ----------- | ------------------- |
+|          |               | operational  |             | the integrity test  |
+KDF ANS 9.63  SHA-256; 192-bit  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+| (A7496)  | input secret  | becomes      | derivation  | power-on before     |
+| -------- | ------------- | ------------ | ----------- | ------------------- |
+|          |               | operational  |             | the integrity test  |
+KDF ANS 9.63  SHA-256; 192-bit  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+| (A7497)  | input secret  | becomes      | derivation  | power-on before     |
+| -------- | ------------- | ------------ | ----------- | ------------------- |
+|          |               | operational  |             | the integrity test  |
+KDF ANS 9.63  SHA-256; 192-bit  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+| (A7498)  | input secret  | becomes      | derivation  | power-on before     |
+| -------- | ------------- | ------------ | ----------- | ------------------- |
+|          |               | operational  |             | the integrity test  |
+KDF ANS 9.42  SHA-1 with AES-128  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+(A7445)  KW; 160-bit input  becomes  derivation  power-on before
+|     | secret  | operational  |     | the integrity test  |
+| --- | ------- | ------------ | --- | ------------------- |
+KDF ANS 9.42  SHA-1 with AES-128  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+(A7446)  KW; 160-bit input  becomes  derivation  power-on before
+|     | secret  | operational  |     | the integrity test  |
+| --- | ------- | ------------ | --- | ------------------- |
+KDF ANS 9.42  SHA-1 with AES-128  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+(A7451)  KW; 160-bit input  becomes  derivation  power-on before
+|     | secret  | operational  |     | the integrity test  |
+| --- | ------- | ------------ | --- | ------------------- |
+KDF ANS 9.42  SHA-1 with AES-128  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+(A7452)  KW; 160-bit input  becomes  derivation  power-on before
+|     | secret  | operational  |     | the integrity test  |
+| --- | ------- | ------------ | --- | ------------------- |
+KDF ANS 9.42  SHA-1 with AES-128  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+(A7495)  KW; 160-bit input  becomes  derivation  power-on before
+|     | secret  | operational  |     | the integrity test  |
+| --- | ------- | ------------ | --- | ------------------- |
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 57 of 68
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  | Method Type  |     |     |     |
+| ----- | ------------ | --- | --- | --- |
+KDF ANS 9.42  SHA-1 with AES-128  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+(A7496)  KW; 160-bit input  becomes  derivation  power-on before
+|     | secret  | operational  |     | the integrity test  |
+| --- | ------- | ------------ | --- | ------------------- |
+KDF ANS 9.42  SHA-1 with AES-128  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+(A7497)  KW; 160-bit input  becomes  derivation  power-on before
+|     | secret  | operational  |     | the integrity test  |
+| --- | ------- | ------------ | --- | ------------------- |
+KDF ANS 9.42  SHA-1 with AES-128  KAT  CAST Module  Industry-based ANS X9.42 key  Test runs at
+(A7498)  KW; 160-bit input  becomes  derivation  power-on before
+|     | secret  | operational  |     | the integrity test  |
+| --- | ------- | ------------ | --- | ------------------- |
+Table 22: Conditional Self-Tests
+Data output through the data output interface is inhibited during the conditional self-tests. The module does
+not return control to the calling application until the tests are completed. If any of these tests fails, the module
+transitions to the error state (Section 10.4 Error States).
+10.3 Periodic Self-Test Information
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+HMAC-SHA2-256  Message authentication SW/FW Integrity  On demand  Unload and re-initialize
+| (A7496) - x86  |     |     |     | the module  |
+| -------------- | --- | --- | --- | ----------- |
+HMAC-SHA2-256  Message authentication SW/FW Integrity  On demand  Unload and re-initialize
+| (A7451) - arm64  |     |     |     | the module  |
+| ---------------- | --- | --- | --- | ----------- |
+Table 23: Pre-Operational Periodic Information
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| SHA-1 (A7445)     | KAT  | CAST  | On Demand  | Manually  |
+| ----------------- | ---- | ----- | ---------- | --------- |
+| SHA-1 (A7451)     | KAT  | CAST  | On Demand  | Manually  |
+| SHA-1 (A7495)     | KAT  | CAST  | On Demand  | Manually  |
+| SHA-1 (A7496)     | KAT  | CAST  | On Demand  | Manually  |
+| SHA-1 (A7497)     | KAT  | CAST  | On Demand  | Manually  |
+| SHA-1 (A7498)     | KAT  | CAST  | On Demand  | Manually  |
+| SHA2-512 (A7445)  | KAT  | CAST  | On Demand  | Manually  |
+| SHA2-512 (A7451)  | KAT  | CAST  | On Demand  | Manually  |
+| SHA2-512 (A7495)  | KAT  | CAST  | On Demand  | Manually  |
+| SHA2-512 (A7496)  | KAT  | CAST  | On Demand  | Manually  |
+| SHA2-512 (A7497)  | KAT  | CAST  | On Demand  | Manually  |
+| SHA2-512 (A7498)  | KAT  | CAST  | On Demand  | Manually  |
+| SHA3-256 (A7446)  | KAT  | CAST  | On Demand  | Manually  |
+| SHA3-256 (A7452)  | KAT  | CAST  | On Demand  | Manually  |
+| HMAC-SHA2-256     | KAT  | CAST  | On Demand  | Manually  |
+(A7444)
+| HMAC-SHA2-256  | KAT  | CAST  | On Demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7445)
+| HMAC-SHA2-256  | KAT  | CAST  | On Demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7451)
+| HMAC-SHA2-256  | KAT  | CAST  | On Demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7495)
+| HMAC-SHA2-256  | KAT  | CAST  | On Demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7496)
+| HMAC-SHA2-256  | KAT  | CAST  | On Demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7497)
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 58 of 68
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| HMAC-SHA2-256  | KAT  | CAST  | On Demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7498)
+| HMAC-SHA3-256  | KAT  | CAST  | On Demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7446)
+| HMAC-SHA3-256  | KAT  | CAST  | On Demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7452)
+| AES-GCM (A7447) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Encrypt
+| AES-GCM (A7447) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-GCM (A7448) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Encrypt
+| AES-GCM (A7448) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-GCM (A7449) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Encrypt
+| AES-GCM (A7449) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-GCM (A7450) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Encrypt
+| AES-GCM (A7450) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-GCM (A7499) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Encrypt
+| AES-GCM (A7499) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-GCM (A7500) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Encrypt
+| AES-GCM (A7500) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-GCM (A7501) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Encrypt
+| AES-GCM (A7501) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-GCM (A7502) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Encrypt
+| AES-GCM (A7502) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-GCM (A7503) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Encrypt
+| AES-GCM (A7503) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-GCM (A7504) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Encrypt
+| AES-GCM (A7504) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-GCM (A7505) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Encrypt
+| AES-GCM (A7505) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-GCM (A7506) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Encrypt
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 59 of 68
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| AES-GCM (A7506) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-GCM (A7507) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Encrypt
+| AES-GCM (A7507) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-ECB (A7438) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-ECB (A7442) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-ECB (A7443) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-ECB (A7453) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-ECB (A7492) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-ECB (A7493) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-ECB (A7494) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-ECB (A7508) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-ECB (A7509) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-ECB (A7510) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| AES-ECB (A7511) -  | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+Decrypt
+| KDF SP800-108  | KAT  | CAST  | On Demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7454)
+| KDA HKDF Sp800- | KAT  | CAST  | On Demand  | Manually  |
+| --------------- | ---- | ----- | ---------- | --------- |
+56Cr1 (A7440)
+| KDA TwoStep SP800- | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+56Cr2 (A7455)
+| KDA OneStep SP800- | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+56Cr2 (A7455)
+| KDF SSH (A7453)           | KAT  | CAST  | On Demand  | Manually  |
+| ------------------------- | ---- | ----- | ---------- | --------- |
+| KDF SSH (A7508)           | KAT  | CAST  | On Demand  | Manually  |
+| KDF SSH (A7509)           | KAT  | CAST  | On Demand  | Manually  |
+| KDF SSH (A7510)           | KAT  | CAST  | On Demand  | Manually  |
+| KDF SSH (A7511)           | KAT  | CAST  | On Demand  | Manually  |
+| TLS v1.2 KDF RFC7627 KAT  |      | CAST  | On Demand  | Manually  |
+(A7445)
+| TLS v1.2 KDF RFC7627 KAT  |     | CAST  | On Demand  | Manually  |
+| ------------------------- | --- | ----- | ---------- | --------- |
+(A7451)
+| TLS v1.2 KDF RFC7627 KAT  |     | CAST  | On Demand  | Manually  |
+| ------------------------- | --- | ----- | ---------- | --------- |
+(A7495)
+| TLS v1.2 KDF RFC7627 KAT  |     | CAST  | On Demand  | Manually  |
+| ------------------------- | --- | ----- | ---------- | --------- |
+(A7496)
+| TLS v1.2 KDF RFC7627 KAT  |     | CAST  | On Demand  | Manually  |
+| ------------------------- | --- | ----- | ---------- | --------- |
+(A7497)
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 60 of 68
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| TLS v1.2 KDF RFC7627 KAT  |     | CAST  | On Demand  | Manually  |
+| ------------------------- | --- | ----- | ---------- | --------- |
+(A7498)
+| TLS v1.3 KDF (A7440)      | KAT  | CAST  | On Demand  | Manually  |
+| ------------------------- | ---- | ----- | ---------- | --------- |
+| PBKDF (A7445)             | KAT  | CAST  | On Demand  | Manually  |
+| PBKDF (A7446)             | KAT  | CAST  | On Demand  | Manually  |
+| PBKDF (A7451)             | KAT  | CAST  | On Demand  | Manually  |
+| PBKDF (A7452)             | KAT  | CAST  | On Demand  | Manually  |
+| PBKDF (A7495)             | KAT  | CAST  | On Demand  | Manually  |
+| PBKDF (A7496)             | KAT  | CAST  | On Demand  | Manually  |
+| PBKDF (A7497)             | KAT  | CAST  | On Demand  | Manually  |
+| PBKDF (A7498)             | KAT  | CAST  | On Demand  | Manually  |
+| Counter DRBG (A7441) KAT  |      | CAST  | On Demand  | Manually  |
+| Hash DRBG (A7441)         | KAT  | CAST  | On Demand  | Manually  |
+| HMAC DRBG (A7441)         | KAT  | CAST  | On Demand  | Manually  |
+| KAS-FFC-SSC Sp800-        | KAT  | CAST  | On Demand  | Manually  |
+56Ar3 (A7456)
+| KAS-ECC-SSC Sp800- | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+56Ar3 (A7445)
+| KAS-ECC-SSC Sp800- | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+56Ar3 (A7451)
+| KAS-ECC-SSC Sp800- | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+56Ar3 (A7495)
+| KAS-ECC-SSC Sp800- | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+56Ar3 (A7496)
+| KAS-ECC-SSC Sp800- | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+56Ar3 (A7497)
+| KAS-ECC-SSC Sp800- | KAT  | CAST  | On Demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+56Ar3 (A7498)
+| RSA KeyGen (FIPS186- | PCT  | PCT  | On Demand  | Manually  |
+| -------------------- | ---- | ---- | ---------- | --------- |
+5) (A7445)
+| RSA KeyGen (FIPS186- | PCT  | PCT  | On Demand  | Manually  |
+| -------------------- | ---- | ---- | ---------- | --------- |
+5) (A7451)
+| RSA KeyGen (FIPS186- | PCT  | PCT  | On Demand  | Manually  |
+| -------------------- | ---- | ---- | ---------- | --------- |
+5) (A7495)
+| RSA KeyGen (FIPS186- | PCT  | PCT  | On Demand  | Manually  |
+| -------------------- | ---- | ---- | ---------- | --------- |
+5) (A7496)
+| RSA KeyGen (FIPS186- | PCT  | PCT  | On Demand  | Manually  |
+| -------------------- | ---- | ---- | ---------- | --------- |
+5) (A7497)
+| RSA KeyGen (FIPS186- | PCT  | PCT  | On Demand  | Manually  |
+| -------------------- | ---- | ---- | ---------- | --------- |
+5) (A7498)
+| RSA SigGen (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7445)
+| RSA SigGen (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7446)
+| RSA SigGen (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7451)
+| RSA SigGen (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7452)
+| RSA SigGen (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7495)
+| RSA SigGen (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7496)
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 61 of 68
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| RSA SigGen (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7497)
+| RSA SigGen (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7498)
+| RSA SigVer (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7445)
+| RSA SigVer (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7446)
+| RSA SigVer (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7451)
+| RSA SigVer (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7452)
+| RSA SigVer (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7495)
+| RSA SigVer (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7496)
+| RSA SigVer (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7497)
+| RSA SigVer (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+5) (A7498)
+| RSA SigVer (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+4) (A7445)
+| RSA SigVer (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+4) (A7451)
+| RSA SigVer (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+4) (A7495)
+| RSA SigVer (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+4) (A7496)
+| RSA SigVer (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+4) (A7497)
+| RSA SigVer (FIPS186- | KAT  | CAST  | On Demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+4) (A7498)
+| ECDSA KeyGen  | PCT  | PCT  | On Demand  | Manually  |
+| ------------- | ---- | ---- | ---------- | --------- |
+(FIPS186-5) (A7445)
+| ECDSA KeyGen  | PCT  | PCT  | On Demand  | Manually  |
+| ------------- | ---- | ---- | ---------- | --------- |
+(FIPS186-5) (A7451)
+| ECDSA KeyGen  | PCT  | PCT  | On Demand  | Manually  |
+| ------------- | ---- | ---- | ---------- | --------- |
+(FIPS186-5) (A7495)
+| ECDSA KeyGen  | PCT  | PCT  | On Demand  | Manually  |
+| ------------- | ---- | ---- | ---------- | --------- |
+(FIPS186-5) (A7496)
+| ECDSA KeyGen  | PCT  | PCT  | On Demand  | Manually  |
+| ------------- | ---- | ---- | ---------- | --------- |
+(FIPS186-5) (A7497)
+| ECDSA KeyGen  | PCT  | PCT  | On Demand  | Manually  |
+| ------------- | ---- | ---- | ---------- | --------- |
+(FIPS186-5) (A7498)
+| ECDSA SigGen  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7445)
+| ECDSA SigGen  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7446)
+| ECDSA SigGen  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7451)
+| ECDSA SigGen  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7452)
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 62 of 68
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| ECDSA SigGen  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7495)
+| ECDSA SigGen  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7496)
+| ECDSA SigGen  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7497)
+| ECDSA SigGen  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7498)
+| ECDSA SigVer  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7445)
+| ECDSA SigVer  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7446)
+| ECDSA SigVer  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7451)
+| ECDSA SigVer  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7452)
+| ECDSA SigVer  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7495)
+| ECDSA SigVer  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7496)
+| ECDSA SigVer  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7497)
+| ECDSA SigVer  | KAT  | CAST  | On Demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5) (A7498)
+| Safe Primes Key  | PCT  | PCT  | On Demand  | Manually  |
+| ---------------- | ---- | ---- | ---------- | --------- |
+Generation (A7456)
+| KDF ANS 9.63 (A7445)  | KAT  | CAST  | On Demand  | Manually  |
+| --------------------- | ---- | ----- | ---------- | --------- |
+| KDF ANS 9.63 (A7446)  | KAT  | CAST  | On Demand  | Manually  |
+| KDF ANS 9.63 (A7451)  | KAT  | CAST  | On Demand  | Manually  |
+| KDF ANS 9.63 (A7452)  | KAT  | CAST  | On Demand  | Manually  |
+| KDF ANS 9.63 (A7495)  | KAT  | CAST  | On Demand  | Manually  |
+| KDF ANS 9.63 (A7496)  | KAT  | CAST  | On Demand  | Manually  |
+| KDF ANS 9.63 (A7497)  | KAT  | CAST  | On Demand  | Manually  |
+| KDF ANS 9.63 (A7498)  | KAT  | CAST  | On Demand  | Manually  |
+| KDF ANS 9.42 (A7445)  | KAT  | CAST  | On Demand  | Manually  |
+| KDF ANS 9.42 (A7446)  | KAT  | CAST  | On Demand  | Manually  |
+| KDF ANS 9.42 (A7451)  | KAT  | CAST  | On Demand  | Manually  |
+| KDF ANS 9.42 (A7452)  | KAT  | CAST  | On Demand  | Manually  |
+| KDF ANS 9.42 (A7495)  | KAT  | CAST  | On Demand  | Manually  |
+| KDF ANS 9.42 (A7496)  | KAT  | CAST  | On Demand  | Manually  |
+| KDF ANS 9.42 (A7497)  | KAT  | CAST  | On Demand  | Manually  |
+| KDF ANS 9.42 (A7498)  | KAT  | CAST  | On Demand  | Manually  |
+Table 24: Conditional Periodic Information
+10.4 Error States
+| Name Description  | Conditions  | Recovery Method  | Indicator  |     |
+| ----------------- | ----------- | ---------------- | ---------- | --- |
+Error The module immediately  Software integrity  Re-initialization of  Module will not load on integrity or CAST
+stops functioning  test failure  the module  failures; Module is aborted for PCT failure
+CAST failure
+PCT failure
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 63 of 68
+
+Table 25: Error States
+If the module fails any of the self-tests, the module enters the error state. In the error state, the module
+immediately stops functioning and ends the application process. Consequently, the data output interface is
+inhibited, and the module no longer accepts inputs or requests (as the module is no longer running).
+10.5 Operator Initiation of Self-Tests
+The software integrity tests and cryptographic algorithm self-tests can be invoked on demand by unloading and
+subsequently re-initializing the module. The pair-wise consistency tests can be invoked on demand by
+requesting the key pair generation service.
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 64 of 68
+
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+The module is distributed as a part of the Amazon Linux 2023 packages in the form of the openssl-3.2.2-
+1.amzn2023.0.1 RPM package.
+Before the openssl-3.2.2-1.amzn2023.0.1 RPM package is installed, the Amazon Linux 2023 systems must
+operate in the FIPS validated configuration. This can be achieved by switching the system into the FIPS
+validated configuration after the installation. Execute the openssl list -providers command. Restart the system.
+More information can be found at the vendor documentation.
+The Crypto Officer must verify the Amazon Linux 2023 systems operates in the FIPS validated configuration by
+executing the fips-mode-setup –check command, which should output “FIPS mode is enabled.”
+11.2 Administrator Guidance
+After installation of the openssl-3.2.2-1.amzn2023.0.1 RPM package, the Crypto Officer must verify the module
+name and version by executing the openssl list -providers command. The Crypto Officer must ensure that the
+fips provider is listed in the output as follows:
+fips
+name: Amazon Linux 2023 - OpenSSL FIPS Provider
+version: 3.2.2-799901ad7ab41d45
+status: active
+11.3 Non-Administrator Guidance
+There is no administrator guidance.
+11.4 End of Life
+As the module does not persistently store SSPs, secure sanitization of the module consists of unloading the
+module. This will zeroize all SSPs in volatile memory. Then, if desired, the openssl-3.2.2-1.amzn2023.0.1 RPM
+package can be uninstalled from the Amazon Linux 2023 systems.
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 65 of 68
+
+12 Mitigation of Other Attacks
+12.1 Attack List
+Certain cryptographic subroutines and algorithms are vulnerable to timing analysis. The module mitigates this
+vulnerability by using constant-time implementations. This includes, but is not limited to:
+• Big number operations: computing GCDs, modular inversion, multiplication, division, and modular
+exponentiation (using Montgomery multiplication)
+• Elliptic curve point arithmetic: addition and multiplication (using the Montgomery ladder)
+• Vector-based AES implementations.
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 66 of 68
+
+Appendix A. Glossary and Abbreviations
+AES Advanced Encryption Standard
+AES-NI Advanced Encryption Standard New Instructions
+API Application Programming Interface
+CAST Cryptographic Algorithm Self-Test
+CAVP Cryptographic Algorithm Validation Program
+CBC Cipher Block Chaining
+CCM Counter with Cipher Block Chaining-Message Authentication Code
+CE Cryptography Extensions
+CFB Cipher Feedback
+CKG Cryptographic Key Generation
+CMAC Cipher-based Message Authentication Code
+CMVP Cryptographic Module Validation Program
+CPACF CP Assist for Cryptographic Functions
+CSP Critical Security Parameter
+CTR Counter
+CTS Ciphertext Stealing
+DH Diffie-Hellman
+DRBG Deterministic Random Bit Generator
+ECB Electronic Code Book
+ECC Elliptic Curve Cryptography
+ECDH Elliptic Curve Diffie-Hellman
+ECDSA Elliptic Curve Digital Signature Algorithm
+EVP Envelope
+FFC Finite Field Cryptography
+FIPS Federal Information Processing Standards
+GCM Galois Counter Mode
+GMAC Galois Counter Mode Message Authentication Code
+HKDF HMAC-based Key Derivation Function
+HMAC Keyed-Hash Message Authentication Code
+IKE Internet Key Exchange
+KAS Key Agreement Scheme
+KAT Known Answer Test
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 67 of 68
+
+KBKDF Key-based Key Derivation Function
+KW Key Wrap
+KWP Key Wrap with Padding
+MAC Message Authentication Code
+NIST National Institute of Science and Technology
+OFB Output Feedback
+PAA Processor Algorithm Acceleration
+PCT Pair-wise Consistency Test
+PBKDF2 Password-based Key Derivation Function v2
+PSS Probabilistic Signature Scheme
+RSA Rivest, Shamir, Adleman
+SHA Secure Hash Algorithm
+SSC Shared Secret Computation
+SSH Secure Shell
+SSP Sensitive Security Parameter
+TLS Transport Layer Security
+XOF Extendable Output Function
+XTS XEX-based Tweaked-codebook mode with cipher text Stealing
+© 2026 Amazon Web Services, Inc./atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 68 of 68

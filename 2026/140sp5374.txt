@@ -1,0 +1,3235 @@
+Cloud Linux Software, Inc. d/b/a TuxCare
+TuxCare Kernel Crypto API
+FIPS 140-3 Non-Proprietary Security Policy
+Prepared by:
+atsec information security corporation
+4516 Seton Center Pkwy, Suite 250
+Austin, TX 78759 Document version: 1.0
+www.atsec.com Last update: 2026-06-08
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 1 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+Table of Contents
+1 General ....................................................................................................................................................................... 5
+1.1 Overview ............................................................................................................................................................ 5
+1.2 Security Levels .................................................................................................................................................... 5
+1.3 Additional Information ...................................................................................................................................... 5
+2 Cryptographic Module Specification ........................................................................................................................ 6
+2.1 Description ......................................................................................................................................................... 6
+2.2 Tested and Vendor Affirmed Module Version and Identification .................................................................. 7
+2.3 Excluded Components ....................................................................................................................................... 8
+2.4 Modes of Operation............................................................................................................................................ 8
+2.5 Algorithms .......................................................................................................................................................... 9
+2.6 Security Function Implementations ................................................................................................................ 12
+2.7 Algorithm Specific Information ...................................................................................................................... 15
+2.7.1 AES GCM IV ............................................................................................................................................. 15
+2.7.2 AES XTS .................................................................................................................................................... 16
+2.7.3 RSA ............................................................................................................................................................ 16
+2.7.4 Authenticated Encryption / Decryption .................................................................................................. 16
+2.7.5 Legacy Use ................................................................................................................................................. 16
+2.8 RBG and Entropy ............................................................................................................................................. 16
+2.9 Key Generation ................................................................................................................................................ 17
+2.10 Key Establishment .......................................................................................................................................... 17
+2.11 Industry Protocols .......................................................................................................................................... 17
+3 Cryptographic Module Interfaces ........................................................................................................................... 18
+3.1 Ports and Interfaces .......................................................................................................................................... 18
+4 Roles, Services, and Authentication ....................................................................................................................... 19
+4.1 Authentication Methods .................................................................................................................................. 19
+4.2 Roles .................................................................................................................................................................. 19
+4.3 Approved Services ............................................................................................................................................ 19
+4.4 Non-Approved Services ................................................................................................................................... 24
+4.5 External Software/Firmware Loaded ............................................................................................................... 24
+5 Software/Firmware Security ................................................................................................................................... 25
+5.1 Integrity Techniques ........................................................................................................................................ 25
+5.2 Initiate on Demand .......................................................................................................................................... 25
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 2 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+6 Operational Environment ....................................................................................................................................... 26
+6.1 Operational Environment Type and Requirements ....................................................................................... 26
+6.2 Configuration Settings and Restrictions .......................................................................................................... 26
+7 Physical Security ..................................................................................................................................................... 27
+8 Non-Invasive Security ............................................................................................................................................. 28
+9 Sensitive Security Parameters Management .......................................................................................................... 29
+9.1 Storage Areas .................................................................................................................................................... 29
+9.2 SSP Input-Output Methods ............................................................................................................................. 29
+9.3 SSP Zeroization Methods ................................................................................................................................. 29
+9.4 SSPs ................................................................................................................................................................... 30
+9.5 Transitions ........................................................................................................................................................ 35
+10 Self-Tests ................................................................................................................................................................ 36
+10.1 Pre-Operational Self-Tests ............................................................................................................................. 36
+10.2 Conditional Self-Tests .................................................................................................................................... 36
+10.3 Periodic Self-Test Information ...................................................................................................................... 56
+10.4 Error States ..................................................................................................................................................... 62
+10.5 Operator Initiation of Self-Tests .................................................................................................................... 62
+11 Life-Cycle Assurance ............................................................................................................................................. 63
+11.1 Installation, Initialization, and Startup Procedures ...................................................................................... 63
+11.2 Administrator Guidance ................................................................................................................................ 63
+11.3 Non-Administrator Guidance ........................................................................................................................ 63
+11.4 Design and Rules ............................................................................................................................................ 63
+11.5 Maintenance Requirements ........................................................................................................................... 64
+11.6 End of Life ...................................................................................................................................................... 64
+12 Mitigation of Other Attacks .................................................................................................................................. 65
+Appendix A. Glossary and abbreviations .............................................................................................................. 66
+Appendix B. References ......................................................................................................................................... 67
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 3 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+List of Tables
+Table 1: Security Levels ................................................................................................................................................ 5
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets) ............................... 8
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid .............................................................. 8
+Table 4: Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid ............................................ 8
+Table 5: Modes List and Description ........................................................................................................................... 9
+Table 6: Approved Algorithms ................................................................................................................................... 11
+Table 7: Non-Approved, Not Allowed Algorithms ................................................................................................... 12
+Table 8: Security Function Implementations ............................................................................................................ 15
+Table 9: Entropy Certificates ..................................................................................................................................... 16
+Table 10: Entropy Sources .......................................................................................................................................... 17
+Table 11: Ports and Interfaces .................................................................................................................................... 18
+Table 12: Roles ............................................................................................................................................................ 19
+Table 13: Approved Services ...................................................................................................................................... 24
+Table 14: Non-Approved Services ............................................................................................................................. 24
+Table 15: Storage Areas .............................................................................................................................................. 29
+Table 16: SSP Input-Output Methods ....................................................................................................................... 29
+Table 17: SSP Zeroization Methods ........................................................................................................................... 30
+Table 18: SSP Table 1 ................................................................................................................................................. 33
+Table 19: SSP Table 2 ................................................................................................................................................. 35
+Table 20: Pre-Operational Self-Tests ......................................................................................................................... 36
+Table 21: Conditional Self-Tests ................................................................................................................................ 55
+Table 22: Pre-Operational Periodic Information ...................................................................................................... 56
+Table 23: Conditional Periodic Information ............................................................................................................. 62
+Table 24: Error States ................................................................................................................................................. 62
+List of Figures
+Figure 1: Block Diagram ............................................................................................................................................... 7
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 4 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+1 General
+1.1 Overview
+
+This document is the non-proprietary FIPS 140-3 Security Policy for version kernel 5.14.0-
+570.62.1.el9_6.tuxcare.5; libkcapi 1.4.0-2.el9_6.tuxcare.1 of the TuxCare Kernel Crypto API module. It contains
+the security rules under which the module must operate and describes how this module meets the requirements
+as specified in FIPS PUB 140-3 (Federal Information Processing Standards Publication 140-3) for an overall
+Security Level 1 module.
+
+This Non-Proprietary Security Policy may be reproduced and distributed, but only whole and intact and
+including this notice. Other documentation is proprietary to their authors.
+
+1.2 Security Levels
+
+| Section  | Title                                    | Security Level  |
+| -------- | ---------------------------------------- | --------------- |
+| 1        | General                                  | 1               |
+| 2        | Cryptographic module specification       | 1               |
+| 3        | Cryptographic module interfaces          | 1               |
+| 4        | Roles, services, and authentication      | 1               |
+| 5        | Software/Firmware security               | 1               |
+| 6        | Operational environment                  | 1               |
+| 7        | Physical security                        | N/A             |
+| 8        | Non-invasive security                    | N/A             |
+| 9        | Sensitive security parameter management  | 1               |
+| 10       | Self-tests                               | 1               |
+| 11       | Life-cycle assurance                     | 1               |
+| 12       | Mitigation of other attacks              | N/A             |
+|          | Overall Level                            | 1               |
+Table 1: Security Levels
+
+1.3 Additional Information
+
+In preparing the Security Policy document, the laboratory formatted the vendor-supplied
+documentation for consolidation without altering the technical statements therein contained.
+The further refining of the Security Policy document was conducted iteratively throughout
+the conformance testing, wherein the Security Policy was submitted to the vendor, who
+would then edit, modify, and add technical contents. The vendor would also supply
+additional documentation, which the laboratory formatted into the existing Security Policy,
+and resubmitted to the vendor for their final editing.
+
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 5 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+2 Cryptographic Module Specification
+2.1 Description
+Purpose and Use:
+The TuxCare Kernel Crypto API module (hereafter referred to as “the module”) provides a C language
+application program interface (API) for use by other (kernel space and user space) processes that require
+cryptographic functionality. The module operates on a general-purpose computer as part of the Linux kernel.
+Its cryptographic functionality can be
+accessed using the Linux Kernel Crypto API.
+Module Type: Software
+Module Embodiment: Multi-Chip Standalone
+Cryptographic Boundary:
+The cryptographic boundary of the module is defined as the kernel binary and the kernel crypto object files, the
+libkcapi library, and the sha512hmac binary, which is used to verify the integrity of the software components.
+In addition, the cryptographic boundary contains the .hmac files which store the expected integrity values for
+each of the software components.
+Tested Operational Environment’s Physical Perimeter (TOEPP):
+The TOEPP of the module is defined as the general-purpose computer on which the module is installed. The
+PAA provided by the processor is located within the module’s physical perimeter and outside of the module’s
+cryptographic boundary. The TOEPP is indicated by the large thin border in Figure 1.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 6 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+Figure 1: Block Diagram
+2.2 Tested and Vendor Affirmed Module Version and Identification
+Tested Module Identification – Hardware:
+N/A for this module.
+Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets):
+Package or File Name Software/ Firmware Feature Integrity Test
+Version s
+/boot/vmlinuz-5.14.0- Kernel: 5.14.0- N/A HMAC-SHA2-
+570.62.1.el9_6.tuxcare.5.x86_64; *.ko files in 570.62.1.el9_6.tuxcare. 512 (vmlinuz,
+/usr/lib/modules/5.14.0- 5; libkcapi: 1.4.0-2 libkcapi.so.1.4.
+570.62.1.el9_6.tuxcare.5.x86_64/kernel/crypto/; *ko .el9_6.tuxcare.1 0,
+files in /usr/lib/modules/5.14.0- sha512hmac);
+570.62.1.el9_6.tuxcare.5.x86_64/kernel/arch/x86/cryp RSA signature
+to/; /usr/lib64/libkcapi.so.1.4.0, /usr/bin/sha512hmac
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 7 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+Package or File Name Software/ Firmware Feature Integrity Test
+Version s
+verification
+(*.ko files)
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets)
+Tested Module Identification – Hybrid Disjoint Hardware:
+N/A for this module.
+Tested Operational Environments - Software, Firmware, Hybrid:
+Operating Hardware Processors PAA/PAI Hypervisor Version(s)
+System Platform or Host OS
+AlmaLinux GIGABYTE E163- Intel® Xeon® Yes N/A 5.14.0-
+OS 9.6 S30-AAG1 Gold 5512U 570.62.1.el9_6.tuxcare.5
+1.4.0-2.el9_6.tuxcare.1
+AlmaLinux GIGABYTE E163- Intel® Xeon® No N/A 5.14.0-
+OS 9.6 S30-AAG1 Gold 5512U 570.62.1.el9_6.tuxcare.5
+1.4.0-2.el9_6.tuxcare.1
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid
+Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid:
+Operating Hardware Platform
+System
+Rocky Linux 9.6 GIGABYTE E163-S30-AAG1 on Intel® Xeon® Gold 5512U
+Table 4: Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid
+CMVP makes no statement as to the correct operation of the module or the security strengths of the generated
+keys when so ported if the specific operational environment is not listed on the validation certificate.
+2.3 Excluded Components
+There are no components within the cryptographic boundary excluded from the FIPS 140-3 requirements.
+2.4 Modes of Operation
+Modes List and Description:
+Mode Description Type Status Indicator
+Name
+Approved Automatically Approved Mapped to approved service indicator in Section 4.3 for all
+entered whenever approved algorithms except GCM: respective approved
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 8 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+Mode Description Type Status Indicator
+Name
+an approved service service function returns indicator 0. For GCM:
+is requested. crypto_aead_get_flags(tfm) has the
+CRYPTO_TFM_FIPS_COMPLIANCE flag set
+Non- Automatically Non- No service indicator required for non-approved services per
+Approved entered whenever a Approved IG 2.4.C
+non-approved
+service is requested.
+Table 5: Modes List and Description
+After passing all pre-operational self-tests and cryptographic algorithm self-tests executed on start-up, the
+module automatically transitions to the approved mode. No operator intervention is required to reach this
+point.
+Mode Change Instructions and Status:
+The module automatically switches between the approved and non-approved modes depending on the services
+requested by the operator. The status indicator of the mode of operation is equivalent to the indicator of the
+service that was requested.
+2.5 Algorithms
+Approved Algorithms:
+Algorithm CAVP Cert Properties Reference
+AES-CBC A7051, A7056, A7059 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-CBC-CS3 A7051, A7056, A7059 Direction - decrypt, encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-CCM A7051, A7059 Key Length - 128, 192, 256 SP 800-38C
+AES-CFB128 A7051, A7059 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-CMAC A7051, A7059 Direction - Generation SP 800-38B
+Key Length - 128, 192, 256
+AES-CTR A7051, A7056, A7059 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-ECB A7051, A7053, A7054, A7056, A7057, Direction - Decrypt, Encrypt SP 800-38A
+A7058, A7059, A7060, A7061 Key Length - 128, 192, 256
+AES-GCM A7051, A7054, A7056, A7058, A7059, Direction - Decrypt, Encrypt SP 800-38D
+A7061 IV Generation - External
+Key Length - 128, 192, 256
+AES-GCM A7053, A7057, A7060 Direction - Encrypt SP 800-38D
+IV Generation - Internal
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 9 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+| Algorithm  | CAVP Cert  | Properties  | Reference  |
+| ---------- | ---------- | ----------- | ---------- |
+IV Generation Mode - 8.2.1
+Key Length - 128, 192, 256
+AES-GMAC  A7051, A7056, A7059  Direction - Decrypt, Encrypt  SP 800-38D
+IV Generation - External
+Key Length - 128, 192, 256
+AES-OFB  A7051, A7059  Direction - Decrypt, Encrypt  SP 800-38A
+Key Length - 128, 192, 256
+AES-XTS Testing  A7051, A7056, A7059  Direction - Decrypt, Encrypt  SP 800-38E
+| Revision 2.0  |     | Key Length - 128, 256  |     |
+| ------------- | --- | ---------------------- | --- |
+Counter DRBG  A7051, A7053, A7054, A7056, A7057,  Prediction Resistance - No, Yes  SP 800-90A
+A7058, A7059, A7060, A7061  Mode - AES-128, AES-192,  Rev. 1
+AES-256
+Derivation Function Enabled -
+Yes
+| ECDSA SigVer  | A7055  | Component - No        | FIPS 186-4  |
+| ------------- | ------ | --------------------- | ----------- |
+| (FIPS186-4)   |        | Curve - P-256, P-384  |             |
+Hash Algorithm - SHA-1
+| ECDSA SigVer  | A7055  | Curve - P-256, P-384        | FIPS 186-5  |
+| ------------- | ------ | --------------------------- | ----------- |
+| (FIPS186-5)   |        | Hash Algorithm - SHA2-224,  |             |
+SHA2-256, SHA2-384, SHA2-
+512
+Hash DRBG  A7051, A7053, A7054, A7056, A7057,  Prediction Resistance - No, Yes  SP 800-90A
+A7058, A7059, A7060, A7061, A7062,  Mode - SHA-1, SHA2-256,  Rev. 1
+|     | A7063, A7064  | SHA2-512  |     |
+| --- | ------------- | --------- | --- |
+HMAC DRBG  A7051, A7053, A7054, A7056, A7057,  Prediction Resistance - No, Yes  SP 800-90A
+A7058, A7059, A7060, A7061, A7062,  Mode - SHA-1, SHA2-256,  Rev. 1
+|     | A7063, A7064  | SHA2-512  |     |
+| --- | ------------- | --------- | --- |
+HMAC-SHA-1  A7051, A7062, A7063, A7064  Key Length - Key Length: 112- FIPS 198-1
+524288 Increment 8
+HMAC-SHA2- A7051, A7062, A7063, A7064  Key Length - Key Length: 112- FIPS 198-1
+| 224  |     | 524288 Increment 8  |     |
+| ---- | --- | ------------------- | --- |
+HMAC-SHA2- A7051, A7062, A7063, A7064  Key Length - Key Length: 112- FIPS 198-1
+| 256  |     | 524288 Increment 8  |     |
+| ---- | --- | ------------------- | --- |
+HMAC-SHA2- A7051, A7062, A7063, A7064  Key Length - Key Length: 112- FIPS 198-1
+| 384  |     | 524288 Increment 8  |     |
+| ---- | --- | ------------------- | --- |
+HMAC-SHA2- A7051, A7062, A7063, A7064  Key Length - Key Length: 112- FIPS 198-1
+| 512        |        | 524288 Increment 8            |             |
+| ---------- | ------ | ----------------------------- | ----------- |
+| HMAC-SHA3- | A7052  | Key Length - Key Length: 112- | FIPS 198-1  |
+| 224        |        | 524288 Increment 8            |             |
+| HMAC-SHA3- | A7052  | Key Length - Key Length: 112- | FIPS 198-1  |
+| 256        |        | 524288 Increment 8            |             |
+| HMAC-SHA3- | A7052  | Key Length - Key Length: 112- | FIPS 198-1  |
+| 384        |        | 524288 Increment 8            |             |
+| HMAC-SHA3- | A7052  | Key Length - Key Length: 112- | FIPS 198-1  |
+| 512        |        | 524288 Increment 8            |             |
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 10 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+Algorithm CAVP Cert Properties Reference
+RSA SigVer A7051, A7062, A7063, A7064 Modulo - 2048, 3072, 4096 FIPS 186-5
+(FIPS186-5) Signature Type - pkcs1v1.5
+SHA2-224 A7051, A7062, A7063, A7064 Message Length - Message FIPS 180-4
+Length: 0-65536 Increment 8
+Large Message Sizes - 1, 2
+SHA2-256 A7051, A7062, A7063, A7064 Message Length - Message FIPS 180-4
+Length: 0-65536 Increment 8
+Large Message Sizes - 1, 2
+SHA2-384 A7051, A7062, A7063, A7064 Message Length - Message FIPS 180-4
+Length: 0-65536 Increment 8
+Large Message Sizes - 1, 2
+SHA2-512 A7051, A7062, A7063, A7064 Message Length - Message FIPS 180-4
+Length: 0-65536 Increment 8
+Large Message Sizes - 1, 2
+SHA3-224 A7052 Message Length - Message FIPS 202
+Length: 0-65536 Increment 8
+Large Message Sizes - 1, 2
+SHA3-256 A7052 Message Length - Message FIPS 202
+Length: 0-65536 Increment 8
+Large Message Sizes - 1, 2
+SHA3-384 A7052 Message Length - Message FIPS 202
+Length: 0-65536 Increment 8
+Large Message Sizes - 1, 2
+SHA3-512 A7052 Message Length - Message FIPS 202
+Length: 0-65536 Increment 8
+Large Message Sizes - 1, 2
+Table 6: Approved Algorithms
+Vendor-Affirmed Algorithms:
+N/A for this module.
+Non-Approved, Allowed Algorithms:
+N/A for this module.
+Non-Approved, Allowed Algorithms with No Security Claimed:
+N/A for this module.
+Non-Approved, Not Allowed Algorithms:
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 11 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+| Name  | Use and Function  |     |     |     |
+| ----- | ----------------- | --- | --- | --- |
+AES GCM with external  Encryption with external IV (not compliant to FIPS 140-3 IG C.H)
+IV
+KBKDF (libkcapi)  Key derivation with implementation not tested by CAVP
+HKDF (libkcapi)  Key derivation with implementation not tested by CAVP
+PBKDF2 (libkcapi)  Password-based Key derivation with implementation not tested by CAVP
+RSA  Encryption primitive; Decryption primitive (not compliant to SP 800-56Br2)
+RSA with PKCS#1 v1.5  Signature generation(pre-hashed message) primitive; Signature verification(pre-
+| padding  | hashed message) primitive  |     |     |     |
+| -------- | -------------------------- | --- | --- | --- |
+ECDSA  Signature generation(pre-hashed message) primitive; Signature verification(pre-
+hashed message) primitive
+Table 7: Non-Approved, Not Allowed Algorithms
+
+2.6 Security Function Implementations
+
+| Name             | Type       | Description       | Properties  | Algorithms        |
+| ---------------- | ---------- | ----------------- | ----------- | ----------------- |
+| Symmetric        | BC-UnAuth  | Symmetric         |             | AES-CBC: (A7051,  |
+| Encryption with  |            | Encryption using  |             | A7056, A7059)     |
+| AES              |            | AES               |             | AES-CBC-CS3:      |
+(A7051, A7056,
+A7059)
+AES-CFB128:
+(A7051, A7059)
+AES-CTR: (A7051,
+A7056, A7059)
+AES-ECB: (A7051,
+A7053, A7054,
+A7056, A7057,
+A7058, A7059,
+A7060, A7061)
+AES-OFB: (A7051,
+A7059)
+AES-XTS Testing
+Revision 2.0:
+(A7051, A7056,
+A7059)
+| Authenticated    | BC-Auth  | Encrypt and         |     | AES-CCM: (A7051,  |
+| ---------------- | -------- | ------------------- | --- | ----------------- |
+| Symmetric        |          | authenticate a      |     | A7059)            |
+| Encryption with  |          | plaintext with AES  |     | AES-GCM: (A7051,  |
+| AES              |          |                     |     | A7053, A7054,     |
+A7056, A7057,
+A7058, A7059,
+A7060, A7061)
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 12 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+| Name             | Type       | Description       | Properties  | Algorithms        |
+| ---------------- | ---------- | ----------------- | ----------- | ----------------- |
+| Symmetric        | BC-UnAuth  | Symmetric         |             | AES-CBC: (A7051,  |
+| Decryption with  |            | Decryption using  |             | A7056, A7059)     |
+| AES              |            | AES               |             | AES-CBC-CS3:      |
+(A7051, A7056,
+A7059)
+AES-CFB128:
+(A7051, A7059)
+AES-CTR: (A7051,
+A7056, A7059)
+AES-ECB: (A7051,
+A7053, A7054,
+A7056, A7057,
+A7058, A7059,
+A7060, A7061)
+AES-OFB: (A7051,
+A7059)
+AES-XTS Testing
+Revision 2.0:
+(A7051, A7056,
+A7059)
+| Authenticated    | BC-Auth  | Decrypt and      |     | AES-CCM: (A7051,  |
+| ---------------- | -------- | ---------------- | --- | ----------------- |
+| Symmetric        |          | authenticate a   |     | A7059)            |
+| Decryption with  |          | ciphertext with  |     | AES-GCM: (A7051,  |
+| AES              |          | AES              |     | A7053, A7054,     |
+A7056, A7057,
+A7058, A7059,
+A7060, A7061)
+| Message Digest  | SHA  | Compute a message  |     | SHA3-224: (A7052)  |
+| --------------- | ---- | ------------------ | --- | ------------------ |
+| with SHA-3      |      | digest             |     | SHA3-256: (A7052)  |
+SHA3-384: (A7052)
+SHA3-512: (A7052)
+| Message Digest  | SHA  | Compute a message  |     | SHA2-224: (A7051,  |
+| --------------- | ---- | ------------------ | --- | ------------------ |
+| with SHA-2      |      | digest             |     | A7062, A7063,      |
+A7064)
+SHA2-256: (A7051,
+A7062, A7063,
+A7064)
+SHA2-384: (A7051,
+A7062, A7063,
+A7064)
+SHA2-512: (A7051,
+A7062, A7063,
+A7064)
+| Random Number    | DRBG  | Generate random  |     | Counter DRBG:   |
+| ---------------- | ----- | ---------------- | --- | --------------- |
+| Generation with  |       | bitstrings       |     | (A7051, A7053,  |
+| CTR_DRBG         |       |                  |     | A7054, A7056,   |
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 13 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+A7057, A7058,
+A7059, A7060,
+A7061)
+| Random Number    | DRBG  | Generate random  |     | HMAC DRBG:      |
+| ---------------- | ----- | ---------------- | --- | --------------- |
+| Generation with  |       | bitstrings       |     | (A7051, A7053,  |
+| HMAC_DRBG        |       |                  |     | A7054, A7056,   |
+A7057, A7058,
+A7059, A7060,
+A7061, A7062,
+A7063, A7064)
+| Random Number    | DRBG  | Generate random  |     | Hash DRBG:      |
+| ---------------- | ----- | ---------------- | --- | --------------- |
+| Generation with  |       | bitstrings       |     | (A7051, A7053,  |
+| Hash_DRBG        |       |                  |     | A7054, A7056,   |
+A7057, A7058,
+A7059, A7060,
+A7061, A7062,
+A7063, A7064)
+| Message          | MAC  | Compute a MAC  |     | HMAC-SHA-1:     |
+| ---------------- | ---- | -------------- | --- | --------------- |
+| Authentication   |      | tag            |     | (A7051, A7062,  |
+| Code (MAC) with  |      |                |     | A7063, A7064)   |
+| HMAC             |      |                |     | HMAC-SHA2-224:  |
+(A7051, A7062,
+A7063, A7064)
+HMAC-SHA2-256:
+(A7051, A7062,
+A7063, A7064)
+HMAC-SHA2-384:
+(A7051, A7062,
+A7063, A7064)
+HMAC-SHA2-512:
+(A7051, A7062,
+A7063, A7064)
+HMAC-SHA3-224:
+(A7052)
+HMAC-SHA3-256:
+(A7052)
+HMAC-SHA3-384:
+(A7052)
+HMAC-SHA3-512:
+(A7052)
+| Message          | MAC  | Compute a MAC  |     | AES-CMAC:       |
+| ---------------- | ---- | -------------- | --- | --------------- |
+| Authentication   |      | tag            |     | (A7051, A7059)  |
+| Code (MAC) with  |      |                |     | AES-GMAC:       |
+| AES              |      |                |     | (A7051, A7056,  |
+A7059)
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 14 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+Name Type Description Properties Algorithms
+Signature DigSig-SigVer Internal function ECDSA SigVer
+verification with for digital signature (FIPS186-5):
+ECDSA verification using (A7055)
+ECDSA with
+SHA2-224, SHA2-
+256, SHA2-384,
+SHA2-512
+Signature DigSig-SigVer Internal function Publications:FIPS ECDSA SigVer
+verification with for digital signature 140-3 IG C.M (FIPS186-4):
+ECDSA (legacy verification using legacy algorithms (A7055)
+use) ECDSA with SHA-
+1
+Signature DigSig-SigVer Internal function RSA SigVer
+Verification with for RSA signature (FIPS186-5):
+RSA verification for (A7051, A7062,
+integrity test for A7063, A7064)
+kernel crypto
+object files
+Table 8: Security Function Implementations
+2.7 Algorithm Specific Information
+2.7.1 AES GCM IV
+The Crypto Officer shall consider the following requirements and restrictions when using the module.
+For IPsec, the module offers the AES GCM implementation and uses the context of Scenario 1 of FIPS 140-3 IG
+C.H. The mechanism for IV generation is compliant with RFC 4106. IVs generated using this mechanism may
+only be used in the context of AES GCM encryption within the IPsec protocol.
+The module does not implement IPsec. The module’s implementation of AES GCM is used together with an
+application that runs outside the module’s cryptographic boundary. This application must use RFC 7296
+compliant IKEv2 to establish the shared secret SKEYSEED from which the AES GCM encryption keys are
+derived.
+The design of the IPsec protocol implicitly ensures that the counter (the nonce_explicit part of the IV) does not
+exhaust the maximum number of possible values for a given session key.
+In the event the module’s power is lost and restored, the consuming application must ensure that a new key for
+use with the AES GCM key encryption or decryption under this scenario shall be established.
+The module also provides a non-approved AES GCM encryption service which accepts arbitrary external IVs
+from the operator. This service can be requested by invoking the crypto_aead_encrypt API function with an
+AES GCM handle. When this is the case, the API will not set an approved service indicator.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 15 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+2.7.2 AES XTS
+The length of a single data unit encrypted or decrypted with AES XTS shall not exceed 2^20 AES blocks, that is
+16MB, of data per XTS instance. An XTS instance is defined in Section 4 of SP 800-38E.
+The XTS mode shall only be used for the cryptographic protection of data on storage devices. It shall not be
+used for other purposes, such as the encryption of data in transit.
+To meet the requirement stated in IG C.I, the module implements a check to ensure that the two AES keys used
+in AES XTS mode are not identical. As the module does not implement symmetric key generation, this check is
+performed when the keys are input by the operator. Key_1 and Key_2 shall be generated and/or established
+independently according to the rules for component symmetric keys from NIST SP 800-133r2, Section 6.3.
+2.7.3 RSA
+The module supports RSA modulus lengths of 2048, 3072, and 4096 bits for signature verification. The RSA
+signature verification implementation has been tested for all implemented RSA modulus lengths.
+2.7.4 Authenticated Encryption / Decryption
+The module does not establish SSP’s using an approved key transport scheme (KTS).
+However, it does offer approved authenticated algorithms that can be used by an external operator /application
+as part of an approved KTS.
+2.7.5 Legacy Use
+ECDSA Digital signature verification using SHA-1 is allowed for legacy use only. Algorithms
+designated as “Legacy” can only be used on data that was generated prior to the Legacy
+Date specified in FIPS 140-3 IG C.M.
+2.8 RBG and Entropy
+Cert Vendor Name
+Number
+E75 Cloud Linux Software, Inc. d/b/a TuxCare
+Table 9: Entropy Certificates
+Name Type Operational Environment Sample Entropy Conditioning
+Size per Component
+Sample
+Cloudlinux Inc., TuxCare Non- AlmaLinux OS 9.6 on 256 256 bits SHA3-256
+division Kernel CPU Time Physical GIGABYTE E163-S30- bits (Cert. A7065)
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 16 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+Name Type Operational Environment Sample Entropy Conditioning
+Size per Component
+Sample
+Jitter RNG Entropy AAG1 on Intel® Xeon®
+Source Gold 5512U
+Table 10: Entropy Sources
+The module implements three different Deterministic Random Bit Generator (DRBG) implementations based
+on SP 800-90Ar1: CTR_DRBG, Hash_DRBG, and HMAC_DRBG. Each of these DRBG implementations can be
+instantiated by the operator of the module. When instantiated, these DRBGs can be used to generate random
+numbers for external usage.
+The DRBG is initially seeded and reseed with full entropy outputs obtained from the entropy source. The
+module complies with the Public Use Document for ESV certificate E75 by reading entropy data from the
+jent_kcapi_random() function, which corresponds to the GetEntropy() conceptual interface. This function
+outputs 256 bits of full entropy.
+The operational environment on the ESV certificate is identical to the operating system described in this
+document, and the entropy source is implemented inside the cryptographic boundary. Thus, the module is
+compliant with scenario 1 of IG 9.3.A. There are no maintenance requirements for the entropy source.
+2.9 Key Generation
+The module does not implement any SSP generation methods.
+2.10 Key Establishment
+The module does not implement any SSP establishment methods.
+2.11 Industry Protocols
+AES GCM with internal IV generation in approved mode is compliant with RFC 4106 and shall only be used in
+conjunction with the IPsec protocol. No parts of this protocol, other than the AES GCM implementation, have
+been tested by the CAVP and CMVP.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 17 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+Physical Logical Data That Passes
+Port Interface(s)
+N/A Data Input API data input parameters, AF_ALG type sockets
+N/A Data Output API output parameters, AF_ALG type sockets
+N/A Control API function calls, API control input parameters, AF_ALG type sockets, kernel
+Input command line
+N/A Status API return values, AF_ALG type sockets, kernel logs
+Output
+Table 11: Ports and Interfaces
+The logical interfaces are the APIs through which the applications request services and AF_ALG type socket
+that allows the applications running in the user space to request cryptographic services from the module. These
+logical interfaces are logically separated from each other by the API design.
+The module does not support a control output interface.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 18 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+4 Roles, Services, and Authentication
+
+4.1 Authentication Methods
+
+The module does not implement authentication.
+
+4.2 Roles
+
+| Name            |     | Type  | Operator Type   | Authentication Methods  |     |     |
+| --------------- | --- | ----- | --------------- | ----------------------- | --- | --- |
+| Crypto Officer  |     | Role  | Crypto Officer  | None                    |     |     |
+Table 12: Roles
+
+The module supports the Crypto Officer role only. This sole role is implicitly and always assumed by the
+operator of the module. No support is provided for multiple concurrent operators.
+
+4.3 Approved Services
+
+Name  Descriptio Indicator  Inputs  Outputs  Security  SSP Access
+|     | n   |     |     |     | Functions  |     |
+| --- | --- | --- | --- | --- | ---------- | --- |
+Symmetric  Symmetri crypto_skcipher_setkey  Plaintex Cipherte Symmetric  Crypto
+| Encryption  | c         | return 0  |     | t, AES  xt  | Encryption  | Officer     |
+| ----------- | --------- | --------- | --- | ----------- | ----------- | ----------- |
+|             | Encryptio |           |     | key         | with AES    | - AES key:  |
+|             | n using   |           |     |             |             | W,E         |
+AES
+Symmetric  Symmetri crypto_skcipher_setkey  Ciphert Plaintext  Symmetric  Crypto
+| Decryption  | c         | return 0  |     | ext, AES  | Decryption  | Officer     |
+| ----------- | --------- | --------- | --- | --------- | ----------- | ----------- |
+|             | Decryptio |           |     | key       | with AES    | - AES key:  |
+|             | n using   |           |     |           |             | W,E         |
+AES
+Authentica Encrypt  For all except AES GCM:  Plaintex Cipherte Authentica Crypto
+ted  and  crypto_aead_setkey returns  t, AES  xt, MAC  ted  Officer
+Symmetric  authentica 0; For AES GCM:  key, IV  tag  Symmetric  - AES key:
+Encryption  te a  crypto_aead_get_flags(tfm)  Encryption  W,E
+|     | plaintext  | has the             |     |     | with AES  | - GCM IV:  |
+| --- | ---------- | ------------------- | --- | --- | --------- | ---------- |
+|     |            | CRYPTO_TFM_FIPS_COM |     |     |           | G,R,E      |
+PLIANCE flag set
+Authentica Decrypt  For all except AES GCM:  Ciphert Plaintext  Authentica Crypto
+ted  and  crypto_aead_setkey returns  ext, AES  ted  Officer
+Symmetric  authentica 0; For AES GCM:  key,  Symmetric  - AES key:
+Decryption  te a  crypto_aead_get_flags(tfm)  MAC  Decryption  W,E
+|     | ciphertext  | has the             |     | tag, IV  | with AES  | - GCM IV:  |
+| --- | ----------- | ------------------- | --- | -------- | --------- | ---------- |
+|     |             | CRYPTO_TFM_FIPS_COM |     |          |           | W,E        |
+PLIANCE flag set
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 19 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Name  Descriptio Indicator  Inputs  Outputs  Security  SSP Access
+|     | n   |     |     | Functions  |     |
+| --- | --- | --- | --- | ---------- | --- |
+Message  Compute  crypto_shash_init returns 0  AES:  MAC tag  Message  Crypto
+| Authentica | a MAC tag  |     | AES      | Authentica | Officer     |
+| ---------- | ---------- | --- | -------- | ---------- | ----------- |
+| tion Code  |            |     | key,     | tion Code  | - AES key:  |
+| (MAC)      |            |     | message  | (MAC)      | W,E         |
+|            |            |     | ;        | with AES   | - HMAC      |
+|            |            |     | HMAC:    | Message    | key: W,E    |
+|            |            |     | HMAC     | Authentica |             |
+|            |            |     | key,     | tion Code  |             |
+|            |            |     | message  | (MAC)      |             |
+with
+HMAC
+Random  Generate  crypto_rng_get_bytes  Output  Random  Random  Crypto
+| Number      | random      | returns 0  | length  bytes  | Number      | Officer       |
+| ----------- | ----------- | ---------- | -------------- | ----------- | ------------- |
+| Generation  | bitstrings  |            |                | Generation  | - Entropy     |
+|             |             |            |                | with        | input: G,E,Z  |
+|             |             |            |                | CTR_DRB     | -             |
+|             |             |            |                | G           | CTR_DRBG      |
+|             |             |            |                | Random      | Seed (IG      |
+|             |             |            |                | Number      | D.L): G,E     |
+|             |             |            |                | Generation  | -             |
+|             |             |            |                | with        | Hash_DRBG     |
+|             |             |            |                | HMAC_D      | Seed (IG      |
+|             |             |            |                | RBG         | D.L): G,E     |
+|             |             |            |                | Random      | -             |
+|             |             |            |                | Number      | HMAC_DR       |
+|             |             |            |                | Generation  | BG Seed (IG   |
+|             |             |            |                | with        | D.L): G,E     |
+|             |             |            |                | Hash_DRB    | -             |
+|             |             |            |                | G           | CTR_DRBG      |
+Internal
+State (V,
+Key) (IG
+D.L): G,W,E
+-
+Hash_DRBG
+Internal
+State (V, C)
+(IG D.L):
+G,W,E
+-
+HMAC_DR
+BG Internal
+State (V,
+Key) (IG
+D.L): G,W,E
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 20 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Name  Descriptio Indicator  Inputs  Outputs  Security  SSP Access
+|     | n   |     |     | Functions  |     |
+| --- | --- | --- | --- | ---------- | --- |
+Random  Get  crypto_rng_get_bytes  Output  Random  None  Crypto
+| number      | entropy    | returns 0  | length  bytes  |     | Officer  |
+| ----------- | ---------- | ---------- | -------------- | --- | -------- |
+| generation  | from a     |            |                |     |          |
+| using       | dedicated  |            |                |     |          |
+| entropy     | instance   |            |                |     |          |
+| source      | of the     |            |                |     |          |
+Jitter
+Message  Compute  crypto_shash_init returns 0  Message  Digest  Message  Crypto
+| digest  | a message  |     | value  | Digest with  | Officer  |
+| ------- | ---------- | --- | ------ | ------------ | -------- |
+|         | digest     |     |        | SHA-2        |          |
+Message
+Digest with
+SHA-3
+| Compressio | Compress  | None  | Data  Compres | None  | Crypto   |
+| ---------- | --------- | ----- | ------------- | ----- | -------- |
+| n          | data      |       | sed data      |       | Officer  |
+(deflate,
+lzo, zlib-
+deflate)
+| Generic      | Use the    | None  | Identifie Various  | None  | Crypto   |
+| ------------ | ---------- | ----- | ------------------ | ----- | -------- |
+| system call  | kernel to  |       | r,  return         |       | Officer  |
+|              | perform    |       | various  values    |       |          |
+|              | various    |       | argume             |       |          |
+|              | non-       |       | nts                |       |          |
+cryptogra
+phic
+operations
+| Error      | Compute  | None  | Message  EDC  | None  | Crypto   |
+| ---------- | -------- | ----- | ------------- | ----- | -------- |
+| detection  | an EDC   |       |               |       | Officer  |
+| code       | (crc32,  |       |               |       |          |
+crct10dif)
+| Show    | Return  | None  | N/A  Module  | None  | Unauthentic |
+| ------- | ------- | ----- | ------------ | ----- | ----------- |
+| status  | the     |       | status       |       | ated        |
+module
+status
+| Show      | Return    | None  | N/A  Module  | None  | Unauthentic |
+| --------- | --------- | ----- | ------------ | ----- | ----------- |
+| module    | the       |       | name         |       | ated        |
+| name and  | module    |       | and          |       |             |
+| version   | name and  |       | version      |       |             |
+version
+informatio
+n
+Self-test  Perform  None  N/A  Pass/fail  Symmetric  Unauthentic
+|     | the CASTs  |     | result of   | Encryption  | ated  |
+| --- | ---------- | --- | ----------- | ----------- | ----- |
+|     | and        |     | self-tests  | with AES    |       |
+Authentica
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 21 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+Name Descriptio Indicator Inputs Outputs Security SSP Access
+n Functions
+integrity ted
+tests Symmetric
+Encryption
+with AES
+Symmetric
+Decryption
+with AES
+Authentica
+ted
+Symmetric
+Decryption
+with AES
+Message
+Digest with
+SHA-3
+Message
+Digest with
+SHA-2
+Random
+Number
+Generation
+with
+CTR_DRB
+G
+Random
+Number
+Generation
+with
+HMAC_D
+RBG
+Random
+Number
+Generation
+with
+Hash_DRB
+G
+Message
+Authentica
+tion Code
+(MAC)
+with
+HMAC
+Message
+Authentica
+tion Code
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 22 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+Name Descriptio Indicator Inputs Outputs Security SSP Access
+n Functions
+(MAC)
+with AES
+Signature
+verification
+with
+ECDSA
+Signature
+verification
+with
+ECDSA
+(legacy
+use)
+Signature
+Verificatio
+n with RSA
+Zeroization Zeroize None Any SSP N/A None Crypto
+SSPs Officer
+- AES key: Z
+- HMAC
+key: Z
+- Entropy
+input: Z
+-
+CTR_DRBG
+Seed (IG
+D.L): Z
+-
+Hash_DRBG
+Seed (IG
+D.L): Z
+-
+HMAC_DR
+BG Seed (IG
+D.L): Z
+-
+CTR_DRBG
+Internal
+State (V,
+Key) (IG
+D.L): Z
+-
+Hash_DRBG
+Internal
+State (V, C)
+(IG D.L): Z
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 23 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+Name Descriptio Indicator Inputs Outputs Security SSP Access
+n Functions
+-
+HMAC_DR
+BG Internal
+State (V,
+Key) (IG
+D.L): Z
+- GCM IV: Z
+Table 13: Approved Services
+The above table lists the approved services. The following convention is used to specify access rights to SSPs:
+• Generate (G): The module generates or derives the SSP.
+• Read (R): The SSP is read from the module (e.g., the SSP is output).
+• Write (W): The SSP is updated, imported, or written to the module.
+• Execute (E): The module uses the SSP in performing a cryptographic operation.
+• Zeroize (Z): The module zeroizes the SSP.
+4.4 Non-Approved Services
+Name Description Algorithms Role
+AES GCM with Encryption AES GCM with CO
+external IV external IV
+KBKDF (libkcapi) Key derivation KBKDF (libkcapi) CO
+HKDF (libkcapi) Key derivation HKDF (libkcapi) CO
+PBKDF2 (libkcapi) Password-based key derivation PBKDF2 (libkcapi) CO
+RSA Encryption primitive; Decryption primitive RSA CO
+RSA with PKCS#1 Signature generation (pre-hashed message); RSA with PKCS#1 CO
+v1.5 padding Signature verification (pre-hashed message) v1.5 padding
+ECDSA Signature generation (pre-hashed message); ECDSA CO
+Signature verification (pre-hashed message)
+Table 14: Non-Approved Services
+4.5 External Software/Firmware Loaded
+The module does not load external software or firmware.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 24 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+5 Software/Firmware Security
+5.1 Integrity Techniques
+The static kernel binary, libkcapi, and sha512hmac software components are integrity tested using an HMAC-
+SHA2-512 calculation performed by the sha512hmac utility (which utilizes the module’s HMAC and SHA-512
+implementations). The kernel crypto object files listed in Table 2 are loaded on start-up by the module and
+verified using RSA signature verification with PKCS#1 v1.5 padding, SHA-256, and a 4096-bit key.
+5.2 Initiate on Demand
+Integrity tests are performed as part of the pre-operational self-tests, which are executed when the module is
+initialized. The integrity tests can be invoked on demand by unloading and subsequently re-initializing the
+module, which will perform (among others) the software integrity tests.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 25 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Modifiable
+How Requirements are Satisfied:
+The approved cryptographic algorithms of the module are part of the Linux kernel, which operates in Linux
+kernel space. This ensures that any SSPs contained within the module are protected by the process isolation and
+memory separation mechanisms provided by the Linux kernel, and only the module has control over these
+SSPs. The user space libkcapi and sha512hmac components, though not processing any SSPs, are similarly
+protected by the operating environment.
+6.2 Configuration Settings and Restrictions
+The module shall be installed as stated in Section 11.1.
+Instrumentation tools like the ptrace system call, gdb and strace, as well as other tracing mechanisms offered by
+the Linux environment such as ftrace or systemtap, shall not be used in the operational environment. The use of
+any of these tools implies that the cryptographic module is running in a non-validated operational
+environment.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 26 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+7 Physical Security
+The module is comprised of software only and therefore this section is not applicable.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 27 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+8 Non-Invasive Security
+This module does not implement any non-invasive security mechanism and therefore this section is not
+applicable.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 28 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+
+| Storage  Description  |     |     |     | Persistence  |     |
+| --------------------- | --- | --- | --- | ------------ | --- |
+| Area                  |     |     |     | Type         |     |
+Name
+RAM  Temporary storage for SSPs used by the module as part of service execution.  Dynamic
+Table 15: Storage Areas
+
+The module does not perform persistent storage of SSPs. The SSPs are temporarily stored in the RAM in
+plaintext form. SSPs are provided to the module by the calling process and are destroyed when released by the
+appropriate zeroization function calls.
+
+9.2 SSP Input-Output Methods
+
+| Name  | From  | To  | Format  Distribution  | Entry  | SFI or     |
+| ----- | ----- | --- | --------------------- | ------ | ---------- |
+|       |       |     | Type  Type            | Type   | Algorithm  |
+API input  Operator calling  Cryptographic  Plaintext  Manual  Electronic
+| parameters;  | application  | module  |     |     |     |
+| ------------ | ------------ | ------- | --- | --- | --- |
+| AF_ALG_type  | (TOEPP)      |         |     |     |     |
+sockets (input)
+API output  Cryptographic  Operator calling  Plaintext  Manual  Electronic
+| parameters;  | module  | application  |     |     |     |
+| ------------ | ------- | ------------ | --- | --- | --- |
+| AF_ALG_type  |         | (TOEPP)      |     |     |     |
+sockets (output)
+Table 16: SSP Input-Output Methods
+
+9.3 SSP Zeroization Methods
+
+| Zeroization  | Description  | Rationale  | Operator Initiation  |     |     |
+| ------------ | ------------ | ---------- | -------------------- | --- | --- |
+Method
+Free cipher  Zeroizes the SSPs  Memory occupied by SSPs is  By calling the appropriate cipher
+handle  contained within  overwritten with zeroes and  related zeroization API functions: AES
+the cipher  then it is released, which  key: crypto_free_skcipher and
+handle.  renders the SSP values  crypto_free_aead; HMAC key:
+irretrievable. The completion  crypto_free_shash and
+of the zeroization routine  crypto_free_ahash; DRBG internal
+indicates that the zeroization  state: crypto_free_rng; EC public key,
+procedure succeeded.  RSA public key: public_key_free
+| Automatic  | Automatically    | Memory occupied by SSPs is    | N/A  |     |     |
+| ---------- | ---------------- | ----------------------------- | ---- | --- | --- |
+|            | zeroized by the  | overwritten with zeroes,      |      |     |     |
+|            | module when no   | which renders the SSP values  |      |     |     |
+|            | longer needed    | irretrievable.                |      |     |     |
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 29 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+| Zeroization  | Description  | Rationale  | Operator Initiation  |     |     |
+| ------------ | ------------ | ---------- | -------------------- | --- | --- |
+Method
+Remove  De-allocates the  Volatile memory used by the  By removing power
+| power from  | volatile memory     | module is overwritten within  |     |     |     |
+| ----------- | ------------------- | ----------------------------- | --- | --- | --- |
+| the module  | used to store SSPs  | nanoseconds when power is     |     |     |     |
+removed. Module power off
+indicates that the zeroization
+procedure succeeded. The
+successful removal of power
+implicitly indicates that the
+zeroization is complete.
+Table 17: SSP Zeroization Methods
+
+All data output is inhibited during zeroization.
+
+9.4 SSPs
+
+Name  Description  Size -  Type -  Generated By  Establishe Used By
+|     |     | Strengt Category  |     | d By  |     |
+| --- | --- | ----------------- | --- | ----- | --- |
+h
+| AES key  | AES key used    | XTS:  Symmetric      |     |     | Symmetric      |
+| -------- | --------------- | -------------------- | --- | --- | -------------- |
+|          | for             | 128, 256  key - CSP  |     |     | Encryption     |
+|          | Encryption;     | bits;                |     |     | with AES       |
+|          | Decryption;     | Other                |     |     | Authenticated  |
+|          | Authenticated   | modes:               |     |     | Symmetric      |
+|          | encryption;     | 128,                 |     |     | Encryption     |
+|          | Authenticated   | 192, 256             |     |     | with AES       |
+|          | decryption;     | bits -               |     |     | Symmetric      |
+|          | Message         | XTS:                 |     |     | Decryption     |
+|          | authentication  | 128, 256             |     |     | with AES       |
+|          |                 | bits;                |     |     | Authenticated  |
+|          |                 | Other                |     |     | Symmetric      |
+|          |                 | modes:               |     |     | Decryption     |
+|          |                 | 128,                 |     |     | with AES       |
+|          |                 | 192, 256             |     |     | Message        |
+|          |                 | bits                 |     |     | Authenticatio  |
+n Code (MAC)
+with AES
+| HMAC key  | HMAC key      | 112- Authenticatio   |     |     | Message       |
+| --------- | ------------- | -------------------- | --- | --- | ------------- |
+|           | used for      | 524288  n key - CSP  |     |     | Authenticatio |
+|           | Message       | bits -               |     |     | n Code (MAC)  |
+|           | Authenticatio | 112-256              |     |     | with HMAC     |
+|           | n             | bits                 |     |     |               |
+Entropy input  Entropy input  128-384  Entropy Input      Random
+|     | used for  | bits -  - CSP  |     |     | Number      |
+| --- | --------- | -------------- | --- | --- | ----------- |
+|     | Random    |                |     |     | Generation  |
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 30 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Name  Description  Size -  Type -  Generated By  Establishe Used By
+|     |     | Strengt Category  |     | d By  |     |
+| --- | --- | ----------------- | --- | ----- | --- |
+h
+|     | number      | 128-384  |     |     | with      |
+| --- | ----------- | -------- | --- | --- | --------- |
+|     | generation  | bits     |     |     | CTR_DRBG  |
+Random
+Number
+Generation
+with
+HMAC_DRBG
+Random
+Number
+Generation
+with
+Hash_DRBG
+| CTR_DRBG       | DRBG seed      | 256,  Seed - CSP  | Random      |     | Random      |
+| -------------- | -------------- | ----------------- | ----------- | --- | ----------- |
+| Seed (IG D.L)  | derived from   | 320, 384          | Number      |     | Number      |
+|                | Entropy Input  | bits -            | Generation  |     | Generation  |
+|                |                | 128,              | with        |     | with        |
+|                |                | 192, 256          | CTR_DRBG    |     | CTR_DRBG    |
+|                |                | bits              | Random      |     | Random      |
+|                |                |                   | Number      |     | Number      |
+|                |                |                   | Generation  |     | Generation  |
+|                |                |                   | with        |     | with        |
+|                |                |                   | HMAC_DRB    |     | HMAC_DRBG   |
+|                |                |                   | G           |     | Random      |
+|                |                |                   | Random      |     | Number      |
+|                |                |                   | Number      |     | Generation  |
+|                |                |                   | Generation  |     | with        |
+|                |                |                   | with        |     | Hash_DRBG   |
+Hash_DRBG
+Hash_DRBG  DRBG seed  440, 888  Seed - CSP  Random    Random
+| Seed (IG D.L)  | derived from   | bits -    | Number      |     | Number      |
+| -------------- | -------------- | --------- | ----------- | --- | ----------- |
+|                | Entropy Input  | 128, 256  | Generation  |     | Generation  |
+|                |                | bits      | with        |     | with        |
+|                |                |           | CTR_DRBG    |     | CTR_DRBG    |
+|                |                |           | Random      |     | Random      |
+|                |                |           | Number      |     | Number      |
+|                |                |           | Generation  |     | Generation  |
+|                |                |           | with        |     | with        |
+|                |                |           | HMAC_DRB    |     | HMAC_DRBG   |
+|                |                |           | G           |     | Random      |
+|                |                |           | Random      |     | Number      |
+|                |                |           | Number      |     | Generation  |
+|                |                |           | Generation  |     | with        |
+|                |                |           | with        |     | Hash_DRBG   |
+Hash_DRBG
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 31 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Name  Description  Size -  Type -  Generated By  Establishe Used By
+|     |     | Strengt Category  |     | d By  |     |
+| --- | --- | ----------------- | --- | ----- | --- |
+h
+| HMAC_DRB    | DRBG seed      | 440, 888  Seed - CSP  | Random      |     | Random      |
+| ----------- | -------------- | --------------------- | ----------- | --- | ----------- |
+| G Seed (IG  | derived from   | bits -                | Number      |     | Number      |
+| D.L)        | Entropy Input  | 128, 256              | Generation  |     | Generation  |
+|             |                | bits                  | with        |     | with        |
+|             |                |                       | CTR_DRBG    |     | CTR_DRBG    |
+|             |                |                       | Random      |     | Random      |
+|             |                |                       | Number      |     | Number      |
+|             |                |                       | Generation  |     | Generation  |
+|             |                |                       | with        |     | with        |
+|             |                |                       | HMAC_DRB    |     | HMAC_DRBG   |
+|             |                |                       | G           |     | Random      |
+|             |                |                       | Random      |     | Number      |
+|             |                |                       | Number      |     | Generation  |
+|             |                |                       | Generation  |     | with        |
+|             |                |                       | with        |     | Hash_DRBG   |
+Hash_DRBG
+CTR_DRBG  Internal state  256,  Internal state -  Random    Random
+| Internal State  | of Counter  | 320, 384  CSP  | Number      |     | Number      |
+| --------------- | ----------- | -------------- | ----------- | --- | ----------- |
+| (V, Key) (IG    | DRBG        | bits -         | Generation  |     | Generation  |
+| D.L)            | instance    | 128,           | with        |     | with        |
+|                 |             | 192, 256       | CTR_DRBG    |     | CTR_DRBG    |
+|                 |             | bits           | Random      |     | Random      |
+|                 |             |                | Number      |     | Number      |
+|                 |             |                | Generation  |     | Generation  |
+|                 |             |                | with        |     | with        |
+|                 |             |                | HMAC_DRB    |     | HMAC_DRBG   |
+|                 |             |                | G           |     | Random      |
+|                 |             |                | Random      |     | Number      |
+|                 |             |                | Number      |     | Generation  |
+|                 |             |                | Generation  |     | with        |
+|                 |             |                | with        |     | Hash_DRBG   |
+Hash_DRBG
+Hash_DRBG  Internal state  880,  Internal state -  Random    Random
+| Internal State  | of Hash DRBG  | 1776  CSP  | Number      |     | Number      |
+| --------------- | ------------- | ---------- | ----------- | --- | ----------- |
+| (V, C) (IG      | instance      | bits -     | Generation  |     | Generation  |
+| D.L)            |               | 128, 256   | with        |     | with        |
+|                 |               | bits       | CTR_DRBG    |     | CTR_DRBG    |
+|                 |               |            | Random      |     | Random      |
+|                 |               |            | Number      |     | Number      |
+|                 |               |            | Generation  |     | Generation  |
+|                 |               |            | with        |     | with        |
+|                 |               |            | HMAC_DRB    |     | HMAC_DRBG   |
+|                 |               |            | G           |     | Random      |
+|                 |               |            | Random      |     | Number      |
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 32 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Name  Description  Size -  Type -  Generated By  Establishe Used By
+|     |     | Strengt Category  |     | d By  |     |
+| --- | --- | ----------------- | --- | ----- | --- |
+h
+|     |     |     | Number      |     | Generation  |
+| --- | --- | --- | ----------- | --- | ----------- |
+|     |     |     | Generation  |     | with        |
+|     |     |     | with        |     | Hash_DRBG   |
+Hash_DRBG
+HMAC_DRB Internal state  320,  Internal state -  Random    Random
+| G Internal      | of HMAC   | 512,  CSP  | Number      |     | Number      |
+| --------------- | --------- | ---------- | ----------- | --- | ----------- |
+| State (V, Key)  | DRBG      | 1024       | Generation  |     | Generation  |
+| (IG D.L)        | instance  | bits -     | with        |     | with        |
+|                 |           | 128, 256   | CTR_DRBG    |     | CTR_DRBG    |
+|                 |           | bits       | Random      |     | Random      |
+|                 |           |            | Number      |     | Number      |
+|                 |           |            | Generation  |     | Generation  |
+|                 |           |            | with        |     | with        |
+|                 |           |            | HMAC_DRB    |     | HMAC_DRBG   |
+|                 |           |            | G           |     | Random      |
+|                 |           |            | Random      |     | Number      |
+|                 |           |            | Number      |     | Generation  |
+|                 |           |            | Generation  |     | with        |
+|                 |           |            | with        |     | Hash_DRBG   |
+Hash_DRBG
+GCM IV  IV used for  96 bit -  Initialization  Authenticated    Authenticated
+|     | Authenticated  | N/A  vector - PSP  | Symmetric   |     | Symmetric      |
+| --- | -------------- | ------------------ | ----------- | --- | -------------- |
+|     | encryption;    |                    | Encryption  |     | Encryption     |
+|     | Authenticated  |                    | with AES    |     | with AES       |
+|     | decryption     |                    |             |     | Authenticated  |
+Symmetric
+Decryption
+with AES
+Table 18: SSP Table 1
+
+Name  Input - Output  Storage  Storage  Zeroization  Related SSPs
+Duration
+AES key  API input  RAM:Plaintext  From service  Free cipher
+|     | parameters;      |     | invocation to  | handle      |     |
+| --- | ---------------- | --- | -------------- | ----------- | --- |
+|     | AF_ALG_type      |     | service        | Remove      |     |
+|     | sockets (input)  |     | completion     | power from  |     |
+the module
+HMAC key  API input  RAM:Plaintext  From service  Free cipher
+|     | parameters;      |     | invocation to  | handle      |     |
+| --- | ---------------- | --- | -------------- | ----------- | --- |
+|     | AF_ALG_type      |     | service        | Remove      |     |
+|     | sockets (input)  |     | completion     | power from  |     |
+the module
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 33 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Name  Input - Output  Storage  Storage  Zeroization  Related SSPs
+Duration
+Entropy input    RAM:Plaintext  From service  Free cipher  CTR_DRBG Seed
+|     |     | invocation to  | handle      | (IG D.L):Derives  |
+| --- | --- | -------------- | ----------- | ----------------- |
+|     |     | service        | Remove      | Hash_DRBG Seed    |
+|     |     | completion     | power from  | (IG D.L):Derives  |
+|     |     |                | the module  | HMAC_DRBG         |
+Seed (IG
+D.L):Derives
+CTR_DRBG Seed    RAM:Plaintext  From service  Automatic  Entropy Input (IG
+| (IG D.L)  |     | invocation to  | Remove      | D.L):Derived  |
+| --------- | --- | -------------- | ----------- | ------------- |
+|           |     | service        | power from  | From          |
+|           |     | completion     | the module  | CTR_DRBG      |
+Internal State (V,
+Key) (IG
+D.L):Derives
+Hash_DRBG    RAM:Plaintext  From service  Automatic  Entropy Input (IG
+| Seed (IG D.L)  |     | invocation to  | Remove      | D.L):Derived  |
+| -------------- | --- | -------------- | ----------- | ------------- |
+|                |     | service        | power from  | From          |
+|                |     | completion     | the module  | Hash_DRBG     |
+Internal State (V,
+C) (IG
+D.L):Derives
+HMAC_DRBG    RAM:Plaintext  From service  Automatic  Entropy Input (IG
+| Seed (IG D.L)  |     | invocation to  | Remove      | D.L):Derived  |
+| -------------- | --- | -------------- | ----------- | ------------- |
+|                |     | service        | power from  | From          |
+|                |     | completion     | the module  | HMAC_DRBG     |
+Internal State (V,
+Key) (IG
+D.L):Derives
+CTR_DRBG    RAM:Plaintext  From service  Free cipher  CTR_DRBG Seed
+| Internal State (V,  |     | invocation to  | handle      | (IG D.L):Derived  |
+| ------------------- | --- | -------------- | ----------- | ----------------- |
+| Key) (IG D.L)       |     | service        | Remove      | From              |
+|                     |     | completion     | power from  |                   |
+the module
+Hash_DRBG    RAM:Plaintext  From service  Free cipher  Hash_DRBG Seed
+| Internal State (V,  |     | invocation to  | handle      | (IG D.L):Derived  |
+| ------------------- | --- | -------------- | ----------- | ----------------- |
+| C) (IG D.L)         |     | service        | Remove      | From              |
+|                     |     | completion     | power from  |                   |
+the module
+HMAC_DRBG    RAM:Plaintext  From service  Free cipher  HMAC_DRBG
+| Internal State (V,  |     | invocation to  | handle      | Seed (IG      |
+| ------------------- | --- | -------------- | ----------- | ------------- |
+| Key) (IG D.L)       |     | service        | Remove      | D.L):Derived  |
+|                     |     | completion     | power from  | From          |
+the module
+GCM IV  API input  RAM:Plaintext  From service  Free cipher
+|     | parameters;  | invocation to  | handle  |     |
+| --- | ------------ | -------------- | ------- | --- |
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 34 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Name  Input - Output  Storage  Storage  Zeroization  Related SSPs
+Duration
+| AF_ALG_type      | service     | Automatic   |
+| ---------------- | ----------- | ----------- |
+| sockets (input)  | completion  | Remove      |
+| API output       |             | power from  |
+| parameters;      |             | the module  |
+AF_ALG_type
+sockets (output)
+Table 19: SSP Table 2
+
+9.5 Transitions
+
+The SHA-1 algorithm as implemented by the module will be non-approved for all purposes, starting January 1,
+2031.
+
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 35 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+10 Self-Tests
+10.1 Pre-Operational Self-Tests
+Algorithm or Test Test Method Test Type Indicator Details
+Test Properties
+HMAC- 128-bit key Message SW/FW Module becomes Integrity test for
+SHA2-512 Authentication Integrity operational and kernel binary,
+(A7064) services are libkcapi, and
+available for use sha512hmac software
+components
+RSA SigVer 4096-bit key Signature SW/FW Module becomes Integrity test for
+(FIPS186-5) with SHA- Verification Integrity operational and kernel crypto object
+(A7051) 256 services are files
+available for use
+Table 20: Pre-Operational Self-Tests
+The pre-operational software integrity tests are performed automatically when the module is powered on,
+before the module transitions into the operational state. While the module is executing the self-tests, services
+are not available, and data output (via the data output interface) is inhibited until the tests are successfully
+completed. The module transitions to the operational state only after the pre-operational self-tests are passed
+successfully.
+10.2 Conditional Self-Tests
+Algorithm or Test Properties Test Test Indicator Details Conditions
+Test Method Type
+SHA2-224 0-8184 bit KAT CAST Module Message digest Module
+(A7051) messages becomes initialization
+operational
+and services
+are available
+for use.
+SHA2-224 0-8184 bit KAT CAST Module Message digest Module
+(A7062) messages becomes initialization
+operational
+and services
+are available
+for use.
+SHA2-224 0-8184 bit KAT CAST Module Message digest Module
+(A7063) messages becomes initialization
+operational
+and services
+are available
+for use.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 36 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or Test Properties Test Test Indicator Details Conditions
+Test Method Type
+SHA2-224 0-8184 bit KAT CAST Module Message digest Module
+(A7064) messages becomes initialization
+operational
+and services
+are available
+for use.
+SHA2-256 0-8184 bit KAT CAST Module Message digest Module
+(A7051) messages becomes initialization
+operational
+and services
+are available
+for use.
+SHA2-256 0-8184 bit KAT CAST Module Message digest Module
+(A7062) messages becomes initialization
+operational
+and services
+are available
+for use.
+SHA2-256 0-8184 bit KAT CAST Module Message digest Module
+(A7063) messages becomes initialization
+operational
+and services
+are available
+for use.
+SHA2-256 0-8184 bit KAT CAST Module Message digest Module
+(A7064) messages becomes initialization
+operational
+and services
+are available
+for use.
+SHA2-384 0-8184 bit KAT CAST Module Message digest Module
+(A7051) messages becomes initialization
+operational
+and services
+are available
+for use.
+SHA2-384 0-8184 bit KAT CAST Module Message digest Module
+(A7062) messages becomes initialization
+operational
+and services
+are available
+for use.
+SHA2-384 0-8184 bit KAT CAST Module Message digest Module
+(A7063) messages becomes initialization
+operational
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 37 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or Test Properties Test Test Indicator Details Conditions
+Test Method Type
+and services
+are available
+for use.
+SHA2-384 0-8184 bit KAT CAST Module Message digest Module
+(A7064) messages becomes initialization
+operational
+and services
+are available
+for use.
+SHA2-512 0-8184 bit KAT CAST Module Message digest Module
+(A7051) messages becomes initialization
+operational
+and services
+are available
+for use.
+SHA2-512 0-8184 bit KAT CAST Module Message digest Module
+(A7062) messages becomes initialization
+operational
+and services
+are available
+for use.
+SHA2-512 0-8184 bit KAT CAST Module Message digest Module
+(A7063) messages becomes initialization
+operational
+and services
+are available
+for use.
+SHA2-512 0-8184 bit KAT CAST Module Message digest Module
+(A7064) messages becomes initialization
+operational
+and services
+are available
+for use.
+SHA3-224 0-8184 bit KAT CAST Module Message digest Module
+(A7052) messages becomes initialization
+operational
+and services
+are available
+for use.
+SHA3-256 0-8184 bit KAT CAST Module Message digest Module
+(A7052) messages becomes initialization
+operational
+and services
+are available
+for use.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 38 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  | Method  Type  |     |     |
+| ----- | ------------- | --- | --- |
+SHA3-384  0-8184 bit  KAT  CAST  Module  Message digest  Module
+| (A7052)  | messages  | becomes  | initialization  |
+| -------- | --------- | -------- | --------------- |
+operational
+and services
+are available
+for use.
+SHA3-512  0-8184 bit  KAT  CAST  Module  Message digest  Module
+| (A7052)  | messages  | becomes  | initialization  |
+| -------- | --------- | -------- | --------------- |
+operational
+and services
+are available
+for use.
+AES-ECB -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7051)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-ECB -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7051)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-ECB -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7053)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-ECB -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7053)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-ECB -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7054)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-ECB -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7054)  |                    | operational  |                 |
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 39 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  | Method  Type  |     |     |
+| ----- | ------------- | --- | --- |
+and services
+are available
+for use.
+AES-ECB -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7056)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-ECB -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7056)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-ECB -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7057)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-ECB -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7057)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-ECB -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7058)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-ECB -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7059)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-ECB -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7059)  |                    | operational  |                 |
+and services
+are available
+for use.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 40 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  | Method  Type  |     |     |
+| ----- | ------------- | --- | --- |
+AES-ECB -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7060)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-ECB -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7060)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-ECB -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7061)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-ECB -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7061)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-CBC -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7051)  |                    | operational  |                 |
+and services
+are available
+for use
+AES-CBC -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7051)  |                    | operational  |                 |
+and services
+are available
+for use
+AES-CBC -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7056)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-CBC -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7056)  |                    | operational  |                 |
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 41 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  | Method  Type  |     |     |
+| ----- | ------------- | --- | --- |
+and services
+are available
+for use.
+AES-CBC -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7059)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-CBC -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| -------- | ------------------ | ------------ | --------------- |
+| (A7059)  |                    | operational  |                 |
+and services
+are available
+for use.
+AES-CFB128  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| - Encrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| ---------- | ------------------ | ------------ | --------------- |
+| (A7059)    |                    | operational  |                 |
+and services
+are available
+for use.
+AES-CFB128  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| - Decrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| ---------- | ------------------ | ------------ | --------------- |
+| (A7051)    |                    | operational  |                 |
+and services
+are available
+for use.
+AES-CFB128  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| - Decrypt  | 192, 256 bit keys  | becomes      | initialization  |
+| ---------- | ------------------ | ------------ | --------------- |
+| (A7059)    |                    | operational  |                 |
+and services
+are available
+for use.
+AES-CBC- Encrypt with 128  KAT  CAST  Module  Encryption  Module
+| CS3 -    | bit keys  | becomes       | initialization  |
+| -------- | --------- | ------------- | --------------- |
+| Encrypt  |           | operational   |                 |
+| (A7059)  |           | and services  |                 |
+are available
+for use
+AES-CBC- Decrypt with 128  KAT  CAST  Module  Decryption  Module
+| CS3 -    | bit keys  | becomes       | initialization  |
+| -------- | --------- | ------------- | --------------- |
+| Decrypt  |           | operational   |                 |
+| (A7059)  |           | and services  |                 |
+are available
+for use
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 42 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  | Method  Type  |     |     |
+| ----- | ------------- | --- | --- |
+AES-OFB -  128 bit keys  KAT  CAST  Module  Encryption  Module
+| Encrypt  |     | becomes      | initialization  |
+| -------- | --- | ------------ | --------------- |
+| (A7059)  |     | operational  |                 |
+and services
+are available
+for use.
+AES-OFB -  128 bit keys  KAT  CAST  Module  Decryption  Module
+| Decrypt  |     | becomes      | initialization  |
+| -------- | --- | ------------ | --------------- |
+| (A7059)  |     | operational  |                 |
+and services
+are available
+for use.
+AES-GCM -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7051)  | Internal 96-bit IVs  | operational  |                 |
+and services
+are available
+for use
+AES-GCM -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7051)  | Internal 96-bit IVs  | operational  |                 |
+and services
+are available
+for use
+AES-GCM -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7053)  | Internal 96-bit IVs  | operational  |                 |
+and services
+are available
+for use.
+AES-GCM -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7053)  | external 96-bit IVs  | operational  |                 |
+and services
+are available
+for use.
+AES-GCM -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7054)  | Internal 96-bit IVs  | operational  |                 |
+and services
+are available
+for use.
+AES-GCM -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7054)  | Internal 96-bit IVs  | operational  |                 |
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 43 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  | Method  Type  |     |     |
+| ----- | ------------- | --- | --- |
+and services
+are available
+for use.
+AES-GCM -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7056)  | Internal 96-bit IVs  | operational  |                 |
+and services
+are available
+for use.
+AES-GCM -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7056)  | Internal 96-bit IVs  | operational  |                 |
+and services
+are available
+for use.
+AES-GCM -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7057)  | Internal 96-bit IVs  | operational  |                 |
+and services
+are available
+for use.
+AES-GCM -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7057)  | external 96-bit IVs  | operational  |                 |
+and services
+are available
+for use.
+AES-GCM -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7058)  | Internal 96-bit IVs  | operational  |                 |
+and services
+are available
+for use.
+AES-GCM -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7058)  | Internal 96-bit IVs  | operational  |                 |
+and services
+are available
+for use.
+AES-GCM -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7059)  | Internal 96-bit IVs  | operational  |                 |
+and services
+are available
+for use
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 44 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  | Method  Type  |     |     |
+| ----- | ------------- | --- | --- |
+AES-GCM -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7059)  | Internal 96-bit IVs  | operational  |                 |
+and services
+are available
+for use
+AES-GCM -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7060)  | external 96-bit IVs  | operational  |                 |
+and services
+are available
+for use.
+AES-GCM -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7060)  | external 96-bit IVs  | operational  |                 |
+and services
+are available
+for use.
+AES-GCM -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7061)  | Internal 96-bit IVs  | operational  |                 |
+and services
+are available
+for use.
+AES-GCM -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys;   | becomes      | initialization  |
+| -------- | -------------------- | ------------ | --------------- |
+| (A7061)  | Internal 96-bit IVs  | operational  |                 |
+and services
+are available
+for use.
+AES-XTS  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Testing         | 256 bit keys  | becomes        | initialization  |
+| --------------- | ------------- | -------------- | --------------- |
+| Revision 2.0 -  |               | operational    |                 |
+| Encrypt         |               | and services   |                 |
+| (A7051)         |               | are available  |                 |
+for use.
+AES-XTS  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Testing         | 256 bit keys  | becomes        | initialization  |
+| --------------- | ------------- | -------------- | --------------- |
+| Revision 2.0 -  |               | operational    |                 |
+| Decrypt         |               | and services   |                 |
+| (A7051)         |               | are available  |                 |
+for use.
+AES-XTS  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Testing         | 256 bit keys  | becomes      | initialization  |
+| --------------- | ------------- | ------------ | --------------- |
+| Revision 2.0 -  |               | operational  |                 |
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 45 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test     | Method  Type  |                |     |     |
+| -------- | ------------- | -------------- | --- | --- |
+| Encrypt  |               | and services   |     |     |
+| (A7059)  |               | are available  |     |     |
+for use.
+AES-XTS  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Testing         | 256 bit keys  | becomes        |     | initialization  |
+| --------------- | ------------- | -------------- | --- | --------------- |
+| Revision 2.0 -  |               | operational    |     |                 |
+| Decrypt         |               | and services   |     |                 |
+| (A7059)         |               | are available  |     |                 |
+for use.
+AES-CMAC  128 and 256 bit  KAT  CAST  Module  Message  Module
+| (A7059)  | keys  | becomes  | authentication  | initialization  |
+| -------- | ----- | -------- | --------------- | --------------- |
+operational
+and services
+are available
+for use.
+AES-CTR -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys  | becomes      |     | initialization  |
+| -------- | ------------------ | ------------ | --- | --------------- |
+| (A7051)  |                    | operational  |     |                 |
+and services
+are available
+for use.
+AES-CTR -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys  | becomes      |     | initialization  |
+| -------- | ------------------ | ------------ | --- | --------------- |
+| (A7051)  |                    | operational  |     |                 |
+and services
+are available
+for use.
+AES-CTR -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys  | becomes      |     | initialization  |
+| -------- | ------------------ | ------------ | --- | --------------- |
+| (A7059)  |                    | operational  |     |                 |
+and services
+are available
+for use.
+AES-CTR -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys  | becomes      |     | initialization  |
+| -------- | ------------------ | ------------ | --- | --------------- |
+| (A7059)  |                    | operational  |     |                 |
+and services
+are available
+for use.
+AES-CCM -  Encrypt with 128,  KAT  CAST  Module  Encryption  Module
+| Encrypt  | 192, 256 bit keys;  | becomes      |     | initialization  |
+| -------- | ------------------- | ------------ | --- | --------------- |
+| (A7059)  | 128-bit IVs         | operational  |     |                 |
+and services
+are available
+for use.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 46 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  |     | Method  Type  |     |     |     |
+| ----- | --- | ------------- | --- | --- | --- |
+AES-CCM -  Decrypt with 128,  KAT  CAST  Module  Decryption  Module
+| Decrypt  | 192, 256 bit keys;  |     | becomes      |     | initialization  |
+| -------- | ------------------- | --- | ------------ | --- | --------------- |
+| (A7059)  | 128-bit IVs         |     | operational  |     |                 |
+and services
+are available
+for use.
+HMAC-SHA- 32-64 bit keys  KAT  CAST  Module  Message  Module
+| 1 (A7051)  |     |     | becomes  | authentication  | initialization  |
+| ---------- | --- | --- | -------- | --------------- | --------------- |
+operational
+and services
+are available
+for use.
+HMAC-SHA- 32-64 bit keys  KAT  CAST  Module  Message  Module
+| 1 (A7062)  |     |     | becomes  | authentication  | initialization  |
+| ---------- | --- | --- | -------- | --------------- | --------------- |
+operational
+and services
+are available
+for use.
+HMAC-SHA- 32-64 bit keys  KAT  CAST  Module  Message  Module
+| 1 (A7063)  |     |     | becomes  | authentication  | initialization  |
+| ---------- | --- | --- | -------- | --------------- | --------------- |
+operational
+and services
+are available
+for use.
+HMAC-SHA- 32-64 bit keys  KAT  CAST  Module  Message  Module
+| 1 (A7064)  |     |     | becomes  | authentication  | initialization  |
+| ---------- | --- | --- | -------- | --------------- | --------------- |
+operational
+and services
+are available
+for use.
+| HMAC- | SHA2-224, 32- | KAT  CAST  | Module  | Message  | Module  |
+| ----- | ------------- | ---------- | ------- | -------- | ------- |
+SHA2-224  1048 bit keys  becomes  authentication  initialization
+| (A7051)  |     |     | operational  |     |     |
+| -------- | --- | --- | ------------ | --- | --- |
+and services
+are available
+for use.
+| HMAC- | SHA2-224, 32- | KAT  CAST  | Module  | Message  | Module  |
+| ----- | ------------- | ---------- | ------- | -------- | ------- |
+SHA2-224  1048 bit keys  becomes  authentication  initialization
+| (A7062)  |     |     | operational  |     |     |
+| -------- | --- | --- | ------------ | --- | --- |
+and services
+are available
+for use.
+| HMAC- | SHA2-224, 32- | KAT  CAST  | Module  | Message  | Module  |
+| ----- | ------------- | ---------- | ------- | -------- | ------- |
+SHA2-224  1048 bit keys  becomes  authentication  initialization
+| (A7063)  |     |     | operational  |     |     |
+| -------- | --- | --- | ------------ | --- | --- |
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 47 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  |     | Method  Type  |     |     |     |
+| ----- | --- | ------------- | --- | --- | --- |
+and services
+are available
+for use.
+| HMAC- | SHA2-224, 32- | KAT  CAST  | Module  | Message  | Module  |
+| ----- | ------------- | ---------- | ------- | -------- | ------- |
+SHA2-224  1048 bit keys  becomes  authentication  initialization
+| (A7064)  |     |     | operational  |     |     |
+| -------- | --- | --- | ------------ | --- | --- |
+and services
+are available
+for use.
+| HMAC-     | SHA2-256, 32-64  | KAT  CAST  | Module       | Message         | Module          |
+| --------- | ---------------- | ---------- | ------------ | --------------- | --------------- |
+| SHA2-256  | bit keys         |            | becomes      | authentication  | initialization  |
+| (A7051)   |                  |            | operational  |                 |                 |
+and services
+are available
+for use.
+| HMAC-     | SHA2-256, 32-64  | KAT  CAST  | Module       | Message         | Module          |
+| --------- | ---------------- | ---------- | ------------ | --------------- | --------------- |
+| SHA2-256  | bit keys         |            | becomes      | authentication  | initialization  |
+| (A7062)   |                  |            | operational  |                 |                 |
+and services
+are available
+for use.
+| HMAC-     | SHA2-256, 32-64  | KAT  CAST  | Module       | Message         | Module          |
+| --------- | ---------------- | ---------- | ------------ | --------------- | --------------- |
+| SHA2-256  | bit keys         |            | becomes      | authentication  | initialization  |
+| (A7063)   |                  |            | operational  |                 |                 |
+and services
+are available
+for use.
+| HMAC-     | SHA2-256, 32-64  | KAT  CAST  | Module       | Message         | Module          |
+| --------- | ---------------- | ---------- | ------------ | --------------- | --------------- |
+| SHA2-256  | bit keys         |            | becomes      | authentication  | initialization  |
+| (A7064)   |                  |            | operational  |                 |                 |
+and services
+are available
+for use.
+| HMAC- | SHA2-384, 32- | KAT  CAST  | Module  | Message  | Module  |
+| ----- | ------------- | ---------- | ------- | -------- | ------- |
+SHA2-384  1048 bit keys  becomes  authentication  initialization
+| (A7051)  |     |     | operational  |     |     |
+| -------- | --- | --- | ------------ | --- | --- |
+and services
+are available
+for use.
+| HMAC- | SHA2-384, 32- | KAT  CAST  | Module  | Message  | Module  |
+| ----- | ------------- | ---------- | ------- | -------- | ------- |
+SHA2-384  1048 bit keys  becomes  authentication  initialization
+| (A7062)  |     |     | operational  |     |     |
+| -------- | --- | --- | ------------ | --- | --- |
+and services
+are available
+for use.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 48 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  |               | Method  Type  |         |          |         |
+| ----- | ------------- | ------------- | ------- | -------- | ------- |
+| HMAC- | SHA2-384, 32- | KAT  CAST     | Module  | Message  | Module  |
+SHA2-384  1048 bit keys  becomes  authentication  initialization
+| (A7063)  |     |     | operational  |     |     |
+| -------- | --- | --- | ------------ | --- | --- |
+and services
+are available
+for use.
+| HMAC- | SHA2-384, 32- | KAT  CAST  | Module  | Message  | Module  |
+| ----- | ------------- | ---------- | ------- | -------- | ------- |
+SHA2-384  1048 bit keys  becomes  authentication  initialization
+| (A7064)  |     |     | operational  |     |     |
+| -------- | --- | --- | ------------ | --- | --- |
+and services
+are available
+for use.
+| HMAC- | SHA2-512, 32- | KAT  CAST  | Module  | Message  | Module  |
+| ----- | ------------- | ---------- | ------- | -------- | ------- |
+SHA2-512  1048 bit keys  becomes  authentication  initialization.
+| (A7051)  |     |     | operational   |     | Before           |
+| -------- | --- | --- | ------------- | --- | ---------------- |
+|          |     |     | and services  |     | integrity test.  |
+are available
+for use.
+| HMAC- | SHA2-512, 32- | KAT  CAST  | Module  | Message  | Module  |
+| ----- | ------------- | ---------- | ------- | -------- | ------- |
+SHA2-512  1048 bit keys  becomes  authentication  initialization.
+| (A7062)  |     |     | operational   |     | Before           |
+| -------- | --- | --- | ------------- | --- | ---------------- |
+|          |     |     | and services  |     | integrity test.  |
+are available
+for use.
+| HMAC- | SHA2-512, 32- | KAT  CAST  | Module  | Message  | Module  |
+| ----- | ------------- | ---------- | ------- | -------- | ------- |
+SHA2-512  1048 bit keys  becomes  authentication  initialization.
+| (A7063)  |     |     | operational   |     | Before           |
+| -------- | --- | --- | ------------- | --- | ---------------- |
+|          |     |     | and services  |     | integrity test.  |
+are available
+for use.
+| HMAC- | SHA2-512, 32- | KAT  CAST  | Module  | Message  | Module  |
+| ----- | ------------- | ---------- | ------- | -------- | ------- |
+SHA2-512  1048 bit keys  becomes  authentication  initialization.
+| (A7064)  |     |     | operational   |     | Before           |
+| -------- | --- | --- | ------------- | --- | ---------------- |
+|          |     |     | and services  |     | integrity test.  |
+are available
+for use.
+| HMAC- | SHA3-224, 32- | KAT  CAST  | Module  | Message  | Module  |
+| ----- | ------------- | ---------- | ------- | -------- | ------- |
+SHA3-224  1048 bit keys  becomes  authentication  initialization
+| (A7052)  |     |     | operational  |     |     |
+| -------- | --- | --- | ------------ | --- | --- |
+and services
+are available
+for use.
+| HMAC- | SHA3-256, 32- | KAT  CAST  | Module  | Message  | Module  |
+| ----- | ------------- | ---------- | ------- | -------- | ------- |
+SHA3-256  1048 bit keys  becomes  authentication  initialization
+| (A7052)  |     |     | operational  |     |     |
+| -------- | --- | --- | ------------ | --- | --- |
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 49 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  |     | Method  Type  |     |     |     |
+| ----- | --- | ------------- | --- | --- | --- |
+and services
+are available
+for use.
+| HMAC- | SHA3-384, 32- | KAT  CAST  | Module  | Message  | Module  |
+| ----- | ------------- | ---------- | ------- | -------- | ------- |
+SHA3-384  1048 bit keys  becomes  authentication  initialization
+| (A7052)  |     |     | operational  |     |     |
+| -------- | --- | --- | ------------ | --- | --- |
+and services
+are available
+for use.
+| HMAC- | SHA3-512, 32- | KAT  CAST  | Module  | Message  | Module  |
+| ----- | ------------- | ---------- | ------- | -------- | ------- |
+SHA3-512  1048 bit keys  becomes  authentication  initialization
+| (A7052)  |     |     | operational  |     |     |
+| -------- | --- | --- | ------------ | --- | --- |
+and services
+are available
+for use.
+Counter  128, 192, 256 bit  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | keys                |     | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | --- | -------------- | ------------------ | --------------- |
+| (A7051)  | With/without PR;    |     | operational    | reseed, generate)  |                 |
+|          | Health test per     |     | and services   | health test        |                 |
+|          | section 11.3 of SP  |     | are available  |                    |                 |
+|          | 800-90Arev1         |     | for use.       |                    |                 |
+Counter  128, 192, 256 bit  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | keys                |     | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | --- | -------------- | ------------------ | --------------- |
+| (A7053)  | With/without PR;    |     | operational    | reseed, generate)  |                 |
+|          | Health test per     |     | and services   | health test        |                 |
+|          | section 11.3 of SP  |     | are available  |                    |                 |
+|          | 800-90Arev1         |     | for use.       |                    |                 |
+Counter  128, 192, 256 bit  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | keys                |     | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | --- | -------------- | ------------------ | --------------- |
+| (A7054)  | With/without PR;    |     | operational    | reseed, generate)  |                 |
+|          | Health test per     |     | and services   | health test        |                 |
+|          | section 11.3 of SP  |     | are available  |                    |                 |
+|          | 800-90Arev1         |     | for use.       |                    |                 |
+Counter  128, 192, 256 bit  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | keys                |     | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | --- | -------------- | ------------------ | --------------- |
+| (A7056)  | With/without PR;    |     | operational    | reseed, generate)  |                 |
+|          | Health test per     |     | and services   | health test        |                 |
+|          | section 11.3 of SP  |     | are available  |                    |                 |
+|          | 800-90Arev1         |     | for use.       |                    |                 |
+Counter  128, 192, 256 bit  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | keys                |     | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | --- | -------------- | ------------------ | --------------- |
+| (A7057)  | With/without PR;    |     | operational    | reseed, generate)  |                 |
+|          | Health test per     |     | and services   | health test        |                 |
+|          | section 11.3 of SP  |     | are available  |                    |                 |
+|          | 800-90Arev1         |     | for use.       |                    |                 |
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 50 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  |     | Method  Type  |     |     |     |
+| ----- | --- | ------------- | --- | --- | --- |
+Counter  128, 192, 256 bit  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | keys                |     | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | --- | -------------- | ------------------ | --------------- |
+| (A7058)  | With/without PR;    |     | operational    | reseed, generate)  |                 |
+|          | Health test per     |     | and services   | health test        |                 |
+|          | section 11.3 of SP  |     | are available  |                    |                 |
+|          | 800-90Arev1         |     | for use.       |                    |                 |
+Counter  128, 192, 256 bit  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | keys                |     | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | --- | -------------- | ------------------ | --------------- |
+| (A7059)  | With/without PR;    |     | operational    | reseed, generate)  |                 |
+|          | Health test per     |     | and services   | health test        |                 |
+|          | section 11.3 of SP  |     | are available  |                    |                 |
+|          | 800-90Arev1         |     | for use.       |                    |                 |
+Counter  128, 192, 256 bit  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | keys                |     | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | --- | -------------- | ------------------ | --------------- |
+| (A7060)  | With/without PR;    |     | operational    | reseed, generate)  |                 |
+|          | Health test per     |     | and services   | health test        |                 |
+|          | section 11.3 of SP  |     | are available  |                    |                 |
+|          | 800-90Arev1         |     | for use.       |                    |                 |
+Counter  128, 192, 256 bit  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG       | keys                |            | becomes        | (instantiate,      | initialization  |
+| ---------- | ------------------- | ---------- | -------------- | ------------------ | --------------- |
+| (A7061)    | With/without PR;    |            | operational    | reseed, generate)  |                 |
+|            | Health test per     |            | and services   | health test        |                 |
+|            | section 11.3 of SP  |            | are available  |                    |                 |
+|            | 800-90Arev1         |            | for use.       |                    |                 |
+| Hash DRBG  | SHA-256             | KAT  CAST  | Module         | SP 800-90Ar1       | Module          |
+(A7051)  With/without PR;  becomes  (instantiate,  initialization
+|     | Health test per     |     | operational    | reseed, generate)  |     |
+| --- | ------------------- | --- | -------------- | ------------------ | --- |
+|     | section 11.3 of SP  |     | and services   | health test        |     |
+|     | 800-90Arev1         |     | are available  |                    |     |
+for use.
+| Hash DRBG  | SHA-256  | KAT  CAST  | Module  | SP 800-90Ar1  | Module  |
+| ---------- | -------- | ---------- | ------- | ------------- | ------- |
+(A7053)  With/without PR;  becomes  (instantiate,  initialization
+|     | Health test per     |     | operational    | reseed, generate)  |     |
+| --- | ------------------- | --- | -------------- | ------------------ | --- |
+|     | section 11.3 of SP  |     | and services   | health test        |     |
+|     | 800-90Arev1         |     | are available  |                    |     |
+for use.
+| Hash DRBG  | SHA-256  | KAT  CAST  | Module  | SP 800-90Ar1  | Module  |
+| ---------- | -------- | ---------- | ------- | ------------- | ------- |
+(A7054)  With/without PR;  becomes  (instantiate,  initialization
+|     | Health test per     |     | operational    | reseed, generate)  |     |
+| --- | ------------------- | --- | -------------- | ------------------ | --- |
+|     | section 11.3 of SP  |     | and services   | health test        |     |
+|     | 800-90Arev1         |     | are available  |                    |     |
+for use.
+| Hash DRBG  | SHA-256  | KAT  CAST  | Module  | SP 800-90Ar1  | Module  |
+| ---------- | -------- | ---------- | ------- | ------------- | ------- |
+(A7056)  With/without PR;  becomes  (instantiate,  initialization
+|     | Health test per  |     | operational  |     |     |
+| --- | ---------------- | --- | ------------ | --- | --- |
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 51 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  |                     | Method  Type  |                |                    |     |
+| ----- | ------------------- | ------------- | -------------- | ------------------ | --- |
+|       | section 11.3 of SP  |               | and services   | reseed, generate)  |     |
+|       | 800-90Arev1         |               | are available  | health test        |     |
+for use.
+| Hash DRBG  | SHA-256  | KAT  CAST  | Module  | SP 800-90Ar1  | Module  |
+| ---------- | -------- | ---------- | ------- | ------------- | ------- |
+(A7057)  With/without PR;  becomes  (instantiate,  initialization
+|     | Health test per     |     | operational    | reseed, generate)  |     |
+| --- | ------------------- | --- | -------------- | ------------------ | --- |
+|     | section 11.3 of SP  |     | and services   | health test        |     |
+|     | 800-90Arev1         |     | are available  |                    |     |
+for use.
+| Hash DRBG  | SHA-256  | KAT  CAST  | Module  | SP 800-90Ar1  | Module  |
+| ---------- | -------- | ---------- | ------- | ------------- | ------- |
+(A7058)  With/without PR;  becomes  (instantiate,  initialization
+|     | Health test per     |     | operational    | reseed, generate)  |     |
+| --- | ------------------- | --- | -------------- | ------------------ | --- |
+|     | section 11.3 of SP  |     | and services   | health test        |     |
+|     | 800-90Arev1         |     | are available  |                    |     |
+for use.
+| Hash DRBG  | SHA-256  | KAT  CAST  | Module  | SP 800-90Ar1  | Module  |
+| ---------- | -------- | ---------- | ------- | ------------- | ------- |
+(A7059)  With/without PR;  becomes  (instantiate,  initialization
+|     | Health test per     |     | operational    | reseed, generate)  |     |
+| --- | ------------------- | --- | -------------- | ------------------ | --- |
+|     | section 11.3 of SP  |     | and services   | health test        |     |
+|     | 800-90Arev1         |     | are available  |                    |     |
+for use.
+| Hash DRBG  | SHA-256  | KAT  CAST  | Module  | SP 800-90Ar1  | Module  |
+| ---------- | -------- | ---------- | ------- | ------------- | ------- |
+(A7060)  With/without PR;  becomes  (instantiate,  initialization
+|     | Health test per     |     | operational    | reseed, generate)  |     |
+| --- | ------------------- | --- | -------------- | ------------------ | --- |
+|     | section 11.3 of SP  |     | and services   | health test        |     |
+|     | 800-90Arev1         |     | are available  |                    |     |
+for use.
+| Hash DRBG  | SHA-256  | KAT  CAST  | Module  | SP 800-90Ar1  | Module  |
+| ---------- | -------- | ---------- | ------- | ------------- | ------- |
+(A7061)  With/without PR;  becomes  (instantiate,  initialization
+|     | Health test per     |     | operational    | reseed, generate)  |     |
+| --- | ------------------- | --- | -------------- | ------------------ | --- |
+|     | section 11.3 of SP  |     | and services   | health test        |     |
+|     | 800-90Arev1         |     | are available  |                    |     |
+for use.
+| Hash DRBG  | SHA-256  | KAT  CAST  | Module  | SP 800-90Ar1  | Module  |
+| ---------- | -------- | ---------- | ------- | ------------- | ------- |
+(A7062)  With/without PR;  becomes  (instantiate,  initialization
+|     | Health test per     |     | operational    | reseed, generate)  |     |
+| --- | ------------------- | --- | -------------- | ------------------ | --- |
+|     | section 11.3 of SP  |     | and services   | health test        |     |
+|     | 800-90Arev1         |     | are available  |                    |     |
+for use.
+| Hash DRBG  | SHA-256  | KAT  CAST  | Module  | SP 800-90Ar1  | Module  |
+| ---------- | -------- | ---------- | ------- | ------------- | ------- |
+(A7063)  With/without PR;  becomes  (instantiate,  initialization
+|     | Health test per     |     | operational    | reseed, generate)  |     |
+| --- | ------------------- | --- | -------------- | ------------------ | --- |
+|     | section 11.3 of SP  |     | and services   | health test        |     |
+|     | 800-90Arev1         |     | are available  |                    |     |
+for use.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 52 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test       |          | Method  Type  |         |               |         |
+| ---------- | -------- | ------------- | ------- | ------------- | ------- |
+| Hash DRBG  | SHA-256  | KAT  CAST     | Module  | SP 800-90Ar1  | Module  |
+(A7064)  With/without PR;  becomes  (instantiate,  initialization
+|     | Health test per     |     | operational    | reseed, generate)  |     |
+| --- | ------------------- | --- | -------------- | ------------------ | --- |
+|     | section 11.3 of SP  |     | and services   | health test        |     |
+|     | 800-90Arev1         |     | are available  |                    |     |
+for use.
+HMAC  HMAC-SHA-256,  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | SHA512              |     | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | --- | -------------- | ------------------ | --------------- |
+| (A7051)  | With/without PR;    |     | operational    | reseed, generate)  |                 |
+|          | Health test per     |     | and services   | health test        |                 |
+|          | section 11.3 of SP  |     | are available  |                    |                 |
+|          | 800-90Arev1         |     | for use.       |                    |                 |
+HMAC  HMAC-SHA-256,  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | SHA512              |     | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | --- | -------------- | ------------------ | --------------- |
+| (A7053)  | With/without PR;    |     | operational    | reseed, generate)  |                 |
+|          | Health test per     |     | and services   | health test        |                 |
+|          | section 11.3 of SP  |     | are available  |                    |                 |
+|          | 800-90Arev1         |     | for use.       |                    |                 |
+HMAC  HMAC-SHA-256,  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | SHA512              |     | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | --- | -------------- | ------------------ | --------------- |
+| (A7054)  | With/without PR;    |     | operational    | reseed, generate)  |                 |
+|          | Health test per     |     | and services   | health test        |                 |
+|          | section 11.3 of SP  |     | are available  |                    |                 |
+|          | 800-90Arev1         |     | for use.       |                    |                 |
+HMAC  HMAC-SHA-256,  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | SHA512              |     | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | --- | -------------- | ------------------ | --------------- |
+| (A7056)  | With/without PR;    |     | operational    | reseed, generate)  |                 |
+|          | Health test per     |     | and services   | health test        |                 |
+|          | section 11.3 of SP  |     | are available  |                    |                 |
+|          | 800-90Arev1         |     | for use.       |                    |                 |
+HMAC  HMAC-SHA-256,  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | SHA512              |     | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | --- | -------------- | ------------------ | --------------- |
+| (A7057)  | With/without PR;    |     | operational    | reseed, generate)  |                 |
+|          | Health test per     |     | and services   | health test        |                 |
+|          | section 11.3 of SP  |     | are available  |                    |                 |
+|          | 800-90Arev1         |     | for use.       |                    |                 |
+HMAC  HMAC-SHA-256,  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | SHA512              |     | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | --- | -------------- | ------------------ | --------------- |
+| (A7058)  | With/without PR;    |     | operational    | reseed, generate)  |                 |
+|          | Health test per     |     | and services   | health test        |                 |
+|          | section 11.3 of SP  |     | are available  |                    |                 |
+|          | 800-90Arev1         |     | for use.       |                    |                 |
+HMAC  HMAC-SHA-256,  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | SHA512            |     | becomes      | (instantiate,  | initialization  |
+| -------- | ----------------- | --- | ------------ | -------------- | --------------- |
+| (A7059)  | With/without PR;  |     | operational  |                |                 |
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 53 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  | Method  Type        |                |                    |     |
+| ----- | ------------------- | -------------- | ------------------ | --- |
+|       | Health test per     | and services   | reseed, generate)  |     |
+|       | section 11.3 of SP  | are available  | health test        |     |
+|       | 800-90Arev1         | for use.       |                    |     |
+HMAC  HMAC-SHA-256,  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | SHA512              | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | -------------- | ------------------ | --------------- |
+| (A7060)  | With/without PR;    | operational    | reseed, generate)  |                 |
+|          | Health test per     | and services   | health test        |                 |
+|          | section 11.3 of SP  | are available  |                    |                 |
+|          | 800-90Arev1         | for use.       |                    |                 |
+HMAC  HMAC-SHA-256,  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | SHA512              | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | -------------- | ------------------ | --------------- |
+| (A7061)  | With/without PR;    | operational    | reseed, generate)  |                 |
+|          | Health test per     | and services   | health test        |                 |
+|          | section 11.3 of SP  | are available  |                    |                 |
+|          | 800-90Arev1         | for use.       |                    |                 |
+HMAC  HMAC-SHA-256,  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | SHA512              | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | -------------- | ------------------ | --------------- |
+| (A7062)  | With/without PR;    | operational    | reseed, generate)  |                 |
+|          | Health test per     | and services   | health test        |                 |
+|          | section 11.3 of SP  | are available  |                    |                 |
+|          | 800-90Arev1         | for use.       |                    |                 |
+HMAC  HMAC-SHA-256,  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | SHA512              | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | -------------- | ------------------ | --------------- |
+| (A7063)  | With/without PR;    | operational    | reseed, generate)  |                 |
+|          | Health test per     | and services   | health test        |                 |
+|          | section 11.3 of SP  | are available  |                    |                 |
+|          | 800-90Arev1         | for use.       |                    |                 |
+HMAC  HMAC-SHA-256,  KAT  CAST  Module  SP 800-90Ar1  Module
+| DRBG     | SHA512              | becomes        | (instantiate,      | initialization  |
+| -------- | ------------------- | -------------- | ------------------ | --------------- |
+| (A7064)  | With/without PR;    | operational    | reseed, generate)  |                 |
+|          | Health test per     | and services   | health test        |                 |
+|          | section 11.3 of SP  | are available  |                    |                 |
+|          | 800-90Arev1         | for use.       |                    |                 |
+RSA SigVer  4096-bit key with  KAT  CAST  Module  Signature  Module
+(FIPS186-5)  SHA-256  becomes  verification  initialization.
+| (A7051)  |     | operational   |     | Before           |
+| -------- | --- | ------------- | --- | ---------------- |
+|          |     | and services  |     | integrity test.  |
+are available
+for use.
+RSA SigVer  4096-bit key with  KAT  CAST  Module  Signature  Module
+(FIPS186-5)  SHA-256  becomes  verification  initialization.
+| (A7062)  |     | operational   |     | Before           |
+| -------- | --- | ------------- | --- | ---------------- |
+|          |     | and services  |     | integrity test.  |
+are available
+for use.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 54 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  |     | Method  Type  |     |     |     |
+| ----- | --- | ------------- | --- | --- | --- |
+RSA SigVer  4096-bit key with  KAT  CAST  Module  Signature  Module
+(FIPS186-5)  SHA-256  becomes  verification  initialization.
+| (A7063)  |     |     | operational   |     | Before           |
+| -------- | --- | --- | ------------- | --- | ---------------- |
+|          |     |     | and services  |     | integrity test.  |
+are available
+for use.
+RSA SigVer  4096-bit key with  KAT  CAST  Module  Signature  Module
+(FIPS186-5)  SHA-256  becomes  verification  initialization.
+| (A7064)  |     |     | operational   |     | Before           |
+| -------- | --- | --- | ------------- | --- | ---------------- |
+|          |     |     | and services  |     | integrity test.  |
+are available
+for use.
+| ECDSA        | P-256 with SHA- | KAT  CAST  | Module        | Signature     | Module          |
+| ------------ | --------------- | ---------- | ------------- | ------------- | --------------- |
+| SigVer       | 256             |            | becomes       | verification  | initialization  |
+| (FIPS186-5)  |                 |            | operational   |               |                 |
+| (A7055)      |                 |            | and services  |               |                 |
+are available
+for use.
+Entropy  1024 samples  RCT  CAST  Module  Entropy source  Entropy source
+| Source RCT  |     |     | becomes      | start-up test  | initialization  |
+| ----------- | --- | --- | ------------ | -------------- | --------------- |
+| startup     |     |     | operational  |                |                 |
+and services
+are available
+for use.
+Entropy  1024 samples  APT  CAST  Module  Entropy source  Entropy source
+| Source APT  |     |     | becomes      | start-up test  | initialization  |
+| ----------- | --- | --- | ------------ | -------------- | --------------- |
+| startup     |     |     | operational  |                |                 |
+and services
+are available
+for use.
+Entropy  Cutoff C = 61  RCT  CAST  Entropy  Entropy source  Continuously
+| Source RCT  |     |     | source is    | continuous test  |     |
+| ----------- | --- | --- | ------------ | ---------------- | --- |
+| Continuous  |     |     | operational  |                  |     |
+Entropy  Cutoff C = 355  APT  CAST  Entropy  Entropy source  Continuously
+| Source APT  |     |     | source is    | continuous test  |     |
+| ----------- | --- | --- | ------------ | ---------------- | --- |
+| Continuous  |     |     | operational  |                  |     |
+Table 21: Conditional Self-Tests
+
+When all of the pre-operational self-tests pass successfully, the module automatically performs all
+cryptographic algorithm self-tests (CASTs) as specified in Table “Conditional Self-Tests”. Only if these CASTs
+also passed successfully, the module transitions to the operational state. No operator intervention is required to
+reach this point. Services are not available, and data output (via the data output interface) is inhibited during
+the self-tests. If any of these tests fails, the module transitions to the error state.
+
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 55 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+10.3 Periodic Self-Test Information
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+HMAC-SHA2-512  Message  SW/FW Integrity  On demand  Manually
+| (A7064)      | Authentication  |                  |            |           |
+| ------------ | --------------- | ---------------- | ---------- | --------- |
+| RSA SigVer   | Signature       | SW/FW Integrity  | On demand  | Manually  |
+| (FIPS186-5)  | Verification    |                  |            |           |
+(A7051)
+Table 22: Pre-Operational Periodic Information
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| SHA2-224 (A7051)   | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+| SHA2-224 (A7062)   | KAT  | CAST  | On demand  | Manually  |
+| SHA2-224 (A7063)   | KAT  | CAST  | On demand  | Manually  |
+| SHA2-224 (A7064)   | KAT  | CAST  | On demand  | Manually  |
+| SHA2-256 (A7051)   | KAT  | CAST  | On demand  | Manually  |
+| SHA2-256 (A7062)   | KAT  | CAST  | On demand  | Manually  |
+| SHA2-256 (A7063)   | KAT  | CAST  | On demand  | Manually  |
+| SHA2-256 (A7064)   | KAT  | CAST  | On demand  | Manually  |
+| SHA2-384 (A7051)   | KAT  | CAST  | On demand  | Manually  |
+| SHA2-384 (A7062)   | KAT  | CAST  | On demand  | Manually  |
+| SHA2-384 (A7063)   | KAT  | CAST  | On demand  | Manually  |
+| SHA2-384 (A7064)   | KAT  | CAST  | On demand  | Manually  |
+| SHA2-512 (A7051)   | KAT  | CAST  | On demand  | Manually  |
+| SHA2-512 (A7062)   | KAT  | CAST  | On demand  | Manually  |
+| SHA2-512 (A7063)   | KAT  | CAST  | On demand  | Manually  |
+| SHA2-512 (A7064)   | KAT  | CAST  | On demand  | Manually  |
+| SHA3-224 (A7052)   | KAT  | CAST  | On demand  | Manually  |
+| SHA3-256 (A7052)   | KAT  | CAST  | On demand  | Manually  |
+| SHA3-384 (A7052)   | KAT  | CAST  | On demand  | Manually  |
+| SHA3-512 (A7052)   | KAT  | CAST  | On demand  | Manually  |
+| AES-ECB - Encrypt  | KAT  | CAST  | On demand  | Manually  |
+(A7051)
+| AES-ECB - Decrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7051)
+| AES-ECB - Encrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7053)
+| AES-ECB - Decrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7053)
+| AES-ECB - Encrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7054)
+| AES-ECB - Decrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7054)
+| AES-ECB - Encrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7056)
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 56 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| AES-ECB - Decrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7056)
+| AES-ECB - Encrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7057)
+| AES-ECB - Decrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7057)
+| AES-ECB - Decrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7058)
+| AES-ECB - Encrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7059)
+| AES-ECB - Decrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7059)
+| AES-ECB - Encrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7060)
+| AES-ECB - Decrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7060)
+| AES-ECB - Encrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7061)
+| AES-ECB - Decrypt  | KAT  | CAST  | On demand  | Manually  |
+| ------------------ | ---- | ----- | ---------- | --------- |
+(A7061)
+| AES-CBC -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7051)
+| AES-CBC -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7051)
+| AES-CBC -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7056)
+| AES-CBC -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7056)
+| AES-CBC -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7059)
+| AES-CBC -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7059)
+| AES-CFB128 -  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7059)
+| AES-CFB128 -  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7051)
+| AES-CFB128 -  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7059)
+| AES-CBC-CS3 -  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7059)
+| AES-CBC-CS3 -  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7059)
+| AES-OFB -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7059)
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 57 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| AES-OFB -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7059)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7051)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7051)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7053)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7053)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7054)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7054)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7056)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7056)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7057)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7057)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7058)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7058)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7059)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7059)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7060)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7060)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7061)
+| AES-GCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7061)
+| AES-XTS Testing  | KAT  | CAST  | On demand  | Manually  |
+| ---------------- | ---- | ----- | ---------- | --------- |
+Revision 2.0 -
+Encrypt (A7051)
+| AES-XTS Testing  | KAT  | CAST  | On demand  | Manually  |
+| ---------------- | ---- | ----- | ---------- | --------- |
+Revision 2.0 -
+Decrypt (A7051)
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 58 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| AES-XTS Testing  | KAT  | CAST  | On demand  | Manually  |
+| ---------------- | ---- | ----- | ---------- | --------- |
+Revision 2.0 -
+Encrypt (A7059)
+| AES-XTS Testing  | KAT  | CAST  | On demand  | Manually  |
+| ---------------- | ---- | ----- | ---------- | --------- |
+Revision 2.0 -
+Decrypt (A7059)
+| AES-CMAC  | KAT  | CAST  | On demand  | Manually  |
+| --------- | ---- | ----- | ---------- | --------- |
+(A7059)
+| AES-CTR -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7051)
+| AES-CTR -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7051)
+| AES-CTR -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7059)
+| AES-CTR -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7059)
+| AES-CCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Encrypt (A7059)
+| AES-CCM -  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+Decrypt (A7059)
+| HMAC-SHA-1  | KAT  | CAST  | On demand  | Manually  |
+| ----------- | ---- | ----- | ---------- | --------- |
+(A7051)
+| HMAC-SHA-1  | KAT  | CAST  | On demand  | Manually  |
+| ----------- | ---- | ----- | ---------- | --------- |
+(A7062)
+| HMAC-SHA-1  | KAT  | CAST  | On demand  | Manually  |
+| ----------- | ---- | ----- | ---------- | --------- |
+(A7063)
+| HMAC-SHA-1  | KAT  | CAST  | On demand  | Manually  |
+| ----------- | ---- | ----- | ---------- | --------- |
+(A7064)
+| HMAC-SHA2-224  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7051)
+| HMAC-SHA2-224  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7062)
+| HMAC-SHA2-224  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7063)
+| HMAC-SHA2-224  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7064)
+| HMAC-SHA2-256  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7051)
+| HMAC-SHA2-256  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7062)
+| HMAC-SHA2-256  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7063)
+| HMAC-SHA2-256  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7064)
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 59 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| HMAC-SHA2-384  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7051)
+| HMAC-SHA2-384  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7062)
+| HMAC-SHA2-384  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7063)
+| HMAC-SHA2-384  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7064)
+| HMAC-SHA2-512  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7051)
+| HMAC-SHA2-512  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7062)
+| HMAC-SHA2-512  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7063)
+| HMAC-SHA2-512  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7064)
+| HMAC-SHA3-224  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7052)
+| HMAC-SHA3-256  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7052)
+| HMAC-SHA3-384  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7052)
+| HMAC-SHA3-512  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A7052)
+| Counter DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(A7051)
+| Counter DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(A7053)
+| Counter DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(A7054)
+| Counter DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(A7056)
+| Counter DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(A7057)
+| Counter DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(A7058)
+| Counter DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(A7059)
+| Counter DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(A7060)
+| Counter DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(A7061)
+| Hash DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7051)
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 60 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| Hash DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7053)
+| Hash DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7054)
+| Hash DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7056)
+| Hash DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7057)
+| Hash DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7058)
+| Hash DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7059)
+| Hash DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7060)
+| Hash DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7061)
+| Hash DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7062)
+| Hash DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7063)
+| Hash DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7064)
+| HMAC DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7051)
+| HMAC DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7053)
+| HMAC DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7054)
+| HMAC DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7056)
+| HMAC DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7057)
+| HMAC DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7058)
+| HMAC DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7059)
+| HMAC DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7060)
+| HMAC DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7061)
+| HMAC DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7062)
+| HMAC DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7063)
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 61 of 68
+
+TuxCare Kernel Crypto API    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| HMAC DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A7064)
+| RSA SigVer  | KAT  | CAST  | On demand  | Manually  |
+| ----------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5)
+(A7051)
+| RSA SigVer  | KAT  | CAST  | On demand  | Manually  |
+| ----------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5)
+(A7062)
+| RSA SigVer  | KAT  | CAST  | On demand  | Manually  |
+| ----------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5)
+(A7063)
+| RSA SigVer  | KAT  | CAST  | On demand  | Manually  |
+| ----------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5)
+(A7064)
+| ECDSA SigVer  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5)
+(A7055)
+| Entropy Source  | RCT  | CAST  | On demand  | Manually  |
+| --------------- | ---- | ----- | ---------- | --------- |
+RCT startup
+| Entropy Source  | APT  | CAST  | On demand  | Manually  |
+| --------------- | ---- | ----- | ---------- | --------- |
+APT startup
+| Entropy Source  | RCT  | CAST  | On demand  | Manually  |
+| --------------- | ---- | ----- | ---------- | --------- |
+RCT Continuous
+| Entropy Source  | APT  | CAST  | On demand  | Manually  |
+| --------------- | ---- | ----- | ---------- | --------- |
+APT Continuous
+Table 23: Conditional Periodic Information
+
+10.4 Error States
+
+| Name  Description  |     | Conditions  | Recovery Method  | Indicator  |
+| ------------------ | --- | ----------- | ---------------- | ---------- |
+Error  The Linux kernel immediately stops  Software integrity test  Restart of the  Kernel
+| executing  |     | failure  | module  | Panic  |
+| ---------- | --- | -------- | ------- | ------ |
+CAST failure
+Table 24: Error States
+
+In the error state, the output interface is inhibited, and the module accepts no more inputs or requests (as the
+module is no longer running).
+
+10.5 Operator Initiation of Self-Tests
+
+The software integrity tests, cryptographic algorithm self-tests, and entropy source start-up tests can be invoked
+on demand by unloading and subsequently re-initializing the module.
+
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 62 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+The module is distributed as a part of the AlmaLinux OS 9.6 package in the form of the kernel-5.14.0-
+570.62.1.el9_6.tuxcare.5, libkcapi-1.4.0-2.el9_6.tuxcare.1, and libkcapi-hmaccalc-1.4.0-2.el9_6.tuxcare.1 RPM
+packages.
+Before the packages are installed, the AlmaLinux OS 9.6 system must operate in approved mode. This can be
+achieved by:
+• Starting the installation in approved mode. Add the fips=1 option to the kernel command line during
+the system installation. During the software selection stage, do not install any third-party software.
+• Switching the system into approved mode after the installation. Execute the fips-mode-setup --enable
+command. Restart the system.
+In both cases, the Crypto Officer must verify the AlmaLinux OS 9.6 system operates in approved mode by
+executing the fips-mode-setup --check command, which should output “FIPS mode is enabled.”
+After installation of the kernel-5.14.0-570.62.1.el9_6.tuxcare.5, libkcapi-1.4.0-2.el9_6.tuxcare.1, and libkcapi-
+hmaccalc-1.4.0-2.el9_6.tuxcare.1 RPM packages, the Crypto Officer must execute the cat
+/proc/sys/crypto/fips_name command. The Crypto Officer must ensure that the proper name is listed in the
+output as follows:
+TuxCare Kernel Crypto API
+Then, the Crypto Officer must execute the cat /proc/sys/crypto/fips_version and rpm -q libkcapi commands.
+These commands must output the following (one line per output) depending on the platform in which are
+executed:
+Intel:
+5.14.0-570.62.1.el9_6.tuxcare.5.x86_64
+libkcapi-1.4.0-2.el9_6.tuxcare.1.x86_64
+11.2 Administrator Guidance
+The cryptographic boundary consists only of those APIs provided by the Kernel crypto API. If any other API in
+the Linux kernel is invoked, the user is not interacting with the module specified in this Security Policy.
+11.3 Non-Administrator Guidance
+There is no non-administrator guidance.
+11.4 Design and Rules
+This section is not applicable.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 63 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+11.5 Maintenance Requirements
+This section is not applicable.
+11.6 End of Life
+Secure disposal is the customer’s responsibility, since the module goes EOL with the operating system.
+As the module does not persistently store SSPs, secure sanitization of the module consists of unloading the
+module. This will zeroize all SSPs in volatile memory. Then, if desired, the kernel-5.14.0-
+570.62.1.el9_6.tuxcare.5, libkcapi-1.4.0-2.el9_6.tuxcare.1, and libkcapi-hmaccalc-1.4.0-2.el9_6.tuxcare.1 RPM
+packages (for Intel platform) can be uninstalled from the AlmaLinux OS 9.6 system.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 64 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+12 Mitigation of Other Attacks
+The module does not offer mitigation of other attacks and therefore this section is not applicable.
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 65 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+Appendix A. Glossary and abbreviations
+AES Advanced Encryption Standard
+API Application Programming Interface
+CAST Cryptographic Algorithm Self-Test
+CAVP Cryptographic Algorithm Validation Program
+CBC Cipher Block Chaining
+CCM Counter with Cipher Block Chaining-Message Authentication Code
+CFB Cipher Feedback
+CMAC Cipher-based Message Authentication Code
+CMVP Cryptographic Module Validation Program
+CSP Critical Security Parameter
+CTR Counter
+CTS Ciphertext Stealing
+DRBG Deterministic Random Bit Generator
+ECB Electronic Code Book
+ESV Entropy Source Validation
+FIPS Federal Information Processing Standards
+GCM Galois Counter Mode
+GMAC Galois Counter Mode Message Authentication Code
+HKDF HMAC-based Key Derivation Function
+HMAC Keyed-Hash Message Authentication Code
+IPsec Internet Protocol Security
+KAT Known Answer Test
+KBKDF Key-based Key Derivation Function
+MAC Message Authentication Code
+NIST National Institute of Science and Technology
+PAA Processor Algorithm Acceleration
+PCT Pair-wise Consistency Test
+PBKDF2 Password-based Key Derivation Function v2
+PKCS Public-Key Cryptography Standards
+RSA Rivest, Shamir, Addleman
+SHA Secure Hash Algorithm
+SSP Sensitive Security Parameter
+XTS XEX-based Tweaked-codebook mode with cipher text Stealing
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 66 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+Appendix B. References
+FIPS 140-3 FIPS PUB 140-3 - Security Requirements For Cryptographic Modules
+March 2019
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.140-3.pdf
+FIPS 140-3 IG Implementation Guidance for FIPS PUB 140-3 and the Cryptographic Module Validation
+Program
+https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-
+announcements
+FIPS 180-4 Secure Hash Standard (SHS)
+March 2012
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf
+FIPS 186-4 Digital Signature Standard (DSS)
+July 2013
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-4.pdf
+FIPS 197 Advanced Encryption Standard
+November 2001
+https://csrc.nist.gov/publications/fips/fips197/fips-197.pdf
+FIPS 198-1 The Keyed Hash Message Authentication Code (HMAC)
+July 2008
+https://csrc.nist.gov/publications/fips/fips198-1/FIPS-198-1_final.pdf
+FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions
+August 2015
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf
+PKCS#1 Public Key Cryptography Standards (PKCS) #1: RSA Cryptography Specifications Version
+2.1
+February 2003
+https://www.ietf.org/rfc/rfc3447.txt
+SP 800-38A Recommendation for Block Cipher Modes of Operation Methods and Techniques
+December 2001
+https://csrc.nist.gov/publications/nistpubs/800-38a/sp800-38a.pdf
+SP 800-38A Recommendation for Block Cipher Modes of Operation: Three Variants of Ciphertext
+Addendum Stealing for CBC Mode
+October 2010
+https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38a-add.pdf
+SP 800-38B Recommendation for Block Cipher Modes of Operation: The CMAC Mode for
+Authentication
+May 2005
+https://csrc.nist.gov/publications/nistpubs/800-38B/SP_800-38B.pdf
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 67 of 68
+
+TuxCare Kernel Crypto API FIPS 140-3 Non-Proprietary Security Policy
+SP 800-38C Recommendation for Block Cipher Modes of Operation: the CCM Mode for Authentication
+and Confidentiality
+May 2004
+https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38c.pdf
+SP 800-38D Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and
+GMAC
+November 2007
+https://csrc.nist.gov/publications/nistpubs/800-38D/SP-800-38D.pdf
+SP 800-38E Recommendation for Block Cipher Modes of Operation: The XTS AES Mode for
+Confidentiality on Storage Devices
+January 2010
+https://csrc.nist.gov/publications/nistpubs/800-38E/nist-sp-800-38E.pdf
+SP 800-90Ar1 Recommendation for Random Number Generation Using Deterministic Random Bit
+Generators
+June 2015
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90Ar1.pdf
+RFC 4106 The Use of Galois/Counter Mode (GCM) in IPsec Encapsulating Security Payload (ESP)
+June 2005
+https://datatracker.ietf.org/doc/html/rfc4106
+© 2025 Cloud Linux Software, Inc. d/b/a TuxCare/atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 68 of 68

@@ -1,0 +1,1824 @@
+PQCryptoLib
+PQShield LTD
+PQCryptoLib
+Non-Proprietary FIPS 140-3 Security Policy
+Document Version: v1.0.0
+Date: 26 July 2024
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 1 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+Table of Contents
+1. Generals ................................................................................................................................................. 5
+2. Cryptographic Module Specification ...................................................................................................... 6
+2.1 Operational Environment............................................................................................................................. 6
+2.2 Cryptographic Boundary .............................................................................................................................. 7
+2.3 Modes of Operation ..................................................................................................................................... 8
+2.3.1 Configuration of the Approved mode of operation ................................................................................. 8
+2.3.2 Configuration of the non-Approved modes of operation ........................................................................ 8
+2.4 Security Functions ........................................................................................................................................ 8
+2.4.1 Industry protocols .................................................................................................................................. 15
+2.5 Rules of Operation ..................................................................................................................................... 15
+3. Cryptographic Module Interfaces ......................................................................................................... 17
+4. Roles, Services and Authentication ...................................................................................................... 18
+4.1 Assumption of Roles and Related Services................................................................................................. 18
+4.2 Authentication Methods ............................................................................................................................ 21
+4.3 Services ...................................................................................................................................................... 21
+5. Software/Firmware Security ................................................................................................................ 26
+6. Operational Environment .................................................................................................................... 27
+7. Physical Security ................................................................................................................................... 28
+8. Non-Invasive Security ........................................................................................................................... 28
+9. Sensitive Security Parameter (SSP) Management ................................................................................ 28
+9.1 Sensitive Security Parameters (SSP) ........................................................................................................... 29
+9.2 DRBG Entropy Source ................................................................................................................................. 32
+9.3 Zeroization of SSPs ..................................................................................................................................... 33
+10. Self-Tests .......................................................................................................................................... 34
+11. Life-Cycle Assurance ......................................................................................................................... 38
+11.1 Installation, initialization, startup and operation of the Module ............................................................... 38
+11.2 Maintenance requirements ....................................................................................................................... 38
+11.3 Administrator and non-Administrator guidance ........................................................................................ 38
+11.4 End of life procedure ................................................................................................................................. 38
+12. Mitigation of Other Attacks.............................................................................................................. 39
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 2 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+13. References and Definitions ............................................................................................................... 40
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 3 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+List of Tables
+Table 1 – Security Levels ................................................................................................................................ 5
+Table 2– Tested Operational Environments .................................................................................................. 6
+Table 3 Executable Code Sets - Software/Firmware/Hybrid .......................................................................... 6
+Table 4 – Vendor Affirmed Operational Environments ................................................................................. 6
+Table 5 - Approved Algorithms ...................................................................................................................... 8
+Table 6 – Vendor Affirmed Algorithms ........................................................................................................ 10
+Table 7 – Non-Approved Algorithms Allowed in the Approved Mode of Operation with No Security
+Claimed ........................................................................................................................................................ 11
+Table 8 - Security Function Implementations .............................................................................................. 11
+Table 9 – Ports and Interfaces ..................................................................................................................... 17
+Table 10 – Roles, Service Commands, Input and Output ............................................................................. 18
+Table 11 – Approved Services ...................................................................................................................... 21
+Table 12 – Non-Approved Services .............................................................................................................. 24
+Table 13 – SSPs ............................................................................................................................................ 29
+Table 14 – Non-Deterministic Random Number Generation Specification ................................................. 33
+Table 15 – Error states and indicators ......................................................................................................... 34
+Table 16 – Pre-Operational Self-Test ........................................................................................................... 34
+Table 17 – Conditional Self-Tests ................................................................................................................. 35
+Table 18 – Service indicators ....................................................................................................................... 37
+Table 19 – References .................................................................................................................................. 40
+Table 20 – Acronyms and Definitions .......................................................................................................... 41
+List of Figures
+Figure 1 - Module Block Diagram ................................................................................................................... 7
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 4 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+1.  General
+This  document  defines  the  non-proprietary  Security  Policy  for  the  PQShield  PQCryptoLib  module,
+hereafter denoted the Module. The Module is a library of cryptographic primitives with a C interface
+offering security against quantum adversaries. PQShield is a spin-out of the University of Oxford which
+provides expertise in the design and implementation of quantum-resistant cryptography for software and
+hardware applications.
+The FIPS 140-3 security levels for the Module are as follows:
+Table 1 – Security Levels
+
+ISO/IEC 24759 section 6.  FIPS 140-3 Section Title  Security Level
+| 1        | General                                  | 1    |
+| -------- | ---------------------------------------- | ---- |
+| 2        | Cryptographic Module Specification       | 1    |
+| 3        | Cryptographic Module Interfaces          | 1    |
+| 4        | Roles, Services and, Authentication      | 1    |
+| 5        | Software/Firmware Security               | 1    |
+| 6        | Operational Environment                  | 1    |
+| 7        | Physical Security                        | N/A  |
+| 8        | Non-Invasive Security                    | N/A  |
+| 9        | Sensitive Security Parameter Management  | 1    |
+| 10       | Self-Tests                               | 1    |
+| 11       | Life-Cycle Assurance                     | 1    |
+| 12       | Mitigation of Other Attacks              | N/A  |
+| Overall  |                                          | 1    |
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 5 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+2.  Cryptographic Module Specification
+The Module is classified as a software cryptographic module. It is a software library of cryptographic
+primitives with unified and easy to use API. The Module is intended for use by US Federal agencies or
+other markets that require FIPS 140-3 validated general purpose cryptographic library running on GPC.
+2.1  Operational Environment
+A. Software module
+PQCryptoLib cryptographic module is tested on the following operational environment.
+Table 2 – Tested Operational Environments
+
+#  Operating System  Hardware Platform  Processor  PAA/Acceleration
+1  Ubuntu 20.04 LTS  Dell PowerEdge 740  Intel® Xeon® Platinum 8276  with PAA
+CPU (SkyLake)
+2  Ubuntu 20.04 LTS  Dell PowerEdge 740  Intel® Xeon® Platinum 8276  without PAA
+CPU (SkyLake)
+Table 3 – Executable Code Sets - Software/Firmware/Hybrid
+
+#  Package/File  Software  Non-Security  Hardware  Integrity Test
+|        |     | Version  | Relevant        | version if  |              |
+| ------ | --- | -------- | --------------- | ----------- | ------------ |
+| Names  |     |          |                 |             | Implemented  |
+|        |     |          | Distinguishing  | Hybrid      |              |
+|        |     |          | Features        | [Optional]  |              |
+[Optional]
+| 1  libpqcrypto.so.1.0.0  |     | 1.0.0  | N/A  | N/A  | HMAC-SHA2-512  |
+| ------------------------ | --- | ------ | ---- | ---- | -------------- |
+PQShield also performed testing of the module on the following Operational Environments:
+Table 4 – Vendor Affirmed Operational Environments
+
+| #                        | Operating System  |     |                     | Hardware Platform  |     |
+| ------------------------ | ----------------- | --- | ------------------- | ------------------ | --- |
+| 1  Debian 11 (bullseye)  |                   |     | Dell PowerEdge 740  |                    |     |
+| 2  Ubuntu 22.04 LTS      |                   |     | Dell PowerEdge 740  |                    |     |
+Operational Environment listed in Table 4 were not tested. No claim is made as to the correct operation
+of the module or the security strengths of the generated keys when ported to an operational environment
+which is not listed on the validation certificate.
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 6 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+2.2 Cryptographic Boundary
+The Module is a software library providing cryptographic services through application program interface
+(API) for use by Applications running in the user space of underlying operating system. The Module’s
+embodiment is defined as multi-chip standalone.
+The Figure 1 shows the cryptographic boundary of the Module, its interfaces with the tested operational
+environment’s physical perimeter (TOEPP) and flow of information between the Module and operator (a
+calling function of an Application using services of the Module).
+The software library is called libpqcrypto.so.1.0.0 (software version 1.0.0) that is intended to link
+with the Application. The Module can run in a multi- threaded environment, it requires POSIX thread
+library (pthread). The Module may call the CPU directly, that is done by performance optimized
+functions and to get entropy from the CPU. The module performs no communications other than with the
+calling application, tested operational environment and the CPU.
+Figure 1 - Module Block Diagram:
+Logical relationship of the Module to the other hardware and software components of the GPC.
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 7 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+2.3  Modes of Operation
+The Module supports Approved mode of operation only. The Module does not support degraded mode
+and operates only in normal mode.
+2.3.1  Configuration of the Approved Mode of Operation
+The Approved mode of operation is configured after the CO loads the module into memory, all self-tests
+are completed successfully, and only Approved algorithms are invoked. See Table 5 below for the list of
+approved algorithms.
+2.3.2  Configuration of the Non-Approved Modes of Operation
+Non-approved mode of operation is not supported.
+2.4  Security Functions
+The Module implements the Approved and Non-Approved but Allowed cryptographic functions listed in
+the tables below.
+
+Table 5 - Approved Algorithms
+
+|                      |     |                  |     |
+| -------------------- | --- | ---------------- | --- |
+|                      |     | Description/Key  |     |
+| CAVP  Algorithm and  |     | Size(s)/Key      |     |
+Standard  Strength(s)
+| Cert  | Mode/Method  |     | Use / Function  |
+| ----- | ------------ | --- | --------------- |
+CVL: TLS [IG  TLS v1.3 KDF, DHE and
+| A3011  |     | SHA2-(256, 384)  | Key derivation  |
+| ------ | --- | ---------------- | --------------- |
+2.4.B]1)
+PSK-DHE running modes
+|                     |                      | Curve: P-256, Security  | Asymmetric Key  |
+| ------------------- | -------------------- | ----------------------- | --------------- |
+| A3011  ECDSA [186]  | Key pair generation  |                         |                 |
+|                     |                      | strength of 128-bits    | Generation      |
+Curve: P-256, Security
+A3011  ECDSA [186]  Public key verification  Public Key Verification
+strength of 128-bits
+|     |     |     |     |
+| --- | --- | --- | --- |
+Curve: P-256, Security
+Signature generation
+|     |                        |                       | Signature generation  |
+| --- | ---------------------- | --------------------- | --------------------- |
+|     | Hash Algorithm: SHA2-  | strength of 128-bits  |                       |
+A3011  ECDSA [186] 3)
+256
+|     |                         |                         |                         |
+| --- | ----------------------- | ----------------------- | ----------------------- |
+|     | Signature verification  | Curve: P-256, Security  |                         |
+|     |                         |                         | Signature verification  |
+|     | Hash Algorithm: SHA2-   | strength of 128-bits    |                         |
+A3011  ECDSA [186] 3)
+256
+|                   |                  | Security strength of  | Deterministic random  |
+| ----------------- | ---------------- | --------------------- | --------------------- |
+| A3011  Hash_DRBG  | Hash_DRBG [90A]  |                       |                       |
+|                   |                  | 256 bits              | bit generation        |
+[90A]2)
+|     |     | Security Strength of  | Message authentication  |
+| --- | --- | --------------------- | ----------------------- |
+HMAC [198]4)  SHA2-(224,256,384,512)
+A3011
+192, 256 bits
+SHA3-(224,256,384,512)
+|                      |                | Curve: P-256, Security  | Shared secret  |
+| -------------------- | -------------- | ----------------------- | -------------- |
+| A3011  KAS-ECC CDH-  | CDH-Component  |                         |                |
+|                      |                | strength of 128-bits    | computation    |
+Component
+[56Ar3]
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 8 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+|     |     | Description/Key  |     |
+| --- | --- | ---------------- | --- |
+
+| CAVP  Algorithm and  |              | Size(s)/Key             |                         |
+| -------------------- | ------------ | ----------------------- | ----------------------- |
+| Cert  Standard       | Mode/Method  | Strength(s)             | Use / Function          |
+|                      |              |                         | Key generation, Shared  |
+| A3011  KAS-ECC-SSC   |              | Curve: P-256, Security  |                         |
+|                      |              |                         | secret computation      |
+[56Ar3] 5) 6)  strength of 128-bits
+Ephemeral Unified
+|     |                         |                        | Key based key  |
+| --- | ----------------------- | ---------------------- | -------------- |
+|     | SP 800-56Cr2 Section 5  | Key sizes between 224  |                |
+derivation. Used by
+
+|     | HKDF [RFC5869] key  | and 65336 (multiples of  |     |
+| --- | ------------------- | ------------------------ | --- |
+TLSv1.3 KDF
+8 bits)
+| A3011  KDA HKDF  | derivation  |     |     |
+| ---------------- | ----------- | --- | --- |
+[56Cr2]
+|     |                          |                          |     |
+| --- | ------------------------ | ------------------------ | --- |
+|     | SP 800-56Cr2 Section 5   | Key sizes between 224    |     |
+|     |                          |                          |     |
+|     | Two-step key derivation  | and 65336 (multiples of  |     |
+Key based key
+|     | using KDF mode Feed-  | 8 bits)  |     |
+| --- | --------------------- | -------- | --- |
+A3011  KDA Two-Step
+derivation.
+[56Cr2]  back
+|     |     |     | Key based key  |
+| --- | --- | --- | -------------- |
+HMAC SHA2 and SHA3
+  derivation
+|     |     |     |     |
+| --- | --- | --- | --- |
+using 224, 256, 384 and
+KDF SP800
+A3011  KDF SP800-
+512 bits
+108 [108]
+|                    | SHA2- (224,256,384,512)  |                       | Message digest  |
+| ------------------ | ------------------------ | --------------------- | --------------- |
+| A3011  SHA2 [180]  |                          | Security strength of  |                 |
+generation
+112, 128, 192, 256 bits
+Message Length: 0-
+65536
+|                    | SHA3- (224,256,384,512)  |                       | Message digest  |
+| ------------------ | ------------------------ | --------------------- | --------------- |
+| A3011  SHA3 [202]  |                          | Security strength of  |                 |
+generation
+112, 128, 192, 256 bits
+Message Length: 0-
+65536
+Large Message Sizes:
+1GB
+|     | SHAKE-(128,256)  |     | Variable size digest  |
+| --- | ---------------- | --- | --------------------- |
+Max security strength
+A3011  SHAKE [202]
+generation
+either 128 or 256 bits
+
+1) No parts of this protocol, other than TLS v1.3 KDF, have been tested by the CAVP and CMVP. 2) Hash_DRBG is
+instantiated through the API. The security strength for random bit generation assumes that the random bit
+generator has been provided with at least 256-bits of entropy. 3) ECDSA always uses SHA2-256 for hashing the
+input message 4) Truncated HMAC is CAVP-validated, but not used by the Module 5) ECDH implements ECC CDH
+primitive from [56Ar3] by using curve P-256. No KDF is applied on the output. 6) If run as a recipient,
+implementation performs partial public key validation compatible with an algorithm specified in [56Ar3], section
+5.6.2.3.4.
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 9 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+Table 6 – Vendor Affirmed Algorithms
+
+| Algorithm  | Algorithm Properties      |     | OE  | Reference  |
+| ---------- | ------------------------- | --- | --- | ---------- |
+|            | [133] Sections 4 and 5.1  |     |     |            |
+Hardware Platform: Dell PowerEdge R740
+
+|     | Asymmetric signature  |                                               |     |        |
+| --- | --------------------- | --------------------------------------------- | --- | ------ |
+|     |                       | Operating System: Ubuntu (version 20.04 LTS)  |     | [133]  |
+
+key generation using
+|     |     | Processor: Intel Xeon Platinum 8276  |     |     |
+| --- | --- | ------------------------------------ | --- | --- |
+unmodified DRBG output
+
+|     | [133] Sections 4 and 5.2  |     |     |     |
+| --- | ------------------------- | --- | --- | --- |
+
+|     | Asymmetric key  | Hardware Platform: Dell PowerEdge R740  |     |     |
+| --- | --------------- | --------------------------------------- | --- | --- |
+
+establishment key  Operating System: Ubuntu (version 20.04 LTS)  [133]
+|     | generation using  | Processor: Intel Xeon Platinum 8276  |     |     |
+| --- | ----------------- | ------------------------------------ | --- | --- |
+unmodified DRBG output
+CKG
+[133] Sections 4 and 6.1
+Hardware Platform: Dell PowerEdge R740
+
+Direct symmetric key
+|     |     | Operating System: Ubuntu (version 20.04 LTS)  |     | [133]  |
+| --- | --- | --------------------------------------------- | --- | ------ |
+generation using
+Processor: Intel Xeon Platinum 8276
+unmodified DRBG output
+[133] Section 6.2.1
+Hardware Platform: Dell PowerEdge R740
+
+Derivation of symmetric
+|     |     | Operating System: Ubuntu (version 20.04 LTS)  |     | [133]  |
+| --- | --- | --------------------------------------------- | --- | ------ |
+keys from a key
+|     | agreement shared secret  | Processor: Intel Xeon Platinum 8276  |     |     |
+| --- | ------------------------ | ------------------------------------ | --- | --- |
+[133] Section 6.2.2
+Hardware Platform: Dell PowerEdge R740
+
+Derivation of symmetric
+|     |     | Operating System: Ubuntu (version 20.04 LTS)  |     | [133]  |
+| --- | --- | --------------------------------------------- | --- | ------ |
+keys from a pre-shared
+|     | key  | Processor: Intel Xeon Platinum 8276  |     |     |
+| --- | ---- | ------------------------------------ | --- | --- |
+NOTE: The module does not implement any Non-Approved Algorithms Allowed in the Approved Mode of
+Operation.
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 10 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+Table 7 – Non-Approved Algorithms Allowed in the Approved Mode of Operation with No Security Claimed
+Algorithm Caveat Use / Function
+Kyber KEM No security claimed Non-Approved cryptographic algorithm implementing non- security
+relevant service. This algorithm is meant to be used between two
+parties as a method to establish “auxiliary shared secret T” which is
+used for “hybrid” shared secret Z’ as mentioned in [56Cr2, section
+2]. The value Z’ can only be used in the extraction step of the Two-
+Step Key Derivation process described in [56Cr2, section 5].
+Internally, this step is implemented as HKDF-extract function as
+defined by [RFC5869].
+Vendor claims no security over input values consumed by the
+algorithm and output values generated by the algorithm including
+value T.
+The algorithm uses Hash_DRBG for generating random byte strings.
+It also uses SHA3-{256,512} and SHAKE-{128,256} internally.
+The algorithm is not intended to be used as a security function and
+is not used internally by the Module. It must be accessed over API
+functions that are distinct from APIs used to access approved
+algorithms.
+NOTE: The module does not implement any Non-Approved Algorithms Not Allowed in the Approved
+Mode of Operation.
+Table 8 - Security Function Implementations
+Name Type Description SF Algorithms Algorithm
+Properties Properties
+[Optional]
+Sections 4 and 6.1
+Direct symmetric
+Cryptographic
+CKG key generation [133] DRBG Hash_DRBG
+Key Generation
+using unmodified
+DRBG output
+KAS (KAS-SSC
+Pair-wise Key- Cert. #A3011, CVL
+Establishment Cert. #A3011; SSP SHS SHA2-256
+Schemes using establishment DRBG SHA2-384
+KAS1 KAS Discrete Logarithm methodology KAS-SSC P-256 Curve
+ECC Diffie-Hellman provides 128 bits TLS 1.3 KDF Hash_DRBG
+with TLS 1.3 KDF of encryption
+strength),
+[56Ar3]1,
+[IG] 2.4.B, [IG] D.F
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 11 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+| Name  Type  | Description  | SF          | Algorithms  | Algorithm   |
+| ----------- | ------------ | ----------- | ----------- | ----------- |
+|             |              | Properties  |             | Properties  |
+[Optional]
+|     |                 | KAS  (KAS-SSC      |     | P-256 Curve     |
+| --- | --------------- | ------------------ | --- | --------------- |
+|     |                 | Cert. #A3011, KDA  |     | Hash_DRBG HMAC  |
+|     | Pair-wise Key-  | Cert. #A3011; SSP  |     | SHA2-224 HMAC   |
+Establishment Schemes  establishment  HMAC SHA3  SHA2-256 HMAC
+
+|     | using Discrete  | methodology  | SHS KDA  | SHA2-384 HMAC  |
+| --- | --------------- | ------------ | -------- | -------------- |
+KAS2  KAS
+Logarithm ECC Diffie- provides 128 bits  HKDF  SHA2-512 HMAC
+|     | Hellman with KDA  | of encryption    |     | SHA3-224 HMAC  |
+| --- | ----------------- | ---------------- | --- | -------------- |
+|     | HKDF              | strength),       |     | SHA3-256 HMAC  |
+|     |                   | [56Ar3]2,        |     | SHA3-384 HMAC  |
+|     |                   | [56Cr2], [198],  |     | SHA3-512       |
+[IG]
+|     |     | D.F,  [IG]  D.B,  |     |     |
+| --- | --- | ----------------- | --- | --- |
+[133], [IG] C.C
+|     |     | KAS  (KAS-SSC      |       | P-256 Curve     |
+| --- | --- | ------------------ | ----- | --------------- |
+|     |     | Cert. #A3011, KDA  |       | Hash_DRBG HMAC  |
+|     |     | Cert. #A3011; SSP  | HMAC  | SHA2-224 HMAC   |
+Pair-wise Key-
+    Establishment Schemes  establishment  SHA3 SHS  SHA2-256 HMAC
+| KAS3  KAS  | using Discrete  | methodology        | KDA      | SHA2-384 HMAC  |
+| ---------- | --------------- | ------------------ | -------- | -------------- |
+|            |                 | provides 128 bits  | TwoStep  | SHA2-512 HMAC  |
+Logarithm ECC Diffie-
+|     | Hellman with KDA  | of encryption    |     | SHA3-224 HMAC  |
+| --- | ----------------- | ---------------- | --- | -------------- |
+|     | TwoStep           | strength),       |     | SHA3-256 HMAC  |
+|     |                   | [56Ar3]3,        |     | SHA3-384 HMAC  |
+|     |                   | [56Cr2], [198],  |     | SHA3-512       |
+[IG]
+|     |     | D.F,  [IG]  D.B,  |     |     |
+| --- | --- | ----------------- | --- | --- |
+[133], [IG] C.C
+|     |     |     |            | HMAC SHA2-224  |
+| --- | --- | --- | ---------- | -------------- |
+|     |     |     |            | HMAC SHA2-256  |
+|     |     |     | HMAC SHA3  | HMAC SHA2-384  |
+KDA1  HKDF  Key Derivation  [56Cr2] [198], [IG]  SHS KDA  HMAC SHA2-512
+|     | Algorithm  | C.C  | HKDF  | HMAC SHA3-224  |
+| --- | ---------- | ---- | ----- | -------------- |
+HMAC SHA3-256
+HMAC SHA3-384
+HMAC SHA3-512
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 12 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+| Name  | Type  | Description  | SF          | Algorithms  | Algorithm   |
+| ----- | ----- | ------------ | ----------- | ----------- | ----------- |
+|       |       |              | Properties  |             | Properties  |
+[Optional]
+|     |     |     |     |           | HMAC SHA2-224  |
+| --- | --- | --- | --- | --------- | -------------- |
+|     |     |     |     | HMAC      | HMAC SHA2-256  |
+|     |     |     |     | SHA3 SHS  | HMAC SHA2-384  |
+KDA2  TwoStep  Key Derivation  [56Cr2] [198], [IG]  KDA  HMAC SHA2-512
+|     |     | Algorithm  | C.C  | TwoStep  | HMAC SHA3-224  |
+| --- | --- | ---------- | ---- | -------- | -------------- |
+HMAC SHA3-256
+HMAC SHA3-384
+HMAC SHA3-512
+  Key Derivation  Key Derivation using  [IG] 2.4.B  SHS TLS 1.3  SHA2-256 SHA2- 384
+| KDF1  | Function TLS  | TLS 1.3 KDF  | [IG] D.F [180]  | KDF  |     |
+| ----- | ------------- | ------------ | --------------- | ---- | --- |
+1.3 KDF
+|     |     |     |     |     | KDF [108] –    |
+| --- | --- | --- | --- | --- | -------------- |
+|     |     |     |     |     | Feedback       |
+|     |     |     |     |     | HMAC SHA2-224  |
+HMAC SHA2-256
+|     |     | Key Based Key  |     | HMAC SHA3  |     |
+| --- | --- | -------------- | --- | ---------- | --- |
+KDF2  KDF [108]  Derivation Function  [108]  SHS  HMAC SHA2-384
+|     |     | using Feedback method  | [198]     |     | HMAC SHA2-512  |
+| --- | --- | ---------------------- | --------- | --- | -------------- |
+|     |     |                        | [IG] C.C  |     | HMAC SHA3-224  |
+HMAC SHA3-256
+HMAC SHA3-384
+HMAC SHA3-512
+KeyGen  Key generation  ECDSA Key  [186]  ECDSA DRBG  Hash_DRBG P- 256
+|     |     | Generation  | [133]  |     | Curve  |
+| --- | --- | ----------- | ------ | --- | ------ |
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 13 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+| Name  Type  | Description  | SF          | Algorithms  | Algorithm   |
+| ----------- | ------------ | ----------- | ----------- | ----------- |
+|             |              | Properties  |             | Properties  |
+[Optional]
+KeyVer  Public Key  ECDSA Public Key  [186]  ECDSA  P-256 Curve
+Verification  Verification
+|     |                     |     |           | HMAC SHA2-224  |
+| --- | ------------------- | --- | --------- | -------------- |
+|     |                     |     |           | HMAC SHA2-256  |
+|     | Keyed-Hash Message  |     | HMAC SHS  | HMAC SHA2-384  |
+MAC  Message  Authentication Code  [198] [IG] C.B, [IG] C.C SHA3  HMAC SHA2-512
+HMAC SHA3-224
+Authentication
+HMAC SHA3-256
+HMAC SHA3-384
+HMAC SHA3-512
+|     |                       |     |     | SHA2-224 SHA2- 256  |
+| --- | --------------------- | --- | --- | ------------------- |
+|     |                       |     |     | SHA2-384 SHA2-512   |
+|     | Secure Hash Standard  |     |     | SHA3- 224 SHA3-256  |
+SHA3-384 SHA3- 512
+|     | Permutation-Based  | [180]  |     |     |
+| --- | ------------------ | ------ | --- | --- |
+Hash  Message Digest  Hash and Extendable- [202] [IG] C.B [IG] C.C SHS SHA3  SHAKE-128 SHAKE-
+|                  | Output Functions  |                           |       | 256        |
+| ---------------- | ----------------- | ------------------------- | ----- | ---------- |
+|   Deterministic  | Random Number     | [90A] [IG] D.L [IG] D.R   |       |            |
+| RNG  Random Bit  | Generation        |                           | DRBG  | Hash_DRBG  |
+Generators
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 14 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+| Name  Type  | Description  | SF          | Algorithms  | Algorithm   |
+| ----------- | ------------ | ----------- | ----------- | ----------- |
+|             |              | Properties  |             | Properties  |
+[Optional]
+|           | Shared Secret        |                   |               |     |
+| --------- | -------------------- | ----------------- | ------------- | --- |
+|           | Establishment Pair-  | [56Ar3] [IG] D.F  |               |     |
+| Shared    | wise Key-            | [IG] D.A          | KAS ECC CDH   |     |
+Secret  KAS ECC CDH-  Establishment  [IG] D.B [133]  DRBG  Hash_DRBG P- 256
+| Establis  Component  | Scheme using        |     |     | Curve  |
+| -------------------- | ------------------- | --- | --- | ------ |
+| hment1               | Discrete Logarithm  |     |     |        |
+-
+ECC Diffie-Hellman
+|           | Shared Secret        |                   |     |     |
+| --------- | -------------------- | ----------------- | --- | --- |
+|           | Establishment Pair-  |                   |     |     |
+| Shared    | wise Key-            | [56Ar3] [IG] D.F  |     |     |
+Secret  KAS ECC -SSC  Establishment  [IG] D.B [133]  DRBG KAS-  P-256 Curve
+| Establis  | Scheme using        |     | SSC  | Hash_DRBG  |
+| --------- | ------------------- | --- | ---- | ---------- |
+| hment2    | Discrete Logarithm  |     |      |            |
+-
+ECC Diffie-Hellman
+  Signature  Digital Signature  [186]  ECDSA DRBG  Hash_DRBG P-
+SigGen  generation  Generation using  [133]  SHS  256 Curve SHA2-
+|                       | ECDSA               |        |      | 256               |
+| --------------------- | ------------------- | ------ | ---- | ----------------- |
+|   Signature           | Digital Signature   |        |      | P-256 Curve SHA2- |
+| SigVer  verification  | Verification using  | [186]  | SHS  | 256               |
+ECDSA
+
+1 Per [IG] D.F Scenario 2 path (2), [56Ar3] compliant key agreement scheme where testing is performed separately for the shared
+secret computation and a KDF compliant with [135] without key confirmation.
+2 Per [IG] D.F Scenario 2 path (2), [56Ar3] compliant key agreement scheme where testing is performed separately for the shared
+secret computation and a KDF compliant with KDA without key confirmation.
+3 Per [IG] D.F Scenario 2 path (2), [56Ar3] compliant key agreement scheme where testing is performed separately for the shared
+secret computation and a KDF compliant with KDA without key confirmation.
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 15 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+2.4.1 Industry Protocols
+The Module supports KDF used by TLS protocol version 1.3.
+2.5 Rules of Operation
+The Module is intended to link with the Application. To initialize the Module, the code of an application
+that wishes to use the Module, must include pqcl.h and fips.h header files. This allows an application
+to use the Module Initialization service. The Module Initialization service must be used to initialize the
+Module. The Module is initialized after the Module Initialization service returns with success.
+The Module Initialization service automatically detects and enables PAA if available. After the Module is
+initialized, the PAA can be disabled by calling the Disable PAA service. This service can be called only after
+successful initialization of the Module. The Module Initialization service runs pre-operational and
+conditional self-tests and the Disable PAA service runs conditional self-tests.
+The Zeroize service zeroizes the state of internal DRBGs. It must be explicitly called by the CO before the
+Module is unloaded from the application using it. In addition, the CO can zeroize individual SSPs as
+described in Section 9.4.
+Overall Security Design
+• The Module provides one distinct operator role, namely Crypto Officer (CO).
+• The Module does not provide authentication.
+• The Module allows the operator to initiate power-up self-tests by power cycling power or reset-
+ting the Module.
+• Pre-Operational self-tests do not require any operator action.
+• Data output is inhibited during key generation, self-tests, zeroization, and error states.
+• Status information does not contain CSPs or sensitive data that if misused could lead to a
+compromise of the Module.
+• There are no restrictions on which keys or SSPs are zeroized by the zeroization service.
+• The Module does not support concurrent operators.
+• The Module does not support a maintenance interface or role.
+• The Module does not support manual SSP establishment method.
+• The Module does not have any proprietary external input/output devices used for entry/output of
+data.
+• The Module stores plaintext CSPs.
+• The Module does not output intermediate key values.
+• The Module does not provide bypass services.
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 16 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+3. Cryptographic Module Interfaces
+The Module is a software-only implementation. All keys, encrypted data, and control information are
+exchanged through calls to library functions (logical interfaces). As a software module, it has no access to
+the physical ports (physical covers, manual controls, physical status indicators) and hence those ports are
+the same as those of the GPC it runs on.
+The Module’s ports and associated FIPS defined logical interface categories are listed in Table 9.
+Table 9 – Ports and Interfaces
+Physical port Logical interface Data that passes over port/interface
+N/A Data in API input parameters that specify plaintext data;
+ciphertext or signed data; cryptographic keys,
+initialization vectors; kernel I/O.
+N/A Data out API output parameters that receive plaintext
+data, ciphertext data, digital signatures
+cryptographic keys and initialization vectors. API
+Return values.
+N/A Control in Function calls and control data (e.g., algorithms,
+algorithm modes, or module settings). Values
+stored in the CPU and read by the Module during
+initialization phase.
+N/A Control Out1) N/A
+N/A Status out API return values.
+PC Power Supply Port Power N/A
+1) Not supported by the Module.
+All the services of the Module return either numeric values of type pqcl_result_t or nothing. The
+return values are defined and described in the header files of the module. The PQCL_SUCCESS is a return
+value indicates success and values prefixed with PQCL_ERROR_ indicate some sort of failure. There is one
+exception, namely the Status enquiry service returns state of the library.
+When the Module is performing self-tests, during zeroization or is in the error state, all output on the
+module’s logical data output and interfaces are inhibited.
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 17 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+4.  Roles, Services and Authentication
+4.1  Assumption of Roles and Related Services
+The Module implements a single instance of one authorized role: Crypto Officer (CO). The role is implicitly
+assumed by the entity accessing services implemented by the module and is authorized to access all
+services provided by the module. Only one concurrent user is allowed, namely, a CO is considered the
+owner of executing thread. The Module does not support a maintenance role or bypass capability.
+Table 10 lists all operator roles supported by the Module and their related services.
+Table 10 – Roles, Service Commands, Input and Output
+
+| Role              | Service  |       | Input  | Output       |
+| ----------------- | -------- | ----- | ------ | ------------ |
+| CO  Disable PAA1  |          | None  |        | Status code  |
+|   Hash_DRBG       |          |       |        |              |
+Operation context with SSPs
+| CO  operation context  |     | Operation context. Algorithms: Hash_DRBG  |     |     |
+| ---------------------- | --- | ----------------------------------------- | --- | --- |
+deleted
+cleanup
+|   Hash_DRBG  |     | Operation context, output buffer, length of  |     |     |
+| ------------ | --- | -------------------------------------------- | --- | --- |
+Stream of pseudo-random
+| CO  pseudorandom byte  |     | requested byte stream, optionally buffer  |     |     |
+| ---------------------- | --- | ----------------------------------------- | --- | --- |
+bytes, status code
+| stream generation  |     | with additional data. Algorithms: Hash_DRBG     |     |              |
+| ------------------ | --- | ----------------------------------------------- | --- | ------------ |
+|                    |     | Operation context, buffers with entropy,        |     |              |
+|                    |     |                                                 |     |              |
+| Hash_DRBG          |     | nonce and personalization string together       |     |              |
+| CO                 |     |                                                 |     | Status code  |
+| reseeding          |     | with sizes of those buffers, optionally buffer  |     |              |
+with additional data. Algorithms: Hash_DRBG
+Operation context, buffers with entropy,
+|   Hash_DRBG  |     |     |     |     |
+| ------------ | --- | --- | --- | --- |
+nonce and personalization string together
+| CO  instantiation and  |     |     |     | Status code  |
+| ---------------------- | --- | --- | --- | ------------ |
+with sizes of those buffers. Algorithms:
+seeding
+Hash_DRBG
+|     |     | Input data, input size. Hash functions: SHA2-  |     |     |
+| --- | --- | ---------------------------------------------- | --- | --- |
+CO  Hashing  (224, 256, 384, 512), SHA3-(224, 256, 384,  Digest, status code.
+512).
+KEM context  Operation context. Algorithms: Kyber (non-  Operation context with SSPs
+CO
+| cleanup  |     | approved)                                |     | deleted  |
+| -------- | --- | ---------------------------------------- | --- | -------- |
+|          |     | Operation context with KEM private key,  |     |          |
+CO  KEM decapsulation  ciphertext with byte length. Algorithms used:  Shared secret, status code.
+Kyber (non-approved)
+|     |     |     |     | Shared secret with byte  |
+| --- | --- | --- | --- | ------------------------ |
+Operation context with KEM public key.
+| CO  KEM encapsulation  |     |     |     | length, ciphertext with byte  |
+| ---------------------- | --- | --- | --- | ----------------------------- |
+Algorithms used: Kyber (non-approved)
+length, status code
+    Operation context, memory buffers to store  Public and/or private key
+CO  KEM key-pair export  public and/or private key. Algorithms: Kyber  stored in memory buffer,
+|     |     | (non-approved)  |     | status code.  |
+| --- | --- | --------------- | --- | ------------- |
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 18 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+
+| Role  | Service  |     | Input  | Output  |
+| ----- | -------- | --- | ------ | ------- |
+KEM key-pair  Operation context. Algorithms: Kyber (non-  Key-pair stored in operation
+CO
+| generation  |     | approved)                                     |     | context. Status code.  |
+| ----------- | --- | --------------------------------------------- | --- | ---------------------- |
+|             |     | Operation context, public key and/or private  |     |                        |
+Key-pair stored in operation
+CO  KEM key-pair import key in plaintext. Algorithms: Kyber (non-
+context, Status code.
+approved)
+|     |     | Operation context, peers public key with  |     | Shared secret stored in a  |
+| --- | --- | ----------------------------------------- | --- | -------------------------- |
+CO  Key agreement
+|     |     | byte length. Algorithms. ECDH (curve P256).  |     | memory buffer, status code  |
+| --- | --- | -------------------------------------------- | --- | --------------------------- |
+Key agreement key-  Operation context. Algorithms: ECDH (curve  Operation context with SSPs
+CO
+| pair cleanup  |     | P-256).  |     | deleted  |
+| ------------- | --- | -------- | --- | -------- |
+  Operation context, memory buffers to store  Public and/or private key
+Key agreement key-
+CO  public and/or private key. Algorithms: ECDH  stored in memory buffer,
+pair export
+|     |     | (curve P-256).  |     | status code.  |
+| --- | --- | --------------- | --- | ------------- |
+Key agreement key-  Operation context. Algorithms: ECDH (curve  Key-pair stored in operation
+CO
+| pair generation     |     | P-256)                                        |     | context. Status code.         |
+| ------------------- | --- | --------------------------------------------- | --- | ----------------------------- |
+|                     |     | Operation context, public key and/or private  |     |                               |
+| Key agreement key-  |     |                                               |     | Key-pair stored in operation  |
+| CO                  |     | key in plaintext. Algorithms: ECDH (curve P-  |     |                               |
+| pair import         |     |                                               |     | context, Status code.         |
+256).
+|     |     | Operation context, key derivation key, salt,  |     |     |
+| --- | --- | --------------------------------------------- | --- | --- |
+|     |     | shared secret established by approved and     |     |     |
+CO  Key derivation  auxiliary shared secret (56Cr2), algorithm ID,  Derived key, status code.
+optional context binding value. Algorithms
+used: HKDF
+  Key expansion in  Operation context, key-derivation key and its
+CO  two-step key  size, info label and its size. Algorithms used:  Derived key, status code.
+| derivation          |     | KDF [108]                                     |     |                              |
+| ------------------- | --- | --------------------------------------------- | --- | ---------------------------- |
+| Keyed hash context  |     |                                               |     | Operation context with SSPs  |
+| CO                  |     | Operation context. Algorithms: HMAC           |     |                              |
+| cleanup             |     |                                               |     | deleted                      |
+|                     |     | Operation context, buffer containing key and  |     |                              |
+Keyed hash key
+CO  its size. Key sizes: 112-bits or more (multiple  Status code
+import
+of 8 bits). Algorithms: HMAC
+|     |     | Operation context, input data, input size,  |     |     |
+| --- | --- | ------------------------------------------- | --- | --- |
+An authentication tag, status
+| CO  Keyed hash signing  |     | buffer storing output and output size.  |     |     |
+| ----------------------- | --- | --------------------------------------- | --- | --- |
+code
+Algorithms: HMAC
+| Keyed hash    |     | Operation context, input data, input size.  |     |              |
+| ------------- | --- | ------------------------------------------- | --- | ------------ |
+| CO            |     |                                             |     | Status code  |
+| verification  |     | Algorithms: HMAC                            |     |              |
+Module initialization
+| CO  |     | None  |     | Status code  |
+| --- | --- | ----- | --- | ------------ |
+2)
+| CO  Name enquiry  |     | Pointer to the buffer  |     | Text "pqcryptolib"  |
+| ----------------- | --- | ---------------------- | --- | ------------------- |
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 19 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+
+| Role           | Service  |                                          | Input  | Output                     |
+| -------------- | -------- | ---------------------------------------- | ------ | -------------------------- |
+|                |          |                                          |        | Stream of randomly         |
+| Random number  |          | Entropy, output size, additional input.  |        |                            |
+| CO             |          |                                          |        | generated bytes. Security  |
+| generation     |          | Algorithms used: Hash_DRBG.              |        |                            |
+strength of 256-bits.
+|     |     | Operation context, shared secret established   |     |     |
+| --- | --- | ---------------------------------------------- | --- | --- |
+
+Randomness  by approved key agreement method (56Cr2) Key-derivation key, status
+CO
+| extraction  |     | and its size, salt value and its size. Algorithms code  |     |     |
+| ----------- | --- | ------------------------------------------------------- | --- | --- |
+used: HKDF
+|                   |     | Operation context, shared secret established      |     |                             |
+| ----------------- | --- | ------------------------------------------------- | --- | --------------------------- |
+| Randomness        |     |                                                   |     |                             |
+|                   |     | by approved key agreement method (56Cr2)          |     |                             |
+| extraction with   |     |                                                   |     | Key-derivation key, status  |
+| CO                |     | and its size, salt value and its size, auxiliary  |     |                             |
+| auxiliary shared  |     |                                                   |     | code                        |
+shared secret and its size. Algorithms used:
+secret
+HKDF
+|             |     | Operation context, message to sign with byte  |     |                             |
+| ----------- | --- | --------------------------------------------- | --- | --------------------------- |
+| Signature   |     |                                               |     | Signature stored in the     |
+| CO          |     | length, memory buffer. Algorithms: ECDSA      |     |                             |
+| generation  |     |                                               |     | memory buffer. Status code  |
+(curve P-256)
+Signature  Operation context, message to verify with  Operation context with SSPs
+CO
+verification  byte length. Algorithms: ECDSA (curve P-256)  deleted
+Signing key-pair  Operation context. Algorithms: ECDSA (curve  Operation context with SSPs
+CO
+| cleanup  |     | P-256).  |     | deleted  |
+| -------- | --- | -------- | --- | -------- |
+  Operation context, memory buffers to store  Public and/or private key
+Signing key-pair
+CO  public and/or private key. Algorithms: ECDSA  stored in memory buffer.
+export
+|     |     | (curve P-256).  |     | Status code.  |
+| --- | --- | --------------- | --- | ------------- |
+Signing key-pair  Operation context. Algorithms: ECDSA (curve  Key-pair stored in operation
+CO
+| generation        |     | P-256)                                         |     | context. Status code.         |
+| ----------------- | --- | ---------------------------------------------- | --- | ----------------------------- |
+|                   |     | Operation context, public key and/or private   |     |                               |
+| Signing key-pair  |     |                                                |     | Key-pair stored in operation  |
+| CO                |     | key in plaintext. Algorithms: ECDSA (curve P-  |     |                               |
+| import            |     |                                                |     | context. Status code.         |
+256).
+| CO  Status enquiry  |     | None                                            |     | Current state of the module  |
+| ------------------- | --- | ----------------------------------------------- | --- | ---------------------------- |
+| Symmetric key       |     | Buffer requested key size in bits. Algorithms:  |     |                              |
+| CO                  |     |                                                 |     | Symmetric key, status code   |
+| generation          |     | Hash_DRBG                                       |     |                              |
+|                     |     | Operation context, key derivation key and its   |     | Status code and all traffic  |
+
+|     |     | size, shared secret and authentication  |     | and handshake keys  |
+| --- | --- | --------------------------------------- | --- | ------------------- |
+CO  TLS v1.3 KDF
+|                      |     | messages as defined by RFC8446, optionally  |     | resulting from TLS v1.3 key  |
+| -------------------- | --- | ------------------------------------------- | --- | ---------------------------- |
+|                      |     | pre-shared key and its size                 |     | derivation                   |
+| CO  Version enquiry  |     | Pointer to the buffer                       |     | Text "1.0.0"                 |
+Output size. Algorithms: SHAKE-128, SHAKE-
+| CO  XOF  |     |     |     | Output generated by XOF.  |
+| -------- | --- | --- | --- | ------------------------- |
+256
+| CO  Zeroize  |     | None  |     | None  |
+| ------------ | --- | ----- | --- | ----- |
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 20 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+1) Ensures PAA is disabled and runs set of self-tests. 2) Initializes internal structures, enables PAA if
+available. It runs integrity checks, critical function testing and set of self-tests.
+| 4.2  Authentication Methods  |     |     |     |     |     |
+| ---------------------------- | --- | --- | --- | --- | --- |
+The Module does not support authentication.
+| 4.3  Services  |     |     |     |     |     |
+| -------------- | --- | --- | --- | --- | --- |
+All security services implemented by the Module are listed in Table 11 and Table 12 below.
+The SSPs modes of access are defined as:
+| •  G =                                                                  | Generate: The Module generates or derives the SSP.  |     |     |     |     |
+| ----------------------------------------------------------------------- | --------------------------------------------------- | --- | --- | --- | --- |
+| •  R = Read: The SSP is read from the Module (e.g. the SSP is output).  |                                                     |     |     |     |     |
+| •  W = Write: The SSP is updated, imported, or written to the Module.   |                                                     |     |     |     |     |
+•  E =  Execute: The Module uses the SSP in performing a cryptographic operation.
+| •  Z =  | Zeroize: The Module zeroizes the SSP  |     |     |     |     |
+| ------- | ------------------------------------- | --- | --- | --- | --- |
+The “Indicator” column describes security service indicator (described in [IG] 2.4.C) used by the service.
+All the indicators are defined below in Table 18.
+
+Table 11 – Approved Services
+
+Service  Description  Approved Security  Keys and  Roles  Access  Indicator
+|     |     | Functions  | /or SSPs  | Rights  |     |
+| --- | --- | ---------- | --------- | ------- | --- |
+to Keys
+and/or
+SSPs
+| Disable PAA  | Switch off PAA  | N/A  | N/A  | CO  N/A  | N/A  |
+| ------------ | --------------- | ---- | ---- | -------- | ---- |
+Hash_DRBG  Zeroize Hash_DRBG SSPs  Hash_DRBG  DRBG-S  CO  Z  DSI
+operation
+context
+cleanup
+Hash_DRBG
+|               | Generate pseudo random  | Hash_DRBG  | DRBG-S  | CO  ERW  | DSI  |
+| ------------- | ----------------------- | ---------- | ------- | -------- | ---- |
+| pseudorandom  | byte strings and keys   |            |         |          |      |
+byte stream
+generation
+Hash_DRBG  Seed Hash_DRBG instance  Hash_DRBG  DRBG-EI,  CO  W,  DSI
+| reseeding  | with externally supplied  |     | DRBG-N,    | R,  |     |
+| ---------- | ------------------------- | --- | ---------- | --- | --- |
+|            | entropy                   |     | DRBG-S,    | R,  |     |
+|            |                           |     | DRBG-SEED  | GW  |     |
+Hash_DRBG  Seed Hash_DRBG instance  Hash_DRBG  DRBG-EI,  CO  W,  DSI
+| instantiation  | with externally supplied  |     | DRBG-N,    | R,  |     |
+| -------------- | ------------------------- | --- | ---------- | --- | --- |
+| and seeding    | entropy                   |     | DRBG-S,    | R,  |     |
+|                |                           |     | DRBG-SEED  | GW  |     |
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 21 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+Service  Description  Approved Security  Keys and  Roles  Access  Indicator
+Rights
+|     |     | Functions  | /or SSPs  |     |     |
+| --- | --- | ---------- | --------- | --- | --- |
+to Keys
+and/or
+SSPs
+| Hashing  | Calculate a message  | SHA2-              | N/A  | CO  N/A  | HSI  |
+| -------- | -------------------- | ------------------ | ---- | -------- | ---- |
+|          | digest               | (224,256,384,512)  |      |          |      |
+SHA3-
+(224,256,384,512)
+Key agreement Calculate shared  ECDH  ECDH-PRV,  CO  ER,  XSI
+|     | secret key from     |     | ECDH-PUB,  | ER, GW  |     |
+| --- | ------------------- | --- | ---------- | ------- | --- |
+|     | private and public  |     | ECDH-K-Z   |         |     |
+keys
+| Key agreement Zeroize SSPs  |     | ECDH  | ECDH-PRV,  | CO  Z, Z  | XSI  |
+| --------------------------- | --- | ----- | ---------- | --------- | ---- |
+| key-pair                    |     |       | ECDH-PUB   |           |      |
+cleanup
+Key agreement Export a public  ECDH  ECDH-PRV,  CO  R, R  XSI
+| key-pair export and/or private  |     |     | ECDH-PUB  |     |     |
+| ------------------------------- | --- | --- | --------- | --- | --- |
+ECDH key(s)
+Key agreement Generate a key-pair  ECDH  ECDH-PRV,  CO  EGW, GW,  XSI
+| key-pair  | for key agreement  |     | ECDH-PUB  |     |     |
+| --------- | ------------------ | --- | --------- | --- | --- |
+generation
+Key agreement Import a public  ECDH  ECDH-PRV,  CO  W, W  XSI
+| key-pair  | and/or private  |     | ECDH-PUB  |     |     |
+| --------- | --------------- | --- | --------- | --- | --- |
+| import    | ECDH key(s)     |     |           |     |     |
+Key derivation  Symmetric key  KDA-HKDF  HKDF-K,  CO  ER, EGWZ  KSI
+|     | derivation from    | SHA2-              | HKDF-KDK  |     |     |
+| --- | ------------------ | ------------------ | --------- | --- | --- |
+|     | shared secret key  | (224,256,384,512)  |           |     |     |
+SHA3-
+(224,256,384,512)
+, CKG
+Key expansion  PRF-based key- KDA-HKDF, KDF-  HKDF-KDK  CO  RE  KSI
+| in two-step key derivation function  |        | SP800-108 SHA2-  |     |     |     |
+| ------------------------------------ | ------ | ---------------- | --- | --- | --- |
+| derivation                           | [108]  | (224,256,38      |     |     |     |
+4,512) SHA3-
+(224,256,38
+4,512), CKG
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 22 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+Service  Description  Approved Security  Keys and  Roles  Access  Indicator
+Rights
+|     |     | Functions  | /or SSPs  |     |     |
+| --- | --- | ---------- | --------- | --- | --- |
+to Keys
+and/or
+SSPs
+| Keyed hash  | Zeroize HMAC SSPs  | SHA2-              | HMAC-K  | CO  Z  | MSI  |
+| ----------- | ------------------ | ------------------ | ------- | ------ | ---- |
+| context     |                    | (224,256,384,512)  |         |        |      |
+cleanup
+SHA3-
+(224,256,384,512)
+| Keyed hash key Import a HMAC  |                     | HMAC,  | HMAC-K  | CO  ER  | MSI  |
+| ----------------------------- | ------------------- | ------ | ------- | ------- | ---- |
+| import                        | symmetric key into  | SHA2-  |         |         |      |
+operation context
+(224,256,384,512),
+SHA3-
+(224,256,384,512)
+| Keyed hash  | Calculate an        | HMAC, SHA2-       | HMAC-K  | CO  ER  | MSI  |
+| ----------- | ------------------- | ----------------- | ------- | ------- | ---- |
+| signing     | authentication tag  | (224,256,384,512) |         |         |      |
+on data
+, SHA3-
+(224,256,384,512)
+| Keyed hash    | Validate an         | HMAC,  | HMAC-K  | CO  ER  | MSI  |
+| ------------- | ------------------- | ------ | ------- | ------- | ---- |
+| verification  | authentication tag  | SHA2-  |         |         |      |
+on data
+(224,256,384,512),
+SHA3-
+(224,256,384,512)
+Module  Initializes internal  Hash_DRBG  DRBG-EI,  CO  RE,  N/A
+WE,
+| initialization  | structure of the     | HMAC  | DRBG-SEED,  |          |      |
+| --------------- | -------------------- | ----- | ----------- | -------- | ---- |
+|                 | Module               |       | DRBG-S,     | W,       |      |
+|                 |                      |       | DRBG-N      | W        |      |
+| Name enquiry    | Returns name of the  | N/A   | N/A         | CO  N/A  | N/A  |
+Module
+| Random      | Generate random   | Hash_DRBG  | DRBG-S  | CO  ERW  | RSI  |
+| ----------- | ----------------- | ---------- | ------- | -------- | ---- |
+| number      | byte strings and  |            |         |          |      |
+| generation  | keys from the     |            |         |          |      |
+Module’s internal
+instance of
+Hash_DRBG
+Randomness  The randomness  KDA-HKDF  HKDF-K,  CO  ER, GW  KSI
+SHA2-
+| extraction  | extraction step in  |     | HKDF-KDK  |     |     |
+| ----------- | ------------------- | --- | --------- | --- | --- |
+two- step key
+(224,256,384,512)
+|     | derivation    | SHA3-              |     |     |     |
+| --- | ------------- | ------------------ | --- | --- | --- |
+|     | procedure as  | (224,256,384,512)  |     |     |     |
+specified by [56Cr2]
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 23 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+Service  Description  Approved Security  Keys and  Roles  Access  Indicator
+Rights
+|     |     | Functions  | /or SSPs  |
+| --- | --- | ---------- | --------- |
+to Keys
+and/or
+SSPs
+Randomness  The randomness  KDA-HKDF  HKDF-K,  CO  ER, GW  KSI
+SHA2-
+| extraction with  | extraction step in  |     | HKDF-KDK  |
+| ---------------- | ------------------- | --- | --------- |
+auxiliary shared two- step key
+(224,256,384,512)
+| secret  | derivation  |     |     |
+| ------- | ----------- | --- | --- |
+SHA3-
+|     | procedure with  | (224,256,384,512)  |     |
+| --- | --------------- | ------------------ | --- |
+auxiliary shared
+secret T as
+specified by [56Cr2]
+Signature  Calculate digital  SHA2-(256),  ECDSA-PRV  CO  RE  SSI
+| generation  | signature using a  | ECDSA  |     |
+| ----------- | ------------------ | ------ | --- |
+private key
+Signature  Verify digital  SHA2-(256),  ECDSA-PUB  CO  RE  SSI
+| verification  | signature using a  | ECDSA  |     |
+| ------------- | ------------------ | ------ | --- |
+public key
+Signing key-  Zeroize SSPs and  ECDSA  ECDSA-PRV,  CO  Z, Z  SSI
+| pair cleanup  | deletes operation  |     | ECDSA-PUB  |
+| ------------- | ------------------ | --- | ---------- |
+context
+Signing key-  Export a public  ECDSA  ECDSA-PRV,  CO  R, R  SSI
+| pair export  | and/or private  |     | ECDSA-PUB  |
+| ------------ | --------------- | --- | ---------- |
+ECDSA key(s)
+Signing key-  Generate a key-pair  ECDSA  ECDSA-PRV,  CO  EGW, GW  SSI
+| pair generation for signing and  |     |     | ECDSA-PUB  |
+| -------------------------------- | --- | --- | ---------- |
+verification
+Signing key-  Import a public  ECDSA  ECDSA-PRV,  CO  W, W  SSI
+| pair import  | and/or private  |     | ECDSA-PUB  |
+| ------------ | --------------- | --- | ---------- |
+asymmetric key
+into operation
+context
+Status enquiry  Returns state of the  N/A  N/A  CO  N/A  N/A
+Module
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 24 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+Service Description Approved Security Keys and Roles Access Indicator
+Functions /or SSPs Rights
+to Keys
+and/or
+SSPs
+Symmetric key Generates Hash_DRBG, CKG HMAC-K CO GW DSI
+generation symmetric key of
+size between 112
+and 256 bits,
+multiple of 8.
+TLS v1.3 KDF Expands key- TLS KDF, CKG ECDH-K-Z, CO ER, TSI
+derivation- key into TLS-PSK, ER,
+secret key as TLS-ES, GW,
+specified by the TLS-HS, GW,
+RFC8446 TLS-MS, GW,
+GW,
+TLS-EBK,
+GW,
+TLS-RBK,
+GW,
+TLS-CETS,
+GW,
+TLS-EEMS,
+GW,
+TLS-CHTS,
+GW,
+TLS-SHTS,
+GW,
+TLS-CATS,
+GW,
+TLS-SATS,
+GW,
+TLS-EMS,
+TLS-RMS, GW, ER
+TLS-ZERO
+Version enquiry Returns version of N/A N/A CO N/A N/A
+the Module
+XOF Calculate output SHAKE-(128, 256) N/A CO N/A HSI
+from XOF
+Zeroize Destroys internal Hash_DRBG DRBG-S CO Z ZSI
+state of Hash_DRBG
+The following table contains non-approved, allowed services running in approved mode of operation. All
+those services implement Key Encapsulation Mechanism but are non-security relevant. Namely we do not
+declare any security on the keys generated by those algorithms.
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 25 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+Table 12 – Non-Approved Services
+Algorithm
+Service Description Role Indicator
+Accessed
+KEM context cleanup Non-security relevant service None CO ESI
+SHA3-{256,512},
+KEM decapsulation Non-security relevant service SHAKE-{128, 256}, CO ESI
+Kyber
+Hash_DRBG, SHA3-
+KEM encapsulation Non-security relevant service {256,512}, SHAKE- CO ESI
+{128, 256}, Kyber
+KEM key-pair export Non-security relevant service Kyber CO ESI
+Hash_DRBG, SHA3-
+KEM key-pair generation Non-security relevant service {256,512}, SHAKE- CO ESI
+{128, 256}, Kyber
+KEM key-pair import Non-security relevant service Kyber CO ESI
+5. Software/Firmware Security
+The Module is composed of the software component delivered as a library (dynamic loadable shared object
+library) in a binary form. The software component is protected with the HMAC-SHA2-512 integrity testing
+technique described in Table 17. The integrity tests are always performed upon module initialization
+phase (described in §2.5) and can be performed on demand by power cycling the Module. In case the
+integrity test fails, the library is moved into ERROR state and the Module needs to be unloaded from the
+memory of the Application that uses the Module.
+The method used for integrity testing is detailed in Table 17.
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 26 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+6. Operational Environment
+The Module operates under a modifiable operational environment as per the FIPS 140-3 definitions. The
+tested operational environment is listed in Table 2 above. In addition, PQShield claims that the Module
+can be ported on the operational environment listed in Table 4; no statement is made regarding the
+correct operation of the Module on the Vendor Affirmed Operational Environments. The Module runs on
+a GPC running one of the tested operational environments. Each tested operational environment manages
+processes in a logically separated manner, each process is assigned a private memory space, access to
+that space is restricted to the process running the Module and trusted parts of the operational
+environment. Process private memory space is used to store CSPs and SSPs. The CO role is considered the
+owner of the calling application that instantiates the module.
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 27 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+7. Physical Security
+Physical security is not applicable to software-only modules.
+8. Non-Invasive Security
+The Module does not implement any mitigation method against non-invasive attack.
+9. Sensitive Security Parameter (SSP) Management
+The SSPs generation column shown in Table 13 are defined as:
+• G1 = FIPS 186-4 compliant ECDSA key generation by testing candidate methods described in [186],
+subsection B.4.2.
+• G2 = Symmetric key generated by internal CAVP validated Hash_DRBG
+• G3 = Generated by the entropy source
+• G4 = Derived from internal state of Hash_DRBG
+• G5 = Generated by Hash_df hash derivation function of Hash_DRBG
+• G6 = KDK generated in two-step key derivation with HMAC used as PRF [56Cr2]
+• G7 = DKM generated by TLS v1.3 KDF [RFC8446]
+• G8 = Counter initialized to 0 and incremented during execution of an algorithm
+• G9 = Value modified during initialization and execution of the module
+The SSPs establishment column shown in Table 13 are defined as:
+• A1 = SP800-56A rev3 compliant ECDH key agreement (128 bit)
+• A2 = Derived using SP 800-108 compliant KDF
+The SSPs storage column shown in Table 13 are defined as:
+• S1 = Only stored in volatile memory (RAM) in plaintext
+• S2 = Publicly known value stored within the module code, validated by integrity check
+The SSPs import/export column shown in Table 13 are defined as:
+• E1 = Input in plaintext by the calling application
+• E2 = Public key output in plaintext
+• E3 = Secret key output in plaintext
+The SSPs zeroization column shown in Table 13 are defined as:
+• Z1 = Zeroized by Module power cycle or hard reset.
+• Z2 = Zeroized by the internal zeroization function by overwriting with a fixed pattern, that is octet-
+string filled with 0.
+• Z3 = Overwriting by new working state of Hash_DRBG during reseeding process
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 28 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+
+9.1  Sensitive Security Parameters (SSP)
+All SSPs used by the Module are described in this section. All usage of these SSPs by the Module is
+described in the services detailed in 4.3.
+Table 13 – SSPs
+
+|          |       |      |      |         |     |     | t r  | t   |      |                |     |          |     |
+| -------- | ----- | ---- | ---- | ------- | --- | --- | ---- | --- | ---- | -------------- | --- | -------- | --- |
+|          |       |      |      |  d      |     |     | o    | n   |      |                |     |          | s   |
+|          | e     |      |      | n       |     |     | p    | e   |      |                |     |          | y   |
+|          | p     |      |      |         |     | n   |      | m   | n    |                |     |          | e   |
+|          | y     |      |      | a       |     | o   | x    |     | o    |                |     |          | k   |
+|          |  P T  | h    |      |  y n    | r   | it  | E    | h   |   it |                |     |          |     |
+|          | S     | t    |      | o       | e   | a   | /    | s   | e a  |                |     |          | d   |
+|          | S / e | g    |      | t ir it | b   | r   | t r  | ilb | g z  |                |     |          | e   |
+|          | / m   | n    |      | .t      | m   | e   | o    |     | a io |                |     |          | t   |
+|          | y     | e    |      | u c n   |     | n   | p    | a   | r    |                | e   |          | a   |
+|          | e a   | r    |      | c r e   | u   | e   | m    | t   | o r  |                | s   |          | le  |
+|          | N     | t    |      | e u     | N   | G   |      | s   | t e  |                | U   |          | R   |
+|          | K     | S    |      | S F C   |     |     | I    | E   | S Z  |                |     |          |     |
+|          |       |      |      |         |     |     |      |     |      |                |     |          |     |
+|          |       |      |      |         |     |     |      |     |      | Hash_DRBG      |     |          |     |
+|          |       |      |      |         |     |     |      |     | Z1   |                |     | DRBG-S,  |     |
+| DRBG-EI  |       | 256  | N/A  |         | G3  | E1  | N/A  | S1  |      | [90A] entropy  |     |          |     |
+|          |       |      |      |         |     |     |      |     | Z2   |                |     | DRBG-N   |     |
+input
+Hash_DRBG
+|        |     |      |           |     |     |      |      |     | Z1  |                 |     | DRBG-EI  |     |
+| ------ | --- | ---- | --------- | --- | --- | ---- | ---- | --- | --- | --------------- | --- | -------- | --- |
+| DRBG-  |     |      | DRBG      |     |     |      |      |     |     | [90A]           |     |          |     |
+|        |     | 256  |           |     | G5  | N/A  | N/A  | S1  | Z2  |                 |     | DRBG-N   |     |
+| SEED   |     |      | (#A3011)  |     |     |      |      |     |     | initialization  |     |          |     |
+|        |     |      |           |     |     |      |      |     | Z3  |                 |     | DRBG-S   |     |
+and reseeding
+|         |     |      |           |     |     |      |      |     |     | Hash_DRBG        |     |            |     |
+| ------- | --- | ---- | --------- | --- | --- | ---- | ---- | --- | --- | ---------------- | --- | ---------- | --- |
+|         |     |      |           |     |     |      |      |     |     |                  |     |            |     |
+|         |     |      |           |     |     |      |      |     |     | [90A] working    |     |            |     |
+|         |     |      | DRBG      |     |     |      |      |     | Z1  |                  |     | DRBG-EI    |     |
+| DRBG-S  |     | 256  |           |     | G4  | N/A  | N/A  | S1  |     | state (values V  |     |            |     |
+|         |     |      | (#A3011)  |     |     |      |      |     | Z2  |                  |     | DRBG-SEED  |     |
+and C) derived
+from the seed
+|          |     |      | DRBG           |     |      |     |      |     | Z1  | Hash_DRBG       |     | DRBG-EI    |     |
+| -------- | --- | ---- | -------------- | --- | ---- | --- | ---- | --- | --- | --------------- | --- | ---------- | --- |
+| DRBG-N   |     | 256  |                |     | G3   | E1  | N/A  | S1  |     |                 |     |            |     |
+|          |     |      | (#A3011)       |     |      |     |      |     | Z2  | [90A] nonce     |     | DRBG-SEED  |     |
+|          |     |      |                |     |      |     |      |     |     | DRBG            |     |            |     |
+|          |     |      |                |     |      |     |      |     |     | additional      |     |            |     |
+|          |     |      |                |     |      |     |      |     |     | input. When     |     |            |     |
+|          |     |      | DRBG (#A3011)  |     |      |     |      |     | Z1  | used for ECDSA  |     |            |     |
+|          |     |      |                |     |      |     |      |     |     |                 |     |            |     |
+|          |     |      |                |     |      |     |      |     | Z2  | signature       |     | ECDSA-PRV  |     |
+| DRBG-AI  |     | 128  |                |     | N/A  | E3  | N/A  | S1  |     |                 |     |            |     |
+generation, the
+input is a
+ECDSA secret
+key.
+|         |     | Between  |                 |     |     |     |      |     |     |                 |     |         |     |
+| ------- | --- | -------- | --------------- | --- | --- | --- | ---- | --- | --- | --------------- | --- | ------- | --- |
+|         |     |          |                 |     |     |     |      |     |     | HMAC [198]      |     |         |     |
+|         |     | 128 and  |                 |     |     |     |      |     |     |                 |     |         |     |
+|         |     |          | HMAC (#A3011)   |     |     |     |      |     | Z1  | authentication  |     |         |     |
+|         |     | 256.     |                 |     |     |     |      |     |     |                 |     | DRBG-S  |     |
+| HMAC-K  |     |          |                 |     | G2  | E1  | N/A  | S1  | Z2  | key and OPAD    |     |         |     |
+Multiple
+value
+of 8 bits
+|     |     | Between  |            |     |     |     |     |     |     |           |     |     |     |
+| --- | --- | -------- | ---------- | --- | --- | --- | --- | --- | --- | --------- | --- | --- | --- |
+|     |     |          |            |     |     |     |     |     |     |           |     |     |     |
+|     |     | 224 and  | KDA-HKDF,  |     |     |     |     |     | Z1  | KDA-HKDF  |     |     |     |
+HKDF-K  65536.  Two-Step  G2  E1  A1  S1  Z2  secret key  DRBG-S
+|     |     | Multiple  | (#A3011)  |     |     |     |     |     |     |     |     |     |     |
+| --- | --- | --------- | --------- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+of 8 bits
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 29 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+
+t
+|     |      |     |     |  d       |        | r   | t n   |     |     |     |     |     |
+| --- | ---- | --- | --- | -------- | ------ | --- | ----- | --- | --- | --- | --- | --- |
+|     |      |     |     |          |        | o   |       |     |     |     |     | s   |
+|     | e    |     |     | n        | n      | p   | e     |     | n   |     |     | y   |
+|     | p    |     |     | a        | o      | x   | m     |     | o   |     |     | e   |
+|     |  P y |     |     |          |        | E   | h     |     |     |     |     | k   |
+|     | T    | h   |     |  y n     | r   it | /   |       |     | it  |     |     | d   |
+|     | S /  | t   |     | t o      | e a    | t   | s ilb | e   | a   |     |     |     |
+|     | S e  | g   |     | ir it    | b r    | r   |       | g   | z   |     |     | e   |
+|     | / m  | n   |     | u c .t   | m e    | o   |       | a   | io  |     |     | t a |
+|     | y    | e   |     | c n r    | n      | p   | a     | r o | r   | e   |     |     |
+|     | e a  | r   |     | e u e    | u e    | m   | t s   |     | e   | s   |     | le  |
+|     | K N  | t S |     | S F C    | N G    |     | E     | t S | Z   | U   |     | R   |
+I
+|     |     |          |             |     |     |     |     |     |                  |     |         |     |
+| --- | --- | -------- | ----------- | --- | --- | --- | --- | --- | ---------------- | --- | ------- | --- |
+|     |     |          |             |     |     |     |     |     | Key-derivation   |     |         |     |
+|     |     |          |             |     |     |     |     |     | key resulting    |     |         |     |
+|     |     |          |             |     |     |     |     |     | from the         |     |         |     |
+|     |     |          |             |     |     |     |     |     | randomness-      |     |         |     |
+|     |     |          |             |     |     |     |     |     | extraction step  |     |         |     |
+|     |     |          |             |     |     |     |     |     |                  |     |         |     |
+|     |     | Between  |             |     |     |     |     |     | that is used in  |     |         |     |
+|     |     | 8 and    | KDA-{HKDF,  |     |     |     |     |     | the key-         |     | HMAC-K  |     |
+HKDF-  4096.  Two-Step}  N/A  E3  A2  S1  Z1  expansion step  ECDH-K-
+| KDK  |     | Multiple   | (#A3011)  |     |     |     |     | Z2  | during the    |     | PRV       |     |
+| ---- | --- | ---------- | --------- | --- | --- | --- | --- | --- | ------------- | --- | --------- | --- |
+|      |     | of 8 bits  |           |     |     |     |     |     | execution of  |     | HKDF-CNT  |     |
+the key-
+derivation
+procedure
+specified in the
+[56Cr2] and/or
+[108]
+|     |     |     |     |     |     |     |     |     | ECDSA  |     | DRBG-S  |     |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | ------ | --- | ------- | --- |
+ECDSA-  128  ECDSA  G1  E1 E3  N/A  S1  Z1  signature  DRBG-N
+| PRV  |     |     | (#A3011)  |     |     |     |     | Z2  | generation key  |     | DRBG-AI  |     |
+| ---- | --- | --- | --------- | --- | --- | --- | --- | --- | --------------- | --- | -------- | --- |
+(P-256)
+|        |     |     | EC Diffie  |     |     |     |     |       | ECDH key   |     |         |     |
+| ------ | --- | --- | ---------- | --- | --- | --- | --- | ----- | ---------- | --- | ------- | --- |
+| ECDH-  |     |     | Hellman    |     |     | E1  |     |   Z1  | agreement  |     | DRBG-S  |     |
+PRV  128  Shared Secret  G1  E3  N/A  S1  Z2  private key (P-  DRBG-N
+|     |     |     | Computation  |     |     |     |     |     | 256)  |     | ECC-PAR  |     |
+| --- | --- | --- | ------------ | --- | --- | --- | --- | --- | ----- | --- | -------- | --- |
+(#A3011)
+|          |     |     | EC Diffie  |     |     |     |     |       | ECDH shared     |     |          |     |
+| -------- | --- | --- | ---------- | --- | --- | --- | --- | ----- | --------------- | --- | -------- | --- |
+| ECDH-K-  |     |     | Hellman    |     |     | E1  |     |   Z1  | secret (P-256)  |     | ECDH-K-  |     |
+Z  128  Shared Secret  N/A  E3  A1  S1  Z2  used to derive  PRV
+|     |     |          | Computation  |     |     |     |     |     | session          |     | ECC-PAR  |     |
+| --- | --- | -------- | ------------ | --- | --- | --- | --- | --- | ---------------- | --- | -------- | --- |
+|     |     |          | (#A3011)     |     |     |     |     |     | encryption key   |     |          |     |
+|     |     | Between  |              |     |     |     |     |     | A TLS v1.3 pre-  |     |          |     |
+|     |     | 112 and  |              |     |     |     |     |     | shared key,      |     |          |     |
+TLS-PSK  256.  TLS v1.3 KDF  G6  E1  N/A  S1  Z1  established  TLS-RMS
+|     |     | Multiple   | (#A3011)  |     |     |     |     | Z2  | externally or  |     |     |     |
+| --- | --- | ---------- | --------- | --- | --- | --- | --- | --- | -------------- | --- | --- | --- |
+|     |     | of 8 bits  |           |     |     |     |     |     | derived from   |     |     |     |
+TLS-RMS.
+|         |     | 256 or    | TLS v1.3 KDF  |     |     |      |      | Z1  | TLS v1.3 early  |     | TLS-PSK   |     |
+| ------- | --- | --------- | ------------- | --- | --- | ---- | ---- | --- | --------------- | --- | --------- | --- |
+| TLS-ES  |     |           |               |     | G6  | N/A  | N/A  | S1  |                 |     |           |     |
+|         |     | 384 bits  | (#A3011)      |     |     |      |      | Z2  | secret          |     | ECDH-K-Z  |     |
+TLS v1.3
+|         |     | 256 or    | TLS v1.3 KDF  |     |     |      |      | Z1  |            |     | TLS-PSK   |     |
+| ------- | --- | --------- | ------------- | --- | --- | ---- | ---- | --- | ---------- | --- | --------- | --- |
+| TLS-HS  |     |           |               |     | G6  | N/A  | N/A  | S1  | handshake  |     |           |     |
+|         |     | 384 bits  | (#A3011)      |     |     |      |      | Z2  |            |     | ECDH-K-Z  |     |
+secret
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 30 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+
+t
+|     |      |     |     |  d       |        | r   | t n   |     |     |     |     |     |
+| --- | ---- | --- | --- | -------- | ------ | --- | ----- | --- | --- | --- | --- | --- |
+|     |      |     |     |          |        | o   |       |     |     |     |     | s   |
+|     | e    |     |     | n        | n      | p   | e     |     | n   |     |     | y   |
+|     | p    |     |     | a        | o      | x   | m     |     | o   |     |     | e   |
+|     |  P y |     |     |          |        | E   | h     |     |     |     |     | k   |
+|     | T    | h   |     |  y n     | r   it | /   |       |     | it  |     |     | d   |
+|     | S /  | t   |     | t o      | e a    | t   | s ilb | e   | a   |     |     |     |
+|     | S e  | g   |     | ir it    | b r    | r   |       | g   | z   |     |     | e   |
+|     | / m  | n   |     | u c .t   | m e    | o   |       | a   | io  |     |     | t a |
+|     | y    | e   |     | c n r    | n      | p   | a     | r o | r   | e   |     |     |
+|     | e a  | r   |     | e u e    | u e    | m   | t s   |     | e   | s   |     | le  |
+|     | K N  | t S |     | S F C    | N G    |     | E     | t S | Z   | U   |     | R   |
+I
+|         |     |           |               |     |     |      |      |     |                |     |           |     |
+| ------- | --- | --------- | ------------- | --- | --- | ---- | ---- | --- | -------------- | --- | --------- | --- |
+|         |     | 256 or    | TLS v1.3 KDF  |     |     |      |      | Z1  | TLS v1.3       |     | TLS-PSK   |     |
+| TLS-MS  |     |           |               |     | G6  | N/A  | N/A  | S1  |                |     |           |     |
+|         |     | 384 bits  | (#A3011)      |     |     |      |      | Z2  | master secret  |     | ECDH-K-Z  |     |
+TLS v1.3 binder
+|          |     |      | TLS v1.3 KDF  |     |     |     |      | Z1  |             |     |         |     |
+| -------- | --- | ---- | ------------- | --- | --- | --- | ---- | --- | ----------- | --- | ------- | --- |
+|          |     |      |               |     |     |     |      |     |             |     |         |     |
+|          |     |      | (#A3011)      |     |     |     |      | Z2  | secret for  |     |         |     |
+| TLS-EBK  |     | 128  |               |     | G7  | E3  | N/A  | S1  |             |     | TLS-ES  |     |
+external PSKs
+TLS v1.3 binder
+|     |     |     |     |     |     |     |     |     |     |     |     |     |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|     |     |     |     |     |     |     |     |     |     |     |     |     |
+key for
+| TLS-RBK  |     | 128  | TLS v1.3 KDF  |     | G7  | E3  | N/A  | S1  Z1  |     |     | TLS-ES  |     |
+| -------- | --- | ---- | ------------- | --- | --- | --- | ---- | ------- | --- | --- | ------- | --- |
+resumption PSKs
+|     |     |     | (#A3011)  |     |     |     |     | Z2  |     |     |     |     |
+| --- | --- | --- | --------- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+TLS- CETS  128  TLS v1.3 KDF  G7  E3  N/A  S1  Z1  TLS v1.3 early  TLS-ES
+|     |     |     | (#A3011)  |     |     |     |     | Z2  | traffic secret  |     |     |     |
+| --- | --- | --- | --------- | --- | --- | --- | --- | --- | --------------- | --- | --- | --- |
+TLS-  128  TLS v1.3 KDF  G7  E3  N/A  S1  Z1  TLS v1.3 early  TLS-ES
+master secret
+| EEMS  |     |     | (#A3011)      |     |     |     |     | Z2  |                  |     |     |     |
+| ----- | --- | --- | ------------- | --- | --- | --- | --- | --- | ---------------- | --- | --- | --- |
+| TLS-  |     |     | TLS v1.3 KDF  |     |     |     |     | Z1  | TLS v1.3 client  |     |     |     |
+|       |     |     |               |     |     |     |     |     |                  |     |     |     |
+handshake
+| CHTS  |     |      | (#A3011)  |     |     |     |      | Z2  |     |     |         |     |
+| ----- | --- | ---- | --------- | --- | --- | --- | ---- | --- | --- | --- | ------- | --- |
+|       |     | 128  |           |     | G7  | E3  | N/A  | S1  |     |     | TLS-HS  |     |
+traffic secret
+| TLS- SHTS  |     |      | TLS v1.3 KDF  |     |     |     |      | Z1  | TLS v1.3 server  |     |         |     |
+| ---------- | --- | ---- | ------------- | --- | --- | --- | ---- | --- | ---------------- | --- | ------- | --- |
+|            |     |      |               |     |     |     |      |     |                  |     |         |     |
+|            |     |      | (#A3011)      |     |     |     |      | Z2  | handshake        |     |         |     |
+|            |     | 128  |               |     | G7  | E3  | N/A  | S1  |                  |     | TLS-HS  |     |
+traffic secret
+| TLS-  |     |     | TLS v1.3 KDF  |     |     |     |     | Z1  | TLS v1.3 client  |     |     |     |
+| ----- | --- | --- | ------------- | --- | --- | --- | --- | --- | ---------------- | --- | --- | --- |
+|       |     |     |               |     |     |     |     |     |                  |     |     |     |
+application
+| CATS  |     |      | (#A3011)  |     |     |     |      | Z2  |     |     |         |     |
+| ----- | --- | ---- | --------- | --- | --- | --- | ---- | --- | --- | --- | ------- | --- |
+|       |     | 128  |           |     | G7  | E3  | N/A  | S1  |     |     | TLS-MS  |     |
+traffic secret
+| TLS- SATS  |     |      | TLS v1.3 KDF  |     |     |     |      | Z1  | TLS v1.3 server  |     |         |     |
+| ---------- | --- | ---- | ------------- | --- | --- | --- | ---- | --- | ---------------- | --- | ------- | --- |
+|            |     |      |               |     |     |     |      |     |                  |     |         |     |
+|            |     |      | (#A3011)      |     |     |     |      | Z2  | application      |     |         |     |
+|            |     | 128  |               |     | G7  | E3  | N/A  | S1  |                  |     | TLS-MS  |     |
+traffic secret
+|          |     |      | TLS v1.3 KDF  |     |     |     |      | Z1  | TLS v1.3         |     |         |     |
+| -------- | --- | ---- | ------------- | --- | --- | --- | ---- | --- | ---------------- | --- | ------- | --- |
+|          |     |      |               |     |     |     |      |     |                  |     |         |     |
+|          |     |      | (#A3011)      |     |     |     |      | Z2  | exporter master  |     |         |     |
+| TLS-EMS  |     | 128  |               |     | G7  | E3  | N/A  | S1  |                  |     | TLS-MS  |     |
+secret
+|           |     |      |               |     |     |      |      |     | TLS v1.3         |     |         |     |
+| --------- | --- | ---- | ------------- | --- | --- | ---- | ---- | --- | ---------------- | --- | ------- | --- |
+| TLS- RMS  |     |      | TLS v1.3 KDF  |     |     |      |      | Z1  |                  |     |         |     |
+|           |     |      |               |     | G7  | E3   | N/A  | S1  | resumption       |     | TLS-MS  |     |
+|           |     |      | (#A3011)      |     |     |      |      | Z2  |                  |     |         |     |
+|           |     | 128  |               |     |     |      |      |     | master secret    |     |         |     |
+|           |     |      |               |     |     |      |      |     | Global state of  |     |         |     |
+|           |     |      |               |     |     |      |      |     |                  |     |         |     |
+|           |     |      |               |     | G9  | N/A  | N/A  | S1  | the              |     | N/A     |     |
+| GLOB      |     | N/A  | N/A           |     |     |      |      | Z1  |                  |     |         |     |
+cryptographic
+module
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 31 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+
+|     |      |     |     |          |     |     | t   |         |     |     |     |     |
+| --- | ---- | --- | --- | -------- | --- | --- | --- | ------- | --- | --- | --- | --- |
+|     |      |     |     |  d       |     |     | r   | t n     |     |     |     |     |
+|     |      |     |     |          |     |     | o   |         |     |     |     | s   |
+|     | e    |     |     | n        |     | n   | p   | e       | n   |     |     | y   |
+|     | p    |     |     | a        |     | o   | x   | m       | o   |     |     | e   |
+|     |  P y |     |     |          |     |     | E   | h       |     |     |     | k   |
+|     | T    | h   |     |  y n     | r   | it  | /   |         | it  |     |     | d   |
+|     | S /  | t   |     | t o      | e   | a   | t   | s ilb e | a   |     |     |     |
+|     | S e  | g   |     | ir it    | b   | r   | r   | g       | z   |     |     | e   |
+|     | / m  | n   |     | u c .t   | m   | e   | o   | a       | io  |     |     | t a |
+|     | y    | e   |     | c n r    |     | n   | p   | a r o   | r   | e   |     |     |
+|     | e a  | r   |     | e u e    | u   | e   | m   | t s     | e   | s   |     | le  |
+|     | K N  | t S |     | S F C    | N   | G   |     | E t S   | Z   | U   |     | R   |
+I
+|            |     |      |             |     |     |      |      |     |                      |     |           |     |
+| ---------- | --- | ---- | ----------- | --- | --- | ---- | ---- | --- | -------------------- | --- | --------- | --- |
+| HKDF- CNT  |     |      | KDA-{HKDF,  |     |     |      |      |     | Z1 Z2  Counter used  |     |           |     |
+|            |     | N/A  | Two-Step}   |     | G8  | N/A  | N/A  | S1  | by KDF in            |     | HKDF-KDK  |     |
+|            |     |      | (#A3011)    |     |     |      |      |     | feedback             |     |           |     |
+mode [108]
+|     |     |     | ECDSA and EC    |     |     |     |     |     |               |     |            |     |
+| --- | --- | --- | --------------- | --- | --- | --- | --- | --- | ------------- | --- | ---------- | --- |
+|     |     |     | Diffie Hellman  |     |     |     |     |     |               |     | ECDSA-PUB  |     |
+|     |     |     | Shared Secret   |     |     |     |     |     |   ECC domain  |     | ECDH-PUB   |     |
+ECC-PAR  N/A  Computation  N/A  N/A  N/A  S2  Z1  parameters  ECDSA-PRV
+|         |     |      | (#A3011)  |     |     |         |      |     |               |     | ECDH-PRV   |     |
+| ------- | --- | ---- | --------- | --- | --- | ------- | ---- | --- | ------------- | --- | ---------- | --- |
+| ECDSA-  |     |      | ECDSA     |     |     | E1, E2  |      |     | Z1 Z2  ECDSA  |     | ECDSA-PRV  |     |
+| PUB     |     | 128  | (#A3011)  |     | G1  |         | N/A  | S1  | signature     |     | ECC-PAR    |     |
+verification key
+(P-256)
+|     |     |     | EC Diffie        |     |     |     |     |     | ECDH key     |     |     |     |
+| --- | --- | --- | ---------------- | --- | --- | --- | --- | --- | ------------ | --- | --- | --- |
+|     |     |     | Hellman Shared   |     |     |     |     |     |   agreement  |     |     |     |
+ECDH-  128  Secret  G1  E1, E2 N/A  S1  Z1 Z2  public key (P-  ECDH-PRV
+| PUB  |     |     | Computation  |     |     |     |     |     | 256)  |     | ECC-PAR  |     |
+| ---- | --- | --- | ------------ | --- | --- | --- | --- | --- | ----- | --- | -------- | --- |
+(#A3011)
+|     |     |     |     |     |     |     |     |     |   Internal value    |     |            |     |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | ------------------- | --- | ---------- | --- |
+|     |     |     |     |     |     |     |     |     |   used by TLS v1.3  |     | All TLS-*  |     |
+TLS-ZERO  N/A  TLS v1.3 KDF  G9  N/A  N/A  S1  Z1  KDF in case PSK  SSPs,
+|     |     |     | (#A3011)  |     |     |     |     |     | is not provided.  |     | except TLS-  |     |
+| --- | --- | --- | --------- | --- | --- | --- | --- | --- | ----------------- | --- | ------------ | --- |
+|     |     |     |           |     |     |     |     |     | 48-byte long      |     | PSK          |     |
+buffer filled with
+0.
+
+9.2  DRBG Entropy Source
+The RNG module leverages two different entropy sources, one provided by the CPU and the other
+provided by operational environment. The RDSEED is a CPU instruction, used to get entropy directly from
+the Intel CPU. Additionally, the Module uses the entropy from environmental noise. This is done by using
+getrandom system call. Returned bytes from both sources are XORd together and provided to the RNG
+initialization function as an entropy. In case entropy source fails to produce entropy, the RNG initialization
+procedure sets FSM to an ERROR state, resulting in the Module being not available for use in approved
+mode operation. The module conforms to FIPS 140-3 IG 9.3.A scenario 2b, thus the following caveat is
+applicable:
+No assurance of the minimum strength of generated SSPs (e.g., keys).
+Copyright PQShield LTD, 2024  Document Version 1.0.0  Page 32 of 41
+
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+Table 14 – Non-Deterministic Random Number Generation Specification
+Entropy Sources Minimum number Details
+of entropy bits
+RDSEED 256 The RDSEED is CPU instruction, that provides an access to the
+implementation of XOR-NRBG construction (as per [90C]). It
+uses AES/128-CBC-MAC conditioner (vetted conditioning
+component as per [90B]) and internal implementation of
+DRBG based on AES-CTR to produce full entropy output.
+RDSEED is used as the main entropy source, which provides
+256 bits of entropy to seed DRBG. Construction is CAVP
+certified (Cert. #A1791).
+getrandom() 8 Additional entropy source.
+9.3 Zeroization of SSPs
+SSPs are zeroized when the appropriate operation context is destroyed, after Zeroize service has
+completed an operation or on power cycling/reboot of host platform. Input and output interfaces are
+inhibited while zeroization is performed. The ZSI indicator must be used to check if zeroization was
+successful.
+Zeroization needs to be performed under the control of the Crypto Officer. SSPs are overwritten with fixed
+pattern (octet-string filled with 0) and hence are not retrievable upon zeroization.
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 33 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+10. Self-Tests
+The Module performs self-tests to ensure the proper operation. Per FIPS 140-3, these are categorized as
+either pre-operational self-tests or conditional self-tests. Pre-operational self–tests are available on
+demand by power cycling the Module and calling the Module Initialization service. The module uses
+critical functions, namely hash-based DRBG and HMAC-SHA2-512. The critical functions are tested both
+during pre-operational and conditional testing run. There is only one self-tests error state, and it is
+described in the table below:
+Table 15 – Error States and Indicators
+Error Description Indicator
+state
+ES1 The Module fails a KAT or PCT self-test. The Module enters the ERROR state and
+The module does not perform any outputs status of PQCL_STATE_ERROR
+cryptographic functions and all data output
+is inhibited in the error state. The Module
+needs to be power cycled to clear the
+error.
+The Module performs the following pre-operational self-tests:
+Table 16 – Pre-Operational Self-Test
+Security Method Type Description Error
+Function state
+DRBG KAT Critical DRBG Critical Function Tests ES1
+function test (Instantiate, Generate and
+Reseed)
+HMAC Software Software Integrity check of cryptographic ES1
+integrity integrity test module, using HMAC with SHA2-512
+with fixed 256-bit key over various
+continuous segments of the Module
+binary image; tag compared against
+reference value stored in the binary
+The Module performs the following conditional self-tests:
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 34 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+Table 17 – Conditional Self-Tests
+Security Method Type Description Error
+Function state
+DRBG KAT CAST Uses Hash_DRBG based on SHA2-256 for 256-bit ES1
+security strength. Includes instantiate, generate,
+generate with additional input, reseed and
+reseed with additional input KATs. Doesn’t
+include prediction resistance. Performed before
+the first random data generation. Self-test is
+performed before being used in the Integrity
+test.
+ECDH Key PCT PCT ECDH P-256 Key Generation Pairwise Consistency ES1
+Test
+Generation
+ECDSA KAT CAST ECDSA P-256 with SHA2-256 signature ES1
+generation and verification. Uses 32-byte long
+message.
+ECDSA Key PCT PCT ECDSA P-256 Key Generation Pairwise ES1
+Consistency Test
+Generation
+HMAC KAT CAST HMAC-SHA2-512 KAT with 16-byte long key over ES1
+32-byte long message. Self-test is performed
+before being used in the Integrity test.
+HMAC KAT CAST HMAC-SHA2-512 KAT with 16-byte long key over ES1
+32-byte long message.
+KAS-SSC KAT CAST ECC Diffie-Hellman shared secret generation ES1
+with P-256 as per [IG] D.F
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 35 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+Security Method Type Description Error
+Function state
+KDF [108] KAT CAST KDF with HMAC-SHA2-256 is used as PRF in ES1
+feedback mode with an 8-bit counter located
+after fixed data, an 8-byte long Label string, and
+a 32-byte long IV set to buffer filled with random
+data.
+KDA HKDF KAT CAST HKDF with HMAC-SHA2-256 as an auxiliary ES1
+function. An input is a 32-byte long value Z, 16-
+byte long salt and 52-byte long info string as
+described by the [56Cr2]. Output (DKM) is a 32-
+byte long derived key.
+KDA Two- KAT CAST Two-step KDF with HMAC-SHA2-384 as an ES1
+Step auxiliary function and concatenation of shared Z
+and auxiliary secret T as described by the
+[56Cr2]. An input to the extract step is a
+32-byte long value Z and a 16-byte value T.
+Extraction uses a 128-byte long salt filled with 0.
+It produces a 48-byte-long KDK. An expansion
+step uses feedback mode with 16-byte long IV
+and it does not use counter. An input to the
+expansion step is a KDK and info string. Info
+string is formatted as a concatenation of two, 16
+bytes long buffers, value T, and a 4-byte long
+buffer containing a length of output in bits.
+Output (DKM) is a 32-byte long key.
+SHA3/SHAKE KAT CAST SHAKE128 using 16-byte message. Two ES1
+separated self-tests with the same parameters
+run for AVX2 optimized and non- optimized
+implementation.
+SHS KAT CAST SHA2-256 KAT using 32-byte message. ES1
+TLS KDF v1.3 KAT CAST Uses random 34-byte long shared secret Z (as ES1
+defined in the [56Cr2]) and ClientHello,
+ServerHello, client Finished and server Finished
+(as defined in the [TLSACVP] and [RFC8446]) – all
+34 byte-long. All key schedule secrets are
+generated and validated against the expected
+value.
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 36 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+The Module provides the operator dedicated query function to determine whether the current security
+service in use is approved. Security services implemented by the Module are grouped by type. The Module
+provides one query function for each type of service. Details of usage are described in the product
+documentation.
+Table 18 defines a mapping between the identifier of the service indicator (used in the tables above) and
+the type of service.
+Table 18 – Service Indicators
+Service Indicator Type of security service
+DSI Deterministic Random Number Generation
+HSI Hashing
+MSI Message Authentication Code
+KSI Key Derivation Function
+ESI Key Encapsulation Mechanism
+XSI Key Agreement
+RSI Random number generation
+SSI Digital Signature
+TSI TLS v1.3 KDF
+ZSI Zeroization
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 37 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+11. Life-Cycle Assurance
+11.1 Installation, Initialization, Startup and Operation of the Module
+The Module is delivered in a form of dynamically linkable software library and the API declared in the header
+files. The Module is intended to be linked with the Application. The library is delivered in a tarball file, that
+contains linkable software library and the API declared in the header files, as well as documentation.
+To install the library, an operator needs to unpack the tarball to target directory of its choice. Following
+command should be used:
+mkdir -p /opt/pqshield/pqcryptolib
+tar xvf pqcryptolib_v1.0.0.0_amd64_linux.tar.gz \
+-C /opt/pqshield/pqcryptolib
+An application that wishes to use the Module includes pqcl.h and fips.h header files in its source code and
+link the application against binary file of the Module.
+The Module is initialized by the Application, by calling the Module Initialization service. That function must be
+called and finished before any other API function of the module is used. Error code returned by the function
+must be checked. In case of successful initialization, the function returns PQCL_SUCCESS code and any other
+code returned by the function indicates initialization failure. The deinitialization of the library is done by the
+Application by calling the Zeroization service.
+The initialization process automatically detects and enables PAA if available. To disable PAA operator must call
+the pqcl_disable_hwa() service. The service can be called only after successful initialization of the library.
+11.2 Maintenance Requirements
+This software module has no specific requirements regarding maintenance. The module is disposed by
+deleting the binary file of the Module.
+11.3 Administrator and Non-Administrator Guidance
+Both Administrator and non-Administrator guidance is provided in the Users Manual, which is delivered with
+the Module.
+11.4 End of life Procedure
+When the Module is at end of life, the customers of the Module are informed via PQShield’s customer service
+capabilities. After the 6-month window, the access rights to the FIPS branch in a repository storing the source
+code of the Module are change to more restrictive, so that only administrators can access and read from the
+FIPS branch of the Module. This effectively makes it impossible to release new version of the Module.
+The Module does not possess persistent storage of SSPs. The SSP value only exists in volatile memory and that
+value vanishes when the Module is powered off. The secure sanitization of the Module is done by powering
+the Module off. The deprecation of the Module is done by upgrading it to the newer version. During upgrade
+process the old version of the Module is removed and replaced with a new version.
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 38 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+12. Mitigation of Other Attacks
+The Module is not designed to mitigate against other attacks.
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 39 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+13. References and Definitions
+The following standards are referred to in this Security Policy.
+Table 19 – References
+Abbreviation Full Specification Name
+[FIPS140-3] Security Requirements for Cryptographic Modules, March 22, 2019
+[ISO19790] International Standard, ISO/IEC 19790, Information technology — Security techniques
+— Test requirements for cryptographic modules, Third edition, March 2017
+[ISO24759] International Standard, ISO/IEC 24759, Information technology — Security techniques
+— Test requirements for cryptographic modules, Second and Corrected version, 15
+December 2015
+[IG] Implementation Guidance for FIPS PUB 140-3 and the Cryptographic Module
+Validation Program, October 7, 2022
+[108] NIST Special Publication 800-108r1, Recommendation for Key Derivation Using
+Pseudorandom Functions (Revised), August 2022
+[133] NIST Special Publication 800-133, Recommendation for Cryptographic Key
+Generation, Revision 2, June 2020
+[135] National Institute of Standards and Technology, Recommendation for Existing
+Application-Specific Key Derivation Functions, Special Publication 800-135rev1,
+December 2011.
+[186] National Institute of Standards and Technology, Digital Signature Standard (DSS),
+Federal Information Processing Standards Publication 186-4, July 2013.
+[198] National Institute of Standards and Technology, The Keyed-Hash Message
+Authentication Code (HMAC), Federal Information Processing Standards Publication
+198-1, July, 2008
+[180] National Institute of Standards and Technology, Secure Hash Standard, Federal
+Information Processing Standards Publication 180-4, August, 2015
+[202] FEDERAL INFORMATION PROCESSING STANDARDS PUBLICATION, SHA3 Standard:
+Permutation-Based Hash and Extendable-Output Functions, FIPS PUB 202, August
+2015
+[56Ar3] NIST Special Publication 800-56A Revision 3, Recommendation for Pair-Wise Key
+Establishment Schemes Using Discrete Logarithm Cryptography, April 2018
+[56Br2] NIST Special Publication 800-56B Revision 2, Recommendation for Pair-Wise Key
+Establishment Schemes Using Finite Field Cryptography, March 2019
+[56Cr2] NIST Special Publication 800-56C Revision 2, Recommendation for Pair-Wise Key
+Establishment Schemes Using Discrete Logarithm Cryptography, August 2020
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 40 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).
+
+PQCryptoLib
+Abbreviation Full Specification Name
+[90A] National Institute of Standards and Technology, Recommendation for Random
+Number Generation Using Deterministic Random Bit Generators, Special Publication
+800-90A, Revision 1, June 2015.
+[90B] National Institute of Standards and Technology, Recommendation for the Entropy
+Sources Used for Random Bit Generation, Special Publication 800-90B, January 2018.
+Recommendation for Random Bit Generator (RBG) Constructions (2nd Draft), Special
+[90C]
+Publication 800-90C (2nd Draft), April 2016
+[RFC5869] Internet Engineering Task Force specification of “HMAC-based Extract-and-Expand
+Key Derivation Function” by H. Krawczyk, P. Eronen, May 2010. Citated by [56Cr2].
+[TLSACVP] “ACVP TLS Key Derivation Function JSON Specification”,
+https://pages.nist.gov/ACVP/draft-hammett-acvp-kdf-tls-v1.3.html
+[RFC8446] Internet Engineering Task Force specification of "The Transport Layer Security (TLS)
+Protocol Version 1.3“, https://datatracker.ietf.org/doc/html/rfc8446
+Table 20 – Acronyms and Definitions
+Acronym Definition
+APT Adaptative Proportion Test
+DKM Derived Keying Material. Output of expansion step in two-step key derivation
+procedure
+GPC General Purpose Computer
+KAT Know Answer Test
+KDK Key Derivation Key. Output from extraction step in two-step key derivation
+procedure
+KEM Key Encapsulation Mechanism
+PCT Pair-wise Consistency Test
+POSIX Portable Operating System Interface
+PSK Pre-shared key as defined by [RFC8446]
+RCT Repetition Count Test
+SSP Sensitive Security Parameter
+Copyright PQShield LTD, 2024 Document Version 1.0.0 Page 41 of 41
+PQShield Public Material – May be reproduced only in its original entirety (without revision).

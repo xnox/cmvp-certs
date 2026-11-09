@@ -1,0 +1,1290 @@
+Kernel Cryptography Module for AlmaLinux 9
+version: kernel 5.14.0-284.1101.el9_2.tuxcare.7
+libkcapi 1.3.1-3.el9
+FIPS 140-3 Non-Proprietary Security Policy
+document version 1.3
+Last update: 2025-04-29
+Prepared by: Prepared for:
+atsec information security corporation CloudLinux Inc., TuxCare division
+4516 Seton Center Parkway, Suite 250 2318 Louis Road, Suite B
+Austin, TX 78759 Palo Alto, CA 94303
+www.atsec.com www.tuxcare.com
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+Table of Contents
+1 General .............................................................................................................................. 5
+1.1 Overview ............................................................................................................................ 5
+1.1.1 How this Security Policy was prepared ....................................................................... 5
+1.2 Security levels .................................................................................................................... 5
+2 Cryptographic module specification ................................................................................... 7
+2.1 Description ......................................................................................................................... 7
+2.2 Version Information ............................................................................................................ 7
+2.3 Operating Environments .................................................................................................... 8
+2.4 Excluded Components ....................................................................................................... 9
+2.5 Modes of Operation ............................................................................................................ 9
+2.6 Approved algorithms ........................................................................................................ 10
+2.7 RNG and Entropy ............................................................................................................. 12
+2.8 SSP Generation ................................................................................................................ 12
+2.9 SSP Establishment ........................................................................................................... 12
+2.10 Industry Protocols ............................................................................................................ 12
+2.11 Design and Rules ............................................................................................................. 13
+2.12 Initialization ..................................................................................................................... 13
+3 Cryptographic Module Interfaces ..................................................................................... 14
+3.1 Description ....................................................................................................................... 14
+3.2 Trusted Channel Specification ......................................................................................... 14
+3.3 Control Interface Not Inhibited ......................................................................................... 14
+4 Roles, Services, and Authentication ................................................................................. 15
+4.1 Authentication Methods ................................................................................................... 15
+4.2 Roles ................................................................................................................................ 15
+4.3 Approved Services ........................................................................................................... 15
+4.4 Non-Approved Services .................................................................................................... 17
+4.5 External Software/Firmware Loaded ................................................................................ 17
+4.6 Bypass Actions and Status ............................................................................................... 17
+4.7 Cryptographic Output Actions and Status ........................................................................ 17
+5 Software/Firmware Security ............................................................................................. 18
+5.1 Integrity Techniques ........................................................................................................ 18
+5.2 Initiate on Demand .......................................................................................................... 18
+6 Operational Environment ................................................................................................. 19
+6.1 Operational Environment Type and Requirements .......................................................... 19
+6.2 Configurable Settings and Restrictions ............................................................................ 19
+7 Physical Security .............................................................................................................. 20
+8 Non-Invasive Security ...................................................................................................... 21
+9 Sensitive Security Parameters Management .................................................................... 22
+9.1 Storage Areas .................................................................................................................. 22
+9.2 SSP Input-Output Methods ............................................................................................... 22
+9.3 SSP Zeroization Methods ................................................................................................. 22
+9.4 SSPs ................................................................................................................................. 23
+9.5 Transitions ....................................................................................................................... 24
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+2 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+10 Self-Tests ......................................................................................................................... 25
+10.1 Pre-Operational Self-Tests ............................................................................................... 25
+10.2 Conditional Self-Tests ...................................................................................................... 25
+10.3 Periodic Self-Tests ............................................................................................................ 27
+10.4 Error States ...................................................................................................................... 27
+10.5 Operator Initiation ............................................................................................................ 27
+11 Life-Cycle Assurance ........................................................................................................ 28
+11.1 Startup Procedures .......................................................................................................... 28
+11.2 Administrator Guidance ................................................................................................... 28
+11.2.1 AES GCM IV .............................................................................................................. 28
+11.2.2 AES XTS .................................................................................................................... 29
+11.2.3 RSA ........................................................................................................................... 29
+11.3 Non-Administrator Guidance ............................................................................................ 29
+11.4 Maintenance Requirements ............................................................................................. 29
+11.5 End of Life ........................................................................................................................ 29
+12 Mitigation of Other Attacks .............................................................................................. 30
+Appendix A. Glossary and abbreviations ............................................................................. 31
+Appendix B. References ...................................................................................................... 32
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+3 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+List of Tables
+Table 1 - Security Levels ........................................................................................................................................................... 6
+Table 2 - Software, Firmware, Hybrid Tested Operating Environments .................................................................................... 8
+Table 3 - Executable Code Sets ................................................................................................................................................ 9
+Table 4 - Modes List and Description ........................................................................................................................................ 9
+Table 5 - Approved Algorithms ............................................................................................................................................... 11
+Table 6 – Non-Approved, Not Allowed Algorithms ................................................................................................................... 12
+Table 7 – Entropy .................................................................................................................................................................... 12
+Table 8 - Ports and Interfaces ................................................................................................................................................. 14
+Table 9 – Roles ....................................................................................................................................................................... 15
+Table 10 – Approved Services ................................................................................................................................................. 16
+Table 11 - Non-Approved Services .......................................................................................................................................... 17
+Table 12 - Storage Areas ........................................................................................................................................................ 22
+Table 13 - SSP Input-Output ................................................................................................................................................... 22
+Table 14 - SSP Zeroization Methods ....................................................................................................................................... 22
+Table 15 - SSP Information First ............................................................................................................................................. 23
+Table 16 - SSP Information Second ......................................................................................................................................... 24
+Table 17 - Pre-Operational Self-Tests ..................................................................................................................................... 25
+Table 18 - Conditional Self-Tests ............................................................................................................................................ 27
+Table 19 - Error States ............................................................................................................................................................ 27
+List of Figures
+Figure 1 – Block Diagram .......................................................................................................................................................... 7
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+4 of 33
+
+Kernel Cryptography Module for AlmaLinux 9  FIPS 140-3 Non-Proprietary Security Policy
+1  General
+1.1 Overview
+This  document  is  the  non-proprietary  FIPS  140-3  Security  Policy  for  version  kernel  5.14.0-
+284.1101.el9_2.tuxcare.7; libkcapi 1.3.1-3.el9 of the Kernel Cryptography Module for AlmaLinux 9
+module. It contains the security rules under which the module must operate and describes how this
+module meets the requirements as specified in FIPS PUB 140-3 (Federal Information Processing
+Standards Publication 140-3) for an overall Security Level 1 module.
+This Non-Proprietary Security Policy may be reproduced and distributed, but only whole and intact
+and including this notice. Other documentation is proprietary to their authors.
+1.1.1 How this Security Policy was prepared
+The vendor has provided the non-proprietary Security Policy of the cryptographic module, which was
+further consolidated into this document by atsec information security together with other vendor-
+supplied documentation. In preparing the Security Policy document, the laboratory formatted the
+vendor-supplied documentation for consolidation without altering the technical statements therein
+contained. The further refining of the Security Policy document was conducted iteratively throughout
+the conformance testing, wherein the Security Policy was submitted to the vendor, who would then
+edit, modify, and add technical contents. The vendor would also supply additional documentation,
+which the laboratory formatted into the existing Security Policy, and resubmitted to the vendor for
+their final editing.
+1.2 Security levels
+Table 1 describes the individual security areas of FIPS 140-3, as well as the security levels of those
+individual areas.
+ISO/IEC 24759
+Section 6. [Number  FIPS 140-3 Section Title  Security Level
+Below]
+| 1   | General                                  | 1               |
+| --- | ---------------------------------------- | --------------- |
+| 2   | Cryptographic Module Specification       | 1               |
+| 3   | Cryptographic Module Interfaces          | 1               |
+| 4   | Roles, Services, and Authentication      | 1               |
+| 5   | Software/Firmware Security               | 1               |
+| 6   | Operational Environment                  | 1               |
+| 7   | Physical Security                        | Not Applicable  |
+| 8   | Non-invasive Security                    | Not Applicable  |
+| 9   | Sensitive Security Parameter Management  | 1               |
+| 10  | Self-tests                               | 1               |
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  5 of 33
+
+Kernel Cryptography Module for AlmaLinux 9  FIPS 140-3 Non-Proprietary Security Policy
+| 11  | Life-cycle Assurance         | 1               |
+| --- | ---------------------------- | --------------- |
+| 12  | Mitigation of Other Attacks  | Not Applicable  |
+|     | Overall                      | 1               |
+Table 1 - Security Levels
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  6 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+2 Cryptographic module specification
+2.1 Description
+Purpose and Use: The Kernel Cryptography Module for AlmaLinux 9 (hereafter referred to as “the
+module”) provides a C language application program interface (API) for use by other (kernel space
+and user space) processes that require cryptographic functionality. The module operates on a
+general-purpose computer as part of the Linux kernel. Its cryptographic functionality can be
+accessed using the Linux Kernel Crypto API.
+Module Type: Software
+Module Embodiment: Multi-chip standalone
+Module Characteristics: N/A
+Cryptographic Boundary: The cryptographic boundary of the module is defined as the kernel binary
+and the kernel crypto object files, the libkcapi library, and the sha512hmac binary, which is used to
+verify the integrity of the software components. In addition, the cryptographic boundary contains
+the .hmac files which store the expected integrity values for each of the software components.
+Tested Operational Environment’s Physical Perimeter (TOEPP): The TOEPP of the module is defined
+as the general-purpose computer on which the module is installed.
+Figure 1 – Block Diagram
+2.2 Version Information
+Hardware Versions: N/A
+Software Versions: kernel 5.14.0-284.1101.el9_2.tuxcare.7; libkcapi 1.3.1-3.el9
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+7 of 33
+
+Kernel Cryptography Module for AlmaLinux 9  FIPS 140-3 Non-Proprietary Security Policy
+Firmware Versions: N/A
+2.3 Operating Environments
+Hardware Operating Environments: N/A
+
+Software, Firmware, Hybrid Tested Operating Environments:
+
+| Operating  | Hardware  |     |     |     | Hypervisor and  |
+| ---------- | --------- | --- | --- | --- | --------------- |
+Processor(s)  PAA/PAI
+| System  | Platform    |     |     |     | Host OS  |
+| ------- | ----------- | --- | --- | --- | -------- |
+|         | Amazon Web  |     |     |     | N/A      |
+Intel Xeon
+| AlmaLinux 9.2  | Services (AWS)  |     | AES-NI (PAA)  |     |     |
+| -------------- | --------------- | --- | ------------- | --- | --- |
+Platinum 8259CL
+m5.metal
+|     | Amazon Web  |     |     |     | N/A  |
+| --- | ----------- | --- | --- | --- | ---- |
+Intel Xeon
+| AlmaLinux 9.2  | Services (AWS)  |     | None  |     |     |
+| -------------- | --------------- | --- | ----- | --- | --- |
+Platinum 8259CL
+m5.metal
+|     | Amazon Web  |     |     |     | N/A  |
+| --- | ----------- | --- | --- | --- | ---- |
+Neon / CE, SHA
+| AlmaLinux 9.2  | Services (AWS)  | AWS Graviton   |     |     |     |
+| -------------- | --------------- | -------------- | --- | --- | --- |
+Extensions (PAA)
+a1.metal
+|                | Amazon Web      |                |       |     | N/A  |
+| -------------- | --------------- | -------------- | ----- | --- | ---- |
+| AlmaLinux 9.2  | Services (AWS)  | AWS Graviton   | None  |     |      |
+a1.metal
+Table 2 - Software, Firmware, Hybrid Tested Operating Environments
+
+Executable Code Sets:
+
+Package or File Names  Software/ Firmware  Features  Hybrid  Integrity Test
+|     |     | Version  |     | Hardware  |     |
+| --- | --- | -------- | --- | --------- | --- |
+Version
+| /boot/vmlinuz-5.14.0-      |     | 5.14.0-              | N/A  | N/A  | HMAC-SHA2-512  |
+| -------------------------- | --- | -------------------- | ---- | ---- | -------------- |
+| 284.1101.el9_2.tuxcare.7.x |     | 284.1101.el9_2.tuxca |      |      |                |
+
+| 86_64 (for Intel platform)  |     | re.7  |     |     |     |
+| --------------------------- | --- | ----- | --- | --- | --- |
+/boot/vmlinuz-5.14.0-
+284.1101.el9_2.tuxcare.7.a
+arch64 (for ARM platform)
+| /usr/lib/modules/5.14.0-   |     |     |     |     | RSA signature  |
+| -------------------------- | --- | --- | --- | --- | -------------- |
+| 284.1101.el9_2.tuxcare.7.x |     |     |     |     | verification   |
+86_64/kernel/crypto/*.ko
+(for Intel platform)
+/usr/lib/modules/5.14.0-
+284.1101.el9_2.tuxcare.7.x
+86_64/kernel/arch/x86/crypt
+o/*.ko (for Intel platform)
+/usr/lib/modules/5.14.0-
+284.1101.el9_2.tuxcare.7.
+aarch64/kernel/crypto/*.ko
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  8 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+Package or File Names Software/ Firmware Features Hybrid Integrity Test
+Version Hardware
+Version
+(for ARM platform)
+/usr/lib/modules/5.14.0-
+284.1101.el9_2.tuxcare.7.a
+arch64/kernel/arch/arm64/c
+rypto/*.ko (for ARM
+platform)
+/usr/lib64/libkcapi.so.1.3.1 1.3.1-3.el9 N/A N/A HMAC-SHA2-512
+(for Intel platform)
+/usr/bin/sha512hmac
+/usr/lib64/libkcapi.so.1.3.1 1.3.1-3.el9 N/A N/A HMAC-SHA2-512
+(for ARM platform)
+/usr/bin/sha512hmac
+Table 3 - Executable Code Sets
+2.4 Excluded Components
+There are no components within the cryptographic boundary excluded from the FIPS 140-3
+requirements.
+2.5 Modes of Operation
+Modes List and Description:
+Name Description Type Status Indicator
+Approved mode Automatically entered Approved Equivalent to the
+whenever an approved indicator of the
+service is requested. requested service
+Non-approved mode Automatically entered Non-approved Equivalent to the
+whenever a non-approved indicator of the
+service is requested. requested service
+Table 4 - Modes List and Description
+After passing all pre-operational self-tests and cryptographic algorithm self-tests executed on start-
+up, the module automatically transitions to the approved mode.
+Mode change instructions and status indicators:
+The module automatically switches between the approved and non-approved modes depending on
+the services requested by the operator. The status indicator of the mode of operation is equivalent
+to the indicator of the service that was requested.
+Degraded Mode Description:
+The module does not implement a degraded mode of operation.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+9 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+2.6 Approved algorithms
+Approved Algorithms:
+CAVP Algorithm and Mode / Method Description / Key Size(s) / Use / Function
+Cert Key Strengths1
+Standard
+A4025 SHA [FIPS 180-4] SHA-224, SHA-256, N/A Message digest
+A4032 SHA-384, SHA-512
+A4036
+A4037
+A4047
+A4048
+A4049
+A4026 SHA-3 [FIPS 202] SHA3-224, SHA3-256, N/A Message digest
+SHA3-384, SHA3-512
+A4025 AES [FIPS 197, SP 800- ECB, CBC, CBC-CTS- 128, 192, 256 bits Encryption
+A4027 38A, SP 800-38A CS3, OFB, CFB128, CTR Decryption
+A4028 Addendum]
+A4029
+A4030 AES [FIPS 197, SP 800- CCM 128, 192, 256 bits Authenticated
+A4031 38C] encryption
+A4032 Authenticated
+A4033 decryption
+A4034
+A4035
+A4036
+A4038
+A4039
+A4040
+A4041
+A4042
+A4043
+A4044
+A4045
+A4046
+A4025 AES [FIPS 197, SP 800- GCM (internal IV) 128, 192, 256 bits Authenticated
+A4030 38D] encryption
+A4031
+A4033 AES [FIPS 197, SP 800- GCM (external IV) 128, 192, 256 bits Authenticated
+A4034 38D] decryption
+A4035
+A4038
+A4039
+A4040
+A4041
+A4042
+A4043
+A4025 AES [FIPS 197, SP 800- XTS 128, 256 bits Encryption
+A4032 38E] Decryption
+A4033
+A4036
+A4038
+A4041
+1 Key strengths are identical to key sizes unless indicated otherwise.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+10 of 33
+
+Kernel Cryptography Module for AlmaLinux 9  FIPS 140-3 Non-Proprietary Security Policy
+CAVP  Algorithm and  Mode / Method  Description / Key Size(s) /  Use / Function
+Cert  Key Strengths1
+Standard
+A4025  AES [FIPS 197, SP 800- CMAC, GMAC  128, 192, 256 bits  Message
+| A4032  38B, SP 800-38D]  |     | authentication  |
+| ------------------------ | --- | --------------- |
+A4033
+A4041
+A4025  HMAC [FIPS 198-1]  SHA-224, SHA-256,  112-524288 bits (112-256 bits)  Message
+| A4032  | SHA-384, SHA-512  | authentication  |
+| ------ | ----------------- | --------------- |
+A4036
+A4037
+A4047
+A4048
+A4049
+| A4026  | SHA3-224, SHA3-256,  |     |
+| ------ | -------------------- | --- |
+SHA3-384, SHA3-512
+A4025  CTR_DRBG [SP 800- AES-128, AES-192,  128, 192, 256 bits  Random number
+| A4030  90Ar1]  | AES-256, with            | generation  |
+| -------------- | ------------------------ | ----------- |
+| A4031          | derivation function,     |             |
+| A4033          | with/without prediction  |             |
+| A4034          | resistance               |             |
+A4035
+A4038
+A4039
+A4040
+A4041
+A4042
+A4043
+A4025  Hash_DRBG [SP 800- SHA-1, SHA-256, SHA- 112, 256 bits  Random number
+| A4030  90Ar1]  | 512 with/without       | generation  |
+| -------------- | ---------------------- | ----------- |
+| A4031          | prediction resistance  |             |
+A4034
+A4035  HMAC_DRBG [SP 800- SHA-1, SHA-256, SHA- Random number
+112, 256 bits
+| A4038  90Ar1]  | 512 with/without       | generation  |
+| -------------- | ---------------------- | ----------- |
+| A4039          | prediction resistance  |             |
+A4040
+A4041
+A4042
+A4043
+A4047
+A4048
+A4049
+A4025  RSA [FIPS 186-4]  PKCS#1 v1.5 with SHA- 4096 bits (150 bits)  Internal function:
+| A4047  | 256  | Integrity verification  |
+| ------ | ---- | ----------------------- |
+A4048
+A4049
+Table 5 - Approved Algorithms
+Vendor Affirmed Algorithms:
+The module does not implement vendor affirmed algorithms.
+Non-Approved, Allowed Algorithms:
+The  module  does  not  implement  non-approved  algorithms  allowed  in  the  approved  mode  of
+operation.
+Non-Approved, Allowed Algorithms with No Security Claimed:
+The  module  does  not  implement  non-approved  algorithms  allowed  in  the  approved  mode  of
+operation with no security claimed.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  11 of 33
+
+Kernel Cryptography Module for AlmaLinux 9  FIPS 140-3 Non-Proprietary Security Policy
+Non-Approved, Not Allowed Algorithms:
+|                           | Name  |     |                                | Use and Function  |     |
+| ------------------------- | ----- | --- | ------------------------------ | ----------------- | --- |
+| AES GCM with external IV  |       |     | Encryption                     |                   |     |
+| KBKDF (libkcapi)          |       |     | Key derivation                 |                   |     |
+| HKDF (libkcapi)           |       |     | Key derivation                 |                   |     |
+| PBKDF2 (libkcapi)         |       |     | Password-based key derivation  |                   |     |
+| RSA                       |       |     | Encryption primitive           |                   |     |
+Decryption primitive
+RSA with PKCS#1 v1.5 padding (pre-hashed message)  Signature generation primitive
+Signature verification primitive
+Table 6 – Non-Approved, Not Allowed Algorithms
+2.7 RNG and Entropy
+Entropy Information:
+| Name  | Type  | Operational  | Sample  | Entropy Per  | Conditioning  |
+| ----- | ----- | ------------ | ------- | ------------ | ------------- |
+|       |       | Environment  | Size    | Sample       | Component     |
+AlmaLinux Kernel  Non- See Table 2  256 bits  256 bits  SHA3-256
+| CPU Time Jitter  | physical  |     |     |     |     |
+| ---------------- | --------- | --- | --- | --- | --- |
+RNG Entropy
+Source (ESV cert.
+#E75)
+Table 7 – Entropy
+RNG Information:
+The  module  implements  three  different  Deterministic  Random  Bit  Generator  (DRBG)
+implementations based on SP 800-90Ar1: CTR_DRBG, Hash_DRBG, and HMAC_DRBG.
+Each of these DRBG implementations can be instantiated by the operator of the module, using the
+parameters listed in Table 5. When instantiated, these DRBGs can be used to generate random
+numbers for external usage.
+2.8 SSP Generation
+The module does not implement any SSP generation methods.
+2.9 SSP Establishment
+The module does not implement any SSP establishment methods.
+2.10 Industry Protocols
+AES GCM with internal IV generation in approved mode is compliant with RFC 4106 and shall only
+be used in conjunction with the IPsec protocol. No parts of this protocol, other than the AES GCM
+implementation, have been tested by the CAVP and CMVP.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  12 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+2.11 Design and Rules
+The module operates in the approved mode of operation by default and can only transition into the
+non-approved mode by calling one of the non-approved services listed in Table 11 of the Security
+Policy.
+In the operational state, the module accepts service requests from calling applications through its
+logical interfaces. If the Linux kernel is shut down, the module will end its operation.
+2.12 Initialization
+There are no specific initialization requirements.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+13 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+3 Cryptographic Module Interfaces
+3.1 Description
+Physical Port Logical Data that passes over the port/interface
+Interface
+As a software-only module, the Data Input API data input parameters, AF_ALG type
+module does not have physical sockets.
+ports. Physical Ports are
+Data Output API output parameters, AF_ALG type sockets.
+interpreted to be the physical
+Control Input API function calls, API control input
+ports of the hardware platform
+parameters, AF_ALG type sockets, kernel
+on which it runs.
+command line.
+Status Output API return values, AF_ALG type sockets,
+kernel logs.
+Table 8 - Ports and Interfaces
+The logical interfaces are the APIs through which the applications request services and AF_ALG type
+socket that allows the applications running in the user space to request cryptographic services from
+the module. These logical interfaces are logically separated from each other by the API design.
+3.2 Trusted Channel Specification
+The module does not implement a trusted channel.
+3.3 Control Interface Not Inhibited
+The module does not implement a control output interface.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+14 of 33
+
+Kernel Cryptography Module for AlmaLinux 9  FIPS 140-3 Non-Proprietary Security Policy
+4  Roles, Services, and Authentication
+4.1 Authentication Methods
+The module does not implement authentication.
+4.2 Roles
+|     | Name  |     | Type  |     | Operator Type  |     | Authentication  |
+| --- | ----- | --- | ----- | --- | -------------- | --- | --------------- |
+Methods
+| Crypto Officer  |     | Role  |     | CO  |     |     | N/A  |
+| --------------- | --- | ----- | --- | --- | --- | --- | ---- |
+Table 9 – Roles
+The module supports the Crypto Officer role only. This sole role is implicitly and always assumed by
+the operator of the module. No support is provided for multiple concurrent operators.
+4.3 Approved Services
+Name  Description  Indicator  Inputs  Outputs  Security  SSP
+Functions  Access
+Message  Compute a  crypto_shash Message  Digest value  SHA-224, SHA- N/A
+| digest  | message digest  |     | _init returns 0  |     |     | 256, SHA-384,  |     |
+| ------- | --------------- | --- | ---------------- | --- | --- | -------------- | --- |
+SHA-512, SHA3-
+224, SHA3-256,
+SHA3-384, SHA3-
+512
+Encryption  Encrypt a  crypto_skciph AES key,  Ciphertext  AES ECB, CBC,  AES key: W, E
+|             | plaintext   |     | er_setkey  | plaintext   |            | CBC-CTS-CS3,  |     |
+| ----------- | ----------- | --- | ---------- | ----------- | ---------- | ------------- | --- |
+|             |             |     | return 0   |             |            | OFB, CFB128,  |     |
+| Decryption  | Decrypt a   |     |            | AES key,    | Plaintext  | CTR, XTS      |     |
+|             | ciphertext  |     |            | ciphertext  |            |               |     |
+Authenticated  Encrypt a  For all except  AES key,  Ciphertext,  AES CCM, GCM  AES key: W, E
+encryption  plaintext  AES_GCM:  plaintext  MAC tag  (internal IV)
+HMAC key:
+crypto_aead_
+|     |     |     |     |     |     | AES CBC or CTR  | W, E  |
+| --- | --- | --- | --- | --- | --- | --------------- | ----- |
+setkey
+with HMAC-SHA2-
+returns 0
+256, SHA2-384, or
+|     |     |     | For AES-GCM:  |     |     | SHA2-512  |     |
+| --- | --- | --- | ------------- | --- | --- | --------- | --- |
+the TFM
+Authenticated  Decrypt a  handle has  AES key,  Plaintext  AES CCM, GCM
+| decryption  | ciphertext  |     | the  | ciphertext,  |     | (external IV)  |     |
+| ----------- | ----------- | --- | ---- | ------------ | --- | -------------- | --- |
+CRYPTO_TFM_
+MAC tag
+|     |     |     | FIPS_COMPLI    |     |     | AES CBC or CTR  |     |
+| --- | --- | --- | -------------- | --- | --- | --------------- | --- |
+|     |     |     | ANCE flag set  |     |     | with HMAC-SHA2- |     |
+256, SHA2-384, or
+SHA2-512
+Message  Compute a MAC  crypto_shash AES key,  MAC tag  AES CMAC, GMAC  AES key: W, E
+| authentication  | tag  |     | _init returns 0  | message  |     |     |     |
+| --------------- | ---- | --- | ---------------- | -------- | --- | --- | --- |
+
+|     |     |     |     | HMAC key,  |     | HMAC-SHA2-224,  | HMAC key:  |
+| --- | --- | --- | --- | ---------- | --- | --------------- | ---------- |
+|     |     |     |     | message    |     | SHA2-256, SHA2- | W, E       |
+384, SHA2-512,
+SHA3-224, SHA3-
+256, SHA3-384,
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  15 of 33
+
+Kernel Cryptography Module for AlmaLinux 9  FIPS 140-3 Non-Proprietary Security Policy
+Name  Description  Indicator  Inputs  Outputs  Security  SSP
+|     |     |     |     |     | Functions  | Access  |
+| --- | --- | --- | --- | --- | ---------- | ------- |
+SHA3-512
+Random  Generate  crypto_rng_g Output  Random  CTR_DRBG  Entropy
+| number  | random bytes  | et_bytes  | length  | bytes  |     | input: W, E  |
+| ------- | ------------- | --------- | ------- | ------ | --- | ------------ |
+Hash_DRBG
+| generation  |     | returns 0  |     |     |     |     |
+| ----------- | --- | ---------- | --- | --- | --- | --- |
+DRBG seed:
+HMAC_DRBG
+E, G
+DRBG
+Internal state
+(V, Key),
+DRBG
+Internal state
+(V, C): W, E,
+G
+| Error detection  | Compute an   | None  | Message  | EDC  | N/A  | N/A  |
+| ---------------- | ------------ | ----- | -------- | ---- | ---- | ---- |
+| code             | EDC (crc32,  |       |          |      |      |      |
+crct10dif)
+Compression  Compress data  None  Data  Compressed  N/A  N/A
+|     | (deflate, lzo,  |     |     | data  |     |     |
+| --- | --------------- | --- | --- | ----- | --- | --- |
+zlib-deflate)
+Generic  Use the kernel  None  Identifier,  Various  N/A  N/A
+| system call  | to perform   |     | various    | return  |     |     |
+| ------------ | ------------ | --- | ---------- | ------- | --- | --- |
+|              | various non- |     | arguments  | values  |     |     |
+cryptographic
+operations
+| Show version  | Return the   | None  | N/A  | Module    | N/A  | N/A  |
+| ------------- | ------------ | ----- | ---- | --------- | ---- | ---- |
+|               | module name  |       |      | name and  |      |      |
+|               | and version  |       |      | version   |      |      |
+information
+| Show status  | Return the     | None  | N/A  | Module     | N/A  | N/A  |
+| ------------ | -------------- | ----- | ---- | ---------- | ---- | ---- |
+|              | module status  |       |      | status     |      |      |
+| Self-test    | Perform the    | None  | N/A  | Pass/fail  | SHA  | N/A  |
+CASTs and
+|     | integrity tests  |     |     |     | SHA-3  |     |
+| --- | ---------------- | --- | --- | --- | ------ | --- |
+AES
+HMAC
+CTR_DRBG
+Hash_DRBG
+HMAC_DRBG
+RSA
+See Table 18 for
+specifics
+Zeroization  Zeroize all SSPs  None  Any SSP  N/A  N/A  All SSPs: Z
+Table 10 – Approved Services
+Table 10 lists the approved services. The following convention is used to specify access rights to
+SSPs:
+•  Generate (G): The module generates or derives the SSP.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+|     |     |     |     |     |     | 16 of 33  |
+| --- | --- | --- | --- | --- | --- | --------- |
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+• Read (R): The SSP is read from the module (e.g., the SSP is output).
+• Write (W): The SSP is updated, imported, or written to the module.
+• Execute (E): The module uses the SSP in performing a cryptographic operation.
+• Zeroize (Z): The module zeroizes the SSP.
+4.4 Non-Approved Services
+Name Description Security Functions Role
+AES GCM external IV Encrypt a plaintext using AES GCM AES GCM with external IV CO
+encryption with an external IV
+Key derivation Derive a key from a key-derivation KBKDF (libkcapi) CO
+key or a shared secret
+HKDF (libkcapi)
+Password-based key Derive a key from a password PBKDF2 (libkcapi) CO
+derivation
+RSA encryption primitive Compute the raw RSA encryption of RSA CO
+a number
+RSA decryption primitive Compute the raw RSA decryption of CO
+a number
+RSA signature generation Generate a digital signature for a RSA with PKCS#1 v1.5 padding (pre- CO
+primitive (pre-hashed pre-hashed message hashed message)
+message)
+RSA signature verification Verify a digital signature for a pre- CO
+primitive (pre-hashed hashed message
+message)
+Table 11 - Non-Approved Services
+4.5 External Software/Firmware Loaded
+The module does not load external software or firmware.
+4.6 Bypass Actions and Status
+The module does not implement a bypass capability.
+4.7 Cryptographic Output Actions and Status
+The module does not implement a self-initiated cryptographic output capability.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+17 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+5 Software/Firmware Security
+5.1 Integrity Techniques
+The Linux kernel binary, libkcapi, and sha512hmac software components are integrity tested using
+an HMAC-SHA2-512 calculation performed by the sha512hmac utility (which utilizes the module’s
+HMAC and SHA-512 implementations). The kernel crypto object files listed in Table 3 are loaded on
+start-up by the module and verified using RSA signature verification with PKCS#1 v1.5 padding,
+SHA-256, and a 4096-bit key.
+5.2 Initiate on Demand
+Integrity tests are performed as part of the pre-operational self-tests, which are executed when the
+module is initialized. The integrity tests can be invoked on demand by unloading and subsequently
+re-initializing the module, which will perform (among others) the software integrity tests.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+18 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operating Environment: modifiable: the module executes as part of a general-purpose
+operating system (AlmaLinux 9.2), which allows modification, loading, and execution of software
+that is not part of the validated module.
+How Requirements are Satisfied: the approved cryptographic algorithms of the module are part of
+the Linux kernel, which operates in Linux kernel space. This ensures that any SSPs contained within
+the module are protected by the process isolation and memory separation mechanisms provided by
+the Linux kernel, and only the module has control over these SSPs. The user space libkcapi and
+sha512hmac components, though not processing any SSPs, are similarly protected by the operating
+environment.
+6.2 Configurable Settings and Restrictions
+The module shall be installed as stated in Section 11.1.
+Instrumentation tools like the ptrace system call, gdb and strace, as well as other tracing
+mechanisms offered by the Linux environment such as ftrace or systemtap, shall not be used in
+the operational environment. The use of any of these tools implies that the cryptographic module is
+running in a non-validated operational environment.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+19 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+7 Physical Security
+The module is comprised of software only and therefore this section is not applicable.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+20 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+8 Non-Invasive Security
+This module does not implement any non-invasive security mechanism and therefore this section is
+not applicable.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+21 of 33
+
+Kernel Cryptography Module for AlmaLinux 9  FIPS 140-3 Non-Proprietary Security Policy
+9  Sensitive Security Parameters Management
+9.1 Storage Areas
+| Storage Area Name  |     |     |                                           |     | Description  |     |     | Persistence Type  |     |
+| ------------------ | --- | --- | ----------------------------------------- | --- | ------------ | --- | --- | ----------------- | --- |
+| RAM                |     |     |   Temporary storage for SSPs used by the  |     |              |     |     | Dynamic           |     |
+module as part of service execution
+Table 12 - Storage Areas
+The module does not perform persistent storage of SSPs. The SSPs are temporarily stored in the
+RAM in plaintext form. SSPs are provided to the module by the calling process and are destroyed
+when released by the appropriate zeroization function calls.
+9.2 SSP Input-Output Methods
+| Name  | From  |     | To  |     | Format  | Distribution  | Entry Type  |     | Related  |
+| ----- | ----- | --- | --- | --- | ------- | ------------- | ----------- | --- | -------- |
+|       |       |     |     |     | Type    | Type          |             |     | SFI      |
+API input  Operator calling  Cryptographic  Plaintext  Manual  Electronic  N/A
+| parameters  | application  |     | module  |     |     |     |     |     |     |
+| ----------- | ------------ | --- | ------- | --- | --- | --- | --- | --- | --- |
+(TOEPP)
+AF_ALG type
+sockets
+(input)
+Table 13 - SSP Input-Output
+9.3 SSP Zeroization Methods
+| Zeroization  |     | Description  |     |     | Rationale  |     |     | Operator Initiation  |     |
+| ------------ | --- | ------------ | --- | --- | ---------- | --- | --- | -------------------- | --- |
+Method
+Free cipher handle  Zeroizes the SSPs  Memory occupied by SSPs is  By calling the appropriate API
+|     | contained within the  |     |     | overwritten with zeroes, which  |     |     | functions                      |     |     |
+| --- | --------------------- | --- | --- | ------------------------------- | --- | --- | ------------------------------ | --- | --- |
+|     | cipher handle         |     |     | renders the SSP values          |     |     |                                |     |     |
+|     |                       |     |     | irretrievable                   |     |     | AES key: crypto_free_skcipher  |     |     |
+and crypto_free_aead
+HMAC key: crypto_free_shash
+and crypto_free_ahash
+Entropy input, DRBG seed,
+DRBG Internal state (V, Key),
+DRBG Internal state (V, C):
+crypto_free_rng
+Remove power  De-allocates the volatile  Volatile memory used by the  By removing power
+| from the module  | memory used to store  |     |     | module is overwritten within  |     |     |     |     |     |
+| ---------------- | --------------------- | --- | --- | ----------------------------- | --- | --- | --- | --- | --- |
+|                  | SSPs                  |     |     | nanoseconds when power is     |     |     |     |     |     |
+removed
+Table 14 - SSP Zeroization Methods
+All data output is inhibited during zeroization.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+|     |     |     |     |     |     |     |     |     | 22 of 33  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --------- |
+
+Kernel Cryptography Module for AlmaLinux 9  FIPS 140-3 Non-Proprietary Security Policy
+9.4 SSPs
+Name  Description  Size -  Type –  Generated  Established  Used By
+|     |     |     | Strength  |     | Category  |     | By  |     | By  |     |
+| --- | --- | --- | --------- | --- | --------- | --- | --- | --- | --- | --- |
+AES key used
+| AES key  |                  |     | XTS: 128, 256  |     | Symmetric Key  |     | N/A  | N/A  |     | Encryption     |
+| -------- | ---------------- | --- | -------------- | --- | -------------- | --- | ---- | ---- | --- | -------------- |
+|          | for encryption,  |     | bits           |     |                |     |      |      |     | Decryption     |
+|          | decryption, and  |     |                |     |                |     |      |      |     | Authenticated  |
+Other modes:
+|     | computing MAC  |     |                |     |     |     |     |     |     | encryption  |
+| --- | -------------- | --- | -------------- | --- | --- | --- | --- | --- | --- | ----------- |
+|     | tags           |     | 128, 192, 256  |     |     |     |     |     |     |             |
+Authenticated
+bits
+decryption
+Message
+authentication
+HMAC key
+| HMAC  |     |     | 112-524288 bits  |     | Authentication  |     | N/A  | N/A  |     | Message         |
+| ----- | --- | --- | ---------------- | --- | --------------- | --- | ---- | ---- | --- | --------------- |
+| key   |     |     | (112-256 bits)   |     | key             |     |      |      |     | authentication  |
+Entropy  Entropy input  128-384 bits  Entropy input  Non-Physical  N/A  Random
+used to seed
+| input  |     |     |     |     |     |     | Entropy  |     |     | number  |
+| ------ | --- | --- | --- | --- | --- | --- | -------- | --- | --- | ------- |
+the DRBGs.
+|     |     |     |     |     |     |     | Source  |     |     | generation  |
+| --- | --- | --- | --- | --- | --- | --- | ------- | --- | --- | ----------- |
+IG D.L
+See Table 7
+compliant
+DRBG  DRBG seed  CTR_DRBG: 128,  Seed  CTR_DRBG  N/A  Random
+| seed  | derived from    |     | 192, 256 bits  |     |     |     |            |     |     | number      |
+| ----- | --------------- | --- | -------------- | --- | --- | --- | ---------- | --- | --- | ----------- |
+|       | entropy input.  |     |                |     |     |     | Hash_DRBG  |     |     | generation  |
+Hash_DRBG:
+IG D.L
+|     |     |     | 128, 256 bits  |     |     |     | HMAC_DRBG  |     |     |     |
+| --- | --- | --- | -------------- | --- | --- | --- | ---------- | --- | --- | --- |
+compliant
+HMAC_DRBG:
+Internal state of
+| DRBG  |     |     | 128, 256 bits  |     | Internal state  |     | CTR_DRBG  | N/A  |     | Random  |
+| ----- | --- | --- | -------------- | --- | --------------- | --- | --------- | ---- | --- | ------- |
+CTR_DRBG and
+| Internal   |             |     |     |     |     |     |             |     |     | number      |
+| ---------- | ----------- | --- | --- | --- | --- | --- | ----------- | --- | --- | ----------- |
+|            | HMAC_DRBG   |     |     |     |     |     | HMAC_DRBG   |     |     |             |
+| state (V,  |             |     |     |     |     |     |             |     |     | generation  |
+| Key)       | instances.  |     |     |     |     |     |             |     |     |             |
+IG D.L
+compliant
+Internal state of
+| DRBG  |     |     |     |     | Internal state  |     | Hash_DRBG  | N/A  |     | Random  |
+| ----- | --- | --- | --- | --- | --------------- | --- | ---------- | ---- | --- | ------- |
+Hash_DRBG
+| Internal  |     |     |     |     |     |     |     |     |     | number  |
+| --------- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ------- |
+instances.
+| state (V,  |         |     |     |     |     |     |     |     |     | generation  |
+| ---------- | ------- | --- | --- | --- | --- | --- | --- | --- | --- | ----------- |
+| C)         | IG D.L  |     |     |     |     |     |     |     |     |             |
+compliant
+Table 15 - SSP Information First
+
+| Name     |     | Input -     |     | Storage  |     |                  | Storage   | Type  |     | Related SSPs  |
+| -------- | --- | ----------- | --- | -------- | --- | ---------------- | --------- | ----- | --- | ------------- |
+|          |     | Output      |     |          |     |                  | Duration  |       |     |               |
+| AES key  |     | API input   |     | RAM      |     | Until cipher     |           | CSP   |     | None          |
+|          |     | parameters  |     |          |     | handle is freed  |           |       |     |               |
+AF_ALG type
+| HMAC key  |     |     |     |     |     |     |     | CSP  |     | None  |
+| --------- | --- | --- | --- | --- | --- | --- | --- | ---- | --- | ----- |
+sockets (input)
+N/A
+| Entropy input  |     |     |     |     |     | From generation  |     | CSP  |     | DRBG seed  |
+| -------------- | --- | --- | --- | --- | --- | ---------------- | --- | ---- | --- | ---------- |
+until the DRBG
+seed is created
+N/A
+| DRBG seed  |     |     |     |     |     | While the DRBG  |     | CSP  |     | Entropy input  |
+| ---------- | --- | --- | --- | --- | --- | --------------- | --- | ---- | --- | -------------- |
+is being
+|     |     |     |     |     |     | instantiated  |     |     |     | DRBG Internal  |
+| --- | --- | --- | --- | --- | --- | ------------- | --- | --- | --- | -------------- |
+state (V, Key)
+DRBG Internal
+state (V, C)
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  23 of 33
+
+Kernel Cryptography Module for AlmaLinux 9  FIPS 140-3 Non-Proprietary Security Policy
+| Name            | Input -  | Storage  | Storage              | Type  | Related SSPs  |
+| --------------- | -------- | -------- | -------------------- | ----- | ------------- |
+|                 | Output   |          | Duration             |       |               |
+| DRBG Internal   | N/A      |          | From DRBG            | CSP   | DRBG seed     |
+| state (V, Key)  |          |          | instantiation until  |       |               |
+DRBG
+| DRBG Internal  | N/A  |     | termination  | CSP  | DRBG seed  |
+| -------------- | ---- | --- | ------------ | ---- | ---------- |
+state (V, C)
+Table 16 - SSP Information Second
+9.5 Transitions
+The RSA algorithm as implemented by the module conforms to FIPS 186-4, which has been
+superseded by FIPS 186-5. FIPS 186-4 will be withdrawn on February 3, 2024.
+
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  24 of 33
+
+Kernel Cryptography Module for AlmaLinux 9  FIPS 140-3 Non-Proprietary Security Policy
+10 Self-Tests
+10.1 Pre-Operational Self-Tests
+| Algorithm  | Implementatio |     |     | Test        |         | Test  | Test  | Indicato | Details  |
+| ---------- | ------------- | --- | --- | ----------- | ------- | ----- | ----- | -------- | -------- |
+|            |               | n   |     | Properties  | Method  |       | Type  | r        |          |
+HMAC-SHA2- C  128-bit key  Message  Software  Module  Used for kernel
+| 512  |     |     |     |     | Authentication  |     | integrity  | becomes      | binary, libkcapi,  |
+| ---- | --- | --- | --- | --- | --------------- | --- | ---------- | ------------ | ------------------ |
+|      |     |     |     |     |                 |     |            | operational  | and sha512hmac     |
+binary
+| RSA PKCS#1  | C   |     |     | 4096-bit key  | Signature     |     |     |     | Used for kernel      |
+| ----------- | --- | --- | --- | ------------- | ------------- | --- | --- | --- | -------------------- |
+| v1.5        |     |     |     | with SHA-256  | Verification  |     |     |     | crypto object files  |
+Table 17 - Pre-Operational Self-Tests
+The pre-operational software integrity tests are performed automatically when the module is
+powered on, before the module transitions into the operational state. While the module is executing
+the self-tests, services are not available, and data output (via the data output interface) is inhibited
+until the tests are successfully completed. The module transitions to the operational state only after
+the pre-operational self-tests are passed successfully.
+10.2 Conditional Self-Tests
+Algorithm  Implement Test  Test  Test  Indicator  Details  Conditions
+|     |     | ation  | Properties  |     | Method  | Type  |     |     |     |
+| --- | --- | ------ | ----------- | --- | ------- | ----- | --- | --- | --- |
+SHA-224  C, CE, Neon,  0-8184 bit  KAT  CAST  Module is  Message  Module
+|     | AVX, AVX2,  |     | messages  |     |     |     | operational  | digest  | initialization  |
+| --- | ----------- | --- | --------- | --- | --- | --- | ------------ | ------- | --------------- |
+SSSE3
+SHA-256
+| SHA-384  | C, AVX, AVX2,  |     |     |     |     |     |     |     |     |
+| -------- | -------------- | --- | --- | --- | --- | --- | --- | --- | --- |
+SSSE3
+SHA-512
+C
+SHA3-224
+SHA3-256
+SHA3-384
+SHA3-512
+| AES ECB  | C, CE, AES-NI  |     | 128, 192, 256  |     |     |     |     | Encryption    |     |
+| -------- | -------------- | --- | -------------- | --- | --- | --- | --- | ------------- | --- |
+|          |                |     | bit keys       |     |     |     |     | Decryption    |     |
+| AES CBC  |                |     |                |     |     |     |     | (separately)  |     |
+|          | C, CE, Neon,   |     | 128 bit keys   |     |     |     |     |               |     |
+AES CBC-CTS-
+AES-NI
+CS3
+| AES OFB     | C, CE, AES-NI  |     | 128 bit keys   |     |     |     |     |     |     |
+| ----------- | -------------- | --- | -------------- | --- | --- | --- | --- | --- | --- |
+| AES CFB128  |                |     | 128, 192, 256  |     |     |     |     |     |     |
+bit keys
+AES CTR
+| AES CCM  | C, CE  |     | 128, 192, 256  |     |     |     |     |     |     |
+| -------- | ------ | --- | -------------- | --- | --- | --- | --- | --- | --- |
+bit keys
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  25 of 33
+
+Kernel Cryptography Module for AlmaLinux 9  FIPS 140-3 Non-Proprietary Security Policy
+Algorithm  Implement Test  Test  Test  Indicator  Details  Conditions
+|     | ation  | Properties  | Method  | Type  |     |
+| --- | ------ | ----------- | ------- | ----- | --- |
+128-bit IVs
+|          | C, CE, AES-NI  | 128, 192, 256  |     |     |             |
+| -------- | -------------- | -------------- | --- | --- | ----------- |
+| AES GCM  |                |                |     |     | Encryption  |
+bit keys
+(internal IV)
+96-bit IVs
+128, 192, 256
+| AES GCM  |     |     |     |     | Decryption  |
+| -------- | --- | --- | --- | --- | ----------- |
+bit keys
+(external IV)
+128 and 256
+| AES XTS  |     |     |     |     | Encryption  |
+| -------- | --- | --- | --- | --- | ----------- |
+bit keys
+Decryption
+(separately)
+| AES CMAC  | C, CE, Neon,  | 128 and 256  |     |     | Message  |
+| --------- | ------------- | ------------ | --- | --- | -------- |
+|           | AES-NI        | bit keys     |     |     |          |
+authenticati
+on
+| HMAC-SHA2- | C, CE, AVX2  | 32, 160, 1048  |     |     |     |
+| ---------- | ------------ | -------------- | --- | --- | --- |
+| 224        |              | bit keys       |     |     |     |
+| HMAC-SHA2- |              | 32, 256, 296,  |     |     |     |
+| 256        |              | 640 bit keys   |     |     |     |
+|            | C, AVX2      | 32, 160, 1048  |     |     |     |
+HMAC-SHA2-
+bit keys
+384
+32, 160, 1048
+HMAC-SHA2-
+bit keys
+512
+| HMAC SHA3- | C   | 32, 160, 1048  |     |     |     |
+| ---------- | --- | -------------- | --- | --- | --- |
+bit keys
+224
+| HMAC SHA3- |     | 32, 160, 1048  |     |     |     |
+| ---------- | --- | -------------- | --- | --- | --- |
+| 256        |     | bit keys       |     |     |     |
+32, 160, 1048
+HMAC SHA3-
+| 384  |     | bit keys  |     |     |     |
+| ---- | --- | --------- | --- | --- | --- |
+32, 160, 1048
+HMAC SHA3-
+bit keys
+512
+128, 192, 256
+| CTR_DRBG  |     |     | KAT,  |     | Seed  |
+| --------- | --- | --- | ----- | --- | ----- |
+bit keys
+|     |     |     | Health  |     | Generate  |
+| --- | --- | --- | ------- | --- | --------- |
+With/without
+tests
+PR
+according
+to section
+11.3 of
+[SP800-
+90Arev1]
+| Hash_DRBG  |     | SHA-1, SHA-    | KAT,    |     |     |
+| ---------- | --- | -------------- | ------- | --- | --- |
+|            |     | 256, SHA-512   | Health  |     |     |
+|            |     | With/without   | tests   |     |     |
+PR
+according
+to section
+11.3 of
+[SP800-
+90Arev1]
+SHA-1, SHA-
+| HMAC_DRBG  |     |     | KAT,  |     |     |
+| ---------- | --- | --- | ----- | --- | --- |
+256, SHA-512
+Health
+With/without
+tests
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  26 of 33
+
+Kernel Cryptography Module for AlmaLinux 9  FIPS 140-3 Non-Proprietary Security Policy
+Algorithm  Implement Test  Test  Test  Indicator  Details  Conditions
+|     | ation  | Properties  | Method     | Type  |     |     |
+| --- | ------ | ----------- | ---------- | ----- | --- | --- |
+|     |        | PR          | according  |       |     |     |
+to section
+11.3 of
+[SP800-
+90Arev1]
+4096-bit key
+| RSA PKCS#1  |     |     | KAT  |     | Verify  |     |
+| ----------- | --- | --- | ---- | --- | ------- | --- |
+with SHA-256
+v1.5
+1024 time
+| Non-Physical  |     |     | RCT  |     | Entropy  | Entropy  |
+| ------------- | --- | --- | ---- | --- | -------- | -------- |
+deltas
+| Entropy  |     |            |     |     | source start- | source          |
+| -------- | --- | ---------- | --- | --- | ------------- | --------------- |
+| Source   |     | 1024 time  |     |     | up test       | initialization  |
+APT
+deltas
+|     |     | Continuously  | RCT  | Entropy      | Entropy     | Continuously  |
+| --- | --- | ------------- | ---- | ------------ | ----------- | ------------- |
+|     |     |               |      | source is    | source      |               |
+|     |     | Continuously  | APT  | operational  | continuous  |               |
+test
+Table 18 - Conditional Self-Tests
+
+When all of the pre-operational self-tests pass successfully, the module automatically performs all
+cryptographic algorithm self-tests (CASTs) as specified in Table 18. Only if these CASTs also
+passed successfully, the module transitions to the operational state. No operator intervention is
+required to reach this point. Services are not available, and data output (via the data output
+interface) is inhibited during the self-tests. If any of these tests fails, the module transitions to the
+error state.
+10.3 Periodic Self-Tests
+The module does not implement any periodic self-tests.
+10.4 Error States
+| Name  | Description  |     | Conditions  | Recovery Method  |     | Indicator  |
+| ----- | ------------ | --- | ----------- | ---------------- | --- | ---------- |
+Error State  The Linux kernel  Any self-test  Restart of the  Kernel Panic
+|     | immediately  |     | failure  | module  |     |     |
+| --- | ------------ | --- | -------- | ------- | --- | --- |
+stops executing
+Table 19 - Error States
+In the error state, the output interface is inhibited, and the module accepts no more inputs or
+requests (as the module is no longer running).
+10.5 Operator Initiation
+The software integrity tests, cryptographic algorithm self-tests, and entropy source start-up tests
+can be invoked on demand by unloading and subsequently re-initializing the module.
+|     |     |     |     |     |     |     |
+| --- | --- | --- | --- | --- | --- | --- |
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+|     |     |     |     |     |     | 27 of 33  |
+| --- | --- | --- | --- | --- | --- | --------- |
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+11 Life-Cycle Assurance
+11.1 Startup Procedures
+The module is distributed as a part of the AlmaLinux 9.2 package in the form of the kernel-5.14.0-
+284.1101.el9_2.tuxcare.7, libkcapi-1.3.1-3.el9, and libkcapi-hmaccalc-1.3.1-3.el9 RPM packages.
+Before the packages are installed, the AlmaLinux 9.2 system must operate in approved mode. This
+can be achieved by:
+• Starting the installation in approved mode. Add the fips=1 option to the kernel command line
+during the system installation. During the software selection stage, do not install any third-
+party software.
+• Switching the system into approved mode after the installation. Execute the fips-mode-
+setup --enable command. Restart the system.
+In both cases, the Crypto Officer must verify the AlmaLinux 9.2 system operates in approved mode
+by executing the fips-mode-setup --check command, which should output “FIPS mode is
+enabled.”
+After installation of the kernel-5.14.0-284.1101.el9_2.tuxcare.7, libkcapi-1.3.1-3.el9, and libkcapi-
+hmaccalc-1.3.1-3.el9 RPM packages, the Crypto Officer must execute the cat
+/proc/sys/crypto/fips_name command. The Crypto Officer must ensure that the proper name is
+listed in the output as follows:
+Kernel Cryptography module for AlmaLinux 9
+Then, the Crypto Officer must execute the cat /proc/sys/crypto/fips_version and rpm -q
+libkcapi commands. These commands must output the following (one line per output) depending
+on the platform in which are executed:
+Intel:
+5.14.0-284.1101.el9_2.tuxcare.7.x86_64
+libkcapi-1.3.1-3.el9.x86_64
+ARM:
+5.14.0-284.1101.el9_2.tuxcare.7.aarch64
+libkcapi-1.3.1-3.el9.aarch64
+11.2 Administrator Guidance
+The cryptographic boundary consists only of those APIs provided by the Kernel crypto API. If any
+other API in the Linux kernel is invoked, the user is not interacting with the module specified in this
+Security Policy.
+11.2.1 AES GCM IV
+The Crypto Officer shall consider the following requirements and restrictions when using the module.
+For IPsec, the module offers the AES GCM implementation and uses the context of Scenario 1 of FIPS
+140-3 IG C.H. The mechanism for IV generation is compliant with RFC 4106. IVs generated using this
+mechanism may only be used in the context of AES GCM encryption within the IPsec protocol.
+The module does not implement IPsec. The module’s implementation of AES GCM is used together
+with an application that runs outside the module’s cryptographic boundary. This application must
+use RFC 7296 compliant IKEv2 to establish the shared secret SKEYSEED from which the AES GCM
+encryption keys are derived.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+28 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+The design of the IPsec protocol implicitly ensures that the counter (the nonce_explicit part of the
+IV) does not exhaust the maximum number of possible values for a given session key.
+In the event the module’s power is lost and restored, the consuming application must ensure that a
+new key for use with the AES GCM key encryption or decryption under this scenario shall be
+established.
+The module also provides a non-approved AES GCM encryption service which accepts arbitrary
+external IVs from the operator. This service can be requested by invoking the crypto_aead_encrypt
+API function with an AES GCM handle. When this is the case, the API will not set an approved service
+indicator, as described in Table 10.
+11.2.2 AES XTS
+In compliance with FIPS 140-3 IG C.I, the module implements the check to ensure that the two AES
+keys used in AES XTS algorithm are not identical.
+The length of a single data unit encrypted or decrypted with AES XTS shall not exceed 220 AES
+blocks, that is 16MB, of data per XTS instance. An XTS instance is defined in Section 4 of SP 800-
+38E.
+The XTS mode shall only be used for the cryptographic protection of data on storage devices. It shall
+not be used for other purposes, such as the encryption of data in transit.
+11.2.3 RSA
+The module provides RSA signature verification as an internal function compliant with IG C.F. The
+module supports RSA modulus lengths of 4096 bits for signature verification. The RSA signature
+verification implementation has been tested for all implemented RSA modulus lengths.
+11.3 Non-Administrator Guidance
+There is no non-administrator guidance.
+11.4 Maintenance Requirements
+There are no maintenance requirements.
+11.5 End of Life
+Secure disposal is the customer’s responsibility, since the module goes EOL with the operating
+system.
+As the module does not persistently store SSPs, secure sanitization of the module consists of
+unloading the module. This will zeroize all SSPs in volatile memory. Then, if desired, the kernel-
+5.14.0-284.1101.el9_2.tuxcare.7, libkcapi-1.3.1-3.el9, and libkcapi-hmaccalc-1.3.1-3.el9 RPM
+packages (for both Intel and ARM platforms) can be uninstalled from the AlmaLinux 9.2 system.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+29 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+12 Mitigation of Other Attacks
+The module does not offer mitigation of other attacks and therefore this section is not applicable.
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+30 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+Appendix A. Glossary and abbreviations
+AES Advanced Encryption Standard
+AES-NI Advanced Encryption Standard New Instructions
+API Application Programming Interface
+CAST Cryptographic Algorithm Self-Test
+CAVP Cryptographic Algorithm Validation Program
+CBC Cipher Block Chaining
+CCM Counter with Cipher Block Chaining-Message Authentication Code
+CFB Cipher Feedback
+CMAC Cipher-based Message Authentication Code
+CMVP Cryptographic Module Validation Program
+CSP Critical Security Parameter
+CTR Counter
+CTS Ciphertext Stealing
+DRBG Deterministic Random Bit Generator
+ECB Electronic Code Book
+ESV Entropy Source Validation
+FIPS Federal Information Processing Standards
+GCM Galois Counter Mode
+GMAC Galois Counter Mode Message Authentication Code
+HKDF HMAC-based Key Derivation Function
+HMAC Keyed-Hash Message Authentication Code
+IPsec Internet Protocol Security
+KAT Known Answer Test
+KBKDF Key-based Key Derivation Function
+MAC Message Authentication Code
+NIST National Institute of Science and Technology
+PAA Processor Algorithm Acceleration
+PCT Pair-wise Consistency Test
+PBKDF2 Password-based Key Derivation Function v2
+PKCS Public-Key Cryptography Standards
+RSA Rivest, Shamir, Addleman
+SHA Secure Hash Algorithm
+SSP Sensitive Security Parameter
+XTS XEX-based Tweaked-codebook mode with cipher text Stealing
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+31 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+Appendix B. References
+FIPS 140-3 FIPS PUB 140-3 - Security Requirements For Cryptographic Modules
+March 2019
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.140-3.pdf
+FIPS 140-3 IG Implementation Guidance for FIPS PUB 140-3 and the Cryptographic Module Validation Program
+https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements
+FIPS 180-4 Secure Hash Standard (SHS)
+March 2012
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf
+FIPS 186-4 Digital Signature Standard (DSS)
+July 2013
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-4.pdf
+FIPS 197 Advanced Encryption Standard
+November 2001
+https://csrc.nist.gov/publications/fips/fips197/fips-197.pdf
+FIPS 198-1 The Keyed Hash Message Authentication Code (HMAC)
+July 2008
+https://csrc.nist.gov/publications/fips/fips198-1/FIPS-198-1_final.pdf
+FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions
+August 2015
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf
+PKCS#1 Public Key Cryptography Standards (PKCS) #1: RSA Cryptography Specifications Version 2.1
+February 2003
+https://www.ietf.org/rfc/rfc3447.txt
+SP 800-38A Recommendation for Block Cipher Modes of Operation Methods and Techniques
+December 2001
+https://csrc.nist.gov/publications/nistpubs/800-38a/sp800-38a.pdf
+SP 800-38A Recommendation for Block Cipher Modes of Operation: Three Variants of Ciphertext Stealing for CBC
+Addendum Mode
+October 2010
+https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38a-add.pdf
+SP 800-38B Recommendation for Block Cipher Modes of Operation: The CMAC Mode for Authentication
+May 2005
+https://csrc.nist.gov/publications/nistpubs/800-38B/SP_800-38B.pdf
+SP 800-38C Recommendation for Block Cipher Modes of Operation: the CCM Mode for Authentication and
+Confidentiality
+May 2004
+https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38c.pdf
+SP 800-38D Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC
+November 2007
+https://csrc.nist.gov/publications/nistpubs/800-38D/SP-800-38D.pdf
+SP 800-38E Recommendation for Block Cipher Modes of Operation: The XTS AES Mode for Confidentiality on
+Storage Devices
+January 2010
+https://csrc.nist.gov/publications/nistpubs/800-38E/nist-sp-800-38E.pdf
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+32 of 33
+
+Kernel Cryptography Module for AlmaLinux 9 FIPS 140-3 Non-Proprietary Security Policy
+SP 800-90Ar1 Recommendation for Random Number Generation Using Deterministic Random Bit Generators
+June 2015
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90Ar1.pdf
+RFC 4106 The Use of Galois/Counter Mode (GCM) in IPsec Encapsulating Security Payload (ESP)
+June 2005
+https://datatracker.ietf.org/doc/html/rfc4106
+© 2025 Cloudlinux Inc., TuxCare division / atsec information security corporation.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+33 of 33

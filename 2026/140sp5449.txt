@@ -1,0 +1,1740 @@
+Ciena Corporation
+Waveserver Ai Encryption Module
+FIPS 140-3 Non-Proprietary Security Policy
+Page 1 of 37
+
+Table of Contents
+1 General ................................................................................................................................... 4
+1.1 Overview .......................................................................................................................... 4
+1.2 Security Levels ................................................................................................................. 5
+2 Cryptographic Module Specification ........................................................................................ 5
+2.1 Description ....................................................................................................................... 5
+2.2 Tested and Vendor Affirmed Module Version and Identification ........................................ 6
+2.3 Excluded Components ...................................................................................................... 7
+2.4 Modes of Operation .......................................................................................................... 7
+2.5 Algorithms ........................................................................................................................ 7
+2.6 Security Function Implementations ................................................................................... 9
+2.7 Algorithm Specific Information .........................................................................................11
+2.8 RBG and Entropy ............................................................................................................11
+2.9 Key Generation................................................................................................................12
+2.10 Key Establishment ...................................................................................................12
+2.11 Industry Protocols ..........................................................................................................13
+3 Cryptographic Module Interfaces............................................................................................13
+3.1 Ports and Interfaces ........................................................................................................13
+4 Roles, Services, and Authentication .......................................................................................14
+4.1 Authentication Methods ...................................................................................................14
+4.2 Roles ...............................................................................................................................15
+4.3 Approved Services ..........................................................................................................15
+4.4 Non-Approved Services ...................................................................................................20
+4.5 External Software/Firmware Loaded ................................................................................20
+4.7 Cryptographic Output Actions and Status ........................................................................20
+5 Software/Firmware Security ...................................................................................................20
+5.1 Integrity Techniques ........................................................................................................20
+5.2 Initiate on Demand ..........................................................................................................20
+6 Operational Environment........................................................................................................20
+6.1 Operational Environment Type and Requirements ..........................................................20
+7 Physical Security ....................................................................................................................21
+7.1 Mechanisms and Actions Required..................................................................................21
+8 Non-Invasive Security ............................................................................................................22
+8.1 Mitigation Techniques ......................................................................................................22
+9 Sensitive Security Parameters Management ..........................................................................22
+9.1 Storage Areas .................................................................................................................22
+Page 2 of 37
+
+9.2 SSP Input-Output Methods ..............................................................................................22
+9.3 SSP Zeroization Methods ................................................................................................23
+9.4 SSPs ...............................................................................................................................23
+10 Self-Tests .............................................................................................................................30
+10.1 Pre-Operational Self-Tests ............................................................................................30
+10.2 Conditional Self-Tests ....................................................................................................30
+10.3 Periodic Self-Test Information ........................................................................................33
+10.4 Error States ...................................................................................................................35
+10.5 Operator Initiation of Self-Tests .....................................................................................36
+11 Life-Cycle Assurance ...........................................................................................................36
+11.1 Installation, Initialization, and Startup Procedures ..........................................................36
+11.2 Administrator Guidance .................................................................................................37
+11.3 Non-Administrator Guidance ..........................................................................................37
+12 Mitigation of Other Attacks ...................................................................................................37
+12.1 Attack List ......................................................................................................................37
+Page 3 of 37
+
+List of Tables
+Table 1: Security Levels ............................................................................................................. 5
+Table 2: Tested Module Identification – Hardware ..................................................................... 7
+Table 3: Modes List and Description .......................................................................................... 7
+Table 4: Approved Algorithms - .................................................................................................. 8
+Table 5: Approved Algorithms - CVL .......................................................................................... 8
+Table 6: Vendor-Affirmed Algorithms ......................................................................................... 9
+Table 7: Non-Approved, Allowed Algorithms with No Security Claimed ...................................... 9
+Table 8: Security Function Implementations ..............................................................................11
+Table 9: Entropy Certificates .....................................................................................................11
+Table 10: Entropy Sources ........................................................................................................12
+Table 11: Ports and Interfaces ..................................................................................................13
+Table 12: Authentication Methods .............................................................................................15
+Table 13: Roles .........................................................................................................................15
+Table 14: Approved Services ....................................................................................................19
+Table 15: Mechanisms and Actions Required ...........................................................................21
+Table 16: Storage Areas ...........................................................................................................22
+Table 17: SSP Input-Output Methods ........................................................................................23
+Table 18: SSP Zeroization Methods ..........................................................................................23
+Table 19: SSP Table 1 ..............................................................................................................26
+Table 20: SSP Table 2 ..............................................................................................................30
+Table 21: Pre-Operational Self-Tests ........................................................................................30
+Table 22: Conditional Self-Tests ...............................................................................................33
+Table 23: Pre-Operational Periodic Information .........................................................................33
+Table 24: Conditional Periodic Information ................................................................................35
+Table 25: Error States ...............................................................................................................36
+List of Figures
+Figure 1: Waveserver Ai Encryption Module Block Diagram....................................................... 6
+Figure 2 - Physical perimeter of the module (Tamper-evident seal locations) ............................. 6
+Figure 3 - Top View of Waveserver Ai Encryption Module (Tamper-evident seal locations) ......21
+1 General
+1.1 Overview
+The Waveserver Ai Encryption Module provides fully secure cryptographic functionality,
+including peer authentication, key derivation, datapath encryption, physical security, and
+identification and authentication of the module’s Crypto Officer (CO). The physical boundary is
+composed of FPGA, processor, DDR4 (DRAM), Flash and the PCB-embedded wire
+connections between them, and all associated physical security mechanisms. All traffic entering
+and exiting the module is encrypted/decrypted at wire speed (100Gb/s, 200Gb/s, 300Gb/s and
+400Gb/s depending on the line modulation scheme selected) using AES-256 GCM mode.
+Page 4 of 37
+
+The Waveserver Ai Encryption Module may also be referred to as the “module” in this
+document.
+
+1.2 Security Levels
+
+| Section  | Title                                    | Security Level  |
+| -------- | ---------------------------------------- | --------------- |
+| 1        | General                                  | 2               |
+| 2        | Cryptographic module specification       | 2               |
+| 3        | Cryptographic module interfaces          | 2               |
+| 4        | Roles, services, and authentication      | 2               |
+| 5        | Software/Firmware security               | 2               |
+| 6        | Operational environment                  | N/A             |
+| 7        | Physical security                        | 2               |
+| 8        | Non-invasive security                    | N/A             |
+| 9        | Sensitive security parameter management  | 2               |
+| 10       | Self-tests                               | 2               |
+| 11       | Life-cycle assurance                     | 2               |
+| 12       | Mitigation of other attacks              | N/A             |
+|          | Overall Level                            | 2               |
+Table 1: Security Levels
+2 Cryptographic Module Specification
+2.1 Description
+
+Purpose and Use:
+
+The Waveserver Ai Encryption Module is an optical transponder service module. It consists of a
+multiple chip-embedded, Metus FPGA along with optical components and supporting circuitry.
+
+All security-relevant communications to the module via its management interface (Ethernet) are
+encrypted using TLS v1.3. The module also supports a client input and output data interface
+and optical connector. All traffic entering and exiting the module via the client optical connectors
+is encrypted/decrypted using AES GCM when passing through the line interface. All data
+passing through the client interface is always plaintext. This module is configured and monitored
+by a Ciena Waveserver Ai Control Module.
+
+Module Type: Hardware
+
+Module Embodiment: Multi-Chip Embedded
+
+Cryptographic Boundary:
+
+As shown in Figure 1 (below), the module consists of an ARM Cortex A53 processor with
+internal RAM. The firmware running on the processor performs all the monitoring/control
+activities related to the datapath encryption feature. The Metus FPGA contains the AES/GCM
+ciphers for the line interface. The Metus FPGA performs the AES-GCM encryption and
+decryption function on the client payload data. The firmware runs on the CPU implementing the
+"WaveServer Ai Encryption Module FW Crypto Library 2".
+Page 5 of 37
+
+Figure 1: Waveserver Ai Encryption Module Block Diagram
+Figure 2 - Physical perimeter of the module (Tamper-evident seal locations)
+The module components are embedded behind the parts inside the red rectangle in Figure 2.
+2.2 Tested and Vendor Affirmed Module Version and Identification
+Tested Module Identification – Hardware:
+Page 6 of 37
+
+| Model   | Hardware  | Firmware  | Processors  | Features  |     |
+| ------- | --------- | --------- | ----------- | --------- | --- |
+| and/or  | Version   | Version   |             |           |     |
+Part
+Number
+002/ 174-  186-1606-820- 2.4.50  ARM Cortex  The part numbers are equivalent
+0534-220  EB, Revision  A53  and just used to differentiate the
+|     | 003  |     |     | manufacturing process and sites  |     |
+| --- | ---- | --- | --- | -------------------------------- | --- |
+001/ 174- 186-1606-820- 2.4.50  ARM Cortex  The part numbers are equivalent
+0534-222  EB, Revision  A53  and just used to differentiate the
+|     | 003  |     |     | manufacturing process and sites  |     |
+| --- | ---- | --- | --- | -------------------------------- | --- |
+001/ 174-  186-1606-820- 2.4.50  ARM Cortex  The part numbers are equivalent
+0534-221  EB, Revision  A53  and just used to differentiate the
+|     | 003  |     |     | manufacturing process and sites  |     |
+| --- | ---- | --- | --- | -------------------------------- | --- |
+001/ 174- 186-1606-820- 2.4.50  ARM Cortex  The part numbers are equivalent
+0534-223  EB, Revision  A53  and just used to differentiate the
+|     | 003  |     |     | manufacturing process and sites  |     |
+| --- | ---- | --- | --- | -------------------------------- | --- |
+Table 2: Tested Module Identification – Hardware
+
+2.3 Excluded Components
+
+No components have been excluded from the module boundary.
+
+2.4 Modes of Operation
+
+Modes List and Description:
+
+| Mode  | Description  |     |     | Type  | Status Indicator  |
+| ----- | ------------ | --- | --- | ----- | ----------------- |
+Name
+Approved  The module operates in Approved mode by  Approved  Successful
+Mode  default. No additional configuration is needed for  completion of
+|     | rendering or operating the module in the  |     |     |     | command  |
+| --- | ----------------------------------------- | --- | --- | --- | -------- |
+Approved mode.
+Table 3: Modes List and Description
+
+The module does not support a non-Approved mode or a degraded mode of operation.
+
+2.5 Algorithms
+
+Approved Algorithms:
+
+| Algorithm  | CAVP  | Properties  |     |     | Reference  |
+| ---------- | ----- | ----------- | --- | --- | ---------- |
+Cert
+| AES-ECB  | C120  | Direction - Encrypt  |     |     | SP 800-38A  |
+| -------- | ----- | -------------------- | --- | --- | ----------- |
+Key Length - 256
+Page 7 of 37
+
+| Algorithm  | CAVP  | Properties  | Reference  |
+| ---------- | ----- | ----------- | ---------- |
+Cert
+| AES-GCM  | A5909  | Direction - Decrypt, Encrypt  | SP 800-38D  |
+| -------- | ------ | ----------------------------- | ----------- |
+IV Generation - External
+IV Generation Mode - 8.2.1
+Key Length - 128, 192, 256
+| AES-GCM  | C120  | Direction - Decrypt, Encrypt  | SP 800-38D  |
+| -------- | ----- | ----------------------------- | ----------- |
+IV Generation - External
+Key Length - 256
+ECDSA KeyGen  A5909  Curve - P-256, P-384, P-521  FIPS 186-5
+| (FIPS186-5)  |     | Secret Generation Mode - extra bits  |     |
+| ------------ | --- | ------------------------------------ | --- |
+ECDSA KeyVer  A5909  Curve - P-256, P-384, P-521  FIPS 186-5
+(FIPS186-5)
+ECDSA SigGen  A5909  Curve - P-256, P-384, P-521  FIPS 186-5
+| (FIPS186-5)  |     | Hash Algorithm - SHA2-256, SHA2-384,  |     |
+| ------------ | --- | ------------------------------------- | --- |
+SHA2-512
+ECDSA SigVer  A5909  Curve - P-256, P-384, P-521  FIPS 186-5
+| (FIPS186-5)  |     | Hash Algorithm - SHA2-256, SHA2-384,  |     |
+| ------------ | --- | ------------------------------------- | --- |
+SHA2-512
+| Hash DRBG  | A5909  | Prediction Resistance - No  | SP 800-90A  |
+| ---------- | ------ | --------------------------- | ----------- |
+|            |        | Mode - SHA2-256             | Rev. 1      |
+HMAC-SHA2-256  A5909  Key Length - Key Length: 256-448  FIPS 198-1
+Increment 8
+KAS-ECC-SSC  A5909  Domain Parameter Generation Methods  SP 800-56A
+| Sp800-56Ar3  |     | - P-256, P-384, P-521  | Rev. 3  |
+| ------------ | --- | ---------------------- | ------- |
+Scheme -
+ephemeralUnified -
+KAS Role - initiator, responder
+| KDA TwoStep  | A5909  | Derived Key Length - 256              | SP 800-56C  |
+| ------------ | ------ | ------------------------------------- | ----------- |
+| Sp800-56Cr1  |        | Shared Secret Length - Shared Secret  | Rev. 2      |
+Length: 256
+| RSA SigVer   | A5909  | Modulo - 2048, 3072, 4096   | FIPS 186-5  |
+| ------------ | ------ | --------------------------- | ----------- |
+| (FIPS186-5)  |        | Signature Type - pkcs1v1.5  |             |
+SHA2-256  A5909  Message Length - Message Length: 128- FIPS 180-4
+65536 Increment 8
+SHA2-384  A5909  Message Length - Message Length: 128- FIPS 180-4
+65536 Increment 8
+SHA2-512  A5909  Message Length - Message Length: 128- FIPS 180-4
+65536 Increment 8
+Table 4: Approved Algorithms -
+CVL
+| Algorithm  | CAVP Cert  | Properties  | Reference  |
+| ---------- | ---------- | ----------- | ---------- |
+TLS v1.3 KDF  A5909  HMAC Algorithm - SHA2-256, SHA2- SP 800-135 Rev.
+| (CVL)  |     | 384  | 1   |
+| ------ | --- | ---- | --- |
+KDF Running Modes - DHE, PSK-
+DHE
+Table 5: Approved Algorithms - CVL
+
+Page 8 of 37
+
+Vendor-Affirmed Algorithms:
+
+| Name  | Properties  | Implementation  | Reference  |     |     |
+| ----- | ----------- | --------------- | ---------- | --- | --- |
+CKG -  Key Type:  N/A  NIST SP800-133r2 Section 4: Using the Output
+Section  Asymmetric  of a Random Bit Generator Option 1 (Symmetric
+| 4   |     |     | keys and seed for asymmetric keys (Option 1));  |     |     |
+| --- | --- | --- | ----------------------------------------------- | --- | --- |
+Section 5.1: Key Pairs for Digital Signature
+Schemes; Section 5.2: Key Pairs for Key
+Establishment; Section 6.2.1: Symmetric Keys
+Generated Using Key Agreement Schemes
+Table 6: Vendor-Affirmed Algorithms
+
+Non-Approved, Allowed Algorithms:
+
+The module does not support any Non-Approved, Allowed Algorithms.
+
+Non-Approved, Allowed Algorithms with No Security Claimed:
+
+| Name     | Caveat               |     | Use and Function       |     |     |
+| -------- | -------------------- | --- | ---------------------- | --- | --- |
+| AES-CBC  | No Security Claimed  |     | Boot Image Encryption  |     |     |
+Table 7: Non-Approved, Allowed Algorithms with No Security Claimed
+
+Non-Approved, Not Allowed Algorithms:
+
+The module does not support any Non-Approved, Not Allowed Algorithms.
+
+2.6 Security Function Implementations
+
+| Name            | Type           |     | Description     | Properties  | Algorithms    |
+| --------------- | -------------- | --- | --------------- | ----------- | ------------- |
+| Integrity Test  | SHA            |     | Firmware        |             | SHA2-384:     |
+|                 |                |     | integrity test  |             | (A5909)       |
+| Firmware        | DigSig-SigVer  |     | Initiate the    |             | RSA SigVer    |
+| upgrade         |                |     | upgrade of the  |             | (FIPS186-5):  |
+|                 |                |     | encryption      |             | (A5909)       |
+module firmware
+when directed
+by the WCS- 2
+via control input
+interface
+(SGMII)
+| FPGA Datapath  | BC-Auth  |     | Used to encrypt  |     | AES-GCM:  |
+| -------------- | -------- | --- | ---------------- | --- | --------- |
+|                |          |     | and decrypt 128  |     | (C120)    |
+Page 9 of 37
+
+| Name  | Type      | Description       | Properties        | Algorithms        |
+| ----- | --------- | ----------------- | ----------------- | ----------------- |
+|       |           | bits of data for  |                   | AES-ECB:          |
+|       |           | transfer.         |                   | (C120)            |
+| KAS1  | KAS-Full  | Used for Key      | IG:IG D.F         | KAS-ECC-SSC       |
+|       |           | Agreement with    | Scenario 2, path  | Sp800-56Ar3:      |
+|       |           | remote peer       | (2), split        | (A5909)           |
+|       |           |                   | Key               | KDA TwoStep       |
+|       |           |                   | confirmation: no  | Sp800-56Cr1:      |
+|       |           |                   | Key               | (A5909)           |
+|       |           |                   | derivation:IG     | TLS v1.3 KDF:     |
+|       |           |                   | 2.4.B SP 800-     | (A5909)           |
+|       |           |                   | 135rev1 CVL       | CKG - Section 4:  |
+|       |           |                   | and KDA           | ()                |
+|       |           |                   | (separately       | Key Type:         |
+|       |           |                   | tested)           | Symmetric and     |
+|       |           |                   | Caveat:Key        | Asymmetric        |
+establishment
+methodology
+provides
+between 128
+and 256 bits of
+security strength
+| ECDSA KeyGen  | AsymKeyPair- | ECDSA KeyGen  |     | ECDSA KeyGen  |
+| ------------- | ------------ | ------------- | --- | ------------- |
+|               | KeyGen       | for Key       |     | (FIPS186-5):  |
+|               |              | Agreement     |     | (A5909)       |
+|               |              | Scheme        |     | Hash DRBG:    |
+(A5909)
+CKG - Section 4:
+()
+Key Type:
+Symmetric and
+Asymmetric
+ECDSA KeyVer
+(FIPS186-5):
+(A5909)
+| Module         | BC-Auth        | Obtains Pre-    |     | AES-GCM:      |
+| -------------- | -------------- | --------------- | --- | ------------- |
+| Configuration  | DigSig-SigVer  | shared keys or  |     | (A5909)       |
+|                |                | verifies CO     |     | ECDSA SigVer  |
+|                |                | certificate     |     | (FIPS186-5):  |
+(A5909)
+TLS v1.3 KDF:
+(A5909)
+Authentication  DigSig-SigVer  Verifies iDevID    ECDSA SigVer
+|     |     | on initial device  |     | (FIPS186-5):  |
+| --- | --- | ------------------ | --- | ------------- |
+|     |     | authentication     |     | (A5909)       |
+with WCS-2
+| SIgnature   | DigSig-SigGen  | ECDSA       |     | ECDSA SigGen  |
+| ----------- | -------------- | ----------- | --- | ------------- |
+| Generation  |                | Signature   |     | (FIPS186-5):  |
+|             |                | Generation  |     | (A5909)       |
+SHA2-256:
+Page 10 of 37
+
+Name Type Description Properties Algorithms
+(A5909)
+SHA2-384:
+(A5909)
+SHA2-512:
+(A5909)
+KTS1 KTS-Wrap Key Transport Standard :SP AES-GCM:
+for TLS 800-38D (A5909)
+IG
+D.G:approved
+method from
+D.G
+Key
+Confirmation:no
+Caveat:Key
+establishment
+methodology
+provides
+between 128
+and 192 bits of
+security strength
+Table 8: Security Function Implementations
+2.7 Algorithm Specific Information
+• No parts of the TLS 1.3 protocol, other than the KDF, have been tested by the CAVP
+and CMVP per FIPS 140-3 IG D.C.
+• The module’s AES-GCM implementation confirms to IG C.H Scenario #5 following RFC
+8446 for TLS v1.3 and provides support for GCM cipher suites from Section B.4 of RFC 8446.
+The IV is generated internally using the module’s Approved DRBG. The protocol’s
+implementation is contained within the boundary of the module under test. The generated IV is
+used in the context of the AES-GCM encryption executing the provisions of the protocol within
+which the IV was generated.
+• The module’s AES-GCM implementation also confirms to IG C.H Scenario #3 and the IV
+is generated by the Approved DRBG that is internal to the module’s boundary. The IV length is
+96 bits as per SP800-38D.
+2.8 RBG and Entropy
+Cert Vendor
+Number Name
+E199 Ciena
+Table 9: Entropy Certificates
+Page 11 of 37
+
+Name Type Operational Sample Entropy per Conditioning
+Environment Size Sample Component
+Ciena Kernel Non- Linux kernel 4.14 on 256 bits Full Entropy A5464 (SHA3-
+CPU Jitter Physical AMD Zynq Ultrascale+ (256 bits) 256)
+RNG
+Table 10: Entropy Sources
+The entropy source provides 256 bits of entropy which is sufficient for the generation of the
+SSPs (using the approved DRBGs of the module) with the maximum target security strength
+(256 bits) needed. Table 2 of Public Use Document for Ciena Kernel CPU Jitter RNG (ESV
+#E199) summarizes the configuration settings used by the Ciena Kernel CPU Jitter. These
+settings must be preserved to comply with the CPU Jitter ESV certificate.
+The Public Use Document can be found here.
+The module implements one NIST SP 800-90Ar1 Hash DRBG and supports the following
+sections per NIST SP 800-133r2 (CKG): Sections 4, 5.1, 5.2 and 6.2.1.
+2.9 Key Generation
+• In accordance with FIPS 140-3 IG D.H, the cryptographic module performs
+Cryptographic Key Generation (CKG) as per SP800-133rev2 (vendor affirmed). The
+resulting symmetric keys and seed value for asymmetric keys are the unmodified output
+from the Approved DRBG.
+• The module generates keys as described in SP 800-133rev2 Section 4, Option #1. It
+uses an Approved Hash_DRBG (as specified in SP 800-90Arev1) to generate symmetric
+keys and seed for asymmetric keys. The DRBG is seeded from seeding material
+provided by JENT Non-Physical Entropy source (Ciena Kernel CPU Jitter RNG), which
+provides an entropy source and unbiased random sequence of bits to the DRBG.
+• The module is a hardware module with an entropy generating Ciena Kernel CPU Jitter
+RNG inside the module’s cryptographic boundary compliant with Scenario 1 (a)
+described in FIPS 140-3 IG 9.3.A.
+2.10 Key Establishment
+Key Agreement
+Per IG D.F:
+The module supports Key Agreement Schemes per NIST SP800-56Ar3 and [FIPS140-3_IG]
+D.F Scenario 2 (path 2) followed by SP800-56Cr1 or SP800-135r1 compliant Key Derivation.
+Approved Algorithm list includes the tested components (KAS-ECC-SSC, KDA TwoStep, TLS
+KDF per NIST SP 800-135r1) as individual entries. The shared secret computation provides
+between 128 and 256 bits of encryption strength. This is denoted by KAS1 in the Security
+Function Implementation Table.
+The Module obtains the [FIPS140-3_IG] D.F required key agreement assurances:
+[SP800-56Ar3] in accordance with Section 5.6.2.
+Key Transport
+Page 12 of 37
+
+The module also supports key transport in the context of the TLS protocol per the KTS1 in the
+Security Function Implementation Table.
+
+2.11 Industry Protocols
+
+The Module conforms to Resolution 2 per [FIPS140-3_IG] D.C. References to the Support of
+Industry Protocols: It provides [SP800-56Ar3] conformant schemes and API entry points
+oriented TLS. The following caveat is applicable:
+No parts of the TLS protocol, other than the approved cryptographic algorithms and the KDFs,
+have been tested by the CAVP and CMVP.
+The Module also conforms to Resolution 7 per [FIPS140-3_IG] 2.4.B Tracking the Component
+Validation List.
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+
+| Physical Port  | Logical  | Data That Passes  |
+| -------------- | -------- | ----------------- |
+Interface(s)
+| UART Connector      | Status  | Status Output  |
+| ------------------- | ------- | -------------- |
+| (Console Interface  | Output  |                |
+(RS- 232))
+| SGMII (Ethernet) /  | Data Input   | TLS 1.3 communication  |
+| ------------------- | ------------ | ---------------------- |
+| midplane connector  | Data Output  |                        |
+Control
+Input
+Status
+Output
+Midplane connector  Data Input  Line recovered clock outputs and inputs can also be
+|     | Data Output  | considered as status output.  |
+| --- | ------------ | ----------------------------- |
+Control
+Input
+Status
+Output
+Power
+Optical connector  Data Input  On Client Interfaces data input and output is in plaintext.
+|     | Data Output  | On Line Port Interface data input and output is  |
+| --- | ------------ | ------------------------------------------------ |
+Status  encrypted. Status output is received as part of Line Port
+|                   | Output      | Interface.         |
+| ----------------- | ----------- | ------------------ |
+| eMMC              | Data Input  | Firmware Load      |
+| Module faceplate  | Status      | LED status output  |
+Output
+Table 11: Ports and Interfaces
+
+Page 13 of 37
+
+4 Roles, Services, and Authentication
+
+4.1 Authentication Methods
+
+Method Name  Description  Security  Strength Each  Strength per
+|     |     | Mechanism  | Attempt  | Minute  |
+| --- | --- | ---------- | -------- | ------- |
+Initial Device ID  The module  ECDSA  Using  At most 1 ×10^9 ×
+| (iDevID)  | supports  | SigVer  | conservative  | 60 = 6 × 10^10 =  |
+| --------- | --------- | ------- | ------------- | ----------------- |
+ECDSA digital  (FIPS186-5)  estimates and  60,000,000,000 bits
+|     | certificate     | (A5909)  | equating the use    | of data can be          |
+| --- | --------------- | -------- | ------------------- | ----------------------- |
+|     | authentication  |          | of ECDSA with P-    | transmitted in one      |
+|     | of CO over      |          | 521 elliptic curve  | minute. Therefore,      |
+|     | TLS 1.3         |          | to a 256- bit       | the probability that a  |
+|     |                 |          | strength, the       | random attempt will     |
+|     |                 |          | probability for a   | succeed, or a false     |
+|     |                 |          | random attempt to   | acceptance will         |
+|     |                 |          | succeed is:         | occur in one minute     |
+|     |                 |          | 1:2^256 or 1:       | is:  1: (2^256          |
+|     |                 |          | 1.579 × 10^77       | possible keys / ((6 ×   |
+|     |                 |          | which is less than  | 10^10 bits per          |
+|     |                 |          | 1:1,000,000  The    | minute) / 256 bits per  |
+|     |                 |          | fastest network     | key)) = 1: (2^256       |
+|     |                 |          | connection          | possible keys /         |
+|     |                 |          | supported by the    | 234,375,000 keys        |
+|     |                 |          | modules over        | per minute) = 1: 4.94   |
+|     |                 |          | Management          | × 10^68  which is       |
+|     |                 |          | interfaces is 1     | less than 1:100,000     |
+|     |                 |          | GB/s                | within one minute.      |
+PSK/Certificates  The module  ECDSA  Using  At most 1 ×10^9 ×
+|     | supports  | SigVer  | conservative  | 60 = 6 × 10^10 =  |
+| --- | --------- | ------- | ------------- | ----------------- |
+authentication  (FIPS186-5)  estimates and  60,000,000,000 bits
+|     | of the CO        | (A5909)  | equating the use    | of data can be          |
+| --- | ---------------- | -------- | ------------------- | ----------------------- |
+|     | using a pre-     |          | of a 256-bit PSK    | transmitted in one      |
+|     | shared           |          | or an ECDSA with    | minute. Therefore,      |
+|     | key/certificate  |          | P-521 elliptic      | the probability that a  |
+|     | over TLS 1.3     |          | curve to a 256-bit  | random attempt will     |
+|     |                  |          | strength, the       | succeed, or a false     |
+|     |                  |          | probability for a   | acceptance will         |
+|     |                  |          | random attempt to   | occur in one minute     |
+|     |                  |          | succeed is:         | is:  1: (2^256          |
+|     |                  |          | 1:2^256 or 1:       | possible keys / ((6 ×   |
+|     |                  |          | 1.579 × 10^77       | 10^10 bits per          |
+|     |                  |          | which is less than  | minute) / 256 bits per  |
+|     |                  |          | 1:1,000,000  The    | key)) = 1: (2^256       |
+|     |                  |          | fastest network     | possible keys /         |
+|     |                  |          | connection          | 234,375,000 keys        |
+|     |                  |          | supported by the    | per minute) = 1: 4.94   |
+|     |                  |          | modules over        | × 10^68  which is       |
+Management
+Page 14 of 37
+
+Method Name  Description  Security  Strength Each  Strength per
+|     |     |     | Mechanism  | Attempt          |     | Minute               |
+| --- | --- | --- | ---------- | ---------------- | --- | -------------------- |
+|     |     |     |            | interfaces is 1  |     | less than 1:100,000  |
+|     |     |     |            | GB/s             |     | within one minute.   |
+Table 12: Authentication Methods
+
+The module can be configured to use either a Pre-Shared Key or X.509 Certificate for module
+peer authentication. The pre-shared key is a 256-bit key. The X.509 certificate is P-384 or P-
+521. The module also supports authentication of the Ciena WCS-2 using iDevID (an X.509
+Certificate).
+
+4.2 Roles
+
+| Name  |     | Type  |     | Operator Type   | Authentication Methods      |     |
+| ----- | --- | ----- | --- | --------------- | --------------------------- | --- |
+| CO    |     | Role  |     | Crypto Officer  | Initial Device ID (iDevID)  |     |
+PSK/Certificates
+Table 13: Roles
+
+The module supports one authorized role (i.e., Crypto Officer role). The operator can explicitly
+assume the CO role by successfully authenticating to the module. The CO role is responsible
+for module initialization and module configuration, including security parameters, key
+management, status activities, and audit review.
+
+4.3 Approved Services
+
+Name  Descripti Indicat Inputs  Outputs  Security  SSP Access
+|     | on  | or  |     |     | Functions  |     |
+| --- | --- | --- | --- | --- | ---------- | --- |
+Initialize  Perform  Global  Command  Same as  Integrity  CO
+the  initializatio Approv to initialize  indicator  Test  - Base Key
+| module  | n of the   | ed       | the module  |     | KAS1       | Encryption Key    |
+| ------- | ---------- | -------- | ----------- | --- | ---------- | ----------------- |
+|         | module.    | mode     |             |     | ECDSA      | (BKEK): E         |
+|         | Authentica | indicato |             |     | KeyGen     | - iDevID public   |
+|         | te and     | r (show  |             |     | SIgnature  | key: W,E          |
+|         | boot the   | status   |             |     | Generatio  | - DRBG Seed       |
+|         | FW load,   | indicato |             |     | n          | (DRBG): G,E       |
+|         | recover    | r)       |             |     | KTS1       | - Entropy Input   |
+|         | default    |          |             |     |            | (EI): G,E         |
+|         | authentica |          |             |     |            | - TLS 1.3         |
+|         | tion       |          |             |     |            | Session key       |
+|         | material.  |          |             |     |            | (TLS1): G,W,E     |
+|         | Autonomo   |          |             |     |            | - TLS 1.3 Pre-    |
+|         | usly       |          |             |     |            | Master Secret     |
+|         | performed  |          |             |     |            | (TLS3): G,E       |
+|         | at power-  |          |             |     |            | - TLS 1.3 Master  |
+|         | on.        |          |             |     |            | Secret (TLS4):    |
+G,E
+- Nonce: G,E
+- EC DH Private
+Page 15 of 37
+
+Name  Descripti Indicat Inputs  Outputs  Security  SSP Access
+|     | on  | or  |     |     | Functions  |     |
+| --- | --- | --- | --- | --- | ---------- | --- |
+Key: G,E
+- EC DH Public
+Key: G,R,E
+- ECDH peer
+public key
+(DPE_PUB): W,E
+- DPE_Z: G,E
+- DPE_MACKEY:
+G,E
+- DRBG Secret
+C: G,E
+- DRBG Secret
+V: G,E
+| Configure  | Set to       | Global   | Command    | Same as    | KAS1       | CO              |
+| ---------- | ------------ | -------- | ---------- | ---------- | ---------- | --------------- |
+| and        | PSK          | Approv   | to         | indicator  | Module     | - Datapath      |
+| manage     | mode and     | ed       | configure  |            | Configurat | Customer        |
+| the        | provision    | mode     | module     |            | ion        | Enrolled Pre-   |
+| module     | the PSK      | indicato |            |            | SIgnature  | shared key      |
+|            | or set to    | r (show  |            |            | Generatio  | (PSK): W,E      |
+|            | certificate  | status   |            |            | n          | - Datapath      |
+|            | mode and     | indicato |            |            | KTS1       | Customer        |
+|            | provision    | r)       |            |            |            | Enrolled        |
+|            | the          |          |            |            |            | Certificate     |
+|            | certificate  |          |            |            |            | (CERT) and CA:  |
+W,E
+- TLS 1.3
+Session key
+(TLS1): G,W,E
+- TLS 1.3 Pre-
+Master Secret
+(TLS3): G,E
+- TLS 1.3 Master
+Secret (TLS4):
+G,E
+| Zeroise  | Perform    | Global   | Power-     | Same as    | None  | CO               |
+| -------- | ---------- | -------- | ---------- | ---------- | ----- | ---------------- |
+|          | Power      | Approv   | cycle/rebo | indicator  |       | - DRBG Seed      |
+|          | Down       | ed       | ot         |            |       | (DRBG): Z        |
+|          | Zeroisatio | mode     |            |            |       | - Entropy Input  |
+|          | n          | indicato |            |            |       | (EI): Z          |
+|          | (Zeroise)  | r (show  |            |            |       | - Datapath       |
+|          |            | status   |            |            |       | Customer         |
+|          |            | indicato |            |            |       | Enrolled Pre-    |
+|          |            | r)       |            |            |       | shared key       |
+(PSK): Z
+- Datapath
+Customer
+Enrolled
+Certificate
+(CERT) and CA:
+Page 16 of 37
+
+Name  Descripti Indicat Inputs  Outputs  Security  SSP Access
+|     | on  | or  |     |     | Functions  |     |
+| --- | --- | --- | --- | --- | ---------- | --- |
+Z
+- TLS 1.3
+Session key
+(TLS1): Z
+- TLS 1.3 Pre-
+Master Secret
+(TLS3): Z
+- TLS 1.3 Master
+Secret (TLS4): Z
+- Remote
+certificate public
+key: Z
+- Nonce: Z
+- EC DH Private
+Key: Z
+- EC DH Public
+Key: Z
+- ECDH peer
+public key
+(DPE_PUB): Z
+- DPE_Z: Z
+- DPE_MACKEY:
+Z
+- DPE_KDK: Z
+- Datapath
+Cipher Encrypt/
+Decrypt keys
+(DDEK/DDDK): Z
+- iDevID public
+key: Z
+- DRBG Secret
+C: Z
+- DRBG Secret
+V: Z
+Datapath  Initiate the  Global  Command  Encrypted/  FPGA  CO
+Encryptio TLS  Approv to encrypt/  Decrypted  Datapath  - Datapath
+| n/  | session to  | ed  | decrypt  | data  | KAS1  | Customer  |
+| --- | ----------- | --- | -------- | ----- | ----- | --------- |
+Decryptio the peer  mode  data along  SIgnature  Enrolled Pre-
+| n Service   | module,     | indicato | with       |     | Generatio | shared key        |
+| ----------- | ----------- | -------- | ---------- | --- | --------- | ----------------- |
+| (Perform    | perform     | r (show  | plaintext  |     | n         | (PSK): E          |
+| approved    | the key     | status   | and        |     | KTS1      | - TLS 1.3         |
+| security    | agreemen    | indicato | session    |     |           | Session key       |
+| functions)  | t protocol  | r)       | key        |     |           | (TLS1): G,W,E,Z   |
+|             | and         |          |            |     |           | - TLS 1.3 Pre-    |
+|             | configure   |          |            |     |           | Master Secret     |
+|             | the         |          |            |     |           | (TLS3): G,E,Z     |
+|             | datapath    |          |            |     |           | - TLS 1.3 Master  |
+|             | keys;       |          |            |     |           | Secret (TLS4):    |
+|             | Automatic   |          |            |     |           | G,E,Z             |
+Page 17 of 37
+
+Name  Descripti Indicat Inputs  Outputs  Security  SSP Access
+|     | on           | or  |     |     | Functions  |                  |
+| --- | ------------ | --- | --- | --- | ---------- | ---------------- |
+|     | ally         |     |     |     |            | - EC DH Public   |
+|     | performed    |     |     |     |            | Key: G,E         |
+|     | when PSK     |     |     |     |            | - EC DH Private  |
+|     | or           |     |     |     |            | Key: G,R,E       |
+|     | certificate  |     |     |     |            | - ECDH peer      |
+|     | is           |     |     |     |            | public key       |
+|     | provisione   |     |     |     |            | (DPE_PUB): W,E   |
+|     | d            |     |     |     |            | - DPE_Z: G,E,Z   |
+- DPE_MACKEY:
+G,E,Z
+- DPE_KDK:
+G,E,Z
+- Datapath
+Cipher Encrypt/
+Decrypt keys
+(DDEK/DDDK):
+G,E,Z
+- DPE_IV: G,E,Z
+- Datapath
+Customer
+Enrolled
+Certificate
+(CERT) and CA:
+E
+Report the  View the  Global  Command  Module  None  Unauthenticated
+| module     | firmware   | Approv   | to query     | informatio |     |     |
+| ---------- | ---------- | -------- | ------------ | ---------- | --- | --- |
+| informatio | version    | ed       | module       | n and      |     |     |
+| n and      | and        | mode     | information  | firmware   |     |     |
+| firmware   | module     | indicato | and          | version    |     |     |
+| version    | informatio | r (show  | firmware     |            |     |     |
+| (Show      | n          | status   | version      |            |     |     |
+| Version)   |            | indicato |              |            |     |     |
+r)
+Firmware  Initiate the  Succes Command  Same as  Firmware  CO
+upgrade  upgrade  sful  to upgrade  indicator  upgrade  - LOAD image
+|     | of the       | firmwar | firmware  |     | KAS1       | public key        |
+| --- | ------------ | ------- | --------- | --- | ---------- | ----------------- |
+|     | module       | e       |           |     | SIgnature  | (LOAD_PUBLIC_     |
+|     | firmware     | upgrad  |           |     | Generatio  | KEY): W,E         |
+|     | when         | e       |           |     | n          | - TLS 1.3         |
+|     | directed     | followe |           |     | KTS1       | Session key       |
+|     | by the CO    | d by    |           |     |            | (TLS1): E         |
+|     | via control  | reboot  |           |     |            | - TLS 1.3 Pre-    |
+|     | input        |         |           |     |            | Master Secret     |
+|     | interface    |         |           |     |            | (TLS3): E         |
+|     | (SGMII)      |         |           |     |            | - TLS 1.3 Master  |
+Secret (TLS4): E
+Page 18 of 37
+
+Name  Descripti Indicat Inputs  Outputs  Security  SSP Access
+|          | on         | or     |         |            | Functions  |     |
+| -------- | ---------- | ------ | ------- | ---------- | ---------- | --- |
+| Perform  | Authentica | Event  | iDevID  | Authentica | KAS1       | CO  |
+operator  te the CO  Logs  Certificate/ tion status  Authentica - iDevID public
+| authentica | with the     |     | PSK  |     | tion       | key: W,E          |
+| ---------- | ------------ | --- | ---- | --- | ---------- | ----------------- |
+| tion       | module       |     |      |     | SIgnature  | - TLS 1.3         |
+|            | and          |     |      |     | Generatio  | Session key       |
+|            | replace      |     |      |     | n          | (TLS1): G,W,E     |
+|            | the default  |     |      |     | KTS1       | - TLS 1.3 Pre-    |
+|            | authentica   |     |      |     |            | Master Secret     |
+|            | tion         |     |      |     |            | (TLS3): G,W,E     |
+|            | material     |     |      |     |            | - TLS 1.3 Master  |
+|            | on first     |     |      |     |            | Secret (TLS4):    |
+|            | connectio    |     |      |     |            | G,W,E             |
+n. This is
+performed
+automatic
+ally when
+a WCS-2
+module
+attempts
+to connect
+via the
+SGMII
+interface.
+Perform  Perform  Global  Power- Successfu None  Unauthenticated
+| on-          | pre-          | Approv   | cycle/rebo | l module  |     |     |
+| ------------ | ------------- | -------- | ---------- | --------- | --- | --- |
+| demand       | operationa    | ed       | ot         | reboot    |     |     |
+| self- tests  | l and         | mode     |            |           |     |     |
+|              | conditiona    | indicato |            |           |     |     |
+|              | l self-tests  | r (show  |            |           |     |     |
+|              | on            | status   |            |           |     |     |
+|              | demand        | indicato |            |           |     |     |
+|              | via           | r)       |            |           |     |     |
+module
+restart
+Monitor  View the  Global  Command  Status of  None  Unauthenticated
+| alarms,     | encryption  | Approv   | to show  | alarms,     |     |     |
+| ----------- | ----------- | -------- | -------- | ----------- | --- | --- |
+| status &    | related     | ed       | alarms   | statistics  |     |     |
+| statistics  | alarms,     | mode     |          | and active  |     |     |
+| (Show       | status and  | indicato |          | alarms      |     |     |
+| Status)     | performan   | r (show  |          |             |     |     |
+|             | ce          | status   |          |             |     |     |
+|             | monitoring  | indicato |          |             |     |     |
+|             | statistics  | r)       |          |             |     |     |
+Table 14: Approved Services
+
+The module provides a limited number of services for which the operator is not required to
+assume an authorized role. None of the services listed in Approved Services table disclose
+cryptographic keys and CSPs or otherwise affect the security of the module.
+Page 19 of 37
+
+The module operator must authenticate to the module before being allowed access to services
+that require the assumption of an authorized role.
+4.4 Non-Approved Services
+The module does not support non-approved services.
+4.5 External Software/Firmware Loaded
+The firmware upgrade is initiated by the WCS-2. The Encryption Module performs the load
+integrity checks followed by the version checks before allowing or denying the upgrade.
+The module version can be verified using “software show” command on the WCS-2. Any
+firmware/software loaded into this module that is not shown on the module certificate, is out of
+the scope of this validation and requires a separate FIPS 140-3 validation.
+4.7 Cryptographic Output Actions and Status
+Self-initiated Cryptographic Output
+The module supports self-initiated cryptographic output functionality via the Datapath
+Encryption/ Decryption Service. Before enabling this service, the CO must configure and
+perform two independent internal actions for the service to get activated.
+The independent internal actions are as follows:
+1. The CO must authenticate with the module.
+2. The CO must perform the “Configure and manage the module” service to activate PSK
+or install a certificate authentication.
+5 Software/Firmware Security
+5.1 Integrity Techniques
+The module claims EDC (SHA2-384) on the Waveserver Ai Encryption Module FW Crypto
+Library 2 for the pre-operational firmware integrity test.
+5.2 Initiate on Demand
+The integrity test can be initiated on demand by rebooting or power cycling the module.
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Limited
+How Requirements are Satisfied :
+Page 20 of 37
+
+The operational environment requirements do not apply to this module as the module type is
+hardware and the overall security level is 2.
+7 Physical Security
+7.1 Mechanisms and Actions Required
+Mechanism Inspection Frequency Inspection Guidance
+Tamper- Periodic inspection of Two tamper-evident seals are applied to the multi-
+evident seals tamper- evident seals chip embedded cryptographic module during
+when moving/replacing manufacturing; The physical security of the
+the module module is intact if there is no evidence of
+tampering with the tamper-evident seal(s); If
+evidence of tamper is found, the Cryptographic
+Officer is requested to follow their internal IT
+policies, which may include contacting Ciena for
+replacing the unit
+Table 15: Mechanisms and Actions Required
+Figure 3 - Top View of Waveserver Ai Encryption Module (Tamper-evident seal locations)
+The module is shipped from the factory with the required physical security mechanisms (tamper-
+evident seals, metal covers and PCB layers) installed. The tamper-evident seal locations are
+indicated by arrows in the above diagram. The CO must perform a physical inspection of the
+Page 21 of 37
+
+unit for signs of damage and to ensure that all physical security mechanisms are in place.
+Additionally, the CO should check the package for any irregular tears or openings. If damage is
+found or tampering is suspected, the CO should follow internal security policies which include
+contacting Ciena.
+8 Non-Invasive Security
+8.1 Mitigation Techniques
+Not applicable. The module does not implement any non-invasive attack mitigation techniques.
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+Storage Description Persistence
+Area Type
+Name
+RAM Stored in plaintext in RAM Dynamic
+eFUSE Read-only eFUSE in plaintext Static
+Table 16: Storage Areas
+9.2 SSP Input-Output Methods
+Name From To Format Distribution Entry SFI or
+Type Type Type Algorithm
+Stored at Manufacturer eFUSE Plaintext N/A N/A
+manufacture
+Input_1 External RAM Encrypted Automated Electronic KTS1
+(Outside of
+the Module's
+Boundary)
+Output_1 RAM External Encrypted Automated Electronic KTS1
+(Outside
+of the
+Module's
+Boundary)
+Input_2 External RAM Encrypted Automated Electronic KTS1
+(Outside of
+the Module's
+Boundary)
+Output_2 RAM External Encrypted Automated Electronic KTS1
+(Outside
+of the
+Page 22 of 37
+
+| Name  | From  | To  | Format  | Distribution  | Entry  | SFI or     |
+| ----- | ----- | --- | ------- | ------------- | ------ | ---------- |
+|       |       |     | Type    | Type          | Type   | Algorithm  |
+Module's
+Boundary)
+Table 17: SSP Input-Output Methods
+
+9.3 SSP Zeroization Methods
+
+| Zeroization  | Description  |     | Rationale  |     | Operator    |     |
+| ------------ | ------------ | --- | ---------- | --- | ----------- | --- |
+| Method       |              |     |            |     | Initiation  |     |
+Reboot or  SSPs in memory are lost  All the SSPs in memory  On Demand
+Power Cycle  during reboot or power  are cleared during reboot
+|     | cycle.  |     | or power cycle  |     |     |     |
+| --- | ------- | --- | --------------- | --- | --- | --- |
+Zeroise after  SSPs are zeroized after  Ephemeral keys are  Automatically
+use  use automatically  zeroised by the module  Zeroise after use
+after use
+Power  SSPs in memory are lost  All the SSPs in memory  On Demand
+| Removal  | when power supply is  |     | are lost when power  |     |     |     |
+| -------- | --------------------- | --- | -------------------- | --- | --- | --- |
+|          | removed               |     | supply is removed    |     |     |     |
+Clear  Command zeroises all  All encryption related  On demand
+| Command  | datapath encryption  |     | SSPs are zeroised by the  |     |     |     |
+| -------- | -------------------- | --- | ------------------------- | --- | --- | --- |
+|          | related SSPs         |     | command                   |     |     |     |
+Table 18: SSP Zeroization Methods
+
+9.4 SSPs
+
+| Name            | Description      |     | Size -  Type -  | Generat | Establish | Used     |
+| --------------- | ---------------- | --- | --------------- | ------- | --------- | -------- |
+|                 |                  |     | Streng Catego   | ed By   | ed By     | By       |
+|                 |                  |     | th  ry          |         |           |          |
+| Base Key        | Used for         |     | AES- AES        |         |           | AES-     |
+| Encryption Key  | decrypting the   |     | GCM  GCM        |         |           | GCM      |
+| (BKEK)          | Ciena Device ID  |     | 256  256-bit    |         |           | (A5909)  |
+|                 |                  |     | bits -  key -   |         |           |          |
+|                 |                  |     | 256  Neither    |         |           |          |
+bits
+| DRBG Seed  | Used for random  |     | 256  CSP -   | Hash     |     | Hash     |
+| ---------- | ---------------- | --- | ------------ | -------- | --- | -------- |
+| (DRBG)     | number           |     | bits -  CSP  | DRBG     |     | DRBG     |
+|            | generation       |     | 256          | (A5909)  |     | (A5909)  |
+bits
+Entropy Input (EI)  Used for random  384  CSP -  Entropy    Hash
+|     | number      |     | bits  -  CSP  | Source  |     | DRBG     |
+| --- | ----------- | --- | ------------- | ------- | --- | -------- |
+|     | generation  |     | 384           |         |     | (A5909)  |
+bits
+Page 23 of 37
+
+| Name  | Description  | Size -  Type -  | Generat | Establish | Used  |
+| ----- | ------------ | --------------- | ------- | --------- | ----- |
+|       |              | Streng Catego   | ed By   | ed By     | By    |
+th  ry
+| LOAD image          | Used to           | RSA  Public      |     |     | RSA      |
+| ------------------- | ----------------- | ---------------- | --- | --- | -------- |
+| public key          | authenticate the  | 4096  Key -      |     |     | SigVer   |
+| (LOAD_PUBLIC_       | new firmware      | bits -  Neither  |     |     | (FIPS18  |
+| KEY)                | being loaded      | 152              |     |     | 6-5)     |
+|                     | during upgrade    | bits             |     |     | (A5909)  |
+| Datapath            | Used for TLS 1.3  | 256  CSP -       |     |     | KAS1     |
+| Customer Enrolled   | communication     | bits -  CSP      |     |     |          |
+| Pre-shared key      | with remote peer  | 256              |     |     |          |
+| (PSK)               | device            | bits             |     |     |          |
+| Datapath            | Used for TLS 1.3  | ECDS CSP -       |     |     | KAS1     |
+| Customer Enrolled   | communication     | A P- CSP         |     |     |          |
+| Certificate (CERT)  | with remote peer  | 521, P-          |     |     |          |
+| and CA              | device            | 384              |     |     |          |
+keypair
+- 256,
+192
+bits
+| TLS 1.3 Session  | Used for         | AES- CSP -  |     | KAS1  | AES-     |
+| ---------------- | ---------------- | ----------- | --- | ----- | -------- |
+| key (TLS1)       | encrypting/decry | GCM  CSP    |     |       | GCM      |
+|                  | pting TLS        | 256         |     |       | (A5909)  |
+|                  | messages         | bits -      |     |       |          |
+256
+bits
+| iDevID public key  | Used for WCS-2     | ECDS PSP -   |     |       | ECDSA    |
+| ------------------ | ------------------ | ------------ | --- | ----- | -------- |
+|                    | Authentication on  | A P- PSP     |     |       | SigVer   |
+|                    | initial setup      | 521 -        |     |       | (FIPS18  |
+|                    |                    | 256          |     |       | 6-5)     |
+|                    |                    | bits         |     |       | (A5909)  |
+| TLS 1.3 Pre-       | Establish the TLS  | 521  CSP -   |     | KAS1  |          |
+| Master Secret      | Master Secret      | bits -  CSP  |     |       |          |
+| (TLS3)             |                    | 521          |     |       |          |
+bits
+| TLS 1.3 Master  | Establish the TLS  | 521  CSP -   | TLS v1.3  |     |     |
+| --------------- | ------------------ | ------------ | --------- | --- | --- |
+| Secret (TLS4)   | Session Key        | bits -  CSP  | KDF       |     |     |
+|                 |                    | 521          | (A5909)   |     |     |
+bits
+| Remote certificate  | Used for TLS 1.3  | ECDS PSP -  |     |     | KAS1  |
+| ------------------- | ----------------- | ----------- | --- | --- | ----- |
+| public key          | communication     | A P- PSP    |     |     |       |
+|                     | with remote peer  | 521, P-     |     |     |       |
+|                     | device            | 384, P-     |     |     |       |
+256 -
+256,
+192,
+128
+bits
+Page 24 of 37
+
+| Name  | Description  | Size -  Type -  | Generat | Establish | Used  |
+| ----- | ------------ | --------------- | ------- | --------- | ----- |
+|       |              | Streng Catego   | ed By   | ed By     | By    |
+th  ry
+| Nonce  | Used for the DH  | 256  CSP -   | Hash     |     | KAS1  |
+| ------ | ---------------- | ------------ | -------- | --- | ----- |
+|        | key agreement    | bits -  CSP  | DRBG     |     |       |
+|        |                  | 256          | (A5909)  |     |       |
+bits
+| EC DH Private  | Used for          | ECDS CSP -  | ECDSA   |     | KAS1  |
+| -------------- | ----------------- | ----------- | ------- | --- | ----- |
+| Key            | exchanging        | A P- CSP    | KeyGen  |     |       |
+|                | shared secret to  | 521 -       |         |     |       |
+|                | derive session    | 256         |         |     |       |
+|                | keys during key   | bits        |         |     |       |
+agreement
+| EC DH Public Key  | Used for          | ECDS PSP -  | ECDSA   |     |     |
+| ----------------- | ----------------- | ----------- | ------- | --- | --- |
+|                   | exchanging        | A P- PSP    | KeyGen  |     |     |
+|                   | shared secret to  | 521 -       |         |     |     |
+|                   | derive session    | 256         |         |     |     |
+|                   | keys during key   | bits        |         |     |     |
+agreement
+| ECDH peer public  | Used during key     | ECDS PSP -   |     |       | KAS1  |
+| ----------------- | ------------------- | ------------ | --- | ----- | ----- |
+| key (DPE_PUB)     | agreement           | A P- PSP     |     |       |       |
+|                   | (remote             | 521 -        |     |       |       |
+|                   | ephemeral public    | 256          |     |       |       |
+|                   | key)                | bits         |     |       |       |
+| DPE_Z             | Shared secret       | 256  CSP -   |     | KAS1  | KAS1  |
+|                   | resulting from the  | bits -  CSP  |     |       |       |
+|                   | ECDHE               | 128          |     |       |       |
+|                   | exchange            | bits         |     |       |       |
+between peers
+| DPE_MACKEY  | Used to           | 256  CSP -   |     | KAS1  |       |
+| ----------- | ----------------- | ------------ | --- | ----- | ----- |
+|             | authenticate key  | bits -  CSP  |     |       |       |
+|             | agreement         | 128          |     |       |       |
+|             | messages          | bits         |     |       |       |
+| DPE_KDK     | Master key        | 256  CSP -   |     | KAS1  | KAS1  |
+|             | derivation key    | bits -  CSP  |     |       |       |
+|             | used to derive    | 128          |     |       |       |
+|             | the data path     | bits         |     |       |       |
+cipher keys and
+IVs
+| Datapath Cipher   | Used for           | AES- Session  |     | KAS1  | AES-     |
+| ----------------- | ------------------ | ------------- | --- | ----- | -------- |
+| Encrypt/ Decrypt  | encryption and     | GCM  keys -   |     |       | GCM      |
+| keys              | decryption of the  | 256  CSP      |     |       | (A5909)  |
+| (DDEK/DDDK)       | data path          | bits -        |     |       |          |
+256
+bits
+| DPE_IV  | Used for           | 96 bits  IV -  | KDA      |     |     |
+| ------- | ------------------ | -------------- | -------- | --- | --- |
+|         | encryption and     | - 96  CSP      | TwoStep  |     |     |
+|         | decryption of the  | bits           | Sp800-   |     |     |
+|         | data path          |                | 56Cr1    |     |     |
+(A5909)
+Page 25 of 37
+
+| Name           | Description     | Size -  | Type -   | Generat  | Establish Used  |
+| -------------- | --------------- | ------- | -------- | -------- | --------------- |
+|                |                 | Streng  | Catego   | ed By    | ed By  By       |
+|                |                 | th      | ry       |          |                 |
+| DRBG Secret C  | Hash DRBG       | 440     | Entropy  | Hash     |   Hash          |
+|                | Internal State  | bits -  | - CSP    | DRBG     | DRBG            |
+|                | Secret C        | 256     |          | (A5909)  | (A5909)         |
+bits
+| DRBG Secret V  | Hash DRBG       | 440      | Entropy  | Hash     |   Hash   |
+| -------------- | --------------- | -------- | -------- | -------- | -------- |
+|                | Internal State  | bits  -  | - CSP    | DRBG     | DRBG     |
+|                | Secret V        | 256      |          | (A5909)  | (A5909)  |
+bits
+Table 19: SSP Table 1
+
+| Name  | Input -  | Storage  | Storag | Zeroizati | Related SSPs  |
+| ----- | -------- | -------- | ------ | --------- | ------------- |
+|       | Output   |          | e      | on        |               |
+Duratio
+n
+| Base Key        | Stored at  | eFUSE:Plaint   |         |            |                    |
+| --------------- | ---------- | -------------- | ------- | ---------- | ------------------ |
+| Encryption Key  | manufactu  | ext            |         |            |                    |
+| (BKEK)          | re         |                |         |            |                    |
+| DRBG Seed       |            | RAM:Plaintext  | Until   | Reboot or  | Entropy Input      |
+| (DRBG)          |            |                | reboot  | Power      | (EI):Derived From  |
+Cycle
+Power
+Removal
+Clear
+Command
+Entropy Input (EI)    RAM:Plaintext  Until  Reboot or  DRBG Seed
+|     |     |     | reboot  | Power  | (DRBG):Used to  |
+| --- | --- | --- | ------- | ------ | --------------- |
+|     |     |     |         | Cycle  | derive          |
+Power
+Removal
+Clear
+Command
+LOAD image public  Input_1  RAM:Plaintext  zeroise Reboot or
+| key            |     |     | d after  | Power    |     |
+| -------------- | --- | --- | -------- | -------- | --- |
+| (LOAD_PUBLIC_K |     |     | use      | Cycle    |     |
+| EY)            |     |     |          | Zeroise  |     |
+after use
+Power
+Removal
+Clear
+Command
+Datapath Customer  Input_1  RAM:Plaintext  Until  Reboot or
+| Enrolled Pre-shared  |     |     | reboot  | Power  |     |
+| -------------------- | --- | --- | ------- | ------ | --- |
+| key (PSK)            |     |     |         | Cycle  |     |
+Power
+Removal
+Clear
+Command
+Page 26 of 37
+
+| Name  | Input -  | Storage  | Storag | Zeroizati | Related SSPs  |
+| ----- | -------- | -------- | ------ | --------- | ------------- |
+|       | Output   |          | e      | on        |               |
+Duratio
+n
+Datapath Customer  Input_1  RAM:Plaintext  Until  Reboot or
+| Enrolled Certificate  |     |     | reboot  | Power  |     |
+| --------------------- | --- | --- | ------- | ------ | --- |
+| (CERT) and CA         |     |     |         | Cycle  |     |
+Power
+Removal
+Clear
+Command
+TLS 1.3 Session    RAM:Plaintext  zeroise Reboot or  TLS 1.3 Master
+| key (TLS1)  |     |     | d after  | Power    | Secret          |
+| ----------- | --- | --- | -------- | -------- | --------------- |
+|             |     |     | use      | Cycle    | (TLS4):Derived  |
+|             |     |     |          | Zeroise  | From            |
+after use
+Power
+Removal
+Clear
+Command
+iDevID public key  Input_1  RAM:Plaintext  Until  Reboot or
+|     |     |     | reboot  | Power  |     |
+| --- | --- | --- | ------- | ------ | --- |
+Cycle
+Zeroise
+after use
+Power
+Removal
+Clear
+Command
+TLS 1.3 Pre-Master    RAM:Plaintext  zeroise Reboot or  TLS 1.3 Master
+| Secret (TLS3)  |     |     | d after  | Power      | Secret          |
+| -------------- | --- | --- | -------- | ---------- | --------------- |
+|                |     |     | use      | Cycle      | (TLS4):Used to  |
+|                |     |     |          | Zeroise    | derive          |
+|                |     |     |          | after use  | DPE_Z:Derived   |
+|                |     |     |          | Power      | From            |
+|                |     |     |          | Removal    | Datapath        |
+|                |     |     |          | Clear      | Customer        |
+|                |     |     |          | Command    | Enrolled Pre-   |
+shared key
+(PSK):Derived
+From
+TLS 1.3 Master    RAM:Plaintext  zeroise Reboot or  TLS 1.3 Pre-
+| Secret (TLS4)  |     |     | d after  | Power      | Master Secret    |
+| -------------- | --- | --- | -------- | ---------- | ---------------- |
+|                |     |     | use      | Cycle      | (TLS3):Derived   |
+|                |     |     |          | Zeroise    | From             |
+|                |     |     |          | after use  | TLS 1.3 Session  |
+|                |     |     |          | Power      | key (TLS1):Used  |
+|                |     |     |          | Removal    | to derive        |
+Clear
+Command
+Page 27 of 37
+
+| Name  | Input -  | Storage  | Storag | Zeroizati | Related SSPs  |
+| ----- | -------- | -------- | ------ | --------- | ------------- |
+|       | Output   |          | e      | on        |               |
+Duratio
+n
+Remote certificate  Input_1  RAM:Plaintext  Until  Reboot or
+| public key  | Input_2  |     | reboot  | Power  |     |
+| ----------- | -------- | --- | ------- | ------ | --- |
+Cycle
+Power
+Removal
+Clear
+Command
+| Nonce  |     | RAM:Plaintext  | zeroise  | Reboot or  |     |
+| ------ | --- | -------------- | -------- | ---------- | --- |
+|        |     |                | d after  | Power      |     |
+|        |     |                | use      | Cycle      |     |
+Zeroise
+after use
+Power
+Removal
+Clear
+Command
+EC DH Private Key    RAM:Plaintext  zeroise Reboot or  EC DH Public
+|     |     |     | d after  | Power    | Key:Paired With  |
+| --- | --- | --- | -------- | -------- | ---------------- |
+|     |     |     | use      | Cycle    | DPE_Z:Used to    |
+|     |     |     |          | Zeroise  | derive           |
+after use
+Power
+Removal
+Clear
+Command
+EC DH Public Key  Output_1  RAM:Plaintext  zeroise Reboot or  EC DH Private
+|     | Output_2  |     | d after  | Power  | Key:Paired With  |
+| --- | --------- | --- | -------- | ------ | ---------------- |
+|     |           |     | use      | Cycle  |                  |
+Zeroise
+after use
+Power
+Removal
+Clear
+Command
+ECDH peer public  Input_1  RAM:Plaintext  zeroise Reboot or  DPE_Z:Used to
+| key (DPE_PUB)  | Input_2  |     | d after  | Power  | derive  |
+| -------------- | -------- | --- | -------- | ------ | ------- |
+|                |          |     | use      | Cycle  |         |
+Zeroise
+after use
+Power
+Removal
+Clear
+Command
+| DPE_Z  |     | RAM:Plaintext  | zeroise  | Reboot or  | ECDH peer       |
+| ------ | --- | -------------- | -------- | ---------- | --------------- |
+|        |     |                | d after  | Power      | public key      |
+|        |     |                | use      | Cycle      | (DPE_PUB):Deriv |
+Page 28 of 37
+
+| Name  | Input -  | Storage  | Storag | Zeroizati | Related SSPs  |
+| ----- | -------- | -------- | ------ | --------- | ------------- |
+|       | Output   |          | e      | on        |               |
+Duratio
+n
+|     |     |     |     | Zeroise    | ed From        |
+| --- | --- | --- | --- | ---------- | -------------- |
+|     |     |     |     | after use  | EC DH Private  |
+|     |     |     |     | Power      | Key:Derived    |
+|     |     |     |     | Removal    | From           |
+|     |     |     |     | Clear      | Nonce:Derived  |
+|     |     |     |     | Command    | From           |
+DPE_MACKEY    RAM:Plaintext  zeroise Reboot or  DPE_Z:Derived
+|     |     |     | d after  | Power  | From  |
+| --- | --- | --- | -------- | ------ | ----- |
+|     |     |     | use      | Cycle  |       |
+Zeroise
+after use
+Power
+Removal
+Clear
+Command
+| DPE_KDK  |     | RAM:Plaintext  | zeroise  | Reboot or  | DPE_Z:Derived  |
+| -------- | --- | -------------- | -------- | ---------- | -------------- |
+|          |     |                | d after  | Power      | From           |
+|          |     |                | use      | Cycle      |                |
+Zeroise
+after use
+Power
+Removal
+Clear
+Command
+Datapath Cipher    RAM:Plaintext  zeroise Reboot or  DPE_KDK:Derive
+| Encrypt/ Decrypt  |     |     | d after  | Power  | d From  |
+| ----------------- | --- | --- | -------- | ------ | ------- |
+| keys (DDEK/DDDK)  |     |     | use      | Cycle  |         |
+Zeroise
+after use
+Power
+Removal
+Clear
+Command
+| DPE_IV  |     | RAM:Plaintext  | zeroise  | Reboot or  | DPE_KDK:Derive |
+| ------- | --- | -------------- | -------- | ---------- | -------------- |
+|         |     |                | d after  | Power      | d From         |
+|         |     |                | use      | Cycle      |                |
+Zeroise
+after use
+Power
+Removal
+Clear
+Command
+DRBG Secret C    RAM:Plaintext  zeroise Reboot or  DRBG Seed
+|     |     |     | d after  | Power  | (DRBG):Derived  |
+| --- | --- | --- | -------- | ------ | --------------- |
+|     |     |     | use      | Cycle  | From            |
+Zeroise
+Page 29 of 37
+
+| Name  |     | Input -  | Storage  | Storag | Zeroizati | Related SSPs  |     |
+| ----- | --- | -------- | -------- | ------ | --------- | ------------- | --- |
+|       |     | Output   |          | e      | on        |               |     |
+Duratio
+n
+after use
+Power
+Removal
+Clear
+Command
+DRBG Secret V    RAM:Plaintext  zeroise Reboot or  DRBG Seed
+|     |     |     |     | d after  | Power  | (DRBG):Derived  |     |
+| --- | --- | --- | --- | -------- | ------ | --------------- | --- |
+|     |     |     |     | use      | Cycle  | From            |     |
+Zeroise
+after use
+Power
+Removal
+Clear
+Command
+Table 20: SSP Table 2
+
+10 Self-Tests
+10.1 Pre-Operational Self-Tests
+
+| Algorithm  | Test        | Test    | Test Type  | Indicator  |     | Details  |     |
+| ---------- | ----------- | ------- | ---------- | ---------- | --- | -------- | --- |
+| or Test    | Properties  | Method  |            |            |     |          |     |
+EDC  SHA2-384  EDC  SW/FW  successful  Verifies integrity of the
+|     |     |     | Integrity  | completion  |     | firmware.  |     |
+| --- | --- | --- | ---------- | ----------- | --- | ---------- | --- |
+Table 21: Pre-Operational Self-Tests
+
+The EDC implementation is as indicated in the above table. The module firmware forces running
+all the self-tests at startup before any other applications are started. Failure of any algorithm
+self-test results in setting the red STATUS LED and rebooting the system until such time the
+self-test passes.
+
+10.2 Conditional Self-Tests
+
+| Algorithm  | Test        | Test    | Test  | Indicator  | Details      |     | Conditions  |
+| ---------- | ----------- | ------- | ----- | ---------- | ------------ | --- | ----------- |
+| or Test    | Properties  | Method  | Type  |            |              |     |             |
+| AES-GCM    | Encrypt     | KAT     | CAST  | Global     | 256-bit KAT  |     | Power-      |
+| (A5909) -  |             |         |       | Approved   |              |     | Cycle or    |
+| Encrypt -  |             |         |       | mode       |              |     | Restart     |
+| 256-bit    |             |         |       | indicator  |              |     |             |
+(show
+status
+indicator)
+Page 30 of 37
+
+| Algorithm  | Test        | Test  Test    | Indicator  | Details      | Conditions  |
+| ---------- | ----------- | ------------- | ---------- | ------------ | ----------- |
+| or Test    | Properties  | Method  Type  |            |              |             |
+| AES-GCM    | Decrypt     | KAT  CAST     | Global     | 256-bit KAT  | Power-      |
+| (A5909) -  |             |               | Approved   |              | Cycle or    |
+| Decrypt -  |             |               | mode       |              | Restart     |
+| 256-bit    |             |               | indicator  |              |             |
+(show
+status
+indicator)
+| SHA2-256  | Hash  | KAT  CAST  | Global    | 256-bit KAT  | Power-    |
+| --------- | ----- | ---------- | --------- | ------------ | --------- |
+| (A5909)   |       |            | Approved  |              | Cycle or  |
+|           |       |            | mode      |              | Restart   |
+indicator
+(show
+status
+indicator)
+| SHA2-384  | Hash  | KAT  CAST  | Global    | 384-bit KAT  | Power-    |
+| --------- | ----- | ---------- | --------- | ------------ | --------- |
+| (A5909)   |       |            | Approved  |              | Cycle or  |
+|           |       |            | mode      |              | Restart   |
+indicator
+(show
+status
+indicator)
+| SHA2-512  | Hash  | KAT  CAST  | Global    | 512-bit KAT  | Power-    |
+| --------- | ----- | ---------- | --------- | ------------ | --------- |
+| (A5909)   |       |            | Approved  |              | Cycle or  |
+|           |       |            | mode      |              | Restart   |
+indicator
+(show
+status
+indicator)
+| HMAC-     | Keyed- | KAT  CAST  | Global    | SHA2-256  | Power-    |
+| --------- | ------ | ---------- | --------- | --------- | --------- |
+| SHA2-256  | Hash   |            | Approved  | KAT       | Cycle or  |
+| (A5909)   |        |            | mode      |           | Restart   |
+indicator
+(show
+status
+indicator)
+| KAS-ECC- | SP800-   | KAT  CAST  | Global     | Curve used:  | Power-    |
+| -------- | -------- | ---------- | ---------- | ------------ | --------- |
+| SSC      | 56Arev3  |            | Approved   | P-521        | Cycle or  |
+| Sp800-   | KAS-ECC- |            | mode       |              | Restart   |
+| 56Ar3    | SSC      |            | indicator  |              |           |
+| (A5909)  |          |            | (show      |              |           |
+status
+indicator)
+| ECDSA       | ECDSA P-  | KAT  CAST  | Global     | Curve used:  | Power-    |
+| ----------- | --------- | ---------- | ---------- | ------------ | --------- |
+| SigVer      | 521 Sign  |            | Approved   | P-521        | Cycle or  |
+| (FIPS186-   | Ver KAT   |            | mode       |              | Restart   |
+| 5) (A5909)  |           |            | indicator  |              |           |
+(show
+Page 31 of 37
+
+| Algorithm  | Test        | Test  Test    | Indicator  | Details  | Conditions  |
+| ---------- | ----------- | ------------- | ---------- | -------- | ----------- |
+| or Test    | Properties  | Method  Type  |            |          |             |
+status
+indicator)
+| TLS v1.3  | TLS KDF  | KAT  CAST  | Global    | SHA2-256,  | Power-    |
+| --------- | -------- | ---------- | --------- | ---------- | --------- |
+| KDF       |          |            | Approved  | SHA2-384   | Cycle or  |
+| (A5909)   |          |            | mode      |            | Restart   |
+indicator
+(show
+status
+indicator)
+| KDA      | Two Step  | KAT  CAST  | Global     | Two Step KDA  | Power-    |
+| -------- | --------- | ---------- | ---------- | ------------- | --------- |
+| TwoStep  | KDA       |            | Approved   |               | Cycle or  |
+| Sp800-   |           |            | mode       |               | Restart   |
+| 56Cr1    |           |            | indicator  |               |           |
+| (A5909)  |           |            | (show      |               |           |
+status
+indicator)
+| AES-ECB    | Encrypt  | KAT  CAST  | Global     | 256-bit KAT  | Power-    |
+| ---------- | -------- | ---------- | ---------- | ------------ | --------- |
+| (C120) -   |          |            | Approved   |              | Cycle or  |
+| Encrypt -  |          |            | mode       |              | Restart   |
+| 256-bit    |          |            | indicator  |              |           |
+(show
+status
+indicator)
+| AES-GCM    | Decrypt  | KAT  CAST  | Global     | 256-bit KAT  | Power-    |
+| ---------- | -------- | ---------- | ---------- | ------------ | --------- |
+| (C120) -   |          |            | Approved   |              | Cycle or  |
+| Decrypt -  |          |            | mode       |              | Restart   |
+| 256-bit    |          |            | indicator  |              |           |
+(show
+status
+indicator)
+| ECDSA       | ECDSA P-  | KAT  CAST  | Global     | Curve used:  | Power-    |
+| ----------- | --------- | ---------- | ---------- | ------------ | --------- |
+| SigGen      | 521 Sign  |            | Approved   | P-521        | Cycle or  |
+| (FIPS186-   |           |            | mode       |              | Restart   |
+| 5) (A5909)  |           |            | indicator  |              |           |
+(show
+status
+indicator)
+| ECDSA       | ECDSA P- | PCT  PCT  | Global     | Curve used:  | SSP         |
+| ----------- | -------- | --------- | ---------- | ------------ | ----------- |
+| KeyGen      | 521      |           | Approved   | P-521        | Generation  |
+| (FIPS186-   | KeyGen   |           | mode       |              |             |
+| 5) (A5909)  |          |           | indicator  |              |             |
+(show
+status
+indicator)
+RSA SigVer  RSA 4096  KAT  CAST  Global  4096-bit KAT  Power-
+| (FIPS186-   | bits  |     | Approved  |     | Cycle or  |
+| ----------- | ----- | --- | --------- | --- | --------- |
+| 5) (A5909)  |       |     | mode      |     | Restart   |
+indicator
+Page 32 of 37
+
+| Algorithm  | Test        | Test  Test    | Indicator  | Details  | Conditions  |
+| ---------- | ----------- | ------------- | ---------- | -------- | ----------- |
+| or Test    | Properties  | Method  Type  |            |          |             |
+(show
+status
+indicator)
+| AES-ECB    | Decrypt  | KAT  CAST  | Global     | 256-bit KAT  | Power-    |
+| ---------- | -------- | ---------- | ---------- | ------------ | --------- |
+| (C120) -   |          |            | Approved   |              | Cycle or  |
+| Decrypt -  |          |            | mode       |              | Restart   |
+| 256-bit    |          |            | indicator  |              |           |
+(show
+status
+indicator)
+| AES-GCM    | Encrypt  | KAT  CAST  | Global     | 256-bit KAT  | Power-    |
+| ---------- | -------- | ---------- | ---------- | ------------ | --------- |
+| (C120) -   |          |            | Approved   |              | Cycle or  |
+| Encrypt -  |          |            | mode       |              | Restart   |
+| 256-bit    |          |            | indicator  |              |           |
+(show
+status
+indicator)
+| Firmware   | RSA 4096  | KAT  SW/FW  | Global    | RSA 4096  | Upon      |
+| ---------- | --------- | ----------- | --------- | --------- | --------- |
+| Load Test  | bits      | Load        | Approved  | KAT       | loading   |
+|            |           |             | mode      |           | firmware  |
+indicator
+(show
+status
+indicator)
+| Hash     | SHA-256  | KAT  CAST  | Global     | NIST SP 800-    | Power-    |
+| -------- | -------- | ---------- | ---------- | --------------- | --------- |
+| DRBG     |          |            | Approved   | 90Ar1 Section   | Cycle or  |
+| (A5909)  |          |            | mode       | 11.3 KATs for   | Restart   |
+|          |          |            | indicator  | Instantiate,    |           |
+|          |          |            | (show      | Generate and    |           |
+|          |          |            | status     | Reseed          |           |
+indicator)
+Table 22: Conditional Self-Tests
+
+10.3 Periodic Self-Test Information
+
+| Algorithm or  | Test Method  | Test Type        | Period     |     | Periodic     |
+| ------------- | ------------ | ---------------- | ---------- | --- | ------------ |
+| Test          |              |                  |            |     | Method       |
+| EDC           | EDC          | SW/FW Integrity  | On Demand  |     | Manually by  |
+power-cycling or
+restarting the
+module
+Table 23: Pre-Operational Periodic Information
+Page 33 of 37
+
+| Algorithm or       | Test Method  | Test Type  | Period     | Periodic          |
+| ------------------ | ------------ | ---------- | ---------- | ----------------- |
+| Test               |              |            |            | Method            |
+| AES-GCM            | KAT          | CAST       | On Demand  | Manually by       |
+| (A5909) -          |              |            |            | power-cycling or  |
+| Encrypt - 256-bit  |              |            |            | restarting the    |
+module
+| AES-GCM            | KAT  | CAST  | On Demand  | Manually by       |
+| ------------------ | ---- | ----- | ---------- | ----------------- |
+| (A5909) -          |      |       |            | power-cycling or  |
+| Decrypt - 256-bit  |      |       |            | restarting the    |
+module
+| SHA2-256  | KAT  | CAST  | On Demand  | Manually by       |
+| --------- | ---- | ----- | ---------- | ----------------- |
+| (A5909)   |      |       |            | power-cycling or  |
+restarting the
+module
+| SHA2-384  | KAT  | CAST  | On Demand  | Manually by       |
+| --------- | ---- | ----- | ---------- | ----------------- |
+| (A5909)   |      |       |            | power-cycling or  |
+restarting the
+module
+| SHA2-512  | KAT  | CAST  | On Demand  | Manually by       |
+| --------- | ---- | ----- | ---------- | ----------------- |
+| (A5909)   |      |       |            | power-cycling or  |
+restarting the
+module
+| HMAC-SHA2-   | KAT  | CAST  | On Demand  | Manually by       |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+| 256 (A5909)  |      |       |            | power-cycling or  |
+restarting the
+module
+| KAS-ECC-SSC  | KAT  | CAST  | On Demand  | Manually by       |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+| Sp800-56Ar3  |      |       |            | power-cycling or  |
+| (A5909)      |      |       |            | restarting the    |
+module
+| ECDSA SigVer  | KAT  | CAST  | On Demand  | Manually by       |
+| ------------- | ---- | ----- | ---------- | ----------------- |
+| (FIPS186-5)   |      |       |            | power-cycling or  |
+| (A5909)       |      |       |            | restarting the    |
+module
+| TLS v1.3 KDF  | KAT  | CAST  | On Demand  | Manually by       |
+| ------------- | ---- | ----- | ---------- | ----------------- |
+| (A5909)       |      |       |            | power-cycling or  |
+restarting the
+module
+| KDA TwoStep  | KAT  | CAST  | On Demand  | Manually by       |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+| Sp800-56Cr1  |      |       |            | power-cycling or  |
+| (A5909)      |      |       |            | restarting the    |
+module
+| AES-ECB           | KAT  | CAST  | On Demand  | Manually by       |
+| ----------------- | ---- | ----- | ---------- | ----------------- |
+| (C120) - Encrypt  |      |       |            | power-cycling or  |
+| - 256-bit         |      |       |            | restarting the    |
+module
+| AES-GCM           | KAT  | CAST  | On Demand  | Manually by       |
+| ----------------- | ---- | ----- | ---------- | ----------------- |
+| (C120) - Decrypt  |      |       |            | power-cycling or  |
+- 256-bit
+Page 34 of 37
+
+| Algorithm or  | Test Method  | Test Type  | Period  | Periodic  |
+| ------------- | ------------ | ---------- | ------- | --------- |
+| Test          |              |            |         | Method    |
+restarting the
+module
+| ECDSA SigGen  | KAT  | CAST  | On Demand  | Manually by       |
+| ------------- | ---- | ----- | ---------- | ----------------- |
+| (FIPS186-5)   |      |       |            | power-cycling or  |
+| (A5909)       |      |       |            | restarting the    |
+module
+| ECDSA KeyGen  | PCT  | PCT   | On Demand  | By invoking       |
+| ------------- | ---- | ----- | ---------- | ----------------- |
+| (FIPS186-5)   |      |       |            | services causing  |
+| (A5909)       |      |       |            | SSP generation    |
+| RSA SigVer    | KAT  | CAST  | On Demand  | Manually by       |
+| (FIPS186-5)   |      |       |            | power-cycling or  |
+| (A5909)       |      |       |            | restarting the    |
+module
+| AES-ECB           | KAT  | CAST  | On Demand  | Manually by       |
+| ----------------- | ---- | ----- | ---------- | ----------------- |
+| (C120) - Decrypt  |      |       |            | power-cycling or  |
+| - 256-bit         |      |       |            | restarting the    |
+module
+| AES-GCM           | KAT  | CAST  | On Demand  | Manually by       |
+| ----------------- | ---- | ----- | ---------- | ----------------- |
+| (C120) - Encrypt  |      |       |            | power-cycling or  |
+| - 256-bit         |      |       |            | restarting the    |
+module
+| Firmware Load  | KAT  | SW/FW Load  | On Demand  | By loading        |
+| -------------- | ---- | ----------- | ---------- | ----------------- |
+| Test           |      |             |            | firmware from an  |
+external source
+| Hash DRBG  | KAT  | CAST  | On Demand  | Manually by       |
+| ---------- | ---- | ----- | ---------- | ----------------- |
+| (A5909)    |      |       |            | power-cycling or  |
+restarting the
+module
+Table 24: Conditional Periodic Information
+
+10.4 Error States
+
+| Name  Description  |     | Conditions  | Recovery  | Indicator  |
+| ------------------ | --- | ----------- | --------- | ---------- |
+Method
+Soft  Upon failure of the firmware load  Failure of  Automatic  Status Log
+| Error  test, the module enters “Soft  |     | Firmware  |     |     |
+| ------------------------------------- | --- | --------- | --- | --- |
+Error” state. The soft error state  load test
+is a nonpersistent state wherein
+the module resolves the error by
+rejecting the loading of the new
+firmware. Upon rejection, the
+error state is cleared, and the
+module resumes its services
+using the previously loaded
+firmware
+Page 35 of 37
+
+Name Description Conditions Recovery Indicator
+Method
+Critical If the module encounters an error Failure of pre- N/A A permanent error
+Error in any Pre-Operational self-tests operational or status will be
+or conditional self-tests the conditional relayed via the
+module will enter a Critical error self-tests status output
+state. In this case, the module will interface i.e. setting
+be stuck in an infinite boot loop the red STATUS
+until the self-tests pass. If the LED (the module
+error condition is not cleared, will be stuck in an
+then the module is considered to infinite boot loop)
+be malfunctioning and should be
+returned to Ciena
+Table 25: Error States
+Failure of any algorithm results in setting the red STATUS LED and rebooting the system until
+such time the self-test passes.
+10.5 Operator Initiation of Self-Tests
+Operator can initiate the self-tests through power cycling the module. This action runs pre-
+operational and conditional self-tests before entering the Approved mode.
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+The module only runs in an Approved mode of operation. The CO can monitor and configure the
+module via the TLS 1.3 management channel from the Ciena Control Module. Detailed
+instructions for monitoring and troubleshooting the module are provided in the Ciena’s User’s
+Guide and Technical Practices document.
+Ciena uses Git software for the management of source code artifacts and SharePoint for
+hardware and documentation version control. The module is developed using high level
+programming languages C and C++.
+The module is always delivered via commercial bounded carrier. The shipment will contain a
+packing slip with the serial numbers of all shipped devices. Prior to deployment the receiver
+shall verify that the hardware serial numbers match the serial numbers listed in the packing slip.
+The module is shipped from the factory with the required physical security mechanisms (tamper-
+evident labels, metal covers and PCB layers) installed. The CO must perform a physical
+inspection of the unit for signs of damage and to ensure that all physical security mechanisms
+are in place. Additionally, the CO should check the package for any irregular tears or openings.
+If damage is found or tampering is suspected, the CO should immediately contact Ciena.
+There is no special procedure for decommissioning the module. Disconnecting fibers and
+removing the encryption module from the system (powering down) results in all SSP zeroisation.
+There are no other sanitization procedures to complete.
+Page 36 of 37
+
+The module only supports an approved mode of operation. No additional configuration is
+required on the Crypto Officer’s part except for installing the module since the provisioning of
+the module will be taken care of by another Ciena module, the Control Processor.
+11.2 Administrator Guidance
+The module operates in the Approved mode in default setting. There is no additional guidance
+apart from the guidance in this security policy. The following actions are required to replace the
+default authentication data in the module:
+1) The first action is the authentication and login of the Crypto Officer (WCS-2 card) “Perform
+operator authentication” service. This first action represents the intention to configure the
+module.
+2) The second action performed by the Crypto Officer is to provision authentication material via
+the “Configure and manage the module” service.
+11.3 Non-Administrator Guidance
+There is no additional guidance apart from the guidance in this security policy.
+12 Mitigation of Other Attacks
+12.1 Attack List
+The module does not support mitigation of other attacks.
+Page 37 of 37

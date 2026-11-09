@@ -1,0 +1,1243 @@
+Micron Technology, Inc.
+Micron Technology, Inc.
+Micron® MTC21-P4 Controller
+Sub Chip Security Subsystem
+Non-Proprietary FIPS 140-3 Security Policy
+Document Version: 1.6
+Date: March 27, 2025
+Copyright Micron Technology, Inc., 2025
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+Table of Contents
+1 General ......................................................................................................................... 4
+2 Cryptographic Module Specification ............................................................................... 5
+2.1 Tested Configuration .................................................................................................................... 5
+2.2 Cryptographic Boundary .............................................................................................................. 6
+2.3 Modes of Operation ..................................................................................................................... 6
+2.4 Security Functions ........................................................................................................................ 7
+2.5 Security Function Implementation ............................................................................................... 9
+2.6 Overall Security Design................................................................................................................. 9
+2.7 Rules of Operation .....................................................................................................................10
+3 Cryptographic Module Interfaces ................................................................................. 11
+4 Roles, Services and Authentication .............................................................................. 12
+4.1 Assumption of Roles and Related Services ................................................................................12
+4.2 Authentication Methods ............................................................................................................13
+4.3 Services .......................................................................................................................................13
+5 Software/Firmware Security ........................................................................................ 16
+6 Operational Environment ............................................................................................ 17
+7 Physical Security .......................................................................................................... 18
+8 Non-Invasive Security .................................................................................................. 18
+9 Sensitive Security Parameter (SSP) Management ......................................................... 19
+9.1 Sensitive Security Parameters (SSP) ...........................................................................................19
+9.2 DRBG Randomness Source .........................................................................................................23
+10 - Self-Tests ................................................................................................................... 23
+11 Life-Cycle Assurance .................................................................................................... 25
+11.1 Operational Behavior of the Device ...........................................................................................25
+11.2 Security Initialization ..................................................................................................................25
+12 Mitigation of Other Attacks ......................................................................................... 25
+13 References and Definitions .......................................................................................... 26
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 2 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+List of Tables
+Table 1 – Security Levels ............................................................................................................................... 4
+Table 2 – Hardware Tested Configuration .................................................................................................... 5
+Table 3 – Approved Algorithms .................................................................................................................... 7
+Table 4 – Vendor Affirmed Approved Algorithms ........................................................................................ 9
+Table 5 - Security Function Implementation (SFI)......................................................................................... 9
+Table 6 – Ports and Interfaces .................................................................................................................... 11
+Table 7 – Roles, Services, Input, and Output .............................................................................................. 12
+Table 8 – Roles and Authentication ............................................................................................................ 13
+Table 9 – Approved Services ....................................................................................................................... 14
+Table 10 – Physical Security Inspection Guidelines .................................................................................... 18
+Table 11 – SSPs ............................................................................................................................................ 19
+Table 12 – Non-Deterministic Random Number Generation Specification ................................................ 23
+Table 13 – Error States ................................................................................................................................ 23
+Table 14 – Pre-Operational Self-Test .......................................................................................................... 24
+Table 15 – Conditional Self-Tests ................................................................................................................ 24
+Table 16 – References ................................................................................................................................. 26
+Table 17 – Acronyms and Definitions ......................................................................................................... 27
+List of Figures
+Figure 1 – Micron® MTC21-P4 ASIC .............................................................................................................. 5
+Figure 2 – Module ......................................................................................................................................... 6
+Figure 3 – Tamper Evidence Example ......................................................................................................... 18
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 3 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+1  General
+This document defines the non-proprietary Security Policy for the Micron Technology, Inc. Micron®
+MTC21-P4 Controller Sub Chip Security Subsystem module, hereafter denoted the Module. The Module
+is a Single-Chip Hardware sub-chip cryptographic subsystem, as defined in FIPS 140-3 Implementation
+Guidance 2.3.B.
+
+The Module incorporates numerous hardware and firmware implementations of cryptographic
+algorithms, as outlined in Section 2.4. The following is an overview of how the cryptographic algorithm
+implementations relate to the Module:
+-  CAVP Certificates #A2830, #A2831, #A2832, and #A2834 are hardware implementations of
+algorithms within the Module.
+-  CAVP Certificates #A2833 and #A2835 are hardware IP cores implementing the AES algorithm.
+-  CAVP Certificates #C1278 and #A2272 are firmware implementations provided by Synopsys, which
+have been ported into the Runtime SCSS firmware for the purposes of entropy generation.
+-  CAVP Certificates #2826, #A2827, # A2828, #A2829, and #A4269 are firmware implementations
+implemented in the Runtime SCSS firmware.
+
+Each of the hardware and firmware implementations listed above are independently version controlled
+from the rest of the hardware and firmware. Any change to the hardware implementation listed above
+will result in the implementation version update, as well as the Module hardware version update. Any
+change to the firmware implementation listed above will result in the implementation version update,
+as well as the Module firmware version update.
+
+The FIPS 140-3 security levels for the Module are as follows:
+Table 1 – Security Levels
+| Section  |     | FIPS 140-3 Section Title                 | Security Level  |
+| -------- | --- | ---------------------------------------- | --------------- |
+|          | 1   | General                                  | 2               |
+|          | 2   | Cryptographic Module Specification       | 2               |
+|          | 3   | Cryptographic Module Interfaces          | 2               |
+|          | 4   | Roles, Services and, Authentication      | 2               |
+|          | 5   | Software/Firmware Security               | 2               |
+|          | 6   | Operational Environment                  | N/A             |
+|          | 7   | Physical Security                        | 2               |
+|          | 8   | Non-Invasive Security                    | N/A             |
+|          | 9   | Sensitive Security Parameter Management  | 2               |
+|          | 10  | Self-Tests                               | 2               |
+|          | 11  | Life-Cycle Assurance                     | 2               |
+|          | 12  | Mitigation of Other Attacks              | N/A             |
+Overall
+2
+
+Copyright Micron Technology, Inc., 2025   Document Version 1.6  Page 4 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+2  Cryptographic Module Specification
+The Module is a Single-Chip Hardware Sub-Chip cryptographic subsystem.
+The Module is intended for use by US Federal agencies or other markets that require FIPS 140-3
+validated cryptographic controllers. The Module is a security subsystem within the ASIC Micron®
+MTC21-P4 SSD Controller package, whose intended use environment is within an SSD Controller. The
+Module is the Micron® MTC21-P4 Controller Sub Chip Security Subsystem, P/N and HW Version TC v2.1,
+Function ROM v3.0, Boot ROM v1.0 with Firmware Versions as indicated in Table 2
+
+|     |     |       |     |
+| --- | --- | ----- | --- |
+Figure 1 – Micron® MTC21-P4 ASIC
+
+2.1  Tested Configuration
+The cryptographic module is tested on the following:
+
+Table 2 – Hardware Tested Configuration
+| Model   | Hardware  | Firmware Version  | Tested Configuration  |
+| ------- | --------- | ----------------- | --------------------- |
+Micron® MTC21-P4  TC v2.1    Runtime SCSS v2.2,  Micron® MTC21-P4 SSD Controller
+| Controller Sub Chip  |     | Bootloader v1.0, Function  |     |
+| -------------------- | --- | -------------------------- | --- |
+| Security Subsystem   |     | ROM v3.0, Boot ROM v1.0    |     |
+Micron® MTC21-P4  TC v2.1   Runtime SCSS v2.3,  Micron® MTC21-P4 SSD Controller
+| Controller Sub Chip  |     | Bootloader v1.1, Function  |     |
+| -------------------- | --- | -------------------------- | --- |
+| Security Subsystem   |     | ROM v3.0, Boot ROM v1.0    |     |
+Micron® MTC21-P4  TC v2.1   Runtime SCSS v2.4,  Micron® MTC21-P4 SSD Controller
+| Controller Sub Chip  |     | Bootloader v1.1, Function  |     |
+| -------------------- | --- | -------------------------- | --- |
+| Security Subsystem   |     | ROM v3.0, Boot ROM v1.0    |     |
+Micron® MTC21-P4  TC v2.1   Runtime SCSS v2.5,  Micron® MTC21-P4 SSD Controller
+| Controller Sub Chip  |     | Bootloader v1.0a, Function  |     |
+| -------------------- | --- | --------------------------- | --- |
+| Security Subsystem   |     | ROM v3.0, Boot ROM v1.0     |     |
+
+The Module versioning information is provided through the “Get Status” service and is returned as TCG
+Level 0 discovery content.
+The Module is Hardware and as such, Tested and Vendor Affirmed Operational Environments do not
+apply.
+
+Copyright Micron Technology, Inc., 2025   Document Version 1.6  Page 5 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+2.2 Cryptographic Boundary
+The single-chip hardware, Micron® MTC21-P4 ASIC, is depicted in Figure 1 above, which also defines the
+physical boundary of the Module. The cryptographic boundary of the Module is defined by the Sub Chip
+Security Subsystem and includes all cryptographic algorithm implementations, as depicted by the red
+outline line in Figure 2 below. The TOEPP is defined as the area outside of the cryptographic boundary,
+but within the physical boundary of the single-chip on which the Module is installed.
+Micron® SSD
+Micron® MTC21-P4 ASIC
+NAND
+NAND
+NAND
+NAND
+NVMe
+TCv2.1 Module
+NAND
+NAND
+NAND
+NAND
+Sub Chip Security
+Subystem
+NAND
+NAND
+NAND
+NAND
+Single Chip Physical boundary
+Figure 2 – Module
+2.3 Modes of Operation
+The Module only supports an Approved mode of operation and is configured to only operate in this
+Approved mode during manufacturing. To verify that the Module is in the Approved mode of operation,
+the operator may invoke the “Get Status” service, which will indicate the Approved mode of operation,
+as well as the version information for the Module. No initialization of the Module is required.
+The Module provides services through NVME industry standard commands as well as TCG commands. In
+addition, extra features are provided through the TCG commands. The Module provides these services
+to support the TCG mode of operation but is not responsible for TCG management functions.
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 6 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+2.4  Security Functions
+The Module implements the Approved cryptographic functions listed in the table below. The numbers
+and letters within square brackets reference standards which are defined in the References and
+Definitions section of this Security Policy.
+Notes: The AES XTS algorithm implementation includes a check to ensure Key_1 ≠ Key_2; Key_1 and
+Key_2 are generated independently.
+AES XTS is only used for storage purposes per SP 800-38E
+
+Table 3 – Approved Algorithms
+|            | Algorithm     |              | Description/Key Size/       |               |
+| ---------- | ------------- | ------------ | --------------------------- | ------------- |
+| CAVP Cert  |               | Mode/Method  |                             | Use/Function  |
+|            | and Standard  |              | Key Strength                |               |
+Conditioning Component
+A2272  AES [197]  AES 128  Block Cipher Derivation  Conditioning of TRNG data
+Function SP800-90B
+|     |     | AES-ECB [38A]  | Key Sizes: 256  | Encrypt, Decrypt (Auxiliary)  |
+| --- | --- | -------------- | --------------- | ----------------------------- |
+AES-XTS
+| A2833  | AES [197]  | Testing  |                 |                               |
+| ------ | ---------- | -------- | --------------- | ----------------------------- |
+|        |            |          | Key Sizes: 256  | Encrypt, Decrypt (Auxiliary)  |
+Revision 2.0
+[38E]
+|     |     | AES-ECB [38A]  | Key Sizes: 256  | Encrypt, Decrypt (Datapath)  |
+| --- | --- | -------------- | --------------- | ---------------------------- |
+AES-XTS
+| A2835  | AES [197]  |     |     |     |
+| ------ | ---------- | --- | --- | --- |
+Testing
+|     |     |     | Key Sizes: 256  | Encrypt, Decrypt (Datapath)  |
+| --- | --- | --- | --------------- | ---------------------------- |
+Revision 2.0
+[38E]
+Encrypt. Used only within the
+DRBG.
+|     |     | AES-ECB [38A]  | Key Sizes: 128, 256  |     |
+| --- | --- | -------------- | -------------------- | --- |
+128-bit key is tested but not
+used
+| C1278  | AES [197]  |     |     |     |
+| ------ | ---------- | --- | --- | --- |
+Encrypt. Used only within the
+DRBG.
+|     |     | AES-CTR [38A]  | Key Sizes: 128, 256  |     |
+| --- | --- | -------------- | -------------------- | --- |
+128-bit key is tested but not
+used
+Counter DRBG AES 256 [38A]
+|     |     |     | Key Size 256  | Deterministic Random Bit  |
+| --- | --- | --- | ------------- | ------------------------- |
+Counter DRBG
+| C1278  |     | Counter DRBG  |     | Generation  |
+| ------ | --- | ------------- | --- | ----------- |
+[90A]
+|     |     |     | AES  128  with  Key  Size  | 128 Security Strength = 256  |
+| --- | --- | --- | -------------------------- | ---------------------------- |
+tested, but not used.
+ECDSA [186]  ECDSA KeyGen   Curve P-384   Key generation for attestation
+Signature verification for
+|         | ECDSA [186]  | ECDSA SigVer                         | Curve P-384 SHA2-384  |                           |
+| ------- | ------------ | ------------------------------------ | --------------------- | ------------------------- |
+| A2827/  |              |                                      |                       | authentication            |
+| A4269   |              |                                      |                       | Signature generation for  |
+|         | ECDSA [186]  | ECDSA SigGen   Curve P-384 SHA2-384  |                       |                           |
+certificate and measurements
+|     | ECDSA [186]  | ECDSA KeyVer   Curve P-384  |     | Key verification  |
+| --- | ------------ | --------------------------- | --- | ----------------- |
+  ENT [(90B]  ENT (P)  Security Strength = 256 bits  Entropy generation
+Copyright Micron Technology, Inc., 2025   Document Version 1.6  Page 7 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+|            | Algorithm     |              | Description/Key Size/       |               |
+| ---------- | ------------- | ------------ | --------------------------- | ------------- |
+| CAVP Cert  |               | Mode/Method  |                             | Use/Function  |
+|            | and Standard  |              | Key Strength                |               |
+HMAC-SHA2- HMAC-SHA2- Key Sizes: 384 bits  Key derivation.  Data
+|     | 384 [198]  | 384  | λ = 384  | Authentication  |
+| --- | ---------- | ---- | -------- | --------------- |
+Key derivation.  Data
+|     | HMAC-SHA2- | HMAC-SHA2- | Key Sizes: 256 bits  |     |
+| --- | ---------- | ---------- | -------------------- | --- |
+Authentication
+| A2830  | 512/256 [198] 512/256  |     | λ = 256  |     |
+| ------ | ---------------------- | --- | -------- | --- |
+
+Key derivation.  Data
+|     | HMAC-SHA2- | HMAC-SHA2- | Key Sizes: 512 bits  |     |
+| --- | ---------- | ---------- | -------------------- | --- |
+Authentication
+|     | 512 [198]  | 512  | λ = 512  |     |
+| --- | ---------- | ---- | -------- | --- |
+Tested but not used
+|     | KDF-SP800- |          | HMAC-SHA2-384      |                           |
+| --- | ---------- | -------- | ------------------ | ------------------------- |
+|     |            | Counter  |                    | Key Based Key Derivation  |
+|     | 108 [108]  |          | HMAC-SHA2-512/256  |                           |
+A2832
+KDF-SP800-
+|     |     | Counter  | HMAC-SHA2-512/256  | Key Based Key Derivation  |
+| --- | --- | -------- | ------------------ | ------------------------- |
+108 [108]
+CSP Wrapping/Unwrapping
+| A2828  | KTS [38F]  | AES-KW  | Key Sizes:256  |     |
+| ------ | ---------- | ------- | -------------- | --- |
+(Uses Auxiliary ECB)
+Key transport methodology
+|        |                | KTS-OAEP- | n = 3072 SHA2-384  |                               |
+| ------ | -------------- | --------- | ------------------ | ----------------------------- |
+| A2829  | KTS-IFC [56B]  |           |                    | provides between 128 and 150  |
+|        |                | basic     | n = 4096 SHA2-384  |                               |
+bits of encryption strength
+Password Based Key Derivation.
+Keys derived from passwords
+may only be used in storage
+applications.  Derived keys are
+used as input to AES-KW to wrap
+and unwrap sensitive data.
+Password length and format are
+specified in Table 11 and are 32
+bytes long.  Use of the derived
+|        |              |            | sLen = 256bits      | password in the associated      |
+| ------ | ------------ | ---------- | ------------------- | ------------------------------- |
+|        |              |            | C = 300             | unwrap process is limited to 5  |
+| A2826  | PBKDF [132]  | Option 1a  |                     |                                 |
+|        |              |            | HMAC- SHA2-512/256  | retries at which time the       |
+|        |              |            | Key Size 256        | Module will need to be reset.   |
+This effectively eliminates the
+possibility of determining the
+password through exhaustive
+methods.
+The PBKDF iteration count (C) is
+chosen to be as high as can be
+tolerated without impacting the
+performance of the system boot
+up process
+RSA SigVer
+n = 3072 SHA2-384/SHA2-512
+(FIPS186-4)
+A2831  RSA [186]  n = 4096 SHA2-384/SHA2-512 Signature verification
+PKCS1_v1.5
+
+PKCS1_PSS
+SHA2-384
+| A2834  | SHS [180]  |     | SHA2  | Message Digest Generation  |
+| ------ | ---------- | --- | ----- | -------------------------- |
+SHA2-512
+Copyright Micron Technology, Inc., 2025   Document Version 1.6  Page 8 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+Algorithm Description/Key Size/
+CAVP Cert Mode/Method Use/Function
+and Standard Key Strength
+SHA2-512/256 SHA2-512/256 is tested but not
+used
+Table 4 – Vendor Affirmed Approved Algorithms
+Algorithm Caveat Use/Function
+[133] Sections 4 and 6.1 Direct symmetric key generation using
+unmodified DRBG output
+[133] Section 6.2.2 Symmetric Keys Derived from a Pre-existing Key
+CKG [IG D.H] Key Generation
+[133] Section 6.2.3 Derivation of symmetric keys from a password
+[133] Section 6.3 Symmetric Keys Produced by Combining Multiple
+Keys and Other Data
+The module does not support any non-Approved algorithms whatsoever. This includes algorithms that would
+otherwise be allowed in the Approved mode of operation, allowed in the Approved mode of operation with no
+security claimed, as well as not allowed in the Approved mode of operation.
+The module’s entropy was assessed before the ESV program was established and thus an entropy
+certificate is not applicable.
+2.5 Security Function Implementation
+The following table shows the Security Function Implementations of the Module:
+Table 5 - Security Function Implementation (SFI)
+Name Type Description SF Properties Algorithms/CAVP Cert
+Key establishment methodology provides 256
+AES-KW – AES
+KTS KTS bits of encryption strength AES-KW/Cert. #A2828
+Cert. #A2828
+Key size: 256 bits
+Key transport methodology provides between
+128 and 150 bits of encryption strength.
+KTS-IFC - RSA
+KTS-IFC KTS Modulo: 3072, 4096 KTS-IFC/Cert. #A2829
+Cert. #A2829
+KTS-OAEP-basic
+Hash Algorithm: SHA2-384
+2.6 Overall Security Design
+1. The Module provides one distinct operator role: Controller, which acts as the Cryptographic Officer
+2. The Module provides role-based authentication.
+3. The Module clears previous authentications on reset.
+4. An operator does not have access to any cryptographic services prior to assuming an authorized role.
+5. The Module allows the operator to initiate power-up self-tests by power cycling or resetting the
+Module.
+6. Power up self-tests do not require any operator action.
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 9 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+7. Data outputs are inhibited during firmware loading, self-tests, zeroization, and error states.
+8. Status information does not contain CSPs or sensitive data that if misused could lead to a compromise
+of the Module.
+9. There are no restrictions on which keys or SSPs are zeroized by the zeroization service, except for the
+K .
+ManifestPUB_ROM
+10. The Module does not support concurrent operators.
+11. The Module does not support a maintenance interface or role.
+12. The Module does not support manual SSP establishment method.
+13. The Module does not have any proprietary external input/output devices used for entry/output of
+data.
+14. The Module does not output plaintext CSPs or intermediate key values.
+15. The Module does not provide bypass services.
+2.7 Rules of Operation
+The Module is embedded within the Micron® MTC21-P4 controller of the SSD. The Module shall be
+operated according to Section 11.
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 10 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+3  Cryptographic Module Interfaces
+The Module’s ports and associated logical interface categories are listed in Table 6.
+
+Table 6 – Ports and Interfaces
+Data That Passes Over Port/Interface
+| Physical Port             | Logical Interface       |            |
+| ------------------------- | ----------------------- | ---------- |
+| AESE (encryption engine)  | Control in | Data in |  | User data  |
+Data out | Status out
+| AESD (decryption engine)  | Control in | Data in |  | User data  |
+| ------------------------- | ----------------------- | ---------- |
+Data out | Status out
+| Mbox (Mailbox)  | Control in| Status out  | Service info input  |
+| --------------- | ----------------------- | ------------------- |
+Controller output (response to  Data out  Service info output
+Mbox)
+| External Interrupt (JTAG, AHB bypass  | Disabled  | Disabled  |
+| ------------------------------------- | --------- | --------- |
+and inter-CPU interrupts)
+| Reset/Interrupt  | Control in  | None  |
+| ---------------- | ----------- | ----- |
+BMG-128 (S-DMA Interface)  Data in, Data out  Service info data (command/response)
+| Power                 | Power in    | None             |
+| --------------------- | ----------- | ---------------- |
+| JTAG / AHB-32 bypass  | Disabled    | Disabled         |
+| LDPC Decoder          | Data In     | Firmware Images  |
+| UART                  | Status out  | Status Data      |
+
+|     |     |     |
+| --- | --- | --- |
+Copyright Micron Technology, Inc., 2025   Document Version 1.6  Page 11 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+4  Roles, Services and Authentication
+4.1  Assumption of Roles and Related Services
+The Module supports one distinct operator role, the Controller (Cryptographic Officer).
+Table 6 lists the Controller (Cryptographic Officer) related services. In addition to the services listed in
+Table 6, the Module also supports a Self-Test service, which is invoked by power cycling the Module. All
+services are associated with the Controller (Cryptographic Officer) role with a sub-set of Controller
+services requiring an additional layer of authentication described in Table 7 below as “factory-
+restricted”. These “factory-restricted” services require a second signature verification.
+The Module does not support a maintenance role or bypass capability. The Module does not support
+concurrent operators.
+Table 7 – Roles, Services, Input, and Output
+| Roles       | Service           | Input     | Output          |
+| ----------- | ----------------- | --------- | --------------- |
+| Any         | Self-Test         | N/A       | N/A             |
+| Controller  | SUP Authenticate  | Password  | Response        |
+| Controller  | SUP Generate      | None      | Encrypted blob  |
+Controller  TCG Authenticate  Wrapped RdsKey or SumRdsKey,  Response
+Password
+| Controller  | Clear TCG Authentications  | None           | Response       |
+| ----------- | -------------------------- | -------------- | -------------- |
+| Controller  | Random                     | Size/Location  | Random Value   |
+Controller  NVMe Allocate and associate Key  Namespace Information  Response
+Controller  NVMe Deallocate and disassociate  Namespace information  Response
+Key
+Controller  NVMe Update Key  Namespace information  Response
+| Controller  | Public HMAC Generation  | Target input  | HMAC  |
+| ----------- | ----------------------- | ------------- | ----- |
+Controller  Load Range and Key   Range and key (index)  Response
+Information
+| Controller  | AWOR  | None  | Encrypted block  |
+| ----------- | ----- | ----- | ---------------- |
+Controller  TCG Allocate and associate Key  Range Information  Response
+Controller  TCG Deallocate and disassociate Key  Range Information  Response
+| Controller  | TCG Update Key  | Range Information  | Response  |
+| ----------- | --------------- | ------------------ | --------- |
+| Controller  | TCG Set PIN     | Password           | Response  |
+Controller  TCG Revert, Activate, Reactivate  Command information  Response
+| Controller  | TCG HMAC Generation  | Target HMAC  | HMAC                 |
+| ----------- | -------------------- | ------------ | -------------------- |
+| Controller  | Manifest Load        | Manifest     | Verification status  |
+| Controller  | CSP Load             | CSP Block    | Verification status  |
+Controller  Write/Read  Read/Write Location  Read information
+Status
+| Controller  | Get Status  | None  | Status  |
+| ----------- | ----------- | ----- | ------- |
+Controller  Firmware Signature Check  Firmware block  Verification status
+| Controller  | Factory Auth  | Signature  | Verification status  |
+| ----------- | ------------- | ---------- | -------------------- |
+Controller  Attestation  Attestation Request Information  Attestation response Info
+| Controller*  | Device Deprovision         | Deprovision ID  | Status  |
+| ------------ | -------------------------- | --------------- | ------- |
+| Controller*  | Generate KeyDerivationKey  | Mode            | Status  |
+| Controller*  | Zeroize                    | None            | Status  |
+*Requires additional authorization
+
+Copyright Micron Technology, Inc., 2025   Document Version 1.6  Page 12 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+4.2 Authentication Methods
+The role-based authentication methods are defined in Table 7 below.
+Table 8 – Roles and Authentication
+Role Authentication Method Authentication Strength
+Controller Signature Verification RSA 3072/4096 has a key strength of 128/150 bits. The probability
+of a successful verification from a single random attempt is at least
+1/2128 which is < 1/1,000,000. This effectively eliminates the
+possibility of determining the private key through exhaustive
+methods. Each verification attempt takes 8ms, the maximum
+number of attempts which can be made in 1 minute is 7500, which
+results in a probability of 7500/2128 that a brute force attack within
+a given minute of time will be successful.
+For the factory-restricted services, the Controller must authenticate
+with a second RSA 3072/4096 key. This verification has an
+associated retry limit of 5. This controls the number of unsuccessful
+attempts before authentication is blocked until a system restart
+occurs.
+The RSA keys used for Controller authentication are loaded into the Module as part of a key manifest.
+The key manifest is itself verified by the Module using RSA signature verification with a key installed
+during manufacturing, KManifestPub_ROM .
+4.3 Services
+All services implemented by the Module are listed in the Table 8 below. Each service description also
+describes the operator roles involved along with the interface command associated with the service.
+The SSPs modes of access shown in Table 8 are defined as:
+• G = Generate: The Module generates or derives the SSP.
+• R = Read: The SSP is read from the Module (e.g., the SSP is output).
+• W = Write: The SSP is updated, imported, or written to the Module.
+• E = Execute: The Module uses the SSP in performing a cryptographic operation. Implicitly include
+Read.
+• Z = Zeroize: The Module zeroizes the SSP.
+The service indicator for approved services is the return code from an approved security service call (CCS).
+CCS = Command completion status and complies with the Approved Security Service Indicator defined in
+IG 2.4.C, Example Scenario #2.
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 13 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+Table 9 – Approved Services
+Approved Access
+Service Description Security Keys/SSPs Roles rights to Indicator
+Functions Keys/SSPs
+Self-Test Run KAT tests on all cryptographic All Entropy Input Any G,E CCS
+algorithms
+DrbgSeed G,E
+DrbgState G
+SUP Authenticate Unwrap SUP blob using PBKDF PBKDF, AES- Password Controller W, E CCS
+derived key KW PasswordWrapKey G, E
+SUP Generate KTS-RSA wrap an internally DRBG, CKG, DrbgState Controller W, E CCS
+generated random KTS-RSA, KDeviceWrappingPub; E
+AES-KW,
+PasswordWrapKey G, E, Z
+PBKDF
+SUP Seed G, E, Z
+TCG Authenticate Unwrap TCG SSP using PBKDF PBKDF, AES- Password Controller E CCS
+derived key KW, CKG SumRdsKey W
+RdsKey W
+PasswordWrapKey G, E, Z
+AuthenticatedUseHmacKey E
+EphemeralSumRdskWrapKey E
+Clear TCG Remove status of all past NA NA Controller N/A CCS
+Authentications authentication and their privileges
+Random Returns a 256-bit random number DRBG DrbgState Controller E, W CCS
+NVMe Allocate and Generate a key, wrap key and DRBG, AES- DrbgState Controller E, W CCS
+associate Key associate key with an entity KW, CKG WrapKey E
+RdsKey G, E, R
+SumRdsKey G, E, R
+NamespaceDEK G, R
+AuthenticatedUseHmacKey E
+EphemeralSumRdskWrapKey E
+NVMe Deallocate Zeroize key and disassociate key AES, AES-KW NamespaceDEK Controller Z CCS
+and disassociate from an entity WrapKey E
+Key AuthenticatedUseHmacKey E
+NVMe Update Key Erase user data in a namespace by DRBG, AES- DrbgState Controller E CCS
+changing the encryption key KW, CKG WrapKey E
+RdsKey E
+SumRdsKey W, E
+NamespaceDEK Z, G, R
+LockingObjectDEK Z, G, R
+AuthenticatedUseHmacKey E
+EphemeralSumRdskWrapKey E
+Public HMAC Generate an HMAC over the HMAC RootPublicMacKey Controller E CCS
+Generation prescribed content SHA256 PspHmacKey E
+Load Range and Load DEK into DPE for indicated AES-KW TweakKey Controller W CCS
+Key range LockingObjectDEK W
+NamespaceDEK W
+RdsKey E
+SumRdsKey W, E
+WrapKey E
+EphemeralSumRdskWrapKey E
+AworWrapKey; E
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 14 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+|     |     | Approved  | Access  |
+| --- | --- | --------- | ------- |
+Service  Description  Security  Keys/SSPs  Roles  rights to  Indicator
+|     |     | Functions  | Keys/SSPs  |
+| --- | --- | ---------- | ---------- |
+AworHmacKey   E
+AWOR  Save, restore security operational  KBKDF, AES- Controller  CCS
+WrapKey  W, R
+|     | context  | KW, HMAC,                     |       |
+| --- | -------- | ----------------------------- | ----- |
+|     |          | CKG  AuthenticatedUseHmacKey  | W, R  |
+PspHmacKey  W, R
+TweakKey  W, R
+RdsKey  W, R
+SumRdsKey  W, R
+RootHmacKey  W, R
+RootKeyWrapKey  W, R
+RootPublicMacKey  W, R
+EphemeralSumRdskWrapKey  W, R
+TCG Allocate and  Generate a key, wrap key and  DRBG, AES- DrbgState  Controller  E  CCS
+| associate Key  | associate key with an entity  | KW, CKG  |     |
+| -------------- | ----------------------------- | -------- | --- |
+WrapKey  E
+RdsKey  G, E, R
+SumRdsKey  G, E, R
+LockingObjectDEK  G, R
+EphemeralSumRdskWrapKey  E
+AuthenticatedUseHmacKey  E
+TCG Deallocate and Zeroize key and disassociate key  NA  WrapKey  Controller  E  CCS
+| disassociate Key  | from an entity  | LockingObjectDEK  | Z, R  |
+| ----------------- | --------------- | ----------------- | ----- |
+AuthenticatedUseHmacKey  E
+TCG Update Key  Erase user data in a namespace by  DRBG, AES- DrbgState  Controller  E  CCS
+|     | changing the encryption key  | KW, CKG  WrapKey  | E   |
+| --- | ---------------------------- | ----------------- | --- |
+RdsKey  E
+SumRdsKey;  E, W
+LockingObjectDEK  Z, G, R
+EphemeralSumRdskWrapKey  E
+AuthenticatedUseHmacKey  E
+TCG Set PIN  Set PIN  which is used in generating a PBKDF,  Password  Controller  W, E, Z  CCS
+|     | key to wrap a TCG credential  | DRBG, AES- DrbgState   | E        |
+| --- | ----------------------------- | ---------------------- | -------- |
+|     |                               | KW, CKG,  WrapKey      | E        |
+|     |                               | HMAC  PasswordWrapKey  | G, E, Z  |
+RdsKey  G, W
+SumRdsKey  G, W
+EphemeralSumRdskWrapKey  E
+AuthenticatedUseHmacKey  E
+TCG Revert,  Revert to FOB,  AES-KW,  RootHmacKey  Controller  E  CCS
+Activate,  Revert to FOB with TCG Activated  HMAC,  DrbgState  E
+| Reactivate  |     | DRBG, CKG  WrapKey  | E;  |
+| ----------- | --- | ------------------- | --- |
+RdsKey  Z
+SumRdsKey  Z
+NameSpaceDEK  Z, G
+LockingObjecDEK  Z, G
+AuthenticatedUseHmacKey  E
+TCG HMAC  Generate an HMAC over the  HMAC  AuthenticatedUseHmacKey  Controller  E  CCS
+| Generation  | prescribed TCG content  | DrbgState  | R   |
+| ----------- | ----------------------- | ---------- | --- |
+RootKeyWrapKey  E
+TweakKey  R
+WrapKey  E, R
+Password  G, E
+PassordWrapKey  G, E
+Manifest Load  RSA Verify trusted list of PKs  RSA Verify  KManifestPub_ROM  Controller  E  CCS
+CSP Load  Restore persistent SSPs  AES-KW,  RootHmacKey  Controller  E  CCS
+|     |     | HMAC  RootKeyWrapKey  | E   |
+| --- | --- | --------------------- | --- |
+DrbgState  W
+Copyright Micron Technology, Inc., 2025   Document Version 1.6  Page 15 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+Approved Access
+Service Description Security Keys/SSPs Roles rights to Indicator
+Functions Keys/SSPs
+WrapKey W
+AuthenticatedUseHmacKey W
+TweakKey W
+PspHmacKey W
+Write/Read Encryption / Decryption of user data DPE-AES-XTS NamespaceDEK Controller E CCS
+to / from a user data range LockingObjectDEK E
+TweakKey E
+Get Status Get information about the NA NA Controller NA CCS
+operational state of the drive, as well
+as versioning information.
+Firmware Signature Verify firmware image signature RSA Verify KFWCBootloaderVerify Controller E CCS
+Check before persisting
+KFWModuleVerify E
+KFWControllerVerify E
+Factory Auth Authentication for factory-restricted RSA Verify, KAuthPub Controller E CSS
+services DRBG
+KVSAuthPub E
+DrbgState E
+Device Deprovision Deprovision the device, zeroize all NA All CSPs Controller Z CCS
+SSPs
+Generate Generate a new KeyDerivationKey DRBG, CKG DrbgState Controller G, E CCS
+KeyDerivationKey KeyDerivationKey G, E
+RootHmacKey G, E
+RootKeyWrapKey G, E
+RootPublicMacKey G
+AworHmacKey G
+AworWrapKey G
+WrapKey G, E
+AuthenticatedUseHmacKey G, E
+PspHmacKey G
+TweakKey G
+Zeroize Destroys all keys. Must be Factory All CSPs Controller Z CCS
+performed under the direct control zeroization
+of the operator process
+Attestation Device cryptographic identity and EC-DSA KDeviceIDPrivate Controller G, E, R, W, Z CCS
+attestation Generate, KDeviceIDPublic G, R
+EC-DSA Sign, KAliasPrivate G, E
+DRBG, AES-
+KAliasPublic G, R
+KW, SHS
+DrbgState E
+KDeviceIDWrapKey G, E, Z
+UDS G,E
+UDS_KDK E
+The module does not support any non-Approved services, as it does not support a non-Approved mode
+of operation.
+5 Software/Firmware Security
+The Module is composed of the following component(s):
+• Security Subsystem Operational: Runtime SCSS firmware
+• Security Subsystem Bootloader: Bootloader firmware
+• Function ROM v3.0
+• Boot ROM v1.0
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 16 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+The Runtime SCSS firmware and Bootloader firmware are loadable components and are protected with
+the firmware load test using RSA signatures with a 3072-bit or 4096-bit key. This signature is also used
+to verify the integrity of the firmware prior to firmware execution. Firmware load and integrity checks
+are defined in the self-test section of this Security Policy.
+The ROM components are implemented in Non-Reconfigurable-Memory and are not subject to
+firmware integrity tests per FIPS 140-3 IG 5.A
+The operator can initiate the firmware integrity test on demand by power cycling/resetting the Module.
+6 Operational Environment
+The Module has a limited operational environment under the FIPS 140-3 definitions. The hardware
+tested configuration is listed in Table 2.
+The Module includes a firmware verification and load service to support necessary updates. Firmware
+versions validated through the FIPS 140-3 CMVP will be explicitly identified on a validation certificate.
+Any firmware not identified in this Security Policy does not constitute the Module defined by this
+Security Policy or covered by this validation.
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 17 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+7 Physical Security
+The Module is a Single-Chip Hardware Sub-Chip cryptographic, and the embodiment is a production
+grade single chip. The chip is encapsulated in a standard IC package. The IC packaging itself provides the
+necessary opacity and tamper evidence required for Level 2 conformance.
+Table 10 – Physical Security Inspection Guidelines
+Physical Security Recommended Frequency of Inspection/Test Guidance Details
+Mechanism Inspection/Test
+IC packaging On initial receipt of the device Inspect for evidence of prying or removal of
+and periodically afterwards the chip packaging. If tampering is
+suspected, then the device containing the
+IC should be removed from service and the
+site administrator should be contacted.
+See Example below
+Figure 3 – Tamper Evidence Example
+The module does not support EFP/EFT mechanisms, as EFP/EFT are only applicable at Level 3 and the
+module only asserts Level 2 compliance.
+Hardness testing was not performed as it is only applicable at Level 3 and the module only asserts Level
+2 compliance.
+8 Non-Invasive Security
+The Module does not implement any mitigation method against non-invasive attack.
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 18 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+9  Sensitive Security Parameter (SSP) Management
+
+The SSPs management methods as shown Table 10 are defined as:
+| •  G1 = Externally generated using the DRBG during manufacturing  |     |     |     |     |
+| ----------------------------------------------------------------- | --- | --- | --- | --- |
+•
+G2 = Internally generated using the DRBG
+| •  G3 = Derived using SP 800-108 compliant KBKDF                    |     |     |     |     |
+| ------------------------------------------------------------------- | --- | --- | --- | --- |
+| •  G4 = Derived using SP 800-132 compliant PBKDF2                   |     |     |     |     |
+| •  G5 = Generated from an SP 800-90B compliant entropy source       |     |     |     |     |
+| •  S1 = Only stored in dynamic, volatile memory (RAM) in plaintext  |     |     |     |     |
+•
+S2 = Stored in static e-Fuse in plaintext
+| •  S3 = Stored in static register in plaintext  |     |     |     |     |
+| ----------------------------------------------- | --- | --- | --- | --- |
+| •  S4 = Stored in static ROM in plaintext       |     |     |     |     |
+| •  E1 = Input in plaintext                      |     |     |     |     |
+| •  E2 = Input signed and verified using K       |     |     |     |     |
+ManifestPub_ROM
+•
+E3 = Input using KTS (AES-KW)
+| •  O1 = Output in plaintext public key  |     |     |     |     |
+| --------------------------------------- | --- | --- | --- | --- |
+•  O2 = Output using SP800-38F Key Transport (specify AES key wrap key)
+| •  Z1 = Zeroized implicitly after use, by Module power cycle, and reset  |     |     |     |     |
+| ------------------------------------------------------------------------ | --- | --- | --- | --- |
+•  Z2 = Zeroized explicitly by the “zeroize” service by overwriting with a fixed pattern
+
+9.1  Sensitive Security Parameters (SSP)
+All CSPs, PSPs, and non-SSPs used by the Module are described in this section. All usage of these SSPs by
+the Module is described in the services detailed in 4.3..
+
+Table 11 – SSPs
+Security
+Key/SSP/Name/T Function Generat- Establish- Zeroiza- Use & Related
+|      | Strength  | Import/Export  | Storage  |             |
+| ---- | --------- | -------------- | -------- | ----------- |
+| ype  | Cert.     | ion            | ment     | tion  keys  |
+Number
+AuthenticatedUse 256  HMAC /  G2  E3 / O2 by  N/A  S1  Z1, Z2  Integrity
+HmacKey (HMAC  A2830  RootKeyWrapKey or  generation and
+SHA2-256)  AworWrapKey  checking of TCG
+table data
+AworWrapKey  256  KTS /  G3 from  N/A  N/A  S1  Z1, Z2  Key encryption
+| (AES-KW)  | A2828  | KeyDeriv |     |     |
+| --------- | ------ | -------- | --- | --- |
+ationKey
+AworHmacKey  256  HMAC /  G3 from  N/A  N/A  S1  Z1, Z2  Integrity
+| (HMAC SHA2- | A2830  | KeyDeriv  |     | generation and   |
+| ----------- | ------ | --------- | --- | ---------------- |
+| 512/256)    |        | ationKey  |     | checking of TCG  |
+context data
+| DrbgState  | 256  DRBG /  | G2  N/A  | N/A  S1  | Z1, Z2  CTR_DRBG  |
+| ---------- | ------------ | -------- | -------- | ----------------- |
+C1278  internal state
+Key and V
+Copyright Micron Technology, Inc., 2025   Document Version 1.6  Page 19 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+Security
+Key/SSP/Name/T Function Generat- Establish- Zeroiza- Use & Related
+Strength Import/Export Storage
+ype Cert. ion ment tion keys
+Number
+DrbgSeed 256 DRBG / G5 N/A N/A S1 Z1, Z2 Used to seed the
+C1278 DRBG.
+EphemeralSumRd 256 KTS G2 E3 / O2 by N/A S1 Z1, Z2 Key wrap of:
+skWrapKey (AES- /A2828 AworWrapKey SumRdsKeys,
+KW)
+Entropy Input 256 ENT (P) G5 N/A N/A S1 Z1 Used to create
+DrbgSeed.
+KeyDerivationKey 256 KDF G1 N/A N/A S2 Z2 Master key used
+SP800- to derive other
+108 / keys
+A2832
+LockingObjectDEK 256 AES-XTS G2 E3 / O2 by RdsKey, N/A S1, S3 Z1, Z2 Data encryption
+(AES-XTS) Testing SumRdsKey, or
+Revision WrapKey
+2.0 /
+A2833
+NamespaceDEK 256 AES-XTS G2 E3 / O2 by RdsKey, N/A S1, S3 Z1, Z2 Data encryption
+(AES-XTS) Testing SumRdsKey, or
+Revision WrapKey
+2.0 /
+A2833
+Password 256 PBKDF2/ N/A E1 N/A S1 Z1 Used with
+A2826 PBKDF2 to
+derive the
+PasswordWrapK
+ey
+Password is 32
+bytes of binary
+data
+PasswordWrapKey 256 KTS G4 N/A N/A S1 Z1 Derived using
+(AES-KW) /A2828 PBKDF and
+Password.
+Key encryption
+of: RdsKey or
+SumRdsKey
+PspHmacKey 256 HMAC G2 E3 / O2 by N/A S1 Z1, Z2 Integrity
+(HMAC SHA2- AworWrapKey or generation and
+/A2830
+512/256) RootKeyWrapKey checking public
+TCG content
+RdsKey (AES-KW) 256 KTS G2 E3 / O2 N/A S1 Z1, Z2 Key encryption
+/A2828 PasswordWrapKey or of:
+AworWrapKey LockingObjectDE
+K,
+NameSpaceDEK
+RootHmacKey 256 HMAC / G3 from E3 / O2 by N/A S1 Z1, Z2 Integrity
+(HMAC SHA2- A2830 KeyDeriv AworWrapKey checking
+512/256) ationKey
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 20 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+Security
+Key/SSP/Name/T Function Generat- Establish- Zeroiza- Use & Related
+Strength Import/Export Storage
+ype Cert. ion ment tion keys
+Number
+RootKeyWrapKey 256 KTS G3 from E3 / O2 by N/A S1 Z1, Z2 Key encryption
+(AES-KW) /A2828 KeyDeriv AworWrapKey of:
+ationKey DrbgState
+WrapKey,
+AuthenticatedUs
+eHmacKey
+TweakKey,
+RdsKey,
+RootPublicMacKey 256 HMAC / G3 from E3 / O2 by N/A S1 Z1, Z2 Integrity
+AworWrapKey
+(HMAC SHA2- A2830 KeyDeriv checking of TCG
+512/256) ationKey content of files
+stored outside of
+the boundary.
+SumRdsKey (AES- 256 KTS G2 E3 / O2 by N/A S1 Z1, Z2 Key encryption
+KW) /A2828 AworWrapKey, of:
+EphemeralSumRdsk LockingObjectDE
+WrapKey, or
+K,
+PasswordWrapKey
+NameSpaceDEK
+SUP Seed 256 PBKDF2 / G2 O3 by N/A S1 Z1 Random value
+A2826 KDeviceWrappingPub used to create
+an internal
+password.
+TweakKey (AES- 256 AES-XTS G2 E3 / O2 by N/A S1, S3 Z1, Z2 Data encryption
+XTS) Testing RootKeyWrapKey or in conjuction
+Revision by AworWrapKey with:
+2.0 LockingObjectDE
+/A2833 K or
+NameSpaceDEK
+WrapKey (AES- 256 KTS G2 E3 / O2 by N/A S1 Z1, Z2 Key encryption
+KW) /A2828 RootKeyWrapKey or of:
+by AworWrapKey LockingObjectDE
+K,
+NameSpaceDEK
+RSA N/A E2 N/A S1 Z1 RSA 3072/4096
+KFWModuleVerify 150
+SigVer Public Key for
+(Non-SSP)
+128
+(FIPS186- the Module
+4) / runtime
+A2831 firmware
+signature
+verification
+KFWControllerVerify 150 RSA N/A E2 N/A S1 Z1 RSA 3072/4096
+SigVer Public Key used
+128
+(FIPS186- to authenticate
+4) / the Controller.
+A2831
+KAuthPub 150 RSA N/A E2 / O1 N/A S1 Z1 RSA 3072/4096
+SigVer Public Key used
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 21 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+Security
+Key/SSP/Name/T Function Generat- Establish- Zeroiza- Use & Related
+Strength Import/Export Storage
+ype Cert. ion ment tion keys
+Number
+128 (FIPS186- to authenticate
+4) / the Controller
+A2831 for factory-
+restricted
+hardware
+configuration
+services.
+K VSAuthPub 150 RSA- N/A E2 / O1 N/A S1 Z1 RSA 3072/4096
+SigVer Public Key used
+128
+(FIPS186- to authenticate
+4) / the Controller
+A2831 for factory
+restricted
+system
+configuration
+services
+KDeviceWrappingPub 150 KTS-IFC / N/A E2 / O1 N/A S1 Z1 RSA 3072/4096
+A2829 Public Key for
+128
+SUP Generate
+KManifestPub_ROM 150 RSA N/A N/A. Pre-installed. N/A S4 N/A. RSA 3072/4096
+SigVer Used Public Key for
+(Non-SSP) 128
+(FIPS186- solely manifest
+4) / for self- signature
+A2831 tests verification
+and can
+be
+revoked
+KFWCBootloaderVerify 150 RSA N/A E2 N/A S1 Z1 RSA 3072/4096
+SigVer Public Key for
+(Non-SSP) 128
+(FIPS186- Bootloader
+4) / firmware
+A2831 signature
+verification
+UDS-KDK 384 KDF G1 N/A N/A S2 Z2 UDS derivation
+SP800-
+108 /
+A2832
+UDS (HMAC SHA2- 384 HMAC / G3 from N/A N/A S1 Z1 CDI calculation,
+384)
+A2830 UDS-KDK which is used in
+attestations.
+KTS G3 from N/A N/A S1 Z1 Key encryption
+KDeviceIDWrapKey 256
+/A2828 KDK
+(AES-KW)
+KDeviceIDPrivate 192 ECDSA G2 E3 / O2 by N/A S1 Z1 Signature
+SigGen / generation to
+KDeviceIDWrapKey
+A2827 or validate Alias
+A4269 Certificate
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 22 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+Security
+Key/SSP/Name/T Function Generat- Establish- Zeroiza- Use & Related
+Strength Import/Export Storage
+ype Cert. ion ment tion keys
+Number
+ECDSA G2 N/A S1 Z1 Signature
+KAliasPrivate 192 N/A
+SigGen / generation to
+A2827 or validate system
+A4269 measurements
+ECDSA G2 N/A S1 Z1 External
+KDeviceIDPublic 192 O1
+SigVer / Signature
+A2827 or verification/auth
+A4269 entication
+EC-DSA G2 N/A S1 Z1 External
+KAliasPublic 192 O1
+SigVer / Signature
+A2827 or verification/Auth
+A4269 entication
+9.2 DRBG Randomness Source
+The DRBG Randomness source (i.e., entropy) is using an internal ENT (P) source conformant to [90B].
+Table 12 – Non-Deterministic Random Number Generation Specification
+Entropy
+Minimum number of bits of entropy Details
+Sources
+ENT (P) 256-bits of entropy Ring oscillator-based entropy source, which utilizes an AES-
+128 vetted conditioner and instantiates the AES-256 CTR-
+DRBG to a security strength of 256-bits.
+10 - Self-Tests
+The Module performs self-tests to ensure the proper operation of the Module. Per FIPS 140-3 these are
+categorized as either pre-operational self-tests or conditional self-tests.
+Pre-operational and Conditional self-tests are both available on demand by resetting or power cycling
+the Module. All Conditional self-tests are performed before first use of the associated algorithm they are
+designed to test.
+The self-tests error states and status indicator are described in Table 13 below:
+Table 13 – Error States
+State
+Description Indicator
+Name
+Triggered by cryptographic KAT failure. The Module
+ES1 The Function ROM fails a KAT enters the ES1 error state and outputs A Cryptographic
+Self-Test Failure status in response to any service request
+The Module enters the ES2 error state and outputs a
+The Module fails the firmware load test or
+ES2 verification failure status in response to the firmware load
+the Firmware Integrity test
+test or the firmware integrity test
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 23 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+State
+| Description  |     | Indicator  |     |
+| ------------ | --- | ---------- | --- |
+Name
+The Module fails conditional KAT self-test.
+The Module enters the ES3 error state and will output a
+ES3  Non-operational state. No services beside
+self-test failure status to any service request
+status services are allowed
+
+The Module performs the following pre-operational self-tests (Please note the Function ROM v3.0 and
+Boot ROM v1.0 are implemented in non-reconfigurable-memory and are not subject to the firmware
+integrity test requirements per IG 5.A):
+Table 14 – Pre-Operational Self-Test
+| Security Function  | Method  | Description  | Error state  |
+| ------------------ | ------- | ------------ | ------------ |
+An RSA 3072 or 4096-bit Signature Verification is
+| Bootloader Firmware  | RSA PKCS#1_v1.5 /PSS   |                                               |      |
+| -------------------- | ---------------------- | --------------------------------------------- | ---- |
+|                      |                        | executed on the whole Bootloader copied into  | ES2  |
+| integrity test       | SHA2-384 /SHA2-512     |                                               |      |
+the Module using KFWCBootloaderVerify
+An RSA 3072 or 4096-bit Signature Verification is
+| Runtime SCSS Firmware  | RSA PKCS#1_v1.5 /PSS   |     |     |
+| ---------------------- | ---------------------- | --- | --- |
+executed on the whole Runtime SCSS firmware
+ES2
+| integrity test  | SHA2-384 /SHA2-512  |     |     |
+| --------------- | ------------------- | --- | --- |
+copied into the Module using KFWModuleVerify
+
+The Module performs the following conditional self-tests:
+Table 15 – Conditional Self-Tests
+| Security Function  | Method  | Description  | Error state  |
+| ------------------ | ------- | ------------ | ------------ |
+ROM SHS  KAT  SHA2-512 SHS KAT, which satisfies the self-test  ES1
+requirements for SHA2-384, SHA2-512, and SHA2-
+512/256.
+| ROM HMAC  | KAT  | HMAC SHA2-384 HMAC KAT  | ES3  |
+| --------- | ---- | ----------------------- | ---- |
+ROM RSA  KAT  3072 RSA PKCS#1_v1.5 Verification with SHA-384 KAT,  ES1
+which satisfies the self-test requirements for KTS-RSA
+per IG D.G; the Module only supports the public key
+operations for RSA Signature Verification and KTS-RSA
+Wrap
+This test occurs before the Pre-Operational firmware
+integrity test.
+AES – KW  KAT  (Auxiliary) AES-256 KW Encrypt KAT – Inclusive of AES  ES3
+ECB testing with 256-bit key per IG 10.3.B
+AES – KW  KAT  (Auxiliary) AES-256 Decrypt KAT – Inclusive of AES ECB  ES3
+testing with 256-bit key per IG 10.3.B
+AES XTS – AUX and  Comparative  256-bit AES-XTS encryption Comparative Answer Test  ES3
+| DPE  |     | with the AES-AUX and DPE AES-XTS implementations  |     |
+| ---- | --- | ------------------------------------------------- | --- |
+AES XTS – AUX and  Comparative  256-bit AES-XTS decryption Comparative Answer Test  ES3
+| DPE   |      | with the AES-AUX and DPE AES-XTS implementations  |      |
+| ----- | ---- | ------------------------------------------------- | ---- |
+| DRBG  | KAT  | AES-256 CTR_DRBG KAT                              | ES3  |
+SP800-90A Health Tests
+Conditioner AES  KAT  SP800-90B Conditioning Component (AES-128)  ES3
+KBKDF  KAT  Counter mode KBKDF KAT. Inclusive of HMAC-SHA2- ES3
+384 KAT.
+Copyright Micron Technology, Inc., 2025   Document Version 1.6  Page 24 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+Security Function Method Description Error state
+ENT (P) Startup and APT and RCT ENT (P) SP800-90B APT and RCT. ES3
+Health tests
+PBKDF KAT Option 1a using HMAC SHA2-512/256 ES3
+BootLoader Firmware RSA PKCS#1_v1.5 A 3072 or 4096-bit RSA Signature Verification is ES2
+Load test /PSS executed on the bootloader copied into the Module
+SHA2-384 /SHA2-
+512 Signature
+Verification
+Runtime SCSS RSA PKCS#1_v1.5 A 3072 or 4096-bit RSA Signature Verification is ES2
+Firmware Load test /PSS executed on the Runtime SCSS firmware copied into
+SHA2-384 /SHA2- the Module
+512 Signature
+Verification
+EC-DSA Key EC-DSA Sign/Verify A pairwise consistency check is performed on EC-DSA ES3
+generation Pairwise private/public key on generation
+Consistency Test
+EC-DSA Signature KAT P-384 Signature Generation/Verification KAT with ES3
+generation/Verification SHA-384
+11 Life-Cycle Assurance
+This section documents the operational behavior of the Module.
+11.1 Operational Behavior of the Device
+1. The Module clears previous authentications on power cycle.
+2. Data output is inhibited during key generation, firmware loading, self-tests, zeroization, and
+error states.
+3. Status information does not contain CSPs or sensitive data that if misused could lead to a
+compromise of the Module.
+4. The Module zeroizes temporary values generated and used during self-tests.
+5. The Module does not support a maintenance interface or role.
+6. The Module does not support manual key entry.
+7. The Module does not provide access to internal data structures.
+11.2 Security Initialization
+The device is shipped from the factory in the Approved mode of operation. The keys generated during
+manufacturing are used to encrypt/decrypt data. On receipt of the Module, examine the product to
+ensure it has not been tampered with during shipping according to the procedures outlined in Section 7.
+12 Mitigation of Other Attacks
+The Module does not implement any mitigation method against other attacks.
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 25 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+13 References and Definitions
+The following standards are referred to in this Security Policy.
+Table 16 – References
+Abbreviation Full Specification Name
+[FIPS140-3] Security Requirements for Cryptographic Modules, March 22, 2019
+[ISO19790] International Standard, ISO/IEC 19790, Information technology — Security techniques — Test
+requirements for cryptographic modules, Third edition, March 2017
+[ISO24759] International Standard, ISO/IEC 24759, Information technology — Security techniques — Test
+requirements for cryptographic modules, Second and Corrected version, 15 December 2015
+[IG] Implementation Guidance for FIPS PUB 140-3 and the Cryptographic Module Validation Program,
+October 7, 2022
+[108] NIST Special Publication 800-108, Recommendation for Key Derivation Using Pseudorandom
+Functions (Revised), October 2009
+[131A] Transitions: Recommendation for Transitioning the Use of Cryptographic Algorithms and Key
+Lengths, Revision 2, March 2019
+[132] NIST Special Publication 800-132, Recommendation for Password-Based Key Derivation, Part 1:
+Storage Applications, December 2010
+[133] NIST Special Publication 800-133, Recommendation for Cryptographic Key Generation, Revision 2,
+June 2020
+[186] National Institute of Standards and Technology, Digital Signature Standard (DSS), Federal
+Information Processing Standards Publication 186-4, July 2013
+[197] National Institute of Standards and Technology, Advanced Encryption Standard (AES), Federal
+Information Processing Standards Publication 197, November 26, 2001
+[198] National Institute of Standards and Technology, The Keyed-Hash Message Authentication Code
+(HMAC), Federal Information Processing Standards Publication 198-1, July, 2008
+[180] National Institute of Standards and Technology, Secure Hash Standard, Federal Information
+Processing Standards Publication 180-4, August, 2015
+[38A] National Institute of Standards and Technology, Recommendation for Block Cipher Modes of
+Operation, Methods and Techniques, Special Publication 800-38A, December 2001
+[38E] National Institute of Standards and Technology, Recommendation for Block Cipher Modes of
+Operation: The XTS-AES Mode for Confidentiality on Storage Devices, Special Publication 800-38E,
+January 2010
+[38F] National Institute of Standards and Technology, Recommendation for Block Cipher Modes of
+Operation: Methods for Key Wrapping, Special Publication 800-38F, December 2012
+[56Br2] NIST Special Publication 800-56B Revision 2, Recommendation for Pair-Wise Key Establishment
+Schemes Using Finite Field Cryptography, March 2019
+[90A] National Institute of Standards and Technology, Recommendation for Random Number Generation
+Using Deterministic Random Bit Generators, Special Publication 800-90A, Revision 1, June 2015
+[90B] National Institute of Standards and Technology, Recommendation for the Entropy Sources Used for
+Random Bit Generation, Special Publication 800-90B, January 2018
+[ACS-3] ACS-3 Reporting Security Compliance December 1,2009
+[TCG-SSC-Opal] TCG Storage Security Subsystem Class: Opal, Specification
+[TCG-SACS] TCG Storage Architecture Core Specification
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 26 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).
+
+Micron Technology, Inc.
+Abbreviation Full Specification Name
+[TCG-SIIS] TCG Storage Interface Interactions Specification
+Table 17 – Acronyms and Definitions
+Acronym Definition
+KAT Known Answer Test
+SSP Sensitive Security Parameter
+AK Authentication key
+DEK Data Encryption Key
+LBA Logical Block Address
+SED Self-Encrypting Drive
+SID Security ID, PIN for Drive Owner CO Role – TCG OPAL
+TCG Trusted Computing Group
+Copyright Micron Technology, Inc., 2025 Document Version 1.6 Page 27 of 27
+Micron Technology, Inc. Public Material – May be reproduced only in its original entirety (without revision).

@@ -1,0 +1,942 @@
+AWS Link Encryption Module, Version 1.0
+Amazon Web Services, Inc.
+AWS Link Encryption Module
+Version: 1.0
+FIPS 140-3 Non-Proprietary Security Policy
+Prepared by:
+Lightship Security, Inc.
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 1 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+Table of Contents
+1.1 Overview ......................................................................................................................... 4
+1.2 Security Levels ............................................................................................................... 4
+2 Cryptographic Module Specification ................................................................................... 6
+2.1 Description ...................................................................................................................... 6
+2.2 Tested and Vendor Affirmed Module Version and Identification ...............................10
+2.5 Algorithms .....................................................................................................................11
+2.6 Security Function Implementations .............................................................................12
+2.7 Algorithm Specific Information ....................................................................................13
+2.8 RBG and Entropy ...........................................................................................................13
+2.9 Key Generation ..............................................................................................................14
+2.10 Key Establishment ......................................................................................................14
+3 Cryptographic Module Interfaces .......................................................................................15
+3.1 Ports and Interfaces ......................................................................................................15
+4 Roles, Services, and Authentication...................................................................................16
+4.1 Authentication Methods ................................................................................................16
+4.2 Roles ..............................................................................................................................16
+4.3 Approved Services ........................................................................................................16
+4.4 Non-Approved Services ................................................................................................18
+4.5 External Software/Firmware Loaded ............................................................................18
+5 Software/Firmware Security ................................................................................................19
+5.1 Integrity Techniques ......................................................................................................19
+5.2 Initiate on Demand ........................................................................................................19
+6 Operational Environment ....................................................................................................20
+6.1 Operational Environment Type and Requirements .....................................................20
+7 Physical Security .................................................................................................................21
+8 Non-Invasive Security ..........................................................................................................22
+9 Sensitive Security Parameters Management .....................................................................23
+9.1 Storage Areas ................................................................................................................23
+9.2 SSP Input-Output Methods ...........................................................................................23
+9.3 SSP Zeroization Methods ..............................................................................................23
+9.4 SSPs ...............................................................................................................................23
+10 Self-Tests ............................................................................................................................25
+10.1 Pre-Operational Self-Tests ..........................................................................................25
+10.2 Conditional Self-Tests .................................................................................................25
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 2 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+10.3 Periodic Self-Test Information ....................................................................................28
+10.4 Error States ..................................................................................................................28
+10.5 Operator Initiation of Self-Tests .................................................................................29
+11 Life-Cycle Assurance .........................................................................................................30
+11.1 Installation, Initialization, and Startup Procedures ...................................................30
+11.2 Administrator Guidance ..............................................................................................30
+11.3 Non-Administrator Guidance ......................................................................................30
+12 Mitigation of Other Attacks ...............................................................................................31
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 3 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+List of Tables
+Table 1: Security Levels ............................................................................................................. 5
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets) ...10
+Table 3: Tested Module Identification – Hybrid Disjoint Hardware .............................................10
+Table 4: Tested Operational Environments - Software, Firmware, Hybrid .................................10
+Table 5: Modes List and Description .........................................................................................10
+Table 6: Approved Algorithms - CS8210 with Credo CMS50216 ...............................................11
+Table 7: Approved Algorithms - AZ3324 with Acacia AX1200 ...................................................11
+Table 8: Approved Algorithms - AS7772 with Broadcom BCM82391 ........................................11
+Table 9: Approved Algorithms - CS8320 with Acacia AC1200 ...................................................11
+Table 10: Approved Algorithms - [EVM] AWC-LC Bound Module (Integrity Check) ...................12
+Table 11: Security Function Implementations ............................................................................13
+Table 12: Ports and Interfaces ..................................................................................................15
+Table 13: Roles .........................................................................................................................16
+Table 14: Approved Services ....................................................................................................17
+Table 15: Storage Areas ...........................................................................................................23
+Table 16: SSP Input-Output Methods ........................................................................................23
+Table 17: SSP Zeroization Methods ..........................................................................................23
+Table 18: SSP Table 1 ..............................................................................................................24
+Table 19: SSP Table 2 ..............................................................................................................24
+Table 20: Pre-Operational Self-Tests ........................................................................................25
+Table 21: Conditional Self-Tests ...............................................................................................27
+Table 22: Pre-Operational Periodic Information .........................................................................28
+Table 23: Conditional Periodic Information ................................................................................28
+Table 24: Error States ...............................................................................................................28
+List of Figures
+Figure 1: Acacia AC1200 (with Pico DSP) physical perimeter. ................................................... 6
+Figure 2: Acacia AX1200 (with Jannu DSP) physical perimeter. ................................................ 7
+Figure 3: Broadcom BCM82391 physical perimeter. .................................................................. 7
+Figure 4: Credo CMS50216 physical perimeter. ......................................................................... 8
+Figure 5: Module cryptographic boundary. ................................................................................. 9
+1 General
+1.1 Overview
+This non-proprietary FIPS 140-3 Security Policy for the AWS Link Encryption Module, version
+1.0 describes how the module meets the security requirements specified in FIPS 140-3 for an
+overall security level 1 module and outlines the security rules and operating procedures required
+to maintain compliance.
+1.2 Security Levels
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 4 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+| Section  | Title                                    | Security Level  |
+| -------- | ---------------------------------------- | --------------- |
+| 1        | General                                  | 1               |
+| 2        | Cryptographic module specification       | 1               |
+| 3        | Cryptographic module interfaces          | 1               |
+| 4        | Roles, services, and authentication      | 1               |
+| 5        | Software/Firmware security               | 1               |
+| 6        | Operational environment                  | 1               |
+| 7        | Physical security                        | 1               |
+| 8        | Non-invasive security                    | N/A             |
+| 9        | Sensitive security parameter management  | 1               |
+| 10       | Self-tests                               | 1               |
+| 11       | Life-cycle assurance                     | 1               |
+| 12       | Mitigation of other attacks              | N/A             |
+|          | Overall Level                            | 1               |
+Table 1: Security Levels
+
+2024 Amazon Web Services, Inc., Lightship Security, Inc.  Page 5 of 31
+
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+2 Cryptographic Module Specification
+2.1 Description
+Purpose and Use:
+MACsec and DWDM link encryption is used by AWS networking infrastructure to secure traffic
+across its core network consisting of long-distance and large-scale data communications across
+the globe. Traffic flowing across the AWS global network is protected by strong cryptography
+and meets regulatory requirements.
+Module Type: Software-hybrid
+Module Embodiment: Multi-Chip Standalone
+Cryptographic Boundary:
+The cryptographic boundary of the AWS Link Encryption Module consists of a hardware and a
+software component, which is represented by the red dash line in Figure 4, below. The physical
+perimeter of the module is defined as the entire MACsec chip. The software components of the
+module consist of the GCM IV Helper, Self-test & Error Manager, and a pre-loaded HMAC
+digest for integrity testing.
+Tested Operational Environment’s Physical Perimeter (TOEPP):
+The Acacia AC1200 (with Pico DSP) (figure 1), Acacia AX1200 (with Jannu DSP) (figure 2),
+Broadcom BCM82391 (figure 3), Credo CMS50216 (figure 4), are pictured below. The chips
+represent the entire physical perimeter and implement the core cryptographic functionality of the
+module, AES-GCM encryption and decryption used within the MACsec protocol.
+Figure 1: Acacia AC1200 (with Pico DSP) physical perimeter.
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 6 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+Figure 2: Acacia AX1200 (with Jannu DSP) physical perimeter.
+Figure 3: Broadcom BCM82391 physical perimeter.
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 7 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+Figure 4: Credo CMS50216 physical perimeter.
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 8 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+Figure 5: Module cryptographic boundary.
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 9 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+
+2.2 Tested and Vendor Affirmed Module Version and Identification
+
+Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets):
+
+Package or File  Software/ Firmware  Features  Integrity Test
+| Name                 |     | Version  |     |                      |     |                |     |
+| -------------------- | --- | -------- | --- | -------------------- | --- | -------------- | --- |
+| AWS Link Encryption  |     | 1.0      |     | Self-test & Error    |     | HMAC-SHA2-256  |     |
+| Module               |     |          |     | Handler, HMAC File,  |     |                |     |
+GCM IV Helper
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets)
+
+Tested Module Identification – Hybrid Disjoint Hardware:
+
+Model and/or Part Number  Hardware  Firmware  Processors  Features
+|     |     |     | Version  |     | Version  |     |     |
+| --- | --- | --- | -------- | --- | -------- | --- | --- |
+Broadcom AES ECB 128bit & 256bit  BCM82391  -  BCM82391  Single
+| Encryption/Decryption Engine  |     |     |           |     |     |           | chip    |
+| ----------------------------- | --- | --- | --------- | --- | --- | --------- | ------- |
+| Credo EIP-366h crypto core    |     |     | CMS50216  |     | -   | CMS50216  | Single  |
+chip
+Acacia OTN Payload Encryption  AC1200  -  AC1200 (Pico  Single
+|                           |     |     |         |     |     | DSP)           | chip    |
+| ------------------------- | --- | --- | ------- | --- | --- | -------------- | ------- |
+| Jannu DSP - CIM8 Modules  |     |     | AX1200  |     | -   | AX1200 (Jannu  | Single  |
+|                           |     |     |         |     |     | DSP)           | chip    |
+Table 3: Tested Module Identification – Hybrid Disjoint Hardware
+
+Tested Operational Environments - Software, Firmware, Hybrid:
+
+Operating  Hardware  Processors  PAA/PAI  Hypervisor  Version(s)
+| System      | Platform  |                        |     |     |      | or Host OS  |      |
+| ----------- | --------- | ---------------------- | --- | --- | ---- | ----------- | ---- |
+| NetOS 2024  | CS8320    | Annapurna N/A K2X-N    |     |     | Yes  | -           | 1.0  |
+| NetOS 2024  | CS8210    | Annapurna N/A K2X-N    |     |     | Yes  | -           | 1.0  |
+| NetOS 2024  | AS7772    | NXP T-Series T2080     |     |     | Yes  | -           | 1.0  |
+| NetOS 2024  | AZ3324    | NXP Layerscape LX2080  |     |     | Yes  | -           | 1.0  |
+Table 4: Tested Operational Environments - Software, Firmware, Hybrid
+
+2.4 Modes of Operation
+
+Modes List and Description:
+
+| Mode Name  | Description  |     |     | Type  | Status Indicator  |     |     |
+| ---------- | ------------ | --- | --- | ----- | ----------------- | --- | --- |
+Approved  The approved mode of  Approved  syslog (code=exited,
+| mode  | operation  |     |     |     | status=0/SUCCESS)  |     |     |
+| ----- | ---------- | --- | --- | --- | ------------------ | --- | --- |
+Table 5: Modes List and Description
+
+2024 Amazon Web Services, Inc., Lightship Security, Inc.  Page 10 of 31
+
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+When the module is powered up, the integrity of the module software is checked, using an
+approved software integrity check mechanism, by the bound module (“AWS-LC Cryptographic
+Module (dynamic build)”, version “AWS-LC FIPS 1.29.0”).  Once these self-tests have
+completed successfully, the module transitions into the approved mode of operation.  There are
+no other modes of operation implanted by the module.
+
+2.5 Algorithms
+
+Approved Algorithms:
+
+CS8210 with Credo CMS50216
+| Algorithm  | CAVP Cert  | Properties           | Reference   |
+| ---------- | ---------- | -------------------- | ----------- |
+| AES-ECB    | A1359      | Direction - Encrypt  | SP 800-38A  |
+Key Length - 128, 256
+| AES-GCM  | A1359  | Direction - Decrypt, Encrypt  | SP 800-38D  |
+| -------- | ------ | ----------------------------- | ----------- |
+IV Generation - External
+Key Length - 128, 256
+| AES-XPN  | A1359  | Direction - Decrypt, Encrypt  | SP 800-38D  |
+| -------- | ------ | ----------------------------- | ----------- |
+Key Length - 128, 256
+IV Generation - External
+Table 6: Approved Algorithms - CS8210 with Credo CMS50216
+AZ3324 with Acacia AX1200
+| Algorithm  | CAVP Cert  | Properties           | Reference   |
+| ---------- | ---------- | -------------------- | ----------- |
+| AES-ECB    | A4847      | Direction - Encrypt  | SP 800-38A  |
+Key Length - 256
+| AES-GCM  | A4847  | Direction - Decrypt, Encrypt  | SP 800-38D  |
+| -------- | ------ | ----------------------------- | ----------- |
+IV Generation - Internal
+IV Generation Mode - 8.2.1
+Key Length - 256
+Table 7: Approved Algorithms - AZ3324 with Acacia AX1200
+AS7772 with Broadcom BCM82391
+| Algorithm  | CAVP Cert  | Properties           | Reference   |
+| ---------- | ---------- | -------------------- | ----------- |
+| AES-ECB    | AES 4545   | Direction - Encrypt  | SP 800-38A  |
+Key Length - 128, 256
+| AES-GCM  | AES 4545  | Direction - Decrypt, Encrypt  | SP 800-38D  |
+| -------- | --------- | ----------------------------- | ----------- |
+Key Length - 128, 256
+| AES-XPN  | AES 4545  | Direction - Decrypt, Encrypt  | SP 800-38D  |
+| -------- | --------- | ----------------------------- | ----------- |
+Key Length - 128, 256
+Table 8: Approved Algorithms - AS7772 with Broadcom BCM82391
+CS8320 with Acacia AC1200
+| Algorithm  | CAVP Cert  | Properties           | Reference   |
+| ---------- | ---------- | -------------------- | ----------- |
+| AES-ECB    | C373       | Direction - Encrypt  | SP 800-38A  |
+Key Length - 256
+| AES-GCM  | C681  | Direction - Decrypt, Encrypt  | SP 800-38D  |
+| -------- | ----- | ----------------------------- | ----------- |
+IV Generation - Internal
+IV Generation Mode - 8.2.1
+Key Length - 256
+Table 9: Approved Algorithms - CS8320 with Acacia AC1200
+2024 Amazon Web Services, Inc., Lightship Security, Inc.  Page 11 of 31
+
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+[EVM] AWC-LC Bound Module (Integrity Check)
+Algorithm CAVP Cert Properties Reference
+HMAC-SHA2- A5425 Key Length - Key Length: 112-524288 FIPS 198-1
+256 Increment 8
+HMAC-SHA2- A5433 Key Length - Key Length: 112-524288 FIPS 198-1
+256 Increment 8
+HMAC-SHA2- A5434 Key Length - Key Length: 112-524288 FIPS 198-1
+256 Increment 8
+SHA2-256 A5425 Message Length - Message Length: 0-65536 FIPS 180-4
+Increment 8
+SHA2-256 A5433 Message Length - Message Length: 0-65536 FIPS 180-4
+Increment 8
+SHA2-256 A5434 Message Length - Message Length: 0-65536 FIPS 180-4
+Increment 8
+Table 10: Approved Algorithms - [EVM] AWC-LC Bound Module (Integrity Check)
+The Approved Algorithms tables above list the approved algorithms implemented by the AWS
+Link Encryption Module and the algorithms implemented within the bound module, which are
+used to perform the software integrity test upon the module.
+Vendor-Affirmed Algorithms:
+The module does not implement any vendor-affirmed algorithms.
+Non-Approved, Allowed Algorithms:
+The module does not implement any non-approved, allowed algorithms.
+Non-Approved, Allowed Algorithms with No Security Claimed:
+The module does not implement any non-approved, allowed algorithms with no security
+claimed.
+Non-Approved, Not Allowed Algorithms:
+The module does not implement any non-approved, not allowed algorithms.
+2.6 Security Function Implementations
+Name Type Description Properties Algorithms
+Encrypt Data BC-Auth Encryption of Publication:NIST AES-GCM:
+data in MACsec SP 800-38D (AES 4545,
+protocol IG:C.H A1359, C681,
+A4847)
+AES-ECB: (AES
+4545, A1359,
+C373, A4847)
+AES-XPN:
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 12 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+Name Type Description Properties Algorithms
+(A1359, AES
+4545)
+Decrypt Data BC-Auth Encryption of Publication:NIST AES-GCM:
+data in MACsec SP 800-38D (AES 4545,
+protocol IG:C.H A1359, C681,
+A4847)
+AES-ECB: (AES
+4545, A1359,
+C373, A4847)
+AES-XPN:
+(A1359, AES
+4545)
+Software MAC [EVM] Integrity HMAC-SHA2-
+Integrity Test check using 256: (A5425,
+HMAC-SHA2- A5433, A5434)
+256 SHA2-256:
+implementation (A5425, A5433,
+within the AWS- A5434)
+LC library
+Table 11: Security Function Implementations
+2.7 Algorithm Specific Information
+The AES-GCM Initialization Vector (IV) generation is compliant with IG C.H, resolution 1(c).
+The module generates IVs deterministically following the guidance in IEEE 802.1AE.
+While operating the approved mode of operation, the module should only be used to form a
+MACsec link with another FIPS 140 validated module operating in the approved mode. The
+device on each end of the MACsec link plays the role of either the Peer or the Authenticator.
+No authentication server is involved.
+As required by the MACsec module (IEEE 802.1AE), the IV has a length of 96 bits and is
+constructed by the “GCM IV Helper” as follows:
+- AES-GCM: The GCM IV Helper will construct the IV by concatenating the 64-bit Secure
+Channel Identifier (SCI) with the 32-bit Packet Number (PN)
+- AES-XPN: The GCM IV Helper will construct the IV by concatenating the 32-bit Short
+Secure Channel Identifier (SSCI) with the 64-bit Extended Packet Number (XPN) using a
+96-bit Salt value.
+In case the module’s power is lost and then restored, the key used for AES-GCM encryption
+and decryption operations shall be redistributed.
+2.8 RBG and Entropy
+The module only generates SSPs used in the MACsec protocol deterministically. Therefore, the
+module does not implement a DRBG and does not require an entropy source.
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 13 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+2.9 Key Generation
+The module only generates AES-GCM IVs and keys deterministically per the guidance given in
+IG C.H and IEEE 802.1AE.
+2.10 Key Establishment
+The module does not implement any key establishment schemes.
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 14 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+
+| Physical Port  | Logical  | Data That Passes  |
+| -------------- | -------- | ----------------- |
+Interface(s)
+(BCM82391) MDIO_A, MDIO_B;  (AC1200)  Data Input  Plaintext data to be
+PCIE_TDP, PCIE_TDN, PCIE_RDP, PCIE_RDN,  encrypted, Encrypted data
+| PCIE_REFCLK_P, PCIE_REFCLK_N;   |     | to be decrypted  |
+| ------------------------------- | --- | ---------------- |
+(CMS50216) PHY_MDIO_0, PHY_MDIO_1;
+(AX1200) TX0-15P/N
+(BCM82391) MDIO_A, MDIO_B;  (AC1200)  Data Output  Plaintext data that has
+PCIE_TDP, PCIE_TDN, PCIE_RDP, PCIE_RDN,  been decrypted, Encrypted
+| PCIE_REFCLK_P, PCIE_REFCLK_N;       |     | data that has been  |
+| ----------------------------------- | --- | ------------------- |
+| (CMS50216) PHY_MDIO_0, PHY_MDIO_1;  |     | encrypted           |
+(AX1200) RX0-15P/N
+| N/A  | Control  | Command signal invoking  |
+| ---- | -------- | ------------------------ |
+|      | Input    | cryptographic services   |
+(BCM82391) MDIO_A, MDIO_B;  (AC1200)  Status  Status information
+PCIE_TDP, PCIE_TDN, PCIE_RDP, PCIE_RDN,  Output  regarding the module and
+| PCIE_REFCLK_P, PCIE_REFCLK_N;       |     | the invoked        |
+| ----------------------------------- | --- | ------------------ |
+| (CMS50216) PHY_MDIO_0, PHY_MDIO_1;  |     | service/function.  |
+(AX1200) RX0-15P/N
+(BCM82391) VDD3P3; (AC1200) Voltage_1.8V;  Power  Electrical power to the
+| (CMS50216) Voltage=1.85V; (AX1200)  |     | module  |
+| ----------------------------------- | --- | ------- |
+Voltage_1.8V
+Table 12: Ports and Interfaces
+
+The Ports and Interfaces table above specifies the cryptographic module interfaces.  The
+physical interfaces are defined as the data input/output pins of the MACsec chips.  The logical
+interfaces are logically separated from one another by the AWS Link Encryption software
+design.  The power interface is physically separate from the other physical interfaces as the
+voltage pins are distinct from the data input/output pins of the chips.
+
+2024 Amazon Web Services, Inc., Lightship Security, Inc.  Page 15 of 31
+
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+4 Roles, Services, and Authentication
+
+4.1 Authentication Methods
+
+The module does not implement any authentication mechanisms.  The sole role (Crypto Officer)
+is assumed implicitly.
+
+4.2 Roles
+
+| Name            |     | Type  | Operator Type  | Authentication Methods  |     |     |
+| --------------- | --- | ----- | -------------- | ----------------------- | --- | --- |
+| Crypto Officer  |     | Role  | CO             | None                    |     |     |
+Table 13: Roles
+
+The module supports the Crypto Officer role only. This sole role is implicitly assumed by the
+operator of the module when performing a service.
+
+4.3 Approved Services
+
+| Name  | Descripti | Indicato | Inputs  | Outputs  | Securit | SSP  |
+| ----- | --------- | -------- | ------- | -------- | ------- | ---- |
+|       | on        | r        |         |          | y       | Acce |
+|       |           |          |         |          | Functio | ss   |
+ns
+| Show    | Output    | Global    | Command  | Status Output   | None  | Crypt  |
+| ------- | --------- | --------- | -------- | --------------- | ----- | ------ |
+| Status  | approved  | (completi |          | (status=0/SUCC  |       | o      |
+|         | mode      | on of     |          | ESS, or         |       | Office |
+|         | status    | service)  |          | status=1/FAILUR |       | r      |
+E)
+Show  Output the  Global  Command  Status Output  None  Crypt
+| Module's  | module       | (completi |     | (AWS Encryption  |     | o      |
+| --------- | ------------ | --------- | --- | ---------------- | --- | ------ |
+| Versioni  | name and     | on of     |     | Module, version  |     | Office |
+| ng        | version      | service)  |     | 1.0)             |     | r      |
+| Informati | identifiers  |           |     |                  |     |        |
+on
+Perform  Perform  Global  Command/Proce Status Output  None  Crypt
+| Self-     | the        | (completi | dure             |     |     | o      |
+| --------- | ---------- | --------- | ---------------- | --- | --- | ------ |
+| tests on  | module's   | on of     | (Command/Proce   |     |     | Office |
+| demand    | cryptograp | service)  | dure (reboot/re- |     |     | r      |
+|           | hic self-  |           | initialize)      |     |     |        |
+tests on
+demand
+[EVM]  Perform  Global  Command/Proce Status Output  Softwar Crypt
+| Perform   | the EVM's  | (completi | dure (reboot/re- |     | e          | o      |
+| --------- | ---------- | --------- | ---------------- | --- | ---------- | ------ |
+| Self-     | CASTs,     | on of     | initialize)      |     | Integrity  | Office |
+| Tests on  | and the    | service)  |                  |     | Test       | r      |
+| demand    | Integrity  |           |                  |     |            |        |
+Check
+upon the
+IUT
+2024 Amazon Web Services, Inc., Lightship Security, Inc.  Page 16 of 31
+
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+| Name  | Descripti | Indicato | Inputs  | Outputs  | Securit | SSP  |
+| ----- | --------- | -------- | ------- | -------- | ------- | ---- |
+|       | on        | r        |         |          | y       | Acce |
+|       |           |          |         |          | Functio | ss   |
+ns
+Perform  Zeroise  Global  Command/Proce Status Output  None  Crypt
+| Zeroisati | SSPs       | (completi | dure  |     |     | o      |
+| --------- | ---------- | --------- | ----- | --- | --- | ------ |
+| on        | stored     | on of     |       |     |     | Office |
+|           | temporaril | service)  |       |     |     | r      |
+|           | y in RAM   |           |       |     |     | -      |
+AES-
+GCM
+Key:
+Z
+-
+AES-
+GCM
+IV: Z
+Encrypt  Encrypt  Global  Plaintext Data  Encrypted Data  Encrypt  Crypt
+Data  plaintext  (completi (Network Traffic)  (Network Traffic)  Data  o
+|     | data  | on of     |     |     |     | Office |
+| --- | ----- | --------- | --- | --- | --- | ------ |
+|     |       | service)  |     |     |     | r      |
+-
+AES-
+GCM
+Key:
+G,E
+-
+AES-
+GCM
+IV:
+G,E
+Decrypt  Decrypt  Global  Encrypted Data  Plaintext Data  Decrypt  Crypt
+Data  ciphertext  (completi (Network Traffic)  (Network Traffic)  Data  o
+|     | data  | on of     |     |     |     | Office |
+| --- | ----- | --------- | --- | --- | --- | ------ |
+|     |       | service)  |     |     |     | r      |
+-
+AES-
+GCM
+Key:
+G,E
+-
+AES-
+GCM
+IV:
+G,E
+Table 14: Approved Services
+
+The module provides approved services to the operator who assumes the Crypto Officer role as
+defined in this document.
+
+2024 Amazon Web Services, Inc., Lightship Security, Inc.  Page 17 of 31
+
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+The approved services defined in this section implement the security function implementations
+defined in section 2.6 of this document.
+Note: The status output “AWS Encryption Module, version 1.0” denotes the AWS Link
+Encryption Module, version 1.0. No FIPS module is or will be called “AWS Encryption Module”.
+4.4 Non-Approved Services
+The module does not implement any non-approved services.
+4.5 External Software/Firmware Loaded
+The module does not allow the loading of external software or firmware.
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 18 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+5 Software/Firmware Security
+5.1 Integrity Techniques
+The module’s software integrity self-test is managed within the module boundary by the Self-test
+and error handler, which calls the function fips_helper.py. During the module’s pre-operational
+self-tests, the self-test and error handler passes the stored HMAC-SHA2-256 digest to the
+bound module (AWS-LC FIPS 1.29.0) to which calculates the HMAC of the module software
+package and passes the result back to the Self-test and error handler. The Self-test and error
+handler compares the result with the stored HMAC file. If the 2 HMAC values do not match, the
+integrity test fails, and the module enters the error state.
+The bound module (AWS-LC FIPS 1.29.0) must have passed its own software integrity test
+before performing the HMAC calculation of the AWS Link Encryption module’s software.
+5.2 Initiate on Demand
+The conditional algorithm self-tests are run at module startup in addition to the software integrity
+test. The crypto officer can initiate the self-tests on demand by power-cycling the host platform
+(TOEPP).
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 19 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Modifiable
+The operating environments for the module are the AWS CS8320, CS8210, AZ3324, and
+AS7772 network devices running NetOS 2024, which are modifiable operating environments.
+The module operational environments are physically housed within a secure AWS facility and
+come pre-configured in the approved mode by AWS engineers. Module operators have no
+direct system-level access to the host OS.
+The Crypto Officer should confirm that the module is operating in the approved mode by
+checking for the approved mode indicator per the instructions in Section 11.2 of this document.
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 20 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+7 Physical Security
+Each module’s hardware consists of a single chip made with production grade components,
+protected by a conformal coating as a standard passivation technique. As the software portion
+of the hybrid module execute within a modifiable operational environment, the module is defined
+as a multi-chip standalone embodiment.
+The module itself provides no additional physical security techniques. However, the module will
+reside inside of an AWS device which is installed within a secure AWS facility. The module will
+therefore inherit these additional physical characteristics and protections.
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 21 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+8 Non-Invasive Security
+The module does not implement any security mechanisms which protect against non-invasive
+attacks.
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 22 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+Storage Area Description Persistence
+Name Type
+Volatile Stored temporarily in memory within MACsec module. Dynamic
+Memory
+External Stored temporarily in memory location associated with the Dynamic
+calling application.
+Table 15: Storage Areas
+The module stores keys and input/output data temporarily in volatile memory. The module does
+not store keys or data persistently.
+9.2 SSP Input-Output Methods
+Name From To Format Distribution Entry SFI or
+Type Type Type Algorithm
+SSP Volatile External Plaintext Automated Electronic Encrypt
+Output Memory Data
+SSP External Volatile Plaintext Automated Electronic Decrypt
+Input Memory Data
+Table 16: SSP Input-Output Methods
+SSPs are only input from or output to the calling applications within the module’s TOEPP. This
+method is categorized as manual distribution, electronic entry/output (“CM Software to/from
+App via TOEPP Path”).
+9.3 SSP Zeroization Methods
+Zeroization Description Rationale Operator Initiation
+Method
+Remove Remove power Keys are procedurally zeroized by Crypto Officer
+Power from the host rebooting the host platform, which reboots or removed
+platform is acceptable at Software level 1. power from host
+platform
+Table 17: SSP Zeroization Methods
+SSPs are zeroised procedurally by power-cycling the host platform.
+9.4 SSPs
+The following table summarizes the Sensitive Security Parameters (SSPs) that are used by the
+cryptographic services implemented:
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 23 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+Name  Description  Size -  Type -  Generated  Established  Used
+|     |     | Strength  | Category  | By  | By  | By  |
+| --- | --- | --------- | --------- | --- | --- | --- |
+AES- Encryption and  128 or 256  Authenticated  Encrypt    Encrypt
+| GCM  | Decryption      | bits - 128   | Symmetric Key   | Data     |     | Data     |
+| ---- | --------------- | ------------ | --------------- | -------- | --- | -------- |
+| Key  |                 | or 256 bits  | - CSP           | Decrypt  |     | Decrypt  |
+|      |                 |              |                 | Data     |     | Data     |
+| AES- | Initialization  | 96 bits -    | Keying          | Encrypt  |     | Encrypt  |
+| GCM  | Vector for      | N/A          | Material - CSP  | Data     |     | Data     |
+| IV   | AES-GCM         |              |                 | Decrypt  |     | Decrypt  |
+|      | MACsec          |              |                 | Data     |     | Data     |
+encryption
+Table 18: SSP Table 1
+
+| Name  | Input -  | Storage   | Storage   | Zeroization  | Related SSPs  |     |
+| ----- | -------- | --------- | --------- | ------------ | ------------- | --- |
+|       | Output   |           | Duration  |              |               |     |
+| AES-  | SSP      | Volatile  | Until     | Remove       | AES-GCM       |     |
+GCM Key  Output  Memory:Plaintext  zeroised  Power  IV:Used With
+| AES- | SSP  | Volatile  | Until  | Remove  | AES-GCM  |     |
+| ---- | ---- | --------- | ------ | ------- | -------- | --- |
+GCM IV  Input  Memory:Plaintext  zeroised  Power  Key:Used With
+Table 19: SSP Table 2
+
+2024 Amazon Web Services, Inc., Lightship Security, Inc.  Page 24 of 31
+
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+10 Self-Tests
+10.1 Pre-Operational Self-Tests
+
+| Algorithm or  | Test        | Test    | Test       | Indicator  | Details                   |     |
+| ------------- | ----------- | ------- | ---------- | ---------- | ------------------------- | --- |
+| Test          | Properties  | Method  | Type       |            |                           |     |
+| HMAC-         | SHA2-256    | KAT     | SW/FW      | syslog     | [EVM] Performed by the    |     |
+| SHA2-256      |             |         | Integrity  | entry      | bound module.  Calculate  |     |
+| (A5425)       |             |         |            |            | hash of entire module     |     |
+software and compare to
+known answer
+| HMAC-     | SHA2-256  | KAT  | SW/FW      | syslog  | [EVM] Performed by the    |     |
+| --------- | --------- | ---- | ---------- | ------- | ------------------------- | --- |
+| SHA2-256  |           |      | Integrity  | entry   | bound module.  Calculate  |     |
+| (A5433)   |           |      |            |         | hash of entire module     |     |
+software and compare to
+known answer
+| HMAC-     | SHA2-256  | KAT  | SW/FW      | syslog  | [EVM] Performed by the    |     |
+| --------- | --------- | ---- | ---------- | ------- | ------------------------- | --- |
+| SHA2-256  |           |      | Integrity  | entry   | bound module.  Calculate  |     |
+| (A5434)   |           |      |            |         | hash of entire module     |     |
+software and compare to
+known answer
+Table 20: Pre-Operational Self-Tests
+
+The module’s startup integrity test is performed upon the module’s software by the bound
+module (Amazon’s AWS-LC Cryptographic module).
+
+As the modules do not implement bypass capability or any FIPS-defined critical functions, no
+additional pre-operational self-tests are required.
+
+10.2 Conditional Self-Tests
+
+| Algorithm  | Test        | Test    | Test  Indicator  |     | Details  | Conditions  |
+| ---------- | ----------- | ------- | ---------------- | --- | -------- | ----------- |
+| or Test    | Properties  | Method  | Type             |     |          |             |
+AES-XPN  256 bits  KAT  CAST  syslog entry  Encrypt/Decrypt  Before first
+| (AES   |     |     | ("encryption    |     | (using extended  | operational  |
+| ------ | --- | --- | --------------- | --- | ---------------- | ------------ |
+| 4545)  |     |     | test passed"    |     | packet           | use of AES-  |
+|        |     |     | / "encryption   |     | numbering        | GCM /        |
+|        |     |     | test failure"   |     | function)        | Immediately  |
+|        |     |     | OR              |     |                  | when the     |
+|        |     |     | "decryption     |     |                  | module       |
+|        |     |     | test passed"    |     |                  | enters the   |
+|        |     |     | / "decryption   |     |                  | approved     |
+|        |     |     | test failure")  |     |                  | mode of      |
+operation
+AES-GCM  256 bits  KAT  CAST  syslog entry  Encrypt/Decrypt  Before first
+| (AES   |     |     | ("encryption   |     |     | operational  |
+| ------ | --- | --- | -------------- | --- | --- | ------------ |
+| 4545)  |     |     | test passed"   |     |     | use of AES-  |
+|        |     |     | / "encryption  |     |     | GCM /        |
+|        |     |     | test failure"  |     |     | Immediately  |
+2024 Amazon Web Services, Inc., Lightship Security, Inc.  Page 25 of 31
+
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+| Algorithm  | Test        | Test    | Test  Indicator  | Details  | Conditions  |
+| ---------- | ----------- | ------- | ---------------- | -------- | ----------- |
+| or Test    | Properties  | Method  | Type             |          |             |
+OR  when the
+"decryption  module
+test passed"  enters the
+/ "decryption  approved
+test failure")  mode of
+operation
+AES-GCM  256 bits  KAT  CAST  syslog entry  Encrypt/Decrypt  Before first
+| (C681)  |     |     | ("encryption  |     | operational  |
+| ------- | --- | --- | ------------- | --- | ------------ |
+test passed"  use of AES-
+/ "encryption  GCM /
+test failure"  Immediately
+OR  when the
+"decryption  module
+test passed"  enters the
+/ "decryption  approved
+test failure")  mode of
+operation
+AES-XPN  256 bits  KAT  CAST  syslog entry  Encrypt/Decrypt  Before first
+| (A1359)  |     |     | ("encryption   | (using extended  | operational  |
+| -------- | --- | --- | -------------- | ---------------- | ------------ |
+|          |     |     | test passed"   | packet           | use of AES-  |
+|          |     |     | / "encryption  | numbering        | GCM /        |
+|          |     |     | test failure"  | function)        | Immediately  |
+OR  when the
+"decryption  module
+test passed"  enters the
+/ "decryption  approved
+test failure")  mode of
+operation
+AES-GCM  256 bits  KAT  CAST  syslog entry  Encrypt/Decrypt  Before first
+| (A4847)  |     |     | ("encryption  |     | operational  |
+| -------- | --- | --- | ------------- | --- | ------------ |
+test passed"  use of AES-
+/ "encryption  GCM /
+test failure"  Immediately
+OR  when the
+"decryption  module
+test passed"  enters the
+/ "decryption  approved
+test failure")  mode of
+operation
+HMAC- SHA2-256  KAT  CAST  Module is  [EVM] CAST  [EVM] Before
+| SHA2-256  |     |     | Operational  | performed by the   | first             |
+| --------- | --- | --- | ------------ | ------------------ | ----------------- |
+| (A5425)   |     |     |              | bound module on    | operational       |
+|           |     |     |              | it's own HMAC-     | use of bound      |
+|           |     |     |              | SHA                | module            |
+|           |     |     |              | implementation     | integrity test /  |
+|           |     |     |              | before running     | Immediately       |
+|           |     |     |              | Integrity Test on  | when the          |
+|           |     |     |              | itself or the IUT  | module            |
+2024 Amazon Web Services, Inc., Lightship Security, Inc.  Page 26 of 31
+
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+| Algorithm  | Test        | Test    | Test  Indicator  | Details  | Conditions  |
+| ---------- | ----------- | ------- | ---------------- | -------- | ----------- |
+| or Test    | Properties  | Method  | Type             |          |             |
+enters the
+approved
+mode of
+operation
+HMAC- SHA2-256  KAT  CAST  Module is  [EVM] CAST  [EVM] Before
+| SHA2-256  |     |     | Operational  | performed by the   | first             |
+| --------- | --- | --- | ------------ | ------------------ | ----------------- |
+| (A5433)   |     |     |              | bound module on    | operational       |
+|           |     |     |              | it's own HMAC-     | use of bound      |
+|           |     |     |              | SHA                | module            |
+|           |     |     |              | implementation     | integrity test /  |
+|           |     |     |              | before running     | Immediately       |
+|           |     |     |              | Integrity Test on  | when the          |
+|           |     |     |              | itself or the IUT  | module            |
+enters the
+approved
+mode of
+operation
+HMAC- SHA2-256  KAT  CAST  Module is  [EVM] CAST  [EVM] Before
+| SHA2-256  |     |     | Operational  | performed by the   | first             |
+| --------- | --- | --- | ------------ | ------------------ | ----------------- |
+| (A5434)   |     |     |              | bound module on    | operational       |
+|           |     |     |              | it's own HMAC-     | use of bound      |
+|           |     |     |              | SHA                | module            |
+|           |     |     |              | implementation     | integrity test /  |
+|           |     |     |              | before running     | Immediately       |
+|           |     |     |              | Integrity Test on  | when the          |
+|           |     |     |              | itself or the IUT  | module            |
+enters the
+approved
+mode of
+operation
+Table 21: Conditional Self-Tests
+On the CS8320 and AZ3324 operational environments, the conditional self-test for AES-GCM is
+run at module power up, before the first operational use of the algorithm.  The underling AES-
+ECB algorithm’s self-test requirements are satisfied by the running of the AES-GCM self-test
+per IG 10.3.A, Resolution 1.
+
+On the AS7772 operational environment, the conditional self-tests for AES-XPN and AES-GCM
+are run at module power up, before the first operational use of the algorithms.  The underling
+AES-ECB algorithm’s self-test requirements are satisfied by the running of the AES-GCM self-
+test per IG 10.3.A, Resolution 1.
+
+On the CS8210 operational environment, the conditional self-test for AES-XPN is run at module
+power up, before the first operational use of the algorithms.  The underling AES-GCM and AES-
+ECB algorithms’ self-test requirements are satisfied by the running of the AES-XPN self-test per
+IG 10.3.A, Resolution 1.
+
+2024 Amazon Web Services, Inc., Lightship Security, Inc.  Page 27 of 31
+
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+10.3 Periodic Self-Test Information
+
+| Algorithm or  | Test Method  | Test Type  | Period  | Periodic  |
+| ------------- | ------------ | ---------- | ------- | --------- |
+| Test          |              |            |         | Method    |
+HMAC-SHA2- KAT  SW/FW Integrity  Upon module  Manual (reboot
+| 256 (A5425)  |     |     | startup  | host platform)  |
+| ------------ | --- | --- | -------- | --------------- |
+HMAC-SHA2- KAT  SW/FW Integrity  Upon module  Manual (reboot
+| 256 (A5433)  |     |     | startup  | host platform)  |
+| ------------ | --- | --- | -------- | --------------- |
+HMAC-SHA2- KAT  SW/FW Integrity  Upon module  Manual (reboot
+| 256 (A5434)  |     |     | startup  | host platform)  |
+| ------------ | --- | --- | -------- | --------------- |
+Table 22: Pre-Operational Periodic Information
+
+| Algorithm or  | Test Method  | Test Type  | Period         | Periodic  |
+| ------------- | ------------ | ---------- | -------------- | --------- |
+| Test          |              |            |                | Method    |
+| AES-XPN (AES  | KAT          | CAST       | On Demand /    | Manually  |
+| 4545)         |              |            | On Startup     |           |
+| AES-GCM (AES  | KAT          | CAST       | On Demand /    | Manually  |
+| 4545)         |              |            | On Startup     |           |
+| AES-GCM       | KAT          | CAST       | On Demand /    | Manually  |
+| (C681)        |              |            | On Startup     |           |
+| AES-XPN       | KAT          | CAST       | On Demand /    | Manually  |
+| (A1359)       |              |            | On Startup     |           |
+| AES-GCM       | KAT          | CAST       | On Demand /    | Manually  |
+| (A4847)       |              |            | On Startup     |           |
+| HMAC-SHA2-    | KAT          | CAST       | On Demand /    | Manually  |
+| 256 (A5425)   |              |            | On Startup of  |           |
+[EVM]
+| HMAC-SHA2-   | KAT  | CAST  | On Demand /    | Manually  |
+| ------------ | ---- | ----- | -------------- | --------- |
+| 256 (A5433)  |      |       | On Startup of  |           |
+[EVM]
+| HMAC-SHA2-   | KAT  | CAST  | On Demand /    | Manually  |
+| ------------ | ---- | ----- | -------------- | --------- |
+| 256 (A5434)  |      |       | On Startup of  |           |
+[EVM]
+Table 23: Conditional Periodic Information
+
+The operator can perform the pre-operational and conditional self-tests on demand by power-
+cycling the host platform.
+
+10.4 Error States
+
+| Name  Description  |     | Conditions  | Recovery  | Indicator  |
+| ------------------ | --- | ----------- | --------- | ---------- |
+Method
+Error  Hard Error State:  Module fails  Reboot host  syslog entry
+MACsec interfaces do  any self-test  platform  (status=1/FAILURE)
+not come up
+Table 24: Error States
+
+2024 Amazon Web Services, Inc., Lightship Security, Inc.  Page 28 of 31
+
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+When the module fails any self-test, the module will immediately print a self-test failure indicator
+to the syslog (Self test failed on port - <failed port #>). The module will automatically perform
+zeroisation of all SSPs and transition to the Error state, printing an error state indicator to the
+syslog (code=exited, status=1/FAILURE). When in the error state, the TOEPP’s interfaces will
+not be available and therefore, all cryptographic operation is inhibited.
+10.5 Operator Initiation of Self-Tests
+The operator can perform the conditional self-tests on demand by power-cycling the host
+platform.
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 29 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+The AWS Link Encryption Module is pre-installed and configured at an AWS facility and offered
+to end users as an integrated part of AWS’ service offerings. As such, there are no installation,
+initialization, or startup procedures to be performed by the Crypto Officer.
+11.2 Administrator Guidance
+The Crypto Officer should ensure that the module is running in the approved mode of operation
+before use. This can be determined by checking the syslog for the approved mode indicator
+(code=exited, status=0/SUCCESS).
+11.3 Non-Administrator Guidance
+In case the module’s power is lost and then restored, the key used for MACsec encryption and
+decryption shall be redistributed.
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 30 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.
+
+AWS Link Encryption Module, Version 1.0
+12 Mitigation of Other Attacks
+The module does not implement any security mechanisms which protect against other attacks.
+2024 Amazon Web Services, Inc., Lightship Security, Inc. Page 31 of 31
+This document may be freely reproduced and distributed whole and intact, including this copyright notice.

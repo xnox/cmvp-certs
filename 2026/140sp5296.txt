@@ -1,0 +1,2039 @@
+Google, LLC
+BoringCrypto
+FIPS 140-3 Non-Proprietary Security Policy
+Date: February 24, 2026
+Page 1 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Table of Contents
+1 General ................................................................................................................................... 5
+1.1 Overview .......................................................................................................................... 5
+1.2 Security Levels ................................................................................................................. 5
+2 Cryptographic Module Specification ........................................................................................ 5
+2.1 Description ....................................................................................................................... 5
+2.2 Tested and Vendor Affirmed Module Version and Identification ........................................ 6
+2.3 Excluded Components ...................................................................................................... 8
+2.4 Modes of Operation .......................................................................................................... 8
+2.5 Algorithms ........................................................................................................................ 8
+2.6 Security Function Implementations ..................................................................................12
+2.7 Algorithm Specific Information .........................................................................................14
+2.8 RBG and Entropy ............................................................................................................16
+2.9 Key Generation................................................................................................................16
+2.10 Key Establishment .........................................................................................................16
+2.11 Industry Protocols ..........................................................................................................17
+3 Cryptographic Module Interfaces............................................................................................17
+3.1 Ports and Interfaces ........................................................................................................17
+4 Roles, Services, and Authentication .......................................................................................17
+4.1 Authentication Methods ...................................................................................................17
+4.2 Roles ...............................................................................................................................17
+4.3 Approved Services ..........................................................................................................18
+4.4 Non-Approved Services ...................................................................................................25
+4.5 External Software/Firmware Loaded ................................................................................25
+5 Software/Firmware Security ...................................................................................................25
+5.1 Integrity Techniques ........................................................................................................25
+5.2 Initiate on Demand ..........................................................................................................25
+5.3 Open-Source Parameters ................................................................................................25
+6 Operational Environment........................................................................................................26
+6.1 Operational Environment Type and Requirements ..........................................................26
+7 Physical Security ....................................................................................................................26
+8 Non-Invasive Security ............................................................................................................26
+9 Sensitive Security Parameters Management ..........................................................................26
+9.1 Storage Areas .................................................................................................................26
+9.2 SSP Input-Output Methods ..............................................................................................26
+9.3 SSP Zeroization Methods ................................................................................................27
+Page 2 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+9.4 SSPs ...............................................................................................................................27
+10 Self-Tests .............................................................................................................................32
+10.1 Pre-Operational Self-Tests ............................................................................................32
+10.2 Conditional Self-Tests ....................................................................................................33
+10.3 Periodic Self-Test Information ........................................................................................35
+10.4 Error States ...................................................................................................................37
+11 Life-Cycle Assurance ...........................................................................................................38
+11.1 Installation, Initialization, and Startup Procedures ..........................................................38
+Building for Android ............................................................................................................38
+Building for Linux ...............................................................................................................39
+11.2 Administrator Guidance .................................................................................................40
+11.3 Non-Administrator Guidance ..........................................................................................40
+11.4 Additional Information ....................................................................................................40
+12 Mitigation of Other Attacks ...................................................................................................41
+Page 3 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+List of Tables
+Table 1: Security Levels ............................................................................................................. 5
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets) .... 6
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid .................................. 8
+Table 4: Modes List and Description .......................................................................................... 8
+Table 5: Approved Algorithms ...................................................................................................11
+Table 6: Vendor-Affirmed Algorithms ........................................................................................11
+Table 7: Non-Approved, Not Allowed Algorithms .......................................................................12
+Table 8: Security Function Implementations ..............................................................................14
+Table 9: Ports and Interfaces ....................................................................................................17
+Table 10: Roles .........................................................................................................................17
+Table 11: Approved Services ....................................................................................................24
+Table 12: Non-Approved Services.............................................................................................25
+Table 13: Storage Areas ...........................................................................................................26
+Table 14: SSP Input-Output Methods ........................................................................................27
+Table 15: SSP Zeroization Methods ..........................................................................................27
+Table 16: SSP Table 1 ..............................................................................................................30
+Table 17: SSP Table 2 ..............................................................................................................32
+Table 18: Pre-Operational Self-Tests ........................................................................................32
+Table 19: Conditional Self-Tests ...............................................................................................35
+Table 20: Pre-Operational Periodic Information .........................................................................35
+Table 21: Conditional Periodic Information ................................................................................37
+Table 22: Error States ...............................................................................................................38
+List of Figures
+Figure 1: Block Diagram ............................................................................................................. 6
+Page 4 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+1 General
+1.1 Overview
+
+This document describes the cryptographic module Security Policy (SP) for the Google, LLC
+BoringCrypto (software version: 2023042800) cryptographic module (also referred to as the
+“module” hereafter). It contains a specification of the security rules under which the
+cryptographic module operates, including the security rules derived from the requirements of the
+FIPS 140-3 standard.
+
+The module meets the overall Level 1 security requirements of FIPS 140-3.
+
+1.2 Security Levels
+
+| Section  | Title                                    |     | Security Level  |     |
+| -------- | ---------------------------------------- | --- | --------------- | --- |
+| 1        | General                                  |     | 1               |     |
+| 2        | Cryptographic module specification       |     | 1               |     |
+| 3        | Cryptographic module interfaces          |     | 1               |     |
+| 4        | Roles, services, and authentication      |     | 1               |     |
+| 5        | Software/Firmware security               |     | 1               |     |
+| 6        | Operational environment                  |     | 1               |     |
+| 7        | Physical security                        |     | N/A             |     |
+| 8        | Non-invasive security                    |     | N/A             |     |
+| 9        | Sensitive security parameter management  |     | 1               |     |
+| 10       | Self-tests                               |     | 1               |     |
+| 11       | Life-cycle assurance                     |     | 1               |     |
+| 12       | Mitigation of other attacks              |     | N/A             |     |
+|          | Overall Level                            |     | 1               |     |
+Table 1: Security Levels
+2 Cryptographic Module Specification
+2.1 Description
+
+Purpose and Use:
+
+The Google, LLC BoringCrypto module is an open-source, general-purpose cryptographic
+library which provides FIPS 140-3 approved cryptographic algorithms to serve BoringSSL and
+other user-space applications.
+
+Module Type: Software
+
+Module Embodiment: Multi-Chip Standalone
+
+Module Characteristics:
+
+Cryptographic Boundary:
+
+The boundary of the module is defined as a single object file, bcm.o, and its instantiation in
+memory.
+Page 5 of 41
+| Google, LLC 2026  |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Tested Operational Environment’s Physical Perimeter (TOEPP):
+The TOEPP is the enclosure of the general purpose computer the module is running on.
+Figure 1: Block Diagram
+2.2 Tested and Vendor Affirmed Module Version and Identification
+Tested Module Identification – Software:
+Package or File Software/ Firmware Features Integrity Test
+Name Version
+bcm.o 2023042800 Yes - single
+encompassing test
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets)
+Tested Operational Environments - Software:
+Page 6 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Operating  Hardware  Processors  PAA/PAI  Hypervisor  Version(s)
+| System      | Platform      |                  |      | or Host OS  |             |
+| ----------- | ------------- | ---------------- | ---- | ----------- | ----------- |
+| Android 14  | Google Pixel  | Google Tensor    | Yes  |             | 2023042800  |
+|             | 8             | G3 64- bit       |      |             |             |
+| Android 14  | Google Pixel  | Google Tensor    | No   |             | 2023042800  |
+|             | 8             | G3 64- bit       |      |             |             |
+| Android 14  | Google Pixel  | Google Tensor    | Yes  |             | 2023042800  |
+|             | 7             | G2 64- bit       |      |             |             |
+| Android 14  | Google Pixel  | Google Tensor    | Yes  |             | 2023042800  |
+|             | 7             | G2  32-bit       |      |             |             |
+| Android 14  | Google Pixel  | Google Tensor    | No   |             | 2023042800  |
+|             | 7             | G2 64- bit       |      |             |             |
+| Android 14  | Google Pixel  | Google Tensor    | No   |             | 2023042800  |
+|             | 7             | G2  32-bit       |      |             |             |
+| Android 14  | Google Pixel  | Google Tensor    | Yes  |             | 2023042800  |
+|             | 6             | 64-bit           |      |             |             |
+| Android 14  | Google Pixel  | Google Tensor    | Yes  |             | 2023042800  |
+|             | 6             | 32-bit           |      |             |             |
+| Android 14  | Google Pixel  | Google Tensor    | No   |             | 2023042800  |
+|             | 6             | 64-bit           |      |             |             |
+| Android 14  | Google Pixel  | Google Tensor    | No   |             | 2023042800  |
+|             | 6             | 32-bit           |      |             |             |
+| Android 14  | Google Pixel  | Qualcomm         | Yes  |             | 2023042800  |
+|             | 5a            | Snapdragon  765  |      |             |             |
+64-bit
+| Android 14  | Google Pixel  | Qualcomm        | Yes  |     | 2023042800  |
+| ----------- | ------------- | --------------- | ---- | --- | ----------- |
+|             | 5a            | Snapdragon 765  |      |     |             |
+32-bit
+| Android 14  | Google Pixel  | Qualcomm        | No  |     | 2023042800  |
+| ----------- | ------------- | --------------- | --- | --- | ----------- |
+|             | 5a            | Snapdragon 765  |     |     |             |
+64-bit
+| Android 14  | Google Pixel  | Qualcomm        | No  |     | 2023042800  |
+| ----------- | ------------- | --------------- | --- | --- | ----------- |
+|             | 5a            | Snapdragon 765  |     |     |             |
+32-bit
+| Google  | IN762  | IN762  | Yes  |     | 2023042800  |
+| ------- | ------ | ------ | ---- | --- | ----------- |
+Prodimage  with
+Linux 5.15.110
+| Google  | IN762  | IN762  | No  |     | 2023042800  |
+| ------- | ------ | ------ | --- | --- | ----------- |
+Prodimage with
+Linux 5.15.110
+| Google  | Tau t2a  | Ampere Altra  | Yes  |     | 2023042800  |
+| ------- | -------- | ------------- | ---- | --- | ----------- |
+Prodimage  with
+Linux 5.10.0
+| Google  | Tau t2a  | Ampere Altra  | No  |     | 2023042800  |
+| ------- | -------- | ------------- | --- | --- | ----------- |
+Prodimage with
+Linux 5.10.0
+| Ubuntu 23.04  | Gigabyte GA- | Intel Core i7- | Yes  |     | 2023042800  |
+| ------------- | ------------ | -------------- | ---- | --- | ----------- |
+|               | Z170XUD5     | 6700K          |      |     |             |
+| Ubuntu 23.04  | Gigabyte GA- | Intel Core i7- | No   |     | 2023042800  |
+|               | Z170XUD5     | 6700K          |      |     |             |
+Page 7 of 41
+| Google, LLC 2026  |     |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Operating  Hardware  Processors  PAA/PAI  Hypervisor  Version(s)
+| System        | Platform  |           |      | or Host OS  |             |
+| ------------- | --------- | --------- | ---- | ----------- | ----------- |
+| Debian Linux  | n2d       | AMD EPYC  | Yes  |             | 2023042800  |
+| 6.4.4         |           | 7B12      |      |             |             |
+| Debian Linux  | n2d       | AMD EPYC  | No   |             | 2023042800  |
+| 6.4.4         |           | 7B12      |      |             |             |
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid
+
+CMVP makes no statement as to the correct operation of the module or the security strengths of
+the generated keys when ported if the specific operational environment is not listed on the
+validation certificate.
+
+2.3 Excluded Components
+
+The module contains no excluded components.
+
+2.4 Modes of Operation
+
+Modes List and Description:
+
+| Mode  | Description  |     |     | Type  | Status     |
+| ----- | ------------ | --- | --- | ----- | ---------- |
+| Name  |              |     |     |       | Indicator  |
+Approved  When all self-tests pass and only Approved  Approved  Per service
+|     | algorithms are invoked  |     |     |     | indication  |
+| --- | ----------------------- | --- | --- | --- | ----------- |
+Non- When a non-Approved algorithm is invoked  Non- Per service
+| Approved  |     |     |     | Approved  | indication  |
+| --------- | --- | --- | --- | --------- | ----------- |
+Table 4: Modes List and Description
+
+The module supports two modes of operation: Approved and Non-approved. The module will be
+in approved mode when all power up self-tests have completed successfully, and only Approved
+algorithms are invoked (see table below). The non-Approved mode is entered when a non-
+Approved algorithm is invoked (see table below).
+
+Mode Change Instructions and Status:
+
+The module does not enforce a general Approved mode, use the service indicators to determine
+whether a given service is operated in an Approved mode.
+
+2.5 Algorithms
+
+Approved Algorithms:
+
+| Algorithm  | CAVP  | Properties  |     |     | Reference  |
+| ---------- | ----- | ----------- | --- | --- | ---------- |
+Cert
+| AES-CBC  | A4687  | Direction - Decrypt, Encrypt  |     |     | SP 800-38A  |
+| -------- | ------ | ----------------------------- | --- | --- | ----------- |
+Key Length - 128, 192, 256
+| AES-CCM  | A4687  | Key Length - 128  |     |     | SP 800-38C  |
+| -------- | ------ | ----------------- | --- | --- | ----------- |
+Tag Length - 32, 64
+Page 8 of 41
+| Google, LLC 2026  |     |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Algorithm CAVP Properties Reference
+Cert
+IV Length - IV Length: 104
+Payload Length - Payload Length: 0-256
+Increment 8
+AAD Length - AAD Length: 0-524288
+Increment 8
+AES-CTR A4687 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+Payload Length - Payload Length: 8-128
+Increment 8
+Supports Counter larger than maximum value
+- Yes
+Incremental Counter - Yes
+Counter Tests Performed - Yes
+AES-ECB A4687 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-GCM A4687 Direction - Decrypt, Encrypt SP 800-38D
+IV Generation - External
+Key Length - 128, 192, 256
+Tag Length - 104, 112, 120, 128, 32, 64, 96
+IV Length - IV Length: 96
+Payload Length - Payload Length: 0-65536
+Increment 8
+AAD Length - AAD Length: 0-65536
+Increment 8
+AES-GMAC A4687 Direction - Decrypt, Encrypt SP 800-38D
+IV Generation - External
+Key Length - 128, 192, 256
+Tag Length - 104, 112, 120, 128, 32, 64, 96
+IV Length - IV Length: 96
+AAD Length - AAD Length: 0-65536
+Increment 8
+AES-KW A4687 Direction - Decrypt, Encrypt SP 800-38F
+Cipher - Cipher
+Key Length - 128, 192, 256
+Payload Length - Payload Length: 128-4096
+Increment 64
+AES-KWP A4687 Direction - Decrypt, Encrypt SP 800-38F
+Cipher - Cipher
+Key Length - 128, 192, 256
+Payload Length - Payload Length: 8-4096
+Increment 8
+Counter DRBG A4687 Prediction Resistance - No SP 800-90A
+Supports Reseed - Yes Rev. 1
+Mode - AES-256
+Derivation Function Enabled - No
+Additional Input - Additional Input: 0-384
+Increment 16
+Entropy Input - Entropy Input: 384
+Page 9 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Algorithm CAVP Properties Reference
+Cert
+Nonce - Nonce: 0
+Personalization String Length -
+Personalization String Length: 0-384
+Increment 16
+Returned Bits - 2048
+ECDSA KeyGen A4687 Curve - P-224, P-256, P-384, P-521 FIPS 186-4
+(FIPS186-4) Secret Generation Mode - Testing
+Candidates
+ECDSA KeyVer A4687 Curve - P-224, P-256, P-384, P-521 FIPS 186-4
+(FIPS186-4)
+ECDSA SigGen A4687 Curve - P-224, P-256, P-384, P-521 FIPS 186-4
+(FIPS186-4) Hash Algorithm - SHA2-224, SHA2-256,
+SHA2-384, SHA2-512, SHA2-512/256
+ECDSA SigVer A4687 Curve - P-224, P-256, P-384, P-521 FIPS 186-4
+(FIPS186-4) Hash Algorithm - SHA-1, SHA2-224, SHA2-
+256, SHA2-384, SHA2-512, SHA2-512/256
+HMAC-SHA-1 A4687 MAC - MAC: 32-160 Increment 8 FIPS 198-1
+Key Length - Key Length: 8-524288
+Increment 8
+HMAC-SHA2-224 A4687 MAC - MAC: 32-224 Increment 8 FIPS 198-1
+Key Length - Key Length: 8-524288
+Increment 8
+HMAC-SHA2-256 A4687 MAC - MAC: 32-256 Increment 8 FIPS 198-1
+Key Length - Key Length: 8-524288
+Increment 8
+HMAC-SHA2-384 A4687 MAC - MAC: 32-384 Increment 8 FIPS 198-1
+Key Length - Key Length: 8-524288
+Increment 8
+HMAC-SHA2-512 A4687 MAC - MAC: 32-512 Increment 8 FIPS 198-1
+Key Length - Key Length: 8-524288
+Increment 8
+HMAC-SHA2- A4687 MAC - MAC: 32-256 Increment 8 FIPS 198-1
+512/256 Key Length - Key Length: 8-524288
+Increment 8
+KAS-ECC-SSC A4687 Domain Parameter Generation Methods - P- SP 800-56A
+Sp800-56Ar3 224, P-256, P-384, P-521 Rev. 3
+Scheme -
+ephemeralUnified -
+KAS Role - initiator, responder
+staticUnified -
+KAS Role - initiator, responder
+KAS-FFC-SSC A4687 Domain Parameter Generation Methods - FB, SP 800-56A
+Sp800-56Ar3 FC Rev. 3
+Scheme -
+dhEphem -
+KAS Role - initiator
+KDA HKDF A4687 Fixed Info Pattern - uPartyInfo||vPartyInfo SP 800-56C
+Sp800-56Cr1 Fixed Info Encoding - concatenation Rev. 2
+Page 10 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Algorithm CAVP Properties Reference
+Cert
+Derived Key Length - 2048
+Shared Secret Length - Shared Secret
+Length: 224-65336 Increment 8
+HMAC Algorithm - SHA2-224, SHA2-256,
+SHA2-384, SHA2-512, SHA2-512/256
+RSA KeyGen A4687 Key Generation Mode - B.3.3 FIPS 186-4
+(FIPS186-4) Modulo - 2048, 3072, 4096
+Primality Tests - Table C.2
+Info Generated By Server - Yes
+Public Exponent Mode - Fixed
+Fixed Public Exponent - 010001
+Private Key Format - Standard
+RSA SigGen A4687 Signature Type - PKCS 1.5, PKCSPSS FIPS 186-4
+(FIPS186-4) Modulo - 2048, 3072, 4096
+Hash Pair -
+Hash Algorithm - SHA2-224
+RSA SigVer A4687 Signature Type - PKCS 1.5, PKCSPSS FIPS 186-4
+(FIPS186-4) Modulo - 1024, 2048, 3072, 4096
+Hash Pair -
+Hash Algorithm - SHA2-224
+Public Exponent Mode - Fixed
+Fixed Public Exponent - 010001
+SHA-1 A4687 Message Length - Message Length: 0-65528 FIPS 180-4
+Increment 8
+SHA2-224 A4687 Message Length - Message Length: 0-65528 FIPS 180-4
+Increment 8
+SHA2-256 A4687 Message Length - Message Length: 0-65528 FIPS 180-4
+Increment 8
+SHA2-384 A4687 Message Length - Message Length: 0-65528 FIPS 180-4
+Increment 8
+SHA2-512 A4687 Message Length - Message Length: 0-65528 FIPS 180-4
+Increment 8
+SHA2-512/256 A4687 Message Length - Message Length: 0-65528 FIPS 180-4
+Increment 8
+TLS v1.2 KDF A4687 Hash Algorithm - SHA2-256, SHA2-384, SP 800-135
+RFC7627 (CVL) SHA2-512 Rev. 1
+Key Block Length - Key Block Length: 1024
+TLS v1.3 KDF A4687 HMAC Algorithm - SHA2-256, SHA2-384 SP 800-135
+(CVL) KDF Running Modes - DHE, PSK, PSK-DHE Rev. 1
+Table 5: Approved Algorithms
+Vendor-Affirmed Algorithms:
+Name Properties Implementation Reference
+CKG Key N/A Section 4, example 1: U is directly output
+Type:Asymmetric without XORing V
+Table 6: Vendor-Affirmed Algorithms
+Page 11 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Non-Approved, Allowed Algorithms:
+
+N/A for this module.
+
+Non-Approved, Allowed Algorithms with No Security Claimed:
+
+N/A for this module.
+
+Non-Approved, Not Allowed Algorithms:
+
+| Name      |     | Use and Function                       |     |     |
+| --------- | --- | -------------------------------------- | --- | --- |
+| MD5, MD4  |     | Non-Approved Hashing                   |     |     |
+| POLYVAL   |     | Non-Approved authenticated encryption  |     |     |
+DES, Triple-DES (non-compliant)  Non-Approved encryption/decryption
+| AES (non-compliant)  |     | Non-Approved encryption/decryption  |     |     |
+| -------------------- | --- | ----------------------------------- | --- | --- |
+| DH (non-compliant)   |     | Non-Approved key agreement          |     |     |
+RSA PKCS #1 v1.5 key wrapping (non-compliant)  Non-Approved key wrapping
+TLS 1.0/1.1 KDF (non-compliant)  Non-Approved TLS key derivation
+Table 7: Non-Approved, Not Allowed Algorithms
+
+2.6 Security Function Implementations
+
+| Name           | Type     | Description    | Properties  | Algorithms  |
+| -------------- | -------- | -------------- | ----------- | ----------- |
+| Authenticated  | BC-Auth  | Symmetric      |             | AES-CCM:    |
+| Decryption     |          | authenticated  |             | (A4687)     |
+|                |          | decryption of  |             | AES-GCM:    |
+|                |          | calling        |             | (A4687)     |
+application data
+| Authenticated  | BC-Auth  | Symmetric      |     | AES-CCM:  |
+| -------------- | -------- | -------------- | --- | --------- |
+| Encryption     |          | authenticated  |     | (A4687)   |
+|                |          | encryption of  |     | AES-GCM:  |
+|                |          | calling        |     | (A4687)   |
+application data
+| Decryption  | BC-UnAuth  | Symmetric         |     | AES-CBC:  |
+| ----------- | ---------- | ----------------- | --- | --------- |
+|             |            | decryption of     |     | (A4687)   |
+|             |            | calling           |     | AES-CTR:  |
+|             |            | application data  |     | (A4687)   |
+AES-ECB:
+(A4687)
+| Encryption  | BC-UnAuth  | Symmetric         |     | AES-CBC:  |
+| ----------- | ---------- | ----------------- | --- | --------- |
+|             |            | encryption of     |     | (A4687)   |
+|             |            | calling           |     | AES-CTR:  |
+|             |            | application data  |     | (A4687)   |
+AES-ECB:
+(A4687)
+| Hashing  | SHA  | Hashing of        |     | SHA-1: (A4687)  |
+| -------- | ---- | ----------------- | --- | --------------- |
+|          |      | calling           |     | SHA2-224:       |
+|          |      | application data  |     | (A4687)         |
+Page 12 of 41
+Google, LLC 2026    Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+SHA2-256:
+(A4687)
+SHA2-384:
+(A4687)
+SHA2-512:
+(A4687)
+SHA2-512/256:
+(A4687)
+| KAS-ECC-SSC  | KAS-SSC  | SP 800-           | Caveat:providing  | KAS-ECC-SSC   |
+| ------------ | -------- | ----------------- | ----------------- | ------------- |
+|              |          | 56Arev3.          | 128, 192, or 256  | Sp800-56Ar3:  |
+|              |          | KAS_ECC_SSC       | bits of           | (A4687)       |
+|              |          | per IG D.F        | encryption        |               |
+|              |          | Scenario 2, path  | strength          |               |
+(1)
+| KAS-FFC-SSC  | KAS-SSC  | SP 800-      | Caveat:providing  | KAS-FFC-SSC   |
+| ------------ | -------- | ------------ | ----------------- | ------------- |
+|              |          | 56Arev3.     | 112 bits of       | Sp800-56Ar3:  |
+|              |          | KAS_ECC_SSC  | encryption        | (A4687)       |
+|              |          | per IG D.F   | strength          |               |
+Scenario 2, path
+(1)
+| Key Derivation  | KAS-56CKDF  | Hash Based Key   |     | KDA HKDF      |
+| --------------- | ----------- | ---------------- | --- | ------------- |
+| Hash Based      |             | Derivation to    |     | Sp800-56Cr1:  |
+|                 |             | support calling  |     | (A4687)       |
+application
+Key Derivation  KAS-135KDF  Key derivation to    TLS v1.2 KDF
+| TLS 1.2  |     | support calling  |     | RFC7627:  |
+| -------- | --- | ---------------- | --- | --------- |
+|          |     | application's    |     | (A4687)   |
+TLS implement
+Key Derivation  KAS-135KDF  Key derivation to    TLS v1.3 KDF:
+| TLS 1.3  |     | support calling  |     | (A4687)  |
+| -------- | --- | ---------------- | --- | -------- |
+application's
+TLS implement
+AES-KeyWrap  BC-Auth  Symmetric key  Caveat:providing  AES-KW:
+|                 |      | wrapping to        | 128, 192, or 256  | (A4687)      |
+| --------------- | ---- | ------------------ | ----------------- | ------------ |
+|                 |      | support calling    | bits of           | AES-KWP:     |
+|                 |      | application's key  | encryption        | (A4687)      |
+|                 |      | transport          | strength          |              |
+| Message         | MAC  | Message            |                   | AES-GCM:     |
+| Authentication  |      | authentication of  |                   | (A4687)      |
+|                 |      | calling            |                   | HMAC-SHA-1:  |
+|                 |      | application data   |                   | (A4687)      |
+HMAC-SHA2-
+224: (A4687)
+HMAC-SHA2-
+256: (A4687)
+HMAC-SHA2-
+384: (A4687)
+HMAC-SHA2-
+512: (A4687)
+Page 13 of 41
+Google, LLC 2026    Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+HMAC-SHA2-
+512/256:
+(A4687)
+AES-GMAC:
+(A4687)
+| Random Bit  | DRBG           | Random Bit         |     | Counter DRBG:  |
+| ----------- | -------------- | ------------------ | --- | -------------- |
+| Generation  |                | Generation         |     | (A4687)        |
+| Signature   | DigSig-SigGen  | Digital signature  |     | ECDSA SigGen   |
+| Generation  |                | generation to      |     | (FIPS186-4):   |
+|             |                | support calling    |     | (A4687)        |
+|             |                | application        |     | RSA SigGen     |
+(FIPS186-4):
+(A4687)
+| Signature Key  | AsymKeyPair- | Generation of      |     | ECDSA KeyGen  |
+| -------------- | ------------ | ------------------ | --- | ------------- |
+| Generation     | KeyGen       | digital signature  |     | (FIPS186-4):  |
+|                |              | key pairs          |     | (A4687)       |
+RSA KeyGen
+(FIPS186-4):
+(A4687)
+| Signature Key  | AsymKeyPair- | Verification of  |     | ECDSA KeyVer  |
+| -------------- | ------------ | ---------------- | --- | ------------- |
+| Validation     | KeyVer       | ECDSA digital    |     | (FIPS186-4):  |
+|                |              | signature key    |     | (A4687)       |
+pair
+| Signature     | DigSig-SigVer  | Verification of    |     | ECDSA SigVer  |
+| ------------- | -------------- | ------------------ | --- | ------------- |
+| Verification  |                | digital signature  |     | (FIPS186-4):  |
+|               |                | to support         |     | (A4687)       |
+|               |                | calling            |     | RSA SigVer    |
+|               |                | application        |     | (FIPS186-4):  |
+(A4687)
+Table 8: Security Function Implementations
+
+2.7 Algorithm Specific Information
+
+AES-CTR
+Reuse of a counter value under the same AES key in AES-CTR is a serious cryptographic
+vulnerability.  The developer integrating the module must prevent this vulnerability by never
+providing a counter start value that is the same or earlier than the last counter value used under
+that key for AES-CTR encryption.
+
+AES-GCM
+In the case of AES-GCM, the IV generation method is user-selectable, and the value can be
+computed in more than one manner.
+
+The module does not implement the TLS protocol but offers cryptographic primitives that can be
+used by an external operator/application to implement TLS.  The following restrictions must be
+followed when an external operator/application uses the module’s AES-GCM within a TLS
+Page 14 of 41
+Google, LLC 2026    Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+implementation.
+In the context of the TLS protocol version 1.3, AES-GCM encryption and decryption is used
+compliant to Scenario 5 in FIPS 140-3 IG C.H. The module is compliant with NIST SP 800-
+52rev2 and the mechanism for IV generation is compliant with RFC 8446. The module ensures
+that it is strictly increasing and thus cannot repeat. When the IV exhausts the maximum number
+of possible values for a given session key, the first party (client or server) to encounter this
+condition may either send a TLS 1.3 KeyUpdate message to establish a new encryption key, or
+fail. In either case, the module prevents any IV duplication and thus enforces the security
+property.
+In the context of the TLS protocol version 1.2, AES-GCM encryption and decryption is used
+compliant to Scenario 1 in FIPS 140-3 IG C.H. The module is compatible with TLS protocol
+version 1.2 using AES-GCM ciphersuites as specified in NIST SP 800-52rev2, Section 3.3.1,
+and the mechanism for IV generation is compliant with RFC 5288. The module ensures that it is
+strictly increasing and thus cannot repeat. When the IV exhausts the maximum number of
+possible values for a given session key, the first party (client or server) to encounter this
+condition may either trigger a handshake to establish a new encryption key in accordance with
+RFC 5246 or fail. In either case, the module prevents any IV duplication and thus enforces the
+security property.
+The module’s IV is generated internally by the module’s Approved DRBG, which is internal to
+the module’s boundary. The IV is 96 bits in length per NIST SP 800-38D, Section 8.2.2 and
+FIPS 140-3 IG C.H scenario 2.
+The selection of the IV construction method is the responsibility of the user of this cryptographic
+module. In approved mode, only internally generated IVs, or the TLS modes described above,
+are considered compliant for use.
+Per IG C.H, in the event module power is lost and restored, the consuming application must
+ensure that any of its AES-GCM keys used for encryption or decryption are re-distributed.
+AES-KW / AES-KWP
+The module does not establish SSPs using an approved key transport scheme (KTS).
+However, it does offer approved authenticated algorithms that can be used by an
+external operator/application as part of an approved KTS.
+Counter DRBG
+The CTR_DRBG is used without a derivation function. IG D.L requires that a CTR_DRNG used
+without a derivation function shall be seeded from an entropy source producing full-entropy
+outputs, and the entropy source shall be located within the TOEPP. The module relies on
+passively provided entropy and it is the responsibility of the developer integrating the module to
+ensure that the entropy used to seed the DRBG comes from a source located within the TOEPP
+which CMVP has evaluated as producing full entropy output.
+KAS-ECC-SSC and KAS-FFC-SSC
+The module does not establish SSPs using an approved key agreement scheme (KAS).
+However, it does offer some or all of the underlying KAS cryptographic functionality to be used
+by an external operator/application as part of an approved KAS.
+Hashing
+Page 15 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+The module does not perform truncation of hash outputs except as part of the approved SHA2-
+224, SHA2-512/256, and SHA2-384 algorithms. These algorithms inherently produce hash
+outputs of 224, 256, and 384 bits, respectively, as defined by FIPS 180-4. The module complies
+with IG C.L because no additional or manual truncation of hash outputs is implemented by the
+module in any other context.
+Legacy Use Algorithms
+SHA-1 is categorized as Legacy Use when using as part of digital signature verification.
+Algorithms designated as “Legacy” can only be used on data that was generated prior to the
+Legacy Date specified in FIPS 140-3 IG C.M. It is the responsibility of the developer integrating
+the module to ensure this restriction is met.
+2.8 RBG and Entropy
+N/A for this module.
+N/A for this module.
+The module passively receives entropy, per IG 9.3.A case 2(b), and shall be provided at least
+384 bits of entropy. Use a SP 800-90B compliant entropy source with at least 256 bits of
+security strength. Entropy is supplied to the Module via callback functions. The callback
+functions shall return an error if the minimum entropy strength cannot be met. The caveat “No
+assurance of the minimum strength of generated SSPs (e.g., keys)” is applicable.
+2.9 Key Generation
+The module provides several key generation methods.
+• Generation of asymmetric keys for key generation per SP 800-133r2 section 5.1 CKG
+and FIPS 186-5.
+• Generation of asymmetric keys for key establishment per SP 800-133r2 section 5.2 CKG
+and SP 800-56Arev3.
+• Derivation of symmetric keys for industry standard protocols from a key agreement
+shared secret per SP 800-133r2 section 6.2.1 and SP 800-135rev1 TLS v1.2 KDF / RFC
+8446 TLS v1.3 KDF.
+• Derivation of symmetric keys from a key agreement shared secret per SP 800-133r2
+section 6.2.1 and SP 800-56Cr2 KDA HKDF.
+The module does not have a key generation service for symmetric keys; however, a calling
+application may create one using output from the module’s Approved DRBG.
+2.10 Key Establishment
+The module provides the cryptographic building blocks for key agreement in its SP 800-56Arev3
+KAS-ECC-SSC and KAS-FFC-SSC algorithms. A calling application may link these to the
+module’s SP 800-135rev1 TLS v1.2 KDF or RFC 8446 TLS v1.3 KDF to form a complete key
+agreement scheme.
+No other part of the TLS protocol, other than the approved cryptographic algorithms and the
+KDFs, have been tested by the CAVP and CMVP.
+Page 16 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+2.11 Industry Protocols
+The module does not implement any complete industry protocols, however it provides the key
+agreement and key derivation cryptographic algorithm building blocks to allow calling
+applications to implement the industry standard TLS v1.2 RFC 7627 or TLS v1.3 protocols using
+FIPS approved key establishment. The key establishment and generation primitives are
+described in sections 2.9 and 2.10, and the use of AES-GCM within them described in section
+2.7.
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+Physical Logical Data That Passes
+Port Interface(s)
+n/a Data Input API input parameters
+n/a Data Output API output parameters and return values
+n/a Control Input API input parameters
+n/a Status Output API return values
+Table 9: Ports and Interfaces
+The Data Input interface consists of the input parameters of the API functions. The Data Output
+interface consists of the output parameters of the API functions. The Control Input interface
+consists of the actual API input parameters. The Status Output interface includes the return
+values of the API functions.
+As a software module, control of the physical ports is outside the module scope. However, when
+the module is performing self-tests, or is in an error state, all output on the module’s logical data
+output interfaces is inhibited.
+The module does not implement a power interface or a control output interface.
+4 Roles, Services, and Authentication
+4.1 Authentication Methods
+N/A for this module.
+The module does not support operator authentication.
+4.2 Roles
+Name Type Operator Type Authentication Methods
+Crypto Officer (CO) Role Crypto Officer None
+Table 10: Roles
+Page 17 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+The cryptographic module only implements a Crypto Officer (CO) role. The CO role is implicitly
+assumed by the entity accessing services implemented by the module. An operator is
+considered the owner of the thread that instantiates the module and, therefore, only one
+concurrent operator is allowed.
+
+4.3 Approved Services
+
+| Name         | Descriptio    | Indicator  | Inputs  | Outputs  | Security   | SSP      |
+| ------------ | ------------- | ---------- | ------- | -------- | ---------- | -------- |
+|              | n             |            |         |          | Functions  | Access   |
+| Module       | Module        | N/A        | N/A     | Return   | None       | Crypto   |
+| Initializati | Initializatio |            |         | Code     |            | Officer  |
+| on           | n             |            |         |          |            | (CO)     |
+Symmetr Symmetric  fips_service_indi Plaintext,  Return  Authenticat Crypto
+ic  encryption  cator set to 1  AAD, IV,  code,  ed  Officer
+Encryptio of calling  encryptio ciphertext,  Encryption  (CO)
+| n   | application  |     | n key  | tag  | Encryption  | - AES     |
+| --- | ------------ | --- | ------ | ---- | ----------- | --------- |
+|     | data         |     |        |      |             | Key: W,E  |
+- AES-
+GCM
+Key: W,E
+Symmetr Symmetric  fips_service_indi Cipherte Return  Authenticat Crypto
+ic  decryption  cator set to 1  xt, AAD,  code,  ed  Officer
+| Decrypti | of calling   |     | IV, tag,  | plaintext  | Decryption  | (CO)      |
+| -------- | ------------ | --- | --------- | ---------- | ----------- | --------- |
+| on       | application  |     | decryptio |            | Decryption  | - AES     |
+|          | data         |     | n key     |            |             | Key: W,E  |
+- AES-
+GCM
+Key: W,E
+Keyed  Symmetric  fips_service_indi Message Return  Message  Crypto
+Hashing  message  cator set to 1  , key  code,  Authenticat Officer
+|     | authenticat  |     |     | Message     | ion  | (CO)      |
+| --- | ------------ | --- | --- | ----------- | ---- | --------- |
+|     | ion of       |     |     | Authenticat |      | - HMAC    |
+|     | calling      |     |     | ion Code    |      | Key: W,E  |
+|     | application  |     |     |             |      | - AES-    |
+|     | data         |     |     |             |      | GCM       |
+Key: W,E
+Hashing  Hashing of  fips_service_indi Message  Return  Hashing  Crypto
+|     | calling      | cator set to 1  |     | code, hash  |     | Officer  |
+| --- | ------------ | --------------- | --- | ----------- | --- | -------- |
+|     | application  |                 |     |             |     | (CO)     |
+data
+Random  Generation  fips_service_indi API call  Return  Random  Crypto
+Bit  of random  cator set to 1  paramete code,  Bit  Officer
+| Generati | bits for     |     | rs  | random  | Generation  | (CO)   |
+| -------- | ------------ | --- | --- | ------- | ----------- | ------ |
+| on       | calling      |     |     | bits    |             | -      |
+|          | application  |     |     |         |             | CTR_DR |
+BG
+Entropy
+Input:
+W,E
+Page 18 of 41
+| Google, LLC 2026  |     |     |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+| Name  | Descriptio | Indicator  | Inputs  | Outputs  | Security   | SSP     |
+| ----- | ---------- | ---------- | ------- | -------- | ---------- | ------- |
+|       | n          |            |         |          | Functions  | Access  |
+-
+CTR_DR
+BG Seed:
+G,E
+-
+CTR_DR
+BG V:
+G,E
+-
+CTR_DR
+BG Key:
+G,E
+Signatur Digital  fips_service_indi Message Return  Signature  Crypto
+e  signature  cator set to 1  , signing  code,  Generation  Officer
+| Generati | of calling   |     | key  | signature  |     | (CO)     |
+| -------- | ------------ | --- | ---- | ---------- | --- | -------- |
+| on       | application  |     |      |            |     | - ECDSA  |
+|          | data         |     |      |            |     | Signing  |
+Key: W,E
+- RSA
+Signature
+Generatio
+n Key:
+W,E
+-
+CTR_DR
+BG V: E
+-
+CTR_DR
+BG Key:
+E
+Signatur Digital  fips_service_indi Signatur Return  Signature  Crypto
+e  signature  cator set to 1  e,  code  Verification  Officer
+| Verificati | verification  |     | verificatio |     |     | (CO)        |
+| ---------- | ------------- | --- | ----------- | --- | --- | ----------- |
+| on         | of calling    |     | n key       |     |     | - ECDSA     |
+|            | application   |     |             |     |     | Verificatio |
+|            | data          |     |             |     |     | n Key:      |
+W,E
+- RSA
+Signature
+Verificatio
+n Key:
+W,E
+Key  Symmetric  fips_service_indi API call  Return  AES- Crypto
+| Wrap     | key         | cator set to 1  | paramete | code,    | KeyWrap  | Officer   |
+| -------- | ----------- | --------------- | -------- | -------- | -------- | --------- |
+| Service  | wrapping    |                 | rs,      | wrapped  |          | (CO)      |
+|          | service of  |                 | unwrapp  | key      |          | - AES     |
+|          | calling     |                 | ed key,  |          |          | Wrapping  |
+Key: W,E
+Page 19 of 41
+| Google, LLC 2026  |     |     |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+| Name  | Descriptio   | Indicator  | Inputs    | Outputs  | Security   | SSP     |
+| ----- | ------------ | ---------- | --------- | -------- | ---------- | ------- |
+|       | n            |            |           |          | Functions  | Access  |
+|       | application  |            | wrapping  |          |            | -       |
+|       | key          |            | key       |          |            | Unwrapp |
+ed Key:
+W
+-
+Wrapped
+Key: G,R
+Key  Symmetric  fips_service_indi API call  Return  AES- Crypto
+Unwrap  key  cator set to 1  paramete code,  KeyWrap  Officer
+| Service  | unwrappin    |     | rs,      | unwrapped  |     | (CO)      |
+| -------- | ------------ | --- | -------- | ---------- | --- | --------- |
+|          | g service    |     | wrapped  | key        |     | - AES     |
+|          | of calling   |     | key      |            |     | Wrapping  |
+|          | application  |     |          |            |     | Key: W,E  |
+|          | key          |     |          |            |     | -         |
+Wrapped
+Key: W
+-
+Unwrapp
+ed Key:
+G,R
+| Key  | API  | fips_service_indi | Return  | Return  | KAS-ECC- | Crypto  |
+| ---- | ---- | ----------------- | ------- | ------- | -------- | ------- |
+Agreeme service call  cator set to 1  code,  code,  SSC  Officer
+| nt       | parameter |     | shared  | shared  | KAS-FFC- | (CO)     |
+| -------- | --------- | --- | ------- | ------- | -------- | -------- |
+| Service  | s         |     | secret  | secret  | SSC      | - EC DH  |
+Private
+Key: G,E
+- EC DH
+Public
+Key: G,R
+- Other
+Party EC
+DH
+Public
+Key: W,E
+- DH
+Private
+Key: G,E
+- DH
+Public
+Key: W,E
+- Other
+Party DH
+Public
+Key: W,E
+- KAS
+Shared
+Secret:
+G,R
+Page 20 of 41
+| Google, LLC 2026  |     |     |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+| Name  | Descriptio | Indicator         | Inputs    | Outputs  | Security   | SSP     |
+| ----- | ---------- | ----------------- | --------- | -------- | ---------- | ------- |
+|       | n          |                   |           |          | Functions  | Access  |
+| Key   | Hash       | fips_service_indi | API call  | Return   | Key        | Crypto  |
+Derivatio based key  cator set to 1  paramete code,  Derivation  Officer
+| n KDA  | derivation   |     | rs,     | derived   | Hash   | (CO)    |
+| ------ | ------------ | --- | ------- | --------- | ------ | ------- |
+|        | for calling  |     | shared  | keying    | Based  | - KDA   |
+|        | application  |     | secret  | material  |        | Shared  |
+Secret:
+W,E
+- Derived
+Keying
+Material:
+G,R
+TLS Key  TLS Key  fips_service_indi API call  Return  Key  Crypto
+Derivatio derivation  cator set to 1  paramete code, TLS  Derivation  Officer
+| n   | for calling  |     | rs, TLS  | Key  | TLS 1.2     | (CO)     |
+| --- | ------------ | --- | -------- | ---- | ----------- | -------- |
+|     | application  |     | master   |      | Key         | - TLS    |
+|     |              |     | secret   |      | Derivation  | Master   |
+|     |              |     |          |      | TLS 1.3     | Secret:  |
+W,E
+- TLS
+Key
+Material:
+G,R
+Key  Asymmetri fips_service_indi API call  Return  Signature  Crypto
+Generati c key  cator set to 1  paramete code, key  Key  Officer
+| on  | generation  |     | rs  | pair  | Generation  | (CO)  |
+| --- | ----------- | --- | --- | ----- | ----------- | ----- |
+- ECDSA
+Signing
+Key: G,R
+- ECDSA
+Verificatio
+n Key:
+G,R
+- RSA
+Signature
+Generatio
+n Key:
+G,R
+- RSA
+Signature
+Verificatio
+n Key:
+G,R
+-
+CTR_DR
+BG V: E
+-
+CTR_DR
+BG Key:
+E
+Page 21 of 41
+| Google, LLC 2026  |     |     |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Name Descriptio Indicator Inputs Outputs Security SSP
+n Functions Access
+Key Asymmetri fips_service_indi API call Return Signature Crypto
+Verificati c key pair cator set to 1 paramete code Key Officer
+on validation rs, key Validation (CO)
+pair - ECDSA
+Signing
+Key: W,E
+- ECDSA
+Verificatio
+n Key:
+W,E
+On- On- fips_service_indi N/A Return Authenticat Crypto
+Demand Demand cator set to 1 Code ed Officer
+Self-Test Self-Test Decryption (CO)
+Authenticat
+ed
+Encryption
+Decryption
+Encryption
+Hashing
+KAS-ECC-
+SSC
+KAS-FFC-
+SSC
+Key
+Derivation
+Hash
+Based
+Key
+Derivation
+TLS 1.2
+Key
+Derivation
+TLS 1.3
+Message
+Authenticat
+ion
+Random
+Bit
+Generation
+Signature
+Generation
+Signature
+Verification
+Zeroisati Zeroisation fips_service_indi N/A N/A None Crypto
+on cator set to 1 Officer
+(CO)
+- AES
+Key: Z
+- AES-
+Page 22 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Name Descriptio Indicator Inputs Outputs Security SSP
+n Functions Access
+GCM
+Key: Z
+- AES
+Wrapping
+Key: Z
+-
+Wrapped
+Key: Z
+-
+Unwrapp
+ed Key: Z
+- ECDSA
+Signing
+Key: Z
+- ECDSA
+Verificatio
+n Key: Z
+- EC DH
+Private
+Key: Z
+- EC DH
+Public
+Key: Z
+- Other
+Party EC
+DH
+Public
+Key: Z
+- DH
+Private
+Key: Z
+- DH
+Public
+Key: Z
+- Other
+Party DH
+Public
+Key: Z
+- KAS
+Shared
+Secret: Z
+- KDA
+Shared
+Secret: Z
+- HMAC
+Key: Z
+- RSA
+Signature
+Generatio
+Page 23 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Name Descriptio Indicator Inputs Outputs Security SSP
+n Functions Access
+n Key: Z
+- RSA
+Signature
+Verificatio
+n Key: Z
+- TLS
+Master
+Secret: Z
+-
+CTR_DR
+BG
+Entropy
+Input: Z
+-
+CTR_DR
+BG Seed:
+Z
+-
+CTR_DR
+BG V: Z
+-
+CTR_DR
+BG Key:
+Z
+- Derived
+Keying
+Material:
+Z
+Show Show fips_service_indi API call Return None Crypto
+Status Status cator set to 1 paramete code, Officer
+rs status (CO)
+Show Show fips_service_indi API call Return None Crypto
+Name module cator set to 1 paramete code, Officer
+name rs string of (CO)
+module
+name
+Show Show fips_service_indi API call Return None Crypto
+Version module cator set to 1 paramete code, Officer
+version rs string of (CO)
+module
+version
+Table 11: Approved Services
+The Approved services supported by the module and access rights within services accessible
+over the module’s public interface are listed in the table above.
+The corresponding FIPS_service_indicator_xxx function can be called to query the approved
+algorithm status of the proceeding service call, or the macro
+Page 24 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+CALL_SERVICE_AND_CHECK_APPROVED can be used to automatically check the approved
+service indicator and inform the calling application whether the service called through the macro
+was FIPSStatus::APPROVED or FIPSStatus::NOT_APPROVED.
+
+4.4 Non-Approved Services
+
+| Name  | Description  |     | Algorithms  | Role  |
+| ----- | ------------ | --- | ----------- | ----- |
+TLS 1.0/1.1 KDF  Perform hashing operations  TLS 1.0/1.1 KDF  Crypto
+|          | when used with the TLS        |     | (non-compliant)  | Officer  |
+| -------- | ----------------------------- | --- | ---------------- | -------- |
+|          | protocol version 1.0 and 1.1  |     |                  | (CO)     |
+| Hashing  | Perform hashing operations    |     | MD5, MD4         | Crypto   |
+Officer
+(CO)
+Hashing for GCM-SIV  Used as part of AES-GCM- POLYVAL  Crypto
+|     | SIV  |     |     | Officer  |
+| --- | ---- | --- | --- | -------- |
+(CO)
+Symmetric  Perform symmetric encryption  DES, Triple-DES  Crypto
+encryption/decryption  and/or decryption operations  (non-compliant)  Officer
+|     |     |     | AES (non-compliant)  | (CO)  |
+| --- | --- | --- | -------------------- | ----- |
+Key Transport  Perform RSA PKCS #1 v1.5  RSA PKCS #1 v1.5  Crypto
+|     | key transport  |     | key wrapping (non- | Officer  |
+| --- | -------------- | --- | ------------------ | -------- |
+|     |                |     | compliant)         | (CO)     |
+Key Agreement  Perform non-compliant DH  DH (non-compliant)  Crypto
+|     | key agreement  |     |     | Officer  |
+| --- | -------------- | --- | --- | -------- |
+(CO)
+Table 12: Non-Approved Services
+
+Non-Approved Services are listed in the table above.
+
+4.5 External Software/Firmware Loaded
+
+The module does not support external software loading.
+
+5 Software/Firmware Security
+5.1 Integrity Techniques
+
+The pre-operational integrity test is performed using HMAC-SHA-256.
+
+5.2 Initiate on Demand
+
+The integrity test can be executed on demand by power-cycling the host platform and reloading
+the module.
+
+5.3 Open-Source Parameters
+
+Page 25 of 41
+| Google, LLC 2026  |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+The module is open-source. To build the approved version of the module the following tools are
+required to build and compile the module.
+Target Tools
+Platform
+Linux • clang compiler version 16.0.0 (http://releases.llvm.org/download.html)
+• go programming language version 1.21.1 (https://golang.org/dl/)
+• ninja build system version 1.11.1
+(https://github.com/ninjabuild/ninja/releases)
+• cmake version 3.27.4 (https://cmake.org/download/)
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Modifiable
+The module runs on a GPC, which is a modifiable operational environment, running one of the
+operating systems specified in Table 2. Each tested operating system manages processes and
+threads in a logically separated manner. The module’s user is considered the owner of the
+calling application that instantiates the module.
+No special configuration of the operating system is required. The module is designed to ensure
+that the power-up tests are initiated automatically when the module is loaded.
+7 Physical Security
+As a software module, the physical security requirements are not applicable.
+8 Non-Invasive Security
+The module does not claim any non-invasive security measures.
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+Storage Description Persistence
+Area Type
+Name
+RAM Ephemeral storage in RAM Dynamic
+Table 13: Storage Areas
+The module has no persistent SSP storage, all SSPs are stored ephemerally in RAM and are
+zeroised once no longer needed.
+9.2 SSP Input-Output Methods
+Page 26 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+| Name      | From     | To   |     | Format     | Distribution  | Entry       |     | SFI or     |
+| --------- | -------- | ---- | --- | ---------- | ------------- | ----------- | --- | ---------- |
+|           |          |      |     | Type       | Type          | Type        |     | Algorithm  |
+| PT Input  | Calling  | RAM  |     | Plaintext  | N/A           | Electronic  |     |            |
+Application
+| PT      | RAM  | Calling      |     | Plaintext  | N/A  | Electronic  |     |     |
+| ------- | ---- | ------------ | --- | ---------- | ---- | ----------- | --- | --- |
+| Output  |      | Application  |     |            |      |             |     |     |
+Table 14: SSP Input-Output Methods
+
+The software module inputs and outputs SSP only as part of its API, and normally they are input
+or output in plaintext.  The exceptions are the services that provide key wrapping or key
+unwrapping, where the wrapped key is entered or output encrypted.
+
+9.3 SSP Zeroization Methods
+
+| Zeroization  | Description  |     | Rationale  |     |     |     | Operator    |     |
+| ------------ | ------------ | --- | ---------- | --- | --- | --- | ----------- | --- |
+| Method       |              |     |            |     |     |     | Initiation  |     |
+Power Cycle  Turn off or power  All module SSPs are held  Procedural -
+Host  cycle the host  ephemerally in RAM, so turning off  turn off or
+computer to clear all  or power cycling the computer will  power cycle
+|     | RAM contents  |     | cause them to be irretrievably lost.  |     |     |     | host  |     |
+| --- | ------------- | --- | ------------------------------------- | --- | --- | --- | ----- | --- |
+Table 15: SSP Zeroization Methods
+
+The software module has no persistent SSP storage and the zeroisation method for all SSP is
+procedural.  The operator may power-cycle the host computer to zeroise all SSPs the module
+currently holds.
+
+9.4 SSPs
+
+Name  Descriptio Size -  Type -  Generate Establishe Used By
+|     | n   | Strengt | Category  |     | d By  | d By  |     |     |
+| --- | --- | ------- | --------- | --- | ----- | ----- | --- | --- |
+h
+| AES Key  | AES Key  | 128 192  | Symmetri |     |     |     | Decryption  |     |
+| -------- | -------- | -------- | -------- | --- | --- | --- | ----------- | --- |
+|          |          | 256 -    | c Key -  |     |     |     | Encryption  |     |
+|          |          | 128 192  | CSP      |     |     |     |             |     |
+256
+| AES-GCM  | AES-GCM  | 128 192  | Symmetri  |     |     |     | Authenticated  |     |
+| -------- | -------- | -------- | --------- | --- | --- | --- | -------------- | --- |
+| Key      | Key      | 256 -    | c Key  -  |     |     |     | Decryption     |     |
+|          |          | 128 192  | CSP       |     |     |     | Authenticated  |     |
+|          |          | 256      |           |     |     |     | Encryption     |     |
+Message
+Authenticatio
+n
+| AES       | Any calling   | 128 192  | Symmetri |     |     |     |     |     |
+| --------- | ------------- | -------- | -------- | --- | --- | --- | --- | --- |
+| Wrapping  | application   | 256 -    | c Key -  |     |     |     |     |     |
+| Key       | keying        | 128 192  | CSP      |     |     |     |     |     |
+|           | material the  | 256      |          |     |     |     |     |     |
+module
+Page 27 of 41
+| Google, LLC 2026  |     |     |     |     |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | --- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Name  Descriptio Size -  Type -  Generate Establishe Used By
+|     | n   | Strengt | Category  | d By  | d By  |     |
+| --- | --- | ------- | --------- | ----- | ----- | --- |
+h
+AES Key
+Wraps
+| Wrapped  | Any calling  | Any -  | Any -  |     |     |     |
+| -------- | ------------ | ------ | ------ | --- | --- | --- |
+| Key      | application  | Any    | CSP    |     |     |     |
+key the
+module
+AES Key
+Wraps
+| Unwrapped  | Any calling  | Any -  | Any -  |     |     |     |
+| ---------- | ------------ | ------ | ------ | --- | --- | --- |
+| Key        | application  | Any    | CSP    |     |     |     |
+keying
+material the
+module
+AES Key
+Unwraps
+| ECDSA        | ECDSA    | P-224 P- | Private -  | Signature  |     | Signature   |
+| ------------ | -------- | -------- | ---------- | ---------- | --- | ----------- |
+| Signing Key  | Signing  | 256 P-   | CSP        | Key        |     | Generation  |
+|              | Key      | 384 P-   |            | Generatio  |     | Signature   |
+|              |          | 521 -    |            | n          |     | Key         |
+|              |          | 112 128  |            |            |     | Validation  |
+192 256
+| ECDSA         | ECDSA         | P-224 P- | Public -  | Signature  |     | Signature     |
+| ------------- | ------------- | -------- | --------- | ---------- | --- | ------------- |
+| Verification  | Verification  | 256 P-   | PSP       | Key        |     | Key           |
+| Key           | Key           | 384 P-   |           | Generatio  |     | Validation    |
+|               |               | 521 -    |           | n          |     | Signature     |
+|               |               | 112 128  |           |            |     | Verification  |
+192 256
+| EC DH        | EC DH        | P-256 P- | Private -  |          |     | KAS-ECC- |
+| ------------ | ------------ | -------- | ---------- | -------- | --- | -------- |
+| Private Key  | Private Key  | 384 P-   | CSP        | KAS-ECC- |     | SSC      |
+|              |              | 521 -    |            | SSC      |     |          |
+128 192
+256
+| EC DH       | EC DH        | P-256 P- | Public -  |          |     | KAS-ECC- |
+| ----------- | ------------ | -------- | --------- | -------- | --- | -------- |
+| Public Key  | Private Key  | 384 P-   | PSP       | KAS-ECC- |     | SSC      |
+|             |              | 521  -   |           | SSC      |     |          |
+128 192
+256
+| Other Party  | Other Party  | P-256 P- | Public -  |     |     | KAS-ECC- |
+| ------------ | ------------ | -------- | --------- | --- | --- | -------- |
+| EC DH        | EC DH        | 384 P-   | PSP       |     |     | SSC      |
+| Public Key   | Public Key   | 521  -   |           |     |     |          |
+128 192
+256
+| DH Private  | DH Private  | 2048 -  | Private -  |          |     | KAS-FFC- |
+| ----------- | ----------- | ------- | ---------- | -------- | --- | -------- |
+| Key         | Key         | 112     | CSP        | KAS-FFC- |     | SSC      |
+SSC
+Page 28 of 41
+| Google, LLC 2026  |     |     |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Name  Descriptio Size -  Type -  Generate Establishe Used By
+|     | n   | Strengt | Category  | d By  | d By  |     |
+| --- | --- | ------- | --------- | ----- | ----- | --- |
+h
+| DH Public  | DH Public  | 2048 -  | Public -  |          |     | KAS-FFC- |
+| ---------- | ---------- | ------- | --------- | -------- | --- | -------- |
+| Key        | Key        | 112     | PSP       | KAS-FFC- |     | SSC      |
+SSC
+| Other Party  | Other Party  | 2048 -     | Public -  |     |          | KAS-FFC-    |
+| ------------ | ------------ | ---------- | --------- | --- | -------- | ----------- |
+| DH Public    | DH Public    | 112        | PSP       |     |          | SSC         |
+| Key          | Key          |            |           |     |          |             |
+| KAS          | KAS          | At least   | Shared    |     | KAS-ECC- |             |
+| Shared       | Shared       | 112-bit -  | Secret -  |     | SSC      |             |
+| Secret       | Secret       | At least   | CSP       |     | KAS-FFC- |             |
+|              |              | 112-bit    |           |     | SSC      |             |
+| KDA          | KDA          | At least   | Shared    |     |          | Key         |
+| Shared       | Shared       | 112-bit -  | Secret -  |     |          | Derivation  |
+| Secret       | Secret       | At least   | CSP       |     |          | Hash Based  |
+112-bit
+| Derived   | Derived   | 112 -      | Symmetri | Key         |     |               |
+| --------- | --------- | ---------- | -------- | ----------- | --- | ------------- |
+| Keying    | Key       | 512 -      | c Key -  | Derivation  |     |               |
+| Material  |           | 112 -      | CSP      | Hash        |     |               |
+|           |           | 512        |          | Based       |     |               |
+| HMAC Key  | HMAC Key  | At least   | Symmetri |             |     | Message       |
+|           |           | 112-bit -  | c Key -  |             |     | Authenticatio |
+|           |           | At least   | CSP      |             |     | n             |
+112-bit
+| RSA         | RSA         | 2048     | Private -  | Signature  |     | Signature   |
+| ----------- | ----------- | -------- | ---------- | ---------- | --- | ----------- |
+| Signature   | Signature   | 3072     | CSP        | Key        |     | Generation  |
+| Generation  | Generation  | 4096 -   |            | Generatio  |     |             |
+| Key         | Key         | 112 128  |            | n          |     |             |
+150
+| RSA           | RSA           | 2048     | Public -  | Signature  |     | Signature     |
+| ------------- | ------------- | -------- | --------- | ---------- | --- | ------------- |
+| Signature     | Signature     | 3072     | PSP       | Key        |     | Verification  |
+| Verification  | Verification  | 4096 -   |           | Generatio  |     |               |
+| Key           | Key           | 112 128  |           | n          |     |               |
+150
+| TLS Master  | TLS Master  | At least   | Shared    | Key         |     | Key         |
+| ----------- | ----------- | ---------- | --------- | ----------- | --- | ----------- |
+| Secret      | Secret      | 112-bit -  | Secret -  | Derivation  |     | Derivation  |
+|             |             | At least   | CSP       | TLS 1.2     |     | TLS 1.2     |
+|             |             | 112-bit    |           | Key         |     | Key         |
+|             |             |            |           | Derivation  |     | Derivation  |
+|             |             |            |           | TLS 1.3     |     | TLS 1.3     |
+| TLS Key     | TLS Keying  | At least   | Symmetri  | Key         |     |             |
+| Material    | material    | 112-bit -  | c Key -   | Derivation  |     |             |
+|             | from TLS    | At least   | CSP       | TLS 1.2     |     |             |
+|             | KDF, for    | 112-bit    |           | Key         |     |             |
+|             | use by      |            |           | Derivation  |     |             |
+|             | calling     |            |           | TLS 1.3     |     |             |
+application
+TLS
+protocol
+Page 29 of 41
+| Google, LLC 2026  |     |     |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Name  Descriptio Size -  Type -  Generate Establishe Used By
+|     | n   | Strengt | Category  | d By  | d By  |     |
+| --- | --- | ------- | --------- | ----- | ----- | --- |
+h
+| CTR_DRB    | CTR_DRB    | 384 -  | Entropy  |           |     |     |
+| ---------- | ---------- | ------ | -------- | --------- | --- | --- |
+| G Entropy  | G Entropy  | 384    | Input -  |           |     |     |
+| Input      | Input      |        | CSP      |           |     |     |
+| CTR_DRB    | CTR_DRB    | 256 -  | DRBG     | Random    |     |     |
+| G Key      | G Key      | 256    | CSP -    | Bit       |     |     |
+|            |            |        | CSP      | Generatio |     |     |
+n
+| CTR_DRB | CTR_DRB | 384 -  | DRBG   | Random    |     |     |
+| ------- | ------- | ------ | ------ | --------- | --- | --- |
+| G Seed  | G Seed  | 384    | CSP -  | Bit       |     |     |
+|         |         |        | CSP    | Generatio |     |     |
+n
+| CTR_DRB | CTR_DRB | 128 -  | DRBG   | Random    |     |     |
+| ------- | ------- | ------ | ------ | --------- | --- | --- |
+| G V     | G V     | 128    | CSP -  | Bit       |     |     |
+|         |         |        | CSP    | Generatio |     |     |
+n
+Table 16: SSP Table 1
+
+| Name      | Input -  | Storage        | Storage         | Zeroization  | Related SSPs  |     |
+| --------- | -------- | -------------- | --------------- | ------------ | ------------- | --- |
+|           | Output   |                | Duration        |              |               |     |
+| AES Key   | PT       | RAM:Plaintext  | Until function  | Power        |               |     |
+|           | Input    |                | completion      | Cycle Host   |               |     |
+| AES-GCM   | PT       | RAM:Plaintext  | Until function  | Power        |               |     |
+| Key       | Input    |                | completion      | Cycle Host   |               |     |
+| AES       | PT       | RAM:Plaintext  | Until function  | Power        | Wrapped       |     |
+| Wrapping  | Input    |                | completion      | Cycle Host   | Key:Encrypts  |     |
+| Key       |          |                |                 |              | Unwrapped     |     |
+Key:Decrypts
+Wrapped  PT  RAM:Encrypted  Until function  Power  AES Wrapping
+Key  Input  RAM:Encrypted  completion  Cycle Host  Key:Wrapped By
+PT
+Output
+Unwrapped  PT  RAM:Plaintext  Until function  Power  AES Wrapping
+| Key  | Input  |     | completion  | Cycle Host  | Key:Unwrapped By  |     |
+| ---- | ------ | --- | ----------- | ----------- | ----------------- | --- |
+PT
+Output
+| ECDSA        | PT     | RAM:Plaintext  | Until function  | Power       | ECDSA            |     |
+| ------------ | ------ | -------------- | --------------- | ----------- | ---------------- | --- |
+| Signing Key  | Input  |                | completion      | Cycle Host  | Verification     |     |
+|              | PT     |                |                 |             | Key:Paired With  |     |
+Output
+ECDSA  PT  RAM:Plaintext  Until function  Power  ECDSA Signing
+Verification  Input  completion  Cycle Host  Key:Paired With
+| Key  | PT  |     |     |     |     |     |
+| ---- | --- | --- | --- | --- | --- | --- |
+Output
+EC DH  PT  RAM:Plaintext  Until function  Power  EC DH Public
+| Private Key  | Input  |     | completion  | Cycle Host  | Key:Paired With  |     |
+| ------------ | ------ | --- | ----------- | ----------- | ---------------- | --- |
+Other Party EC DH
+Page 30 of 41
+| Google, LLC 2026  |     |     |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+| Name  | Input -  Storage  | Storage   | Zeroization  | Related SSPs     |     |
+| ----- | ----------------- | --------- | ------------ | ---------------- | --- |
+|       | Output            | Duration  |              |                  |     |
+|       | PT                |           |              | Public Key:Used  |     |
+|       | Output            |           |              | With             |     |
+EC DH  PT  RAM:Plaintext  Until function  Power  EC DH Private
+| Public Key  | Input  | completion  | Cycle Host  | Key:Paired With  |     |
+| ----------- | ------ | ----------- | ----------- | ---------------- | --- |
+PT
+Output
+Other Party  PT  RAM:Plaintext  Until function  Power  EC DH Private
+| EC DH       | Input  | completion  | Cycle Host  | Key:Used With  |     |
+| ----------- | ------ | ----------- | ----------- | -------------- | --- |
+| Public Key  |        |             |             | KAS Shared     |     |
+Secret:Establishes
+DH Private  PT  RAM:Plaintext  Until function  Power  DH Public
+| Key  | Input   | completion  | Cycle Host  | Key:Paired With  |     |
+| ---- | ------- | ----------- | ----------- | ---------------- | --- |
+|      | PT      |             |             | Other Party DH   |     |
+|      | Output  |             |             | Public Key:Used  |     |
+With
+KAS Shared
+Secret:Establishes
+DH Public  PT  RAM:Plaintext  Until function  Power  DH Private
+| Key  | Input  | completion  | Cycle Host  | Key:Paired With  |     |
+| ---- | ------ | ----------- | ----------- | ---------------- | --- |
+PT
+Output
+Other Party  PT  RAM:Plaintext  Until function  Power  DH Private
+| DH Public  | Input  | completion  | Cycle Host  | Key:Used With  |     |
+| ---------- | ------ | ----------- | ----------- | -------------- | --- |
+| Key        |        |             |             | KAS Shared     |     |
+Secret:Establishes
+KAS Shared  PT  RAM:Plaintext  Until function  Power  EC DH Private
+| Secret  | Input   | completion  | Cycle Host  | Key:Established    |     |
+| ------- | ------- | ----------- | ----------- | ------------------ | --- |
+|         | PT      |             |             | By                 |     |
+|         | Output  |             |             | Other Party EC DH  |     |
+Public
+Key:Established
+By
+DH Private
+Key:Established
+By
+Other Party DH
+Public
+Key:Established
+By
+KDA Shared  PT  RAM:Plaintext  Until function  Power  Derived Keying
+| Secret  | Input  | completion  | Cycle Host  | Material:Derives  |     |
+| ------- | ------ | ----------- | ----------- | ----------------- | --- |
+Derived  PT  RAM:Plaintext  Until function  Power  KDA Shared
+| Keying    | Output             | completion      | Cycle Host  | Secret:Derived  |     |
+| --------- | ------------------ | --------------- | ----------- | --------------- | --- |
+| Material  |                    |                 |             | From            |     |
+| HMAC Key  | PT  RAM:Plaintext  | Until function  | Power       |                 |     |
+|           | Input              | completion      | Cycle Host  |                 |     |
+Page 31 of 41
+| Google, LLC 2026  |     |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+| Name  | Input -  Storage  |     | Storage   | Zeroization  | Related SSPs  |     |
+| ----- | ----------------- | --- | --------- | ------------ | ------------- | --- |
+|       | Output            |     | Duration  |              |               |     |
+RSA  PT  RAM:Plaintext  Until function  Power  RSA Signature
+| Signature   | Input   |     | completion  | Cycle Host  | Verification     |     |
+| ----------- | ------- | --- | ----------- | ----------- | ---------------- | --- |
+| Generation  | PT      |     |             |             | Key:Paired With  |     |
+| Key         | Output  |     |             |             |                  |     |
+RSA  PT  RAM:Plaintext  Until function  Power  RSA Signature
+| Signature     | Input   |     | completion  | Cycle Host  | Generation       |     |
+| ------------- | ------- | --- | ----------- | ----------- | ---------------- | --- |
+| Verification  | PT      |     |             |             | Key:Paired With  |     |
+| Key           | Output  |     |             |             |                  |     |
+TLS Master  PT  RAM:Plaintext  Until function  Power  TLS Key
+| Secret  | Input  |     | completion  | Cycle Host  | Material:Derives  |     |
+| ------- | ------ | --- | ----------- | ----------- | ----------------- | --- |
+PT
+Output
+TLS Key  PT  RAM:Plaintext  Until function  Power  TLS Master
+| Material  | Output  |     | completion  | Cycle Host  | Secret:Derived  |     |
+| --------- | ------- | --- | ----------- | ----------- | --------------- | --- |
+From
+CTR_DRBG  PT  RAM:Plaintext  Until function  Power  CTR_DRBG
+| Entropy  | Input  |     | completion  | Cycle Host  | Seed:Derives  |     |
+| -------- | ------ | --- | ----------- | ----------- | ------------- | --- |
+Input
+| CTR_DRBG  |   RAM:Plaintext  |     | Until DRBG       | Power       | CTR_DRBG      |     |
+| --------- | ---------------- | --- | ---------------- | ----------- | ------------- | --- |
+| Key       |                  |     | iunnstantiation  | Cycle Host  | Seed:Derived  |     |
+From
+| CTR_DRBG  |   RAM:Plaintext  |     | Until DRBG       | Power       | CTR_DRBG  |     |
+| --------- | ---------------- | --- | ---------------- | ----------- | --------- | --- |
+| Seed      |                  |     | iunnstantiation  | Cycle Host  | Entropy   |     |
+Input:Derived From
+CTR_DRBG
+V:Derives
+CTR_DRBG
+Key:Derives
+| CTR_DRBG  |   RAM:Plaintext  |     | Until DRBG       | Power       | CTR_DRBG      |     |
+| --------- | ---------------- | --- | ---------------- | ----------- | ------------- | --- |
+| V         |                  |     | iunnstantiation  | Cycle Host  | Seed:Derived  |     |
+From
+Table 17: SSP Table 2
+
+10 Self-Tests
+10.1 Pre-Operational Self-Tests
+
+| Algorithm or  | Test        | Test    | Test Type  | Indicator  | Details  |     |
+| ------------- | ----------- | ------- | ---------- | ---------- | -------- | --- |
+| Test          | Properties  | Method  |            |            |          |     |
+HMAC-SHA2- Hardcoded  Integrity  SW/FW  return code of 1  Single HMAC
+256 (A4687)  512 bit key  Integrity  for success, 0 for  over entire
+|     |     |     |     | failure  | module  |     |
+| --- | --- | --- | --- | -------- | ------- | --- |
+Table 18: Pre-Operational Self-Tests
+
+Pre-operational self-tests are run upon the initialization of the module. The CAST
+(Cryptographic Algorithm Self-Test) for HMAC-SHA2-256 is performed before the integrity test.
+Page 32 of 41
+| Google, LLC 2026  |     |     |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Self-tests do not require operator intervention to run. If any of the tests fail, the module will not
+initialize and enter an error state where no services can be accessed.
+
+10.2 Conditional Self-Tests
+
+| Algorith | Test     | Test    | Test  | Indicator                | Details  | Conditio  |
+| -------- | -------- | ------- | ----- | ------------------------ | -------- | --------- |
+| m or     | Properti | Method  | Type  |                          |          | ns        |
+| Test     | es       |         |       |                          |          |           |
+| AES-     | 128      | KAT     | CAS   | None on success.  "AES-  | Encrypt  | module    |
+| CBC      |          |         | T     | CBC-encrypt KAT failed"  |          | power-up  |
+| Encrypt  |          |         |       | on stderr on failure.    |          |           |
+KAT
+| AES-     | 128  | KAT  | CAS | None on success. "AES-   | Decrypt  | module    |
+| -------- | ---- | ---- | --- | ------------------------ | -------- | --------- |
+| CBC      |      |      | T   | CBC-decrypt KAT failed"  |          | power-up  |
+| Decrypt  |      |      |     | on stderr on failure.    |          |           |
+KAT
+| AES-     | 128  | KAT  | CAS | None on success. "AES-   | Encrypt  | module    |
+| -------- | ---- | ---- | --- | ------------------------ | -------- | --------- |
+| GCM      |      |      | T   | GCM-encrypt KAT failed"  |          | power-up  |
+| Encrypt  |      |      |     | on stderr on failure.    |          |           |
+KAT
+| AES-     | 128  | KAT  | CAS | None on success. "AES-   | Decrypt  | module    |
+| -------- | ---- | ---- | --- | ------------------------ | -------- | --------- |
+| GCM      |      |      | T   | GCM-decrypt KAT failed"  |          | power-up  |
+| Decrypt  |      |      |     | on stderr on failure.    |          |           |
+KAT
+Counter  initialize,  KAT  CAS None on success. "CTR- Instantiat module
+| DRBG  | reseed,     |     | T   | DRBG failed" on stderr  | e,        | power-up  |
+| ----- | ----------- | --- | --- | ----------------------- | --------- | --------- |
+| KAT   | generate    |     |     | on failure.             | Reseed,   |           |
+|       | tests, per  |     |     |                         | Generate  |           |
+SP 800-
+90Arev1
+Section
+11.3
+| ECDSA   | P-256  | KAT  | CAS | None on success.         | Sign    | On first  |
+| ------- | ------ | ---- | --- | ------------------------ | ------- | --------- |
+| SigGen  |        |      | T   | "ECDSA-sign KAT failed"  |         | use       |
+| KAT     |        |      |     | on stderr on failure.    |         |           |
+| ECDSA   | P-256  | KAT  | CAS | None on success.         | Verify  | On first  |
+| SigVer  |        |      | T   | "ECDSA-verify KAT        |         | use       |
+| KAT     |        |      |     | failed" on stderr on     |         |           |
+failure.
+| HMAC-    | 128  | KAT  | CAS | None on success.      | MAC  | module    |
+| -------- | ---- | ---- | --- | --------------------- | ---- | --------- |
+| SHA2-    |      |      | T   | "HMAC-SHA-256 KAT     |      | power-up  |
+| 256 KAT  |      |      |     | failed" on stderr on  |      |           |
+failure.
+| KAS- | P-256  | KAT  | CAS | None on success. "Z-      | SSC  | On first  |
+| ---- | ------ | ---- | --- | ------------------------- | ---- | --------- |
+| ECC- |        |      | T   | computation KAT failed."  |      | use       |
+| SSC  |        |      |     | on stderr on failure.     |      |           |
+Sp800-
+56Ar3
+KAT
+Page 33 of 41
+| Google, LLC 2026  |     |     |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+| Algorith | Test     | Test    | Test  | Indicator               | Details  | Conditio  |
+| -------- | -------- | ------- | ----- | ----------------------- | -------- | --------- |
+| m or     | Properti | Method  | Type  |                         |          | ns        |
+| Test     | es       |         |       |                         |          |           |
+| KAS-     | 2048     | KAT     | CAS   | None on success. "FFDH  | SSC      | On first  |
+| FFC-     |          |         | T     | failed" on stderr on    |          | use       |
+| SSC      |          |         |       | failure.                |          |           |
+Sp800-
+56Ar3
+KAT
+| KDA    | HMAC     | KAT  | CAS | None on success. "HKDF  | KDF  | module    |
+| ------ | -------- | ---- | --- | ----------------------- | ---- | --------- |
+| HKDF   | SHA-256  |      | T   | failed" on stderr on    |      | power-up  |
+| Sp800- |          |      |     | failure.                |      |           |
+56Cr1
+KAT
+| RSA     | 2048  | KAT  | CAS | None on success. "RSA-      | Sign    | On first  |
+| ------- | ----- | ---- | --- | --------------------------- | ------- | --------- |
+| SigGen  |       |      | T   | sign KAT failed" on stderr  |         | use       |
+| KAT     |       |      |     | on failure.                 |         |           |
+| RSA     | 2048  | KAT  | CAS | None on success. "RSA-      | Verify  | On first  |
+| SigVer  |       |      | T   | verify KAT failed" on       |         | use       |
+| KAT     |       |      |     | stderr on failure.          |         |           |
+| SHA-1   | n/a   | KAT  | CAS | None on success. "SHA-      | Hash    | module    |
+| KAT     |       |      | T   | 1 KAT failed" on stderr on  |         | power-up  |
+failure.
+| SHA2-    | n/a  | KAT  | CAS | None on success. "SHA-     | Hash  | module    |
+| -------- | ---- | ---- | --- | -------------------------- | ----- | --------- |
+| 256 KAT  |      |      | T   | 256 KAT failed" on stderr  |       | power-up  |
+on failure.
+| SHA2-    | n/a  | KAT  | CAS | None on success. "SHA-     | Hash  | module    |
+| -------- | ---- | ---- | --- | -------------------------- | ----- | --------- |
+| 512 KAT  |      |      | T   | 512 KAT failed" on stderr  |       | power-up  |
+on failure.
+| TLS v1.2  | SHA-256  | KAT  | CAS | None on success.        | KDF  | module    |
+| --------- | -------- | ---- | --- | ----------------------- | ---- | --------- |
+| KDF       |          |      | T   | "TLS12-KDF KAT failed"  |      | power-up  |
+| RFC762    |          |      |     | on stderr on failure.   |      |           |
+7 KAT
+| TLS v1.3  | SHA-256  | KAT  | CAS | None on success.        | KDF  | module    |
+| --------- | -------- | ---- | --- | ----------------------- | ---- | --------- |
+| KDF       |          |      | T   | "TLS13-KDF KAT failed"  |      | power-up  |
+| KAT       |          |      |     | on stderr on failure.   |      |           |
+ECDSA  Generate Sign/Veri PCT  None on success.  Sign/Veri Keypair
+KeyGen  d key- fy PCT  "EC_KEY_generate_key_ fy PCT  generated
+| PCT  | pair  |     |     | fips failed" on stderr on  |     |     |
+| ---- | ----- | --- | --- | -------------------------- | --- | --- |
+failure.
+RSA  Generate Sign/Veri PCT  None on success.  Sign/Veri Keypair
+KeyGen  d key- fy PCT  "RSA_generate_key_fips  fy PCT  generated
+| PCT  | pair  |     |     | failed" on stderr on  |     |     |
+| ---- | ----- | --- | --- | --------------------- | --- | --- |
+failure.
+KAS- Generate SP 800- PCT  None on success.   SP 800- Keypair
+| ECC-   | d key- | 56Arev3   |     | Module aborted on  | 56Arev3   | generated  |
+| ------ | ------ | --------- | --- | ------------------ | --------- | ---------- |
+| SSC    | pair   | validity  |     | failure.           | validity  |            |
+| Sp800- |        | tests     |     |                    | tests     |            |
+56Ar3
+PCT
+Page 34 of 41
+| Google, LLC 2026  |     |     |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+| Algorith | Test     | Test    | Test  | Indicator  |     | Details  | Conditio |
+| -------- | -------- | ------- | ----- | ---------- | --- | -------- | -------- |
+| m or     | Properti | Method  | Type  |            |     |          | ns       |
+| Test     | es       |         |       |            |     |          |          |
+KAS- Generate SP 800- PCT  None on success. Module  SP 800- Keypair
+FFC- d key- 56Arev3  aborted on failure.  56Arev3  generated
+| SSC    | pair  | validity  |     |     |     | validity  |     |
+| ------ | ----- | --------- | --- | --- | --- | --------- | --- |
+| Sp800- |       | tests     |     |     |     | tests     |     |
+56Ar3
+PCT
+Table 19: Conditional Self-Tests
+
+Conditional cryptographic algorithm self-tests (CAST) are run prior to the first use of the
+cryptographic algorithm. CASTs do not require operator intervention to run. If any of the tests
+fail, the module will enter an error state and no services can be accessed.
+
+Pair-wise consistency tests (PCT) are run during the module’s operation when a new
+asymmetric keypair is generated. If any of these tests fail, the module will enter an error state,
+where no services can be accessed by the operators.
+
+The module can be re-initialized to clear the error and resume approved mode of operation.
+
+10.3 Periodic Self-Test Information
+
+| Algorithm or  | Test Method  |     | Test Type  |     | Period  | Periodic  |     |
+| ------------- | ------------ | --- | ---------- | --- | ------- | --------- | --- |
+| Test          |              |     |            |     |         | Method    |     |
+HMAC-SHA2- Integrity  SW/FW Integrity  On startup  Manually call
+| 256 (A4687)  |     |     |     |     |     | On-Demand  |     |
+| ------------ | --- | --- | --- | --- | --- | ---------- | --- |
+Self-Test service
+or restart
+module
+Table 20: Pre-Operational Periodic Information
+
+| Algorithm or  | Test Method  |     | Test Type  |     | Period           | Periodic       |     |
+| ------------- | ------------ | --- | ---------- | --- | ---------------- | -------------- | --- |
+| Test          |              |     |            |     |                  | Method         |     |
+| AES-CBC       | KAT          |     | CAST       |     | Operator chosen  | Manually call  |     |
+| Encrypt KAT   |              |     |            |     |                  | On-Demand      |     |
+Self-Test service
+or restart
+module
+| AES-CBC      | KAT  |     | CAST  |     | Operator chosen  | Manually call  |     |
+| ------------ | ---- | --- | ----- | --- | ---------------- | -------------- | --- |
+| Decrypt KAT  |      |     |       |     |                  | On-Demand      |     |
+Self-Test service
+or restart
+module
+| AES-GCM      | KAT  |     | CAST  |     | Operator chosen  | Manually call  |     |
+| ------------ | ---- | --- | ----- | --- | ---------------- | -------------- | --- |
+| Encrypt KAT  |      |     |       |     |                  | On-Demand      |     |
+Self-Test service
+or restart
+module
+Page 35 of 41
+| Google, LLC 2026  |     |     |     |     |     |     | Version 1.0  |
+| ----------------- | --- | --- | --- | --- | --- | --- | ------------ |
+Public Material – May be reproduced only in its original entirely (without revision)
+
+| Algorithm or  | Test Method  | Test Type  | Period           | Periodic       |
+| ------------- | ------------ | ---------- | ---------------- | -------------- |
+| Test          |              |            |                  | Method         |
+| AES-GCM       | KAT          | CAST       | Operator chosen  | Manually call  |
+| Decrypt KAT   |              |            |                  | On-Demand      |
+Self-Test service
+or restart
+module
+| Counter DRBG  | KAT  | CAST  | Operator chosen  | Manually call  |
+| ------------- | ---- | ----- | ---------------- | -------------- |
+| KAT           |      |       |                  | On-Demand      |
+Self-Test service
+or restart
+module
+| ECDSA SigGen  | KAT  | CAST  | Operator chosen  | Manually call  |
+| ------------- | ---- | ----- | ---------------- | -------------- |
+| KAT           |      |       |                  | On-Demand      |
+Self-Test service
+or restart
+module
+| ECDSA SigVer  | KAT  | CAST  | Operator chosen  | Manually call  |
+| ------------- | ---- | ----- | ---------------- | -------------- |
+| KAT           |      |       |                  | On-Demand      |
+Self-Test service
+or restart
+module
+| HMAC-SHA2- | KAT  | CAST  | Operator chosen  | Manually call  |
+| ---------- | ---- | ----- | ---------------- | -------------- |
+| 256 KAT    |      |       |                  | On-Demand      |
+Self-Test service
+or restart
+module
+| KAS-ECC-SSC  | KAT  | CAST  | Operator chosen  | Manually call      |
+| ------------ | ---- | ----- | ---------------- | ------------------ |
+| Sp800-56Ar3  |      |       |                  | On-Demand          |
+| KAT          |      |       |                  | Self-Test service  |
+or restart
+module
+| KAS-FFC-SSC  | KAT  | CAST  | Operator chosen  | Manually call      |
+| ------------ | ---- | ----- | ---------------- | ------------------ |
+| Sp800-56Ar3  |      |       |                  | On-Demand          |
+| KAT          |      |       |                  | Self-Test service  |
+or restart
+module
+| KDA HKDF     | KAT  | CAST  | Operator chosen  | Manually call      |
+| ------------ | ---- | ----- | ---------------- | ------------------ |
+| Sp800-56Cr1  |      |       |                  | On-Demand          |
+| KAT          |      |       |                  | Self-Test service  |
+or restart
+module
+| RSA SigGen  | KAT  | CAST  | Operator chosen  | Manually call  |
+| ----------- | ---- | ----- | ---------------- | -------------- |
+| KAT         |      |       |                  | On-Demand      |
+Self-Test service
+or restart
+module
+| RSA SigVer  | KAT  | CAST  | Operator chosen  | Manually call  |
+| ----------- | ---- | ----- | ---------------- | -------------- |
+| KAT         |      |       |                  | On-Demand      |
+Self-Test service
+Page 36 of 41
+Google, LLC 2026    Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+| Algorithm or  | Test Method  | Test Type  | Period  | Periodic  |
+| ------------- | ------------ | ---------- | ------- | --------- |
+| Test          |              |            |         | Method    |
+or restart
+module
+| SHA-1 KAT  | KAT  | CAST  | Operator chosen  | Manually call  |
+| ---------- | ---- | ----- | ---------------- | -------------- |
+On-Demand
+Self-Test service
+or restart
+module
+| SHA2-256 KAT  | KAT  | CAST  | Operator chosen  | Manually call  |
+| ------------- | ---- | ----- | ---------------- | -------------- |
+On-Demand
+Self-Test service
+or restart
+module
+| SHA2-512 KAT  | KAT  | CAST  | Operator chosen  | Manually call  |
+| ------------- | ---- | ----- | ---------------- | -------------- |
+On-Demand
+Self-Test service
+or restart
+module
+| TLS v1.2 KDF  | KAT  | CAST  | Operator chosen  | Manually call  |
+| ------------- | ---- | ----- | ---------------- | -------------- |
+| RFC7627 KAT   |      |       |                  | On-Demand      |
+Self-Test service
+or restart
+module
+| TLS v1.3 KDF  | KAT  | CAST  | Operator chosen  | Manually call  |
+| ------------- | ---- | ----- | ---------------- | -------------- |
+| KAT           |      |       |                  | On-Demand      |
+Self-Test service
+or restart
+module
+| ECDSA KeyGen  | Sign/Verify PCT  | PCT  | n/a  | n/a  |
+| ------------- | ---------------- | ---- | ---- | ---- |
+PCT
+| RSA KeyGen  | Sign/Verify PCT  | PCT  | n/a  | n/a  |
+| ----------- | ---------------- | ---- | ---- | ---- |
+PCT
+| KAS-ECC-SSC  | SP 800-56Arev3  | PCT  | n/a  | n/a  |
+| ------------ | --------------- | ---- | ---- | ---- |
+| Sp800-56Ar3  | validity tests  |      |      |      |
+PCT
+| KAS-FFC-SSC  | SP 800-56Arev3  | PCT  | n/a  | n/a  |
+| ------------ | --------------- | ---- | ---- | ---- |
+| Sp800-56Ar3  | validity tests  |      |      |      |
+PCT
+Table 21: Conditional Periodic Information
+
+A level 1 module does not require automatic periodic self-testing, however self-tests can be
+rerun by On-Demand Self-Test service (BORINGSSL_self_test) or restarting the module.
+
+10.4 Error States
+
+Page 37 of 41
+Google, LLC 2026    Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+Name Description Conditions Recovery Indicator
+Method
+Error The module's Failure of any Restart the Possible indication of failed
+state error state FIPS self-test module test on stderr. Module
+aborts.
+Table 22: Error States
+The module’s single error state is shows above.
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+The cryptographic module is initialized by loading the module before any cryptographic
+functionality is available. In User Space the operating system is responsible for the initialization
+process and loading of the library.
+General guidance about the module can be found at
+https://boringssl.googlesource.com/boringssl. This includes information about the APIs, building
+and specific information related to FIPS can be found at
+https://boringssl.googlesource.com/boringssl.git/+/refs/heads/fips-
+20230428/crypto/fipsmodule/FIPS.md (note this still mentions 140-2, but the information there is
+the same).
+The module is open source and must be built on a Linux workstation using the tools in section
+5.3 Open Source Parameters.
+Building for Android
+The necessary Android build tools that are configured as part of the manifest. Running the
+envsetup.sh script will ensure that the proper environment is set to build the library for Android.
+Download the manifest from
+https://ci.android.com/builds/submitted/10050109/aosp_cf_arm64_phone-userdebug/latest by
+clicking the Download button.
+Verify the manifest using the following command:
+sha256sum ~/manifest_10050109.xml
+Manually validate that the output from the final command indicates the following expected hash
+values for this file:
+5f8701016e3c39503e26c81e0facb6ab386319b94f5d2508288907e652060d92
+manifest_10050109.xml
+The module can be obtained by issuing the following commands:
+mkdir aosp
+cd aosp
+Page 38 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+~/repo init -u https://android.googlesource.com/platform/manifest --depth 1
+~/repo init -m ~/manifest_10050109.xml
+~/repo sync -q -c -j 50
+To build the correct test tools (the test_fips components below, not the module), the following
+additional steps need to be followed:
+cd external/boringssl
+git fetch https://android.googlesource.com/platform/external/boringssl refs/changes/99/2775199/2 && git
+cherry-pick FETCH_HEAD
+git fetch https://android.googlesource.com/platform/external/boringssl refs/changes/28/2778328/2 && git
+cherry-pick FETCH_HEAD
+cd src/util/fipstools
+nano break-kat.go
+Change the first line of the file to be:
+//go:build ignore
+Save and exit
+Once downloaded, the module and testing components can be built using the following
+commands:
+croot
+. build/envsetup.sh
+lunch aosp_arm64-eng
+m clean
+m test_fips
+Building for Linux
+Once the above tools have been obtained, issue the following command to create a CMake
+toolchain file to specify the use of Clang:
+printf "set(CMAKE_C_COMPILER \"clang\")\nset(CMAKE_CXX_COMPILER \"clang++\")\n" > ${HOME}/toolchain
+The FIPS 140-3 validated release of the module can be obtained by downloading the tarball
+containing the source code at the following location:
+https://commondatastorage.googleapis.com/chromium-boringssl-fips/boringssl-
+a430310d6563c0734ddafca7731570dfb683dc19.tar.xz or by issuing the following command:
+wget https://commondatastorage.googleapis.com/chromium-boringssl-fips/boringssl-
+a430310d6563c0734ddafca7731570dfb683dc19.tar.xz
+The set of files specified in the archive constitutes the complete set of source files of the
+validated module. There shall be no additions, deletions, or alterations of this set as used during
+module build.
+The downloaded tarball file can be verified using the below SHA-256 digest value:
+2d5339b756dbf1ceb4fdc4b1c8f19e32ded055292dc57827a6592f15ca9d359f
+By issuing the following command:
+Page 39 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+sha256sum boringssl-a430310d6563c0734ddafca7731570dfb683dc19.tar.xz
+The tarball can be extracted using the following command:
+tar xJ < boringssl-a430310d6563c0734ddafca7731570dfb683dc19.tar.xz
+After the tarball has been extracted, the following commands will compile the module:
+cd boringssl
+mkdir build && cd build && cmake -GNinja -DCMAKE_TOOLCHAIN_FILE=${HOME}/toolchain -DFIPS=1 -
+DCMAKE_BUILD_TYPE=Release
+ninja && ninja run_tests
+Retrieving Module name and version
+The following methods will provide the module name and versions:
+• FIPS_module_name() – BoringCrypto
+• FIPS_version() – 2023042800
+11.2 Administrator Guidance
+CSP Sharing
+Non-Approved cryptographic algorithms shall not share the same key or CSP as an approved
+algorithm. As such, Approved algorithms shall not use the keys generated by the module’s Non-
+Approved key generation methods or the converse.
+11.3 Non-Administrator Guidance
+The module does not support a non-administrator role.
+11.4 Additional Information
+The source code for the module is maintained in a git repository. While in development, work on
+the code is maintained internally, before eventually being released externally. BoringCrypto is
+released publicly to https://boringssl.googlesource.com/boringssl (this is the generic version,
+available under the Building for Linux instructions). The version number is determined by the
+developer releasing the version, though git attaches hashes to every single file and branch in
+the repository.
+Page 40 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)
+
+12 Mitigation of Other Attacks
+The module is not designed to mitigate against attacks that are outside of the scope of FIPS
+140-3.
+Page 41 of 41
+Google, LLC 2026 Version 1.0
+Public Material – May be reproduced only in its original entirely (without revision)

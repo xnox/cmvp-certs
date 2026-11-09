@@ -1,0 +1,698 @@
+Pure Storage, Inc.
+Purity Encryption Module
+Version: FA-2.0
+FIPS 140-3 Non-Proprietary Security Policy
+Prepared for:
+Pure Storage, Inc.
+2555 Augustine Drive
+Santa Clara,
+California 95054, USA
+Prepared by:
+www.teronlabs.com
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 1 of 27
+
+Table of Contents
+1 General .......................................................................................................................................................................5
+1.1 Overview .............................................................................................................................................................. 5
+1.2 Security Levels..................................................................................................................................................... 5
+2 Cryptographic Module Specification ....................................................................................................................6
+2.1 Description ........................................................................................................................................................... 6
+2.2 Tested and Vendor Affirmed Module Version and Identification............................................................. 7
+2.3 Excluded Components ..................................................................................................................................... 10
+2.4 Modes of Operation ......................................................................................................................................... 10
+2.5 Algorithms .......................................................................................................................................................... 10
+2.6 Security Function Implementations .............................................................................................................. 11
+2.7 Algorithm Specific Information ...................................................................................................................... 12
+2.8 RBG and Entropy .............................................................................................................................................. 12
+2.9 Key Generation ................................................................................................................................................. 12
+2.10 Key Establishment .......................................................................................................................................... 12
+2.11 Industry Protocols .......................................................................................................................................... 12
+3 Cryptographic Module Interfaces ...................................................................................................................... 13
+3.1 Ports and Interfaces ......................................................................................................................................... 13
+4 Roles, Services, and Authentication .................................................................................................................. 14
+4.1 Authentication Methods ................................................................................................................................. 14
+4.2 Roles .................................................................................................................................................................... 14
+4.3 Approved Services ............................................................................................................................................ 14
+4.4 Non-Approved Services .................................................................................................................................. 16
+4.5 External Software/Firmware Loaded ........................................................................................................... 16
+5 Software/Firmware Security ............................................................................................................................... 17
+5.1 Integrity Techniques ........................................................................................................................................ 17
+5.2 Initiate on Demand ........................................................................................................................................... 17
+6 Operational Environment .................................................................................................................................... 18
+6.1 Operational Environment Type and Requirements ................................................................................... 18
+7 Physical Security .................................................................................................................................................... 19
+8 Non-Invasive Security .......................................................................................................................................... 20
+9 Sensitive Security Parameters Management ................................................................................................... 21
+9.1 Storage Areas .................................................................................................................................................... 21
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 2 of 27
+
+9.2 SSP Input-Output Methods ............................................................................................................................ 21
+9.3 SSP Zeroization Methods ................................................................................................................................ 21
+9.4 SSPs ..................................................................................................................................................................... 21
+10 Self-Tests .............................................................................................................................................................. 24
+10.1 Pre-Operational Self-Tests ........................................................................................................................... 24
+10.2 Conditional Self-Tests ................................................................................................................................... 24
+10.3 Periodic Self-Test Information ..................................................................................................................... 25
+10.4 Error States ...................................................................................................................................................... 25
+11 Life-Cycle Assurance .......................................................................................................................................... 26
+11.1 Installation, Initialization, and Startup Procedures .................................................................................. 26
+11.2 Administrator Guidance ................................................................................................................................ 26
+11.3 Non-Administrator Guidance ....................................................................................................................... 26
+12 Mitigation of Other Attacks .............................................................................................................................. 27
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 3 of 27
+
+List of Tables
+Table 1: Security Levels ................................................................................................................................................ 5
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets) .................... 7
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid ........................................................ 8
+Table 4: Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid ..................................... 9
+Table 5: Modes List and Description ....................................................................................................................... 10
+Table 6: Approved Algorithms .................................................................................................................................. 10
+Table 7: Security Function Implementations .......................................................................................................... 11
+Table 8: Ports and Interfaces ..................................................................................................................................... 13
+Table 9: Roles ............................................................................................................................................................... 14
+Table 10: Approved Services ..................................................................................................................................... 16
+Table 11: Storage Areas ............................................................................................................................................. 21
+Table 12: SSP Input-Output Methods ..................................................................................................................... 21
+Table 13: SSP Zeroization Methods ......................................................................................................................... 21
+Table 14: SSP Table 1 ................................................................................................................................................. 22
+Table 15: SSP Table 2 ................................................................................................................................................. 22
+Table 16: Pre-Operational Self-Tests ...................................................................................................................... 24
+Table 17: Conditional Self-Tests ............................................................................................................................... 24
+Table 18: Pre-Operational Periodic Information ................................................................................................... 25
+Table 19: Conditional Periodic Information ........................................................................................................... 25
+Table 20: Error States ................................................................................................................................................. 25
+List of Figures
+Figure 1: Block Diagram ............................................................................................................................................... 7
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 4 of 27
+
+|     |     |     |     |     |
+| --- | --- | --- | --- | --- |
+1 General
+1.1 Overview
+This document defines the non-proprietary Security Policy for the Purity Encryption Module version FA-
+2.0, hereafter denoted the module. The module is a multi-chip standalone software module (within the
+FlashArray product) and is run on a host device within a modifiable operational environment. The module
+meets FIPS 140-3 overall Level 1 requirements.
+
+1.2 Security Levels
+The Overall Security rating of the module is Level 1. The table below contains the security levels for all
+FIPS 140-3 sections.
+
+| Section  | Title                                    | Security Level  |     |     |
+| -------- | ---------------------------------------- | --------------- | --- | --- |
+| 1        | General                                  | 1               |     |     |
+| 2        | Cryptographic module specification       | 1               |     |     |
+| 3        | Cryptographic module interfaces          | 1               |     |     |
+| 4        | Roles, services, and authentication      | 1               |     |     |
+| 5        | Software/Firmware security               | 1               |     |     |
+| 6        | Operational environment                  | 1               |     |     |
+| 7        | Physical security                        | N/A             |     |     |
+| 8        | Non-invasive security                    | N/A             |     |     |
+| 9        | Sensitive security parameter management  | 1               |     |     |
+| 10       | Self-tests                               | 1               |     |     |
+| 11       | Life-cycle assurance                     | 1               |     |     |
+| 12       | Mitigation of other attacks              | N/A             |     |     |
+|          | Overall Level                            | 1               |     |     |
+Table 1: Security Levels
+
+Pure Storage, Inc.   Non-Proprietary FIPS 140-3 Security Policy  Page 5 of 27
+
+2 Cryptographic Module Specification
+2.1 Description
+Purpose and Use:
+Purity Encryption Module is a standalone cryptographic module for the Purity Operating Environment for
+FlashArray (Purity/FA). Purity/FA powers Pure Storage's Flash Array family of products which provide
+economical all-flash storage. Purity Encryption Module enables Flash Array to support always-on, inline
+encryption of data with an internal key management scheme that requires no user intervention.
+Module Type: Software
+Module Embodiment: Multi-Chip Standalone
+Cryptographic Boundary:
+The cryptographic boundary of the cryptographic module encompasses:
+- libps_fips.so – the single, dynamically-linked software library,
+- libps_fips.hash - the configuration file containing the module integrity code.
+The Tested Operational Environment’s Physical Perimeter (TOEPP) of the cryptographic module is defined
+by the physical host device on which the module is installed. The module supports Process Algorithm
+Acceleration (PAA) from the host device. Therefore, PAA is a component within the cryptographic module
+boundary. The block diagram below (Figure 1) depicts these physical and cryptographic boundaries in
+relation to the module and physical components.
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 6 of 27
+
+Figure 1: Block Diagram
+2.2 Tested and Vendor Affirmed Module Version and Identification
+Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets):
+The cryptographic module is defined as a software module. The validated module name is “Purity
+Encryption Module”, and the current version is output by the module as “FA-2.0”.
+Package or File Name Software/ Firmware Features Integrity Test
+Version
+libps_fips.so, FA-2.0 Yes
+libps_fips.hash
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets)
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 7 of 27
+
+Tested Operational Environments - Software, Firmware, Hybrid:
+The table lists the operational environments the module was tested on.
+Operating Hardware Platform Processors PAA/PAI Hypervisor Version(s)
+System or Host
+OS
+Purity OS 6.10 FlashArray X90R3 Intel Xeon Gold 6252 Yes FA-2.0
+Purity OS 6.10 FlashArray X90R3 Intel Xeon Gold 6252 No FA-2.0
+Purity OS 6.10 FlashArray XL170R5 Intel Xeon PLATINUM 8568Y+ Yes FA-2.0
+Purity OS 6.10 FlashArray XL170R5 Intel Xeon PLATINUM 8568Y+ No FA-2.0
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid
+Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid:
+The table lists the operational environments that the vendor affirms can be used by the module.
+Operating Hardware Platform
+System
+Purity OS 6.9 FlashArray X20 R4 with Intel® Xeon® Silver 4410Y
+Purity OS 6.9 FlashArray X50 R4 with Intel® Xeon® Silver 4410Y
+Purity OS 6.9 FlashArray X70 R4 with Intel® Xeon® Gold 5416S
+Purity OS 6.9 FlashArray X90 R4 with Intel® Xeon® Gold 5418N
+Purity OS 6.9 FlashArray C20 R4 with Intel® Xeon® Silver 4410Y
+Purity OS 6.9 FlashArray C50 R4 with Intel® Xeon® Silver 4410Y
+Purity OS 6.9 FlashArray C70 R4 with Intel® Xeon® Gold 5416S
+Purity OS 6.9 FlashArray C90 R4 with Intel® Xeon® Gold 5418N
+Purity OS 6.9 FlashArray C10 R3 with Intel® Xeon® Silver 4208
+Purity OS 6.9 FlashArray X20 R3 with Intel® Xeon® Silver 4210R
+Purity OS 6.9 FlashArray X50 R3 with Intel® Xeon® Silver 4214Y
+Purity OS 6.9 FlashArray X70 R3 with Intel® Xeon® Silver 6230
+Purity OS 6.9 FlashArray X90 R3 with Intel® Xeon® Silver 6252
+Purity OS 6.9 FlashArray C60 R3 with Intel® Xeon® Gold 6230
+Purity OS 6.9 FlashArray C40 R3 with Intel® Xeon® Silver 4210R
+Purity OS 6.9 FlashArray XL130 with Intel® Xeon® Gold 6338
+Purity OS 6.9 FlashArray XL170 with Intel® Xeon® Platinum 8368
+Purity OS 6.9 FlashArray XL130 R5 with Intel® Xeon® Gold 6554S
+Purity OS 6.9 FlashArray XL170 R5 with Intel® Xeon® Platinum 8568Y+
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 8 of 27
+
+Operating Hardware Platform
+System
+Purity OS 6.9 FlashArray X20 R5 with Intel® Xeon® Silver 4514Y
+Purity OS 6.9 FlashArray X50 R5 with Intel® Xeon® Silver 4514Y
+Purity OS 6.9 FlashArray X70 R5 with Intel® Xeon® Silver 4516Y+
+Purity OS 6.9 FlashArray X90 R5 with Intel® Xeon® Gold 5520+
+Purity OS 6.9 FlashArray C50 R5 with Intel® Xeon® Silver 4514Y
+Purity OS 6.9 FlashArray C70 R5 with Intel® Xeon® Silver 4516Y
+Purity OS 6.9 FlashArray C90 R5 with Intel® Xeon® Gold 5520+
+Purity OS 6.10 FlashArray X20 R4 with Intel® Xeon® Silver 4410Y
+Purity OS 6.10 FlashArray X50 R4 with Intel® Xeon® Silver 4410Y
+Purity OS 6.10 FlashArray X70 R4 with Intel® Xeon® Gold 5416S
+Purity OS 6.10 FlashArray X90 R4 with Intel® Xeon® Gold 5418N
+Purity OS 6.10 FlashArray C20 R4 with Intel® Xeon® Silver 4410Y
+Purity OS 6.10 FlashArray C50 R4 with Intel® Xeon® Silver 4410Y
+Purity OS 6.10 FlashArray C70 R4 with Intel® Xeon® Gold 5416S
+Purity OS 6.10 FlashArray C90 R4 with Intel® Xeon® Gold 5418N
+Purity OS 6.10 FlashArray C10 R3 with Intel® Xeon® Silver 4208
+Purity OS 6.10 FlashArray X20 R3 with Intel® Xeon® Silver 4210R
+Purity OS 6.10 FlashArray X50 R3 with Intel® Xeon® Silver 4214Y
+Purity OS 6.10 FlashArray X70 R3 with Intel® Xeon® Silver 6230
+Purity OS 6.10 FlashArray X90 R3 with Intel® Xeon® Silver 6252
+Purity OS 6.10 FlashArray C60 R3 with Intel® Xeon® Gold 6230
+Purity OS 6.10 FlashArray C40 R3 with Intel® Xeon® Silver 4210R
+Purity OS 6.10 FlashArray XL130 with Intel® Xeon® Gold 6338
+Purity OS 6.10 FlashArray XL170 with Intel® Xeon® Platinum 8368
+Purity OS 6.10 FlashArray XL130 R5 with Intel® Xeon® Gold 6554S
+Purity OS 6.10 FlashArray XL170 R5 with Intel® Xeon® Platinum 8568Y+
+Purity OS 6.10 FlashArray X20 R5 with Intel® Xeon® Silver 4514Y
+Purity OS 6.10 FlashArray X50 R5 with Intel® Xeon® Silver 4514Y
+Purity OS 6.10 FlashArray X70 R5 with Intel® Xeon® Silver 4516Y+
+Purity OS 6.10 FlashArray X90 R5 with Intel® Xeon® Gold 5520+
+Purity OS 6.10 FlashArray C50 R5 with Intel® Xeon® Silver 4514Y
+Purity OS 6.10 FlashArray C70 R5 with Intel® Xeon® Silver 4516Y
+Purity OS 6.10 FlashArray C90 R5 with Intel® Xeon® Gold 5520+
+Table 4: Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 9 of 27
+
+CMVP makes no statement as to the correct operation of the module or the security strengths of the
+generated keys when so ported if the specific operational environment is not listed on the validation
+certificate.
+2.3 Excluded Components
+The module does not contain any excluded components.
+2.4 Modes of Operation
+Mode Name Description Type Status Indicator
+Approved The Approved mode is enabled upon successful start-up of Approved Module is
+Mode the module. operational
+Table 5: Modes List and Description
+The module does not support a non-approved mode of operation, nor a degraded mode of operation.
+There are no specific initialization steps required for start-up of the module beyond powering on the Flash
+Array product.
+2.5 Algorithms
+Approved Algorithms:
+Algorithm CAVP Cert Properties Reference
+AES-CTR A7671 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 256
+AES-KW A7671 Direction - Decrypt, Encrypt SP 800-38F
+Key Length - 128, 256
+Counter DRBG A7671 Prediction Resistance - Yes SP 800-90A Rev.
+Mode - AES-256 1
+Derivation Function Enabled - Yes
+HMAC-SHA2- A7671 Key Length - Key Length: 512-2048 Increment 512 FIPS 198-1
+256
+SHA2-256 A7671 Message Length - Message Length: 0-51200 FIPS 180-4
+Increment 8
+Table 6: Approved Algorithms
+Vendor-Affirmed Algorithms:
+N/A for this module.
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 10 of 27
+
+|     |     |     |     |     |     |
+| --- | --- | --- | --- | --- | --- |
+
+Non-Approved, Allowed Algorithms:
+
+N/A for this module.
+
+Non-Approved, Allowed Algorithms with No Security Claimed:
+The table contains the non-approved algorithms allowed in approved mode of operation with no
+security claimed.
+
+N/A for this module.
+
+Non-Approved, Not Allowed Algorithms:
+
+The module does not support any non-approved, not allowed algorithms.
+
+N/A for this module.
+
+2.6 Security Function Implementations
+| Name  | Type  | Description  | Properties  | Algorithms  |     |
+| ----- | ----- | ------------ | ----------- | ----------- | --- |
+AES for Symmetric  BC-UnAuthEncrypt  The AES key is used  Standard:SP 800- AES-CTR: (A7671)
+| Encryption  |     | for the symmetric  | 38A  |     |     |
+| ----------- | --- | ------------------ | ---- | --- | --- |
+encryption of data
+AES for Symmetric  BC-UnAuthDecrypt  The AES key is used  Standard:SP 800- AES-CTR: (A7671)
+| Decryption  |     | for the symmetric  | 38A  |     |     |
+| ----------- | --- | ------------------ | ---- | --- | --- |
+decryption of data
+AES for Key  BC-AuthEncrypt  The AES key is used  Standard:SP 800- AES-CTR: (A7671)
+| Wrapping  |     | for Key Wrapping  | 38F  | AES-KW: (A7671)  |     |
+| --------- | --- | ----------------- | ---- | ---------------- | --- |
+AES for Key  BC-AuthDecrypt  The AES key is used  Standard:SP 800- AES-CTR: (A7671)
+| Unwrapping  |       | for Key Unwrapping  | 38F              | AES-KW: (A7671)  |     |
+| ----------- | ----- | ------------------- | ---------------- | ---------------- | --- |
+| DRBG        | DRBG  | Random Number       | Standard:SP 800- | Counter DRBG:    |     |
+|             |       | Generation          | 90A Rev1         | (A7671)          |     |
+Keyed Hash  MAC  Keyed Hash  Standard:FIPS 198- HMAC-SHA2-256:
+| Verification  |     | Verification  | 1   | (A7671)  |     |
+| ------------- | --- | ------------- | --- | -------- | --- |
+Message Digest  SHA  Message Digest  Standard:FIPS 180- SHA2-256: (A7671)
+4
+Table 7: Security Function Implementations
+
+Pure Storage, Inc.   Non-Proprietary FIPS 140-3 Security Policy  Page 11 of 27
+
+2.7 Algorithm Specific Information
+The module does not establish SSPs using an approved key transport scheme (KTS). However, it does
+offer approved authenticated algorithms that can be used by an external operator/application as part of
+an approved KTS.
+2.8 RBG and Entropy
+The module implements an Approved DRBG algorithm for the purpose of supplying random bytes to the
+calling application via the module’s random byte generation service. This DRBG is used for this service
+only and is not used by the module for any other purpose. The module implements CTR-DRBG with
+security strength of 256 bits.
+The DRBG receives entropy input passively from an entropy source configured by the calling application
+via a callback function. The calling application and its entropy sources are external to the module’s
+cryptographic boundary. The DRBG loads 256-bits of entropy input (plus 128-bits of nonce) from the
+configured entropy source during DRBG instantiation. It is a requirement of the FlashArray product that
+the entropy source configured for the module provides full entropy.
+The module claims the entropy caveat “No assurance of the minimum strength of generated SSPs (e.g., keys).”
+2.9 Key Generation
+The module does not generate SSPs.
+2.10 Key Establishment
+The module does not establish SSPs.
+2.11 Industry Protocols
+The module does not implement any industry protocols.
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 12 of 27
+
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+As a software-only module, the module does not have physical ports. For the FIPS 140-3 validation, the
+physical ports are interpreted to be the physical ports of the hardware platform on which it runs.
+The module supports four logical interfaces: Data Input, Data Output, Control Input and Status Output. It
+does not support a Control Output interface. The table below defines the logical interfaces.
+Physical Logical Data That Passes
+Port Interface(s)
+N/A Data Input The data read from memory area(s) provided to the invoked API functions via input
+parameters that point to the memory area(s), including plaintext, ciphertext, key data,
+checksums.
+N/A Data Output The data written to memory area(s) provided to the invoked API functions via output
+parameters that point to the memory area(s), including plaintext, ciphertext,
+checksums.
+N/A Control The API function invoked, and API function parameters designated as control inputs.
+Input
+N/A Control N/A
+Output
+N/A Status The return value of the invoked API functions; Console log messages.
+Output
+Table 8: Ports and Interfaces
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 13 of 27
+
+4 Roles, Services, and Authentication
+4.1 Authentication Methods
+Authentication mechanisms are not applicable for this module.
+4.2 Roles
+Name Type Operator Type Authentication Methods
+Cryptographic Officer Role CO None
+Table 9: Roles
+The module supports the Crypto Officer role, which is assumed implicitly by the operator of the module
+(the calling application) for all module services. No authentication mechanisms are provided to assume the
+role of Crypto Officer. The module does not support concurrent operators and does not authenticate the
+Crypto Officer role. Furthermore, it does not support a maintenance role and/or bypass capability.
+4.3 Approved Services
+The table below lists the services that can be used in the approved mode of operation with corresponding
+input and output. The abbreviations of the access rights to keys and SSPs have the following
+interpretation.
+G = Generate: The module generates or derives the SSP.
+R = Read: The SSP is read from the module (e.g., the SSP is output).
+W = Write: The SSP is updated, imported, or written to the module.
+E = Execute: The module uses the SSP in performing a cryptographic operation.
+Z = Zeroize: The module zeroizes the SSP.
+N/A= The service does not access any SSP during its operation
+Name Description Indicator Inputs Outputs Security SSP Access
+Functions
+AES Perform AES Success/Failure Key, IV, Ciphertext, AES for Cryptographic
+Encrypt encryption Plaintext, optional Symmetric Officer
+optional checksum, Encryption - AES Key:
+checksum optional W,E
+RAID-6 parity
+shards
+AES Perform AES Success/Failure Key, IV, Plaintext, AES for Cryptographic
+decrypt decryption Ciphertext, optional Symmetric Officer
+optional checksum Decryption - AES Key:
+checksum W,E
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 14 of 27
+
+|     |     |     |     |     |     |
+| --- | --- | --- | --- | --- | --- |
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+AES key  Perform AES  Success/Failure  Wrapping  Wrapped key  AES for Key  Cryptographic
+| wrap  | key wrap  | key,           |     | Wrapping  | Officer    |
+| ----- | --------- | -------------- | --- | --------- | ---------- |
+|       |           | plaintext key  |     |           | - AES Key  |
+Wrapping Key:
+W,E
+- AES Key:
+W,E
+AES key  Perform AES  Success/Failure  Wrapping  Plaintext key  AES for Key  Cryptographic
+| unwrap  | key unwrap  | key,         |     | Unwrapping  | Officer    |
+| ------- | ----------- | ------------ | --- | ----------- | ---------- |
+|         |             | wrapped key  |     |             | - AES Key  |
+Wrapping Key:
+W,E
+- AES Key:
+W,E
+Random  Generate  Success/Failure  Entropy  Random bytes  DRBG  Cryptographic
+| Byte        | random bytes  | source      |     |     | Officer         |
+| ----------- | ------------- | ----------- | --- | --- | --------------- |
+| Generation  | from the      | callback,   |     |     | - DRBG          |
+|             | module        | DRBG input  |     |     | Entropy Input:  |
+|             | DRBG          | parameters  |     |     | G,E,Z           |
+- DRBG Seed:
+G,E,Z
+- DRBG ‘V’
+value: G,E,Z
+- DRBG ‘Key’
+value: G,E,Z
+Perform  On-demand  N/A  Manual  Pass/fail  Keyed Hash  Cryptographic
+self-tests  self tests via  power cycle  Verification  Officer
+|     | power-       |     |     | Message  |     |
+| --- | ------------ | --- | --- | -------- | --- |
+|     | cycling the  |     |     | Digest   |     |
+host device.
+Zeroization  Zeroize/  N/A  Manual  None  None  Cryptographic
+|     | destroy all    | power cycle  | (completion   |     | Officer        |
+| --- | -------------- | ------------ | ------------- | --- | -------------- |
+|     | CSPs via       |              | indicator is  |     | - AES Key: Z   |
+|     | power          |              | implicitly    |     | - AES Key      |
+|     | off/cycle the  |              | provided by   |     | Wrapping Key:  |
+|     | host           |              | the module    |     | Z              |
+|     | device.        |              | rebooting)    |     | - DRBG         |
+Entropy Input:
+Z
+- DRBG Seed:
+Z
+- DRBG ‘V’
+value: Z
+- DRBG ‘Key’
+value: Z
+
+Pure Storage, Inc.   Non-Proprietary FIPS 140-3 Security Policy  Page 15 of 27
+
+|     |     |     |     |     |     |     |
+| --- | --- | --- | --- | --- | --- | --- |
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+Show  Return code  N/A  None  Return code  None  Cryptographic
+| status  | for each API  |     |     |     |     | Officer  |
+| ------- | ------------- | --- | --- | --- | --- | -------- |
+call
+| Show     | Display the     | N/A  | None  | Name and     | None  | Cryptographic  |
+| -------- | --------------- | ---- | ----- | ------------ | ----- | -------------- |
+| version  | version of the  |      |       | version      |       | Officer        |
+|          | module          |      |       | information  |       |                |
+Table 10: Approved Services
+
+4.4 Non-Approved Services
+Non-approved services are not supported by this module.
+
+4.5 External Software/Firmware Loaded
+Software loading is not supported by this module.
+
+Pure Storage, Inc.   Non-Proprietary FIPS 140-3 Security Policy  Page 16 of 27
+
+5 Software/Firmware Security
+5.1 Integrity Techniques
+The module is a single, shared object, binary component that is in an Executable and Linkable Format
+(ELF). A software integrity test is performed on this component using HMAC-SHA2-256. This algorithm
+is implemented in the module. If the integrity test fails, the module enters an error state and the module
+becomes inoperable.
+5.2 Initiate on Demand
+Integrity tests are performed as part of the Pre-Operational Self-Tests, which are executed on load of the
+module shared library. Pre-operational self-tests can be initiated on demand by powering-off and
+reloading the module.
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 17 of 27
+
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Modifiable
+The module is designated as a Modifiable operational environment under the FIPS 140-3 definitions. The
+operational environment is the Purity OS 6.10 for FlashArray. The operational environment implicitly
+enforces a single mode of operation by managing process memory of the module and ensuring each calling
+process is logically separated and protected.
+No rules, settings or restrictions to the operational environment apply for operation of the module.
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 18 of 27
+
+7 Physical Security
+As a software module, the FIPS 140-3 physical security requirements do not apply to the Purity
+Encryption Module.
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 19 of 27
+
+8 Non-Invasive Security
+There are currently no non-invasive security requirements that apply to FIPS 140-3 modules.
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 20 of 27
+
+|     |     |     |     |     |     |     |
+| --- | --- | --- | --- | --- | --- | --- |
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+| Storage  Description  |     | Persistence  |     |     |     |     |
+| --------------------- | --- | ------------ | --- | --- | --- | --- |
+| Area                  |     | Type         |     |     |     |     |
+Name
+| RAM  Random Access Memory  |     | Dynamic  |     |     |     |     |
+| -------------------------- | --- | -------- | --- | --- | --- | --- |
+Table 11: Storage Areas
+
+The CPU interacts with dynamic RAM where the executable code, API input and output parameters are
+maintained (see Figure 1).
+
+9.2 SSP Input-Output Methods
+| Name        | From         | To   | Format     | Distribution  | Entry       | SFI or     |
+| ----------- | ------------ | ---- | ---------- | ------------- | ----------- | ---------- |
+|             |              |      | Type       | Type          | Type        | Algorithm  |
+| API input   | Calling      | RAM  | Plaintext  | Manual        | Electronic  |            |
+| parameters  | application  |      |            |               |             |            |
+(External)
+| API output  | RAM  | Calling      | Encrypted  | Manual  | Direct  | AES-KW   |
+| ----------- | ---- | ------------ | ---------- | ------- | ------- | -------- |
+| parameters  |      | application  |            |         |         | (A7671)  |
+(External)
+Table 12: SSP Input-Output Methods
+
+9.3 SSP Zeroization Methods
+| Zeroization  | Description  | Rationale  |     |     | Operator Initiation  |     |
+| ------------ | ------------ | ---------- | --- | --- | -------------------- | --- |
+Method
+Power  Zeroization of SSPs in RAM  RAM is volatile and all data is lost when  Via invocation of
+off/cycle  via invocation of manual  power is taken off.  Zeroization is  manual power
+|     | power off/cycle  | practically instantaneous.  |     |     | off/cycle  |     |
+| --- | ---------------- | --------------------------- | --- | --- | ---------- | --- |
+Table 13: SSP Zeroization Methods
+
+9.4 SSPs
+The Sensitive Security Parameters (SSPs) that are used by cryptographic services implemented in the
+module are:
+
+Pure Storage, Inc.   Non-Proprietary FIPS 140-3 Security Policy  Page 21 of 27
+
+|     |     |     |     |     |     |     |
+| --- | --- | --- | --- | --- | --- | --- |
+Name  Description  Size -  Type -  Generated  Established  Used By
+|          |                 | Strength        | Category   | By  | By  |             |
+| -------- | --------------- | --------------- | ---------- | --- | --- | ----------- |
+| AES Key  | Symmetric       | 128 and 256     | Symmetric  |     |     | AES for     |
+|          | Encryption and  | bits - 128 and  | Key - CSP  |     |     | Symmetric   |
+|          | Decryption      | 256 bits        |            |     |     | Encryption  |
+AES for
+Symmetric
+Decryption
+AES Key  Key Transport  128 and 256  Symmetric      AES for Key
+| Wrapping  |     | bits - 128 and  | Key - CSP  |     |     | Wrapping     |
+| --------- | --- | --------------- | ---------- | --- | --- | ------------ |
+| Key       |     | 256 bits        |            |     |     | AES for Key  |
+Unwrapping
+| DRBG       | DRBG entropy  | 256 - 256  | Entropy         |       |     | DRBG  |
+| ---------- | ------------- | ---------- | --------------- | ----- | --- | ----- |
+| Entropy    | material      |            | source output   |       |     |       |
+| Input      |               |            | - CSP           |       |     |       |
+| DRBG Seed  | DRBG state    | 256 - 256  | DRBG            | DRBG  |     | DRBG  |
+|            | value         |            | internal state  |       |     |       |
+- CSP
+| DRBG ‘V’  | DRBG state  | 256 - 256  | DRBG            | DRBG  |     | DRBG  |
+| --------- | ----------- | ---------- | --------------- | ----- | --- | ----- |
+| value     | value       |            | internal state  |       |     |       |
+- CSP
+| DRBG ‘Key’  | DRBG state  | 256 - 256  | DRBG            | DRBG  |     | DRBG  |
+| ----------- | ----------- | ---------- | --------------- | ----- | --- | ----- |
+| value       | value       |            | internal state  |       |     |       |
+- CSP
+Table 14: SSP Table 1
+
+Name  Input - Output  Storage  Storage Duration  Zeroization  Related
+SSPs
+| AES Key  | API input   |     | RAM:Plaintext  | Until power  | Power      |     |
+| -------- | ----------- | --- | -------------- | ------------ | ---------- | --- |
+|          | parameters  |     |                | off/cycle    | off/cycle  |     |
+API output
+parameters
+AES Key Wrapping  API input  RAM:Plaintext  Until power  Power
+| Key  | parameters  |     |     | off/cycle  | off/cycle  |     |
+| ---- | ----------- | --- | --- | ---------- | ---------- | --- |
+DRBG Entropy Input  API input  RAM:Plaintext  Until power  Power
+|                   | parameters  |     |                | off/cycle    | off/cycle  |     |
+| ----------------- | ----------- | --- | -------------- | ------------ | ---------- | --- |
+| DRBG Seed         |             |     | RAM:Plaintext  | Until power  | Power      |     |
+|                   |             |     |                | off/cycle    | off/cycle  |     |
+| DRBG ‘V’ value    |             |     | RAM:Plaintext  | Until power  | Power      |     |
+|                   |             |     |                | off/cycle    | off/cycle  |     |
+| DRBG ‘Key’ value  |             |     | RAM:Plaintext  | Until power  | Power      |     |
+|                   |             |     |                | off/cycle    | off/cycle  |     |
+Table 15: SSP Table 2
+
+Pure Storage, Inc.   Non-Proprietary FIPS 140-3 Security Policy  Page 22 of 27
+
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 23 of 27
+
+|     |     |     |     |     |     |
+| --- | --- | --- | --- | --- | --- |
+10 Self-Tests
+All self-tests are executed automatically when the module is loaded into memory before the module
+transitions to the operational state. The services of the module are not available prior to the completion
+of the self-tests. If any tests fail, the module reports an error message indicating the failure and enters the
+Error State. Successful completion of self-tests is indicated by a status message and passing control to the
+calling application.
+
+The module permits operators to initiate all self-tests on demand by power-cycling the system.
+
+10.1 Pre-Operational Self-Tests
+The module performs pre-operational self-tests as specified in the table below.
+Algorithm or Test  Test Properties  Test  Test Type  Indicator  Details
+Method
+| HMAC-SHA2-256  | HMAC-SHA2- | KAT  | SW/FW      | PASS/FAIL console  |     |
+| -------------- | ---------- | ---- | ---------- | ------------------ | --- |
+| (A7671)        | 256        |      | Integrity  | output             |     |
+Table 16: Pre-Operational Self-Tests
+
+10.2 Conditional Self-Tests
+The module performs conditional self-tests as specified in the table below.
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  |     | Method  Type  |     |     |     |
+| ----- | --- | ------------- | --- | --- | --- |
+AES-CTR  Key Sizes: 128,  KAT  CAST  PASS/FAIL  Encrypt  On power-
+| Encrypt  | 256  |     | console output  |     | up  |
+| -------- | ---- | --- | --------------- | --- | --- |
+AES-CTR  Key Sizes: 128,  KAT  CAST  PASS/FAIL  Decrypt  On power-
+| Decrypt  | 256  |     | console output  |     | up  |
+| -------- | ---- | --- | --------------- | --- | --- |
+AES-KW  Key Sizes: 128,  KAT  CAST  PASS/FAIL  Encrypt  On power-
+| Wrap  | 256  |     | console output  |     | up  |
+| ----- | ---- | --- | --------------- | --- | --- |
+AES-KW  Key Sizes: 128,  KAT  CAST  PASS/FAIL  Decrypt  On power-
+| Unwrap  | 256  |     | console output  |     | up  |
+| ------- | ---- | --- | --------------- | --- | --- |
+Counter  256 bits  KAT  CAST  PASS/FAIL  Instantiate, Reseed,  On power-
+| DRBG  |     |     | console output  | Generate  | up  |
+| ----- | --- | --- | --------------- | --------- | --- |
+HMAC- Key size: 256 bits,    KAT  CAST  PASS/FAIL  Verify  On power-
+| SHA2-256  | = 256  |            | console output  |       | up        |
+| --------- | ------ | ---------- | --------------- | ----- | --------- |
+| SHA2-256  | n/a    | KAT  CAST  | PASS/FAIL       | Hash  | On power- |
+|           |        |            | console output  |       | up        |
+Table 17: Conditional Self-Tests
+
+Pure Storage, Inc.   Non-Proprietary FIPS 140-3 Security Policy  Page 24 of 27
+
+|     |     |     |     |     |     |
+| --- | --- | --- | --- | --- | --- |
+10.3 Periodic Self-Test Information
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| HMAC-SHA2-256  | KAT  | SW/FW Integrity  | On demand  | Manually  |     |
+| -------------- | ---- | ---------------- | ---------- | --------- | --- |
+(A7671)
+Table 18: Pre-Operational Periodic Information
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| AES-CTR Encrypt  | KAT  | CAST  | On demand  | Manually  |     |
+| ---------------- | ---- | ----- | ---------- | --------- | --- |
+| AES-CTR Decrypt  | KAT  | CAST  | On demand  | Manually  |     |
+| AES-KW Wrap      | KAT  | CAST  | On demand  | Manually  |     |
+| AES-KW Unwrap    | KAT  | CAST  | On demand  | Manually  |     |
+| Counter DRBG     | KAT  | CAST  | On demand  | Manually  |     |
+| HMAC-SHA2-256    | KAT  | CAST  | On demand  | Manually  |     |
+| SHA2-256         | KAT  | CAST  | On demand  | Manually  |     |
+Table 19: Conditional Periodic Information
+
+10.4 Error States
+The module has a single Error State, as described in the table below.
+| Name  Description  |     |     | Conditions  | Recovery  | Indicator  |
+| ------------------ | --- | --- | ----------- | --------- | ---------- |
+Method
+Error  The module reports an error message indicating  On any pre-operational  Power  Error log
+State  the failure and enters the Error State. No  or conditional self-test  cycle  message
+services are available in this state.  failure
+Table 20: Error States
+
+Pure Storage, Inc.   Non-Proprietary FIPS 140-3 Security Policy  Page 25 of 27
+
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+The module is built into Purity OS, which comes pre-installed on target FlashArray products. There is no
+standalone delivery of the module as a software library.
+The vendor’s internal development process guarantees that the correct version of module is distributed
+with the intended device.
+No specific initialization steps are required for start-up of the module beyond powering on the FlashArray
+product.
+The module does not have any specific maintenance requirements.
+11.2 Administrator Guidance
+There is only one Approved mode of operation. Crypto Officer role guidance is provided by the API
+documentation provided by the module’s header files.
+Zeroization (via power-cycling the host system) must be performed under the control of the operator.
+11.3 Non-Administrator Guidance
+As the module does not support non-administrator users, non-administrator guidance is not applicable.
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 26 of 27
+
+12 Mitigation of Other Attacks
+The module does not claim mitigation of other attacks.
+Pure Storage, Inc. Non-Proprietary FIPS 140-3 Security Policy Page 27 of 27

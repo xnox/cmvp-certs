@@ -1,0 +1,1325 @@
+Code Integrity Security Policy Document
+Microsoft Corporation
+Code Integrity
+FIPS 140-3 Non-Proprietary Security Policy Document
+Microsoft Windows 11 version 22H2
+(Pro, Enterprise, IoT Enterprise, Education, and Home Editions)
+Microsoft Windows Server 2022
+(Standard and Datacenter Editions)
+Prepared By Microsoft Corporation
+One Microsoft Way
+Redmond, WA 98052-6399
+Document Version Number 1.0
+Updated On May 4, 2026
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+COPYRIGHT AND DISCLAIMER
+The information contained in this document represents the current view of Microsoft Corporation on the issues
+discussed as of the date of publication. Because Microsoft must respond to changing market conditions, it
+should not be interpreted to be a commitment on the part of Microsoft, and Microsoft cannot guarantee the
+accuracy of any information presented after the date of publication.
+This document is for informational purposes only. MICROSOFT MAKES NO WARRANTIES, EXPRESS OR
+IMPLIED, AS TO THE INFORMATION IN THIS DOCUMENT.
+Complying with all applicable copyright laws is the responsibility of the user. This work is licensed under the
+Creative Commons Attribution-NoDerivs-NonCommercial VLicense (which allows redistribution of the work).
+To view a copy of this license, visit http://creativecommons.org/licenses/by-nd-nc/1.0/ or send a letter to
+Creative Commons, 559 Nathan Abbott Way, Stanford, California 94305, USA.
+Microsoft may have patents, patent applications, trademarks, copyrights, or other intellectual property rights
+covering subject matter in this document. Except as expressly provided in any written license agreement from
+Microsoft, the furnishing of this document does not give you any license to these patents, trademarks,
+copyrights, or other intellectual property.
+The example companies, organizations, products, people and events depicted herein are fictitious. No
+association with any real company, organization, product, person or event is intended or should be inferred.
+© 2026 Microsoft Corporation. All rights reserved.
+Microsoft, Active Directory, Azure, Visual Basic, Visual Studio, Windows, the Windows logo, Windows NT, and
+Windows Server are either registered trademarks or trademarks of Microsoft Corporation in the United States
+and/or other countries.
+The names of actual companies and products mentioned herein may be the trademarks of their respective
+owners.
+Page 2 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+Table of Contents
+1 General .............................................................................................................................................................. 6
+1.1 Overview ..................................................................................................................................................... 6
+1.2 Security Levels ............................................................................................................................................ 6
+2 Cryptographic Module Specification .................................................................................................................. 6
+2.1 Description .................................................................................................................................................. 6
+2.2 Tested and Vendor Affirmed Module Version and Identification ................................................................. 8
+2.3 Excluded Components .............................................................................................................................. 10
+2.4 Modes of Operation ................................................................................................................................... 10
+2.5 Algorithms ................................................................................................................................................. 10
+2.6 Security Function Implementations ........................................................................................................... 12
+2.7 Algorithm Specific Information .................................................................................................................. 14
+2.7.1 FIPS 186-4 and 186-5 ........................................................................................................................ 14
+2.7.2 Legacy Signature Verification using RSA and SHA-1 ........................................................................ 14
+2.8 RBG and Entropy ...................................................................................................................................... 14
+2.9 Key Generation ......................................................................................................................................... 14
+2.10 Key Establishment .................................................................................................................................. 14
+2.11 Industry Protocols ................................................................................................................................... 14
+3 Cryptographic Module Interfaces ..................................................................................................................... 14
+3.1 Ports and Interfaces .................................................................................................................................. 14
+3.4 Additional Information ............................................................................................................................... 15
+3.4.1 Code Integrity Export Functions ......................................................................................................... 15
+3.4.2 Code Integrity Callback Functions ...................................................................................................... 16
+4 Roles, Services, and Authentication ................................................................................................................ 17
+4.1 Authentication Methods .............................................................................................................................1 7
+4.2 Roles ......................................................................................................................................................... 18
+4.3 Approved Services .................................................................................................................................... 19
+4.4 Non-Approved Services ............................................................................................................................ 23
+4.5 External Software/Firmware Loaded ......................................................................................................... 23
+5 Software/Firmware Security .............................................................................................................................2 3
+5.1 Integrity Techniques .................................................................................................................................. 23
+5.2 Initiate on Demand .................................................................................................................................... 24
+6 Operational Environment ................................................................................................................................. 25
+6.1 Operational Environment Type and Requirements ................................................................................... 25
+7 Physical Security ............................................................................................................................................. 25
+8 Non-Invasive Security ...................................................................................................................................... 25
+9 Sensitive Security Parameters Management ................................................................................................... 25
+Page 3 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+9.1 Storage Areas ........................................................................................................................................... 25
+9.2 SSP Input-Output Methods ....................................................................................................................... 25
+9.3 SSP Zeroization Methods ......................................................................................................................... 26
+9.4 SSPs ......................................................................................................................................................... 27
+9.5 Transitions ................................................................................................................................................. 28
+10 Self-Tests ....................................................................................................................................................... 28
+10.1 Pre-Operational Self-Tests ...................................................................................................................... 28
+10.2 Conditional Self-Tests ............................................................................................................................. 28
+10.3 Periodic Self-Test Information ................................................................................................................. 30
+10.4 Error States ............................................................................................................................................. 32
+10.5 Operator Initiation of Self-Tests .............................................................................................................. 32
+11 Life-Cycle Assurance ..................................................................................................................................... 32
+11.1 Installation, Initialization, and Startup Procedures .................................................................................. 32
+11.2 Administrator Guidance ...........................................................................................................................3 4
+11.2.1 Verifying the Installed Windows Version .......................................................................................... 34
+11.2.2 Verifying the Cryptographic Module Version and its Signature ........................................................ 34
+11.3 Non-Administrator Guidance ................................................................................................................... 36
+11.4 Design and Rules .................................................................................................................................... 36
+12 Mitigation of Other Attacks .............................................................................................................................3 6
+12.1 Attack List ................................................................................................................................................ 36
+13 Standards References ................................................................................................................................... 36
+List of Tables
+Table 1: Security Levels ....................................................................................................................................... 6
+Table 2: Module Software Components ............................................................................................................... 7
+Table 3: Version Information ................................................................................................................................. 8
+Table 4: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets) ............................ 9
+Table 5: Tested Operational Environments - Software, Firmware, Hybrid ........................................................... 9
+Table 6: Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid ............................................ 9
+Table 7: Modes List and Description .................................................................................................................. 10
+Table 8: Approved Algorithms - Existing Validated Module [EVM] ..................................................................... 10
+Table 9: Approved Algorithms - .......................................................................................................................... 11
+Table 10: Security Function Implementations ..................................................................................................... 13
+Table 11: Ports and Interfaces ............................................................................................................................1 5
+Table 12: Functions Exported by the Module ..................................................................................................... 16
+Table 13: Functions Accessed Using Callback Structure Provided by the CiInitialize Function ......................... 17
+Table 14: Roles ................................................................................................................................................... 18
+Table 15: Approved Services ..............................................................................................................................2 2
+Table 16: EVM Details ........................................................................................................................................ 23
+Table 17: Storage Areas ..................................................................................................................................... 25
+Table 18: SSP Input-Output Methods ................................................................................................................. 25
+Page 4 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+Table 19: SSP Zeroization Methods ................................................................................................................... 26
+Table 20: SSP Table 1 ........................................................................................................................................ 27
+Table 21: SSP Table 2 ........................................................................................................................................ 27
+Table 22: Pre-Operational Self-Tests ................................................................................................................. 28
+Table 23: Conditional Self-Tests ......................................................................................................................... 30
+Table 24: Pre-Operational Periodic Information ................................................................................................. 30
+Table 25: Conditional Periodic Information ......................................................................................................... 32
+Table 26: Error States ......................................................................................................................................... 32
+Table 27: Mitigation of Other Attacks .................................................................................................................. 36
+List of Figures
+Figure 1: Hardware Components within the TOEPP ............................................................................................ 8
+Figure 2: Integrity Chain of Trust ........................................................................................................................ 24
+Figure 3: Finite State Model ................................................................................................................................ 34
+Page 5 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+
+1 General
+1.1 Overview
+
+The Code Integrity module (the “module”) is a multi-chip standalone software cryptographic module that
+verifies the integrity of Windows executable files as they are loaded into memory from storage. The module
+implements approved cryptographic algorithms. This FIPS 140-3 Security Policy contains a specification of the
+rules under which the module must operate and describes how the module meets the requirements specified in
+Federal Information Processing Standards Publication 140-3 (FIPS PUB 140-3) and International Standard
+ISO/IEC 19790:2012 (Information technology – Security techniques – Security requirements for cryptographic
+modules). This document is intended for the FIPS 140-3 testing lab, the Cryptographic Module Validation
+Program (CMVP), and administrators and users of the module.
+
+1.2 Security Levels
+The overall security rating for the module is level 1. The table below lists the security levels of individual
+clauses for this validation. As a software module executing in a modifiable environment, physical and non-
+invasive security requirements are optional and are out of scope for this validation.
+
+| Section  | Title                                    | Security Level  |
+| -------- | ---------------------------------------- | --------------- |
+| 1        | General                                  | 1               |
+| 2        | Cryptographic module specification       | 1               |
+| 3        | Cryptographic module interfaces          | 1               |
+| 4        | Roles, services, and authentication      | 1               |
+| 5        | Software/Firmware security               | 1               |
+| 6        | Operational environment                  | 1               |
+| 7        | Physical security                        | N/A             |
+| 8        | Non-invasive security                    | N/A             |
+| 9        | Sensitive security parameter management  | 1               |
+| 10       | Self-tests                               | 1               |
+| 11       | Life-cycle assurance                     | 1               |
+| 12       | Mitigation of other attacks              | 1               |
+|          | Overall Level                            | 1               |
+Table 1: Security Levels
+
+2 Cryptographic Module Specification
+2.1 Description
+
+Purpose and Use:
+
+The Code Integrity module is a multi-chip standalone software cryptographic module that verifies the integrity
+of Windows executable files as they are loaded into memory from storage. Code Integrity is implemented as a
+device driver named CI.DLL. Code Integrity is not a general-purpose cryptographic module. It is validated
+under FIPS 140 because it implements cryptographic algorithms and provides integrity checks for the Windows
+general-purpose cryptographic modules.
+
+The Code Integrity module is closely related to the Secure Kernel Code Integrity module. Depending on the
+hardware and Windows configuration, Secure Kernel Code Integrity will also validate system and application
+binaries. The Secure Kernel Code Integrity module has its own Security Policy document.
+
+Page 6 of 37
+
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+Two Windows configuration options dictate whether Code Integrity or Secure Kernel Code Integrity is used to
+verify an executable:
+ Core Isolation, also known as Virtual Secure Mode (VSM): Windows can use the Hyper-V hypervisor to
+start an execution environment, called the Secure Kernel, that provides additional security protections.
+When Core Isolation (VSM) is running, the Secure Kernel Code Integrity module verifies the integrity of
+critical user-mode modules such as BCRYPTPRIMITIVES.DLL instead of the Code Integrity module.
+ Memory Integrity, also known as Hypervisor Code Integrity (HVCI): This feature depends on Core
+Isolation (VSM). When enabled, all drivers loaded into the Windows kernel are integrity-verified by the
+Secure Kernel Code Integrity module.
+Core Isolation and Memory Integrity are enabled by default when Windows runs on a Secured-core PC or a
+Secured-core server.
+Module Type: Software
+Module Embodiment: Multi-Chip Standalone
+Cryptographic Boundary:
+The software component of the module defines its cryptographic boundary and includes the single binary listed
+in the following table.
+Software Component Description
+CI.DLL Binary file that contains the module.
+Table 2: Module Software Components
+Tested Operational Environment’s Physical Perimeter (TOEPP):
+The Tested Operational Environment’s Physical Perimeter (TOEPP) is the physical perimeter of the computer
+that contains the module.
+The following block diagram illustrates the module’s components, physical perimeter (TOEPP), and
+cryptographic boundary. The cryptographic boundary of the module is the module software component,
+CI.DLL. The CI.DLL binary is loaded from the OS volume in physical storage and executes in the computer
+memory. The control input, data input / output, and status output of the module exist within the computer
+memory as well.
+Page 7 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+Figure 1: Hardware Components within the TOEPP
+2.2 Tested and Vendor Affirmed Module Version and Identification
+This validation includes the following Windows products and versions, each of which can be identified by its
+build number. The cryptographic module is a distinct implementation in each product build and for each
+processor architecture. Some Windows products may be installed as different editions; however, the
+cryptographic module is the same implementation in different editions of the same product.
+Windows Product Build Edition(s) in Scope
+Windows 11 version 22H2 10.0.22621.1 Enterprise Edition
+Home Edition
+IoT Enterprise Edition
+Pro Edition
+Education Edition
+Windows Server 2022 10.0.20348.1668 (including the Standard Edition
+March 2023 updates) Datacenter Edition
+Table 3: Version Information
+Tested Module Identification – Hardware:
+N/A for this module.
+Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets):
+Page 8 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+
+Package or File Name  Software/ Firmware  Features  Integrity Test
+Version
+| CI.DLL (Windows 11      | Windows 11 version 22H2,  |     | N/A  | Yes  |
+| ----------------------- | ------------------------- | --- | ---- | ---- |
+| version 22H2)           | build 10.0.22621.1        |     |      |      |
+| CI.DLL (Windows Server  | Windows Server 2022,      |     | N/A  | Yes  |
+| 2022)                   | build 10.0.20348.1668     |     |      |      |
+Table 4: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets)
+
+Tested Module Identification – Hybrid Disjoint Hardware:
+
+N/A for this module.
+
+Tested Operational Environments - Software, Firmware, Hybrid:
+
+The operational environment for the module is the Windows operating system running on a supported
+hardware platform, as listed in the table below. All hardware platforms in the table below are 64-bit Intel
+architecture. The tested operational environments provide Processor Algorithm Acceleration (PAA) in the form
+of the Advanced Encryption Standard New Instructions (AES-NI) but, as it does not apply to any of the
+algorithms used by the module, the PAA/PAI column below is marked as No.
+
+Operating System  Hardware  Processors  PAA/PAI  Hypervisor  Version(s)
+Platform  or Host OS
+Windows 11 version  Dell Latitude  11th Gen Intel  No  N/A  Windows 11 version
+| 22H2, Education Edition  | 7420  | Core i7-1185G7  |     | 22H2, build  |
+| ------------------------ | ----- | --------------- | --- | ------------ |
+10.0.22621.1
+Windows 11 version  Microsoft  12th Gen Intel  No  N/A  Windows 11 version
+22H2, Enterprise Edition  Surface Laptop  Core i7-1265U  22H2, build
+|     | 5   |     |     | 10.0.22621.1  |
+| --- | --- | --- | --- | ------------- |
+Windows 11 version  Microsoft  12th Gen Intel  No  N/A  Windows 11 version
+22H2, Home Edition  Surface Laptop  Core i7-1265U  22H2, build
+|     | 5   |     |     | 10.0.22621.1  |
+| --- | --- | --- | --- | ------------- |
+Windows 11 version  Microsoft  12th Gen Intel  No  N/A  Windows 11 version
+22H2, IoT Enterprise  Surface Laptop  Core i7-1265U  22H2, build
+| Edition  | 5   |     |     | 10.0.22621.1  |
+| -------- | --- | --- | --- | ------------- |
+Windows 11 version  HP ZBook  11th Gen Intel  No  N/A  Windows 11 version
+| 22H2, Pro Edition  | Power G8  | Core i5-11500H  |     | 22H2, build  |
+| ------------------ | --------- | --------------- | --- | ------------ |
+10.0.22621.1
+Windows Server 2022  Dell  Intel Xeon Gold  No  N/A  Windows Server 2022,
+Datacenter, including the  PowerEdge  6130  build 10.0.20348.1668
+| March 2023 Updates  | R640  |     |     |     |
+| ------------------- | ----- | --- | --- | --- |
+Windows Server 2022  Dell  Intel Xeon Gold  No  N/A  Windows Server 2022,
+Standard, including the  PowerEdge  6130  build 10.0.20348.1668
+| March 2023 Updates  | R640  |     |     |     |
+| ------------------- | ----- | --- | --- | --- |
+Table 5: Tested Operational Environments - Software, Firmware, Hybrid
+
+Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid:
+
+| Operating System  |     |     |     | Hardware Platform  |
+| ----------------- | --- | --- | --- | ------------------ |
+Any Microsoft operating system which is a relabeled version of the operating systems  Any UEFI-based x64
+| listed in Section 2.2.  |     |     |     | computer.  |
+| ----------------------- | --- | --- | --- | ---------- |
+Table 6: Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid
+
+Page 9 of 37
+
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+The CMVP makes no statement as to the correct operation of the module or the security strengths of the
+generated keys when so ported if the specific operational environment is not listed on the validation certificate.
+2.3 Excluded Components
+No components within the cryptographic boundary are claimed as excluded.
+2.4 Modes of Operation
+Modes List and Description:
+Mode Description Type Status Indicator
+Name
+Approved Normal operation of the computer, Approved Successful completion of any of the module's
+Mode Windows OS, and module. This is the services (see Section 3.4.1 Code Integrity Export
+only mode claimed by the module. Functions and Section 4.3 Approved Services).
+Table 7: Modes List and Description
+2.5 Algorithms
+Approved Algorithms:
+The tables below list the approved algorithms used in the module. The module may not use some of the
+capabilities described in each CAVP certificate. As the module has separate CAVP certificates for Windows 11
+and Windows Server 2022, each approved algorithm is listed twice, with CAVP certificates #A3767 and
+#A4008 for Windows 11 and CAVP certificates #A3768 and #A4009 for Windows Server 2022. See Section 13
+Standards References for links to the standards referenced in the tables below.
+The Code Integrity cryptographic module relies on some functionality that is implemented in the Windows OS
+Loader cryptographic module. FIPS 140-3 deems the Code Integrity module as binding to the Windows OS
+Loader module (certificate #5405), which is referred to as an Existing Validated Module (EVM) in this
+document. All Windows cryptographic modules are installed together as described in section 11 Life-Cycle
+Assurance. See section 5.1 Integrity Techniques for more information on the dependencies between Windows
+modules.
+Table 9 below lists the approved algorithms in the Code Integrity module. Table 8 below lists the approved
+cryptographic algorithms in the Windows OS Loader module that are used by the Code Integrity module.
+Existing Validated Module [EVM]
+Algorithm CAVP Cert Properties Reference
+RSA SigVer (FIPS186-4) A3767 Signature Type - PKCS 1.5 FIPS 186-4
+Modulo - 2048
+RSA SigVer (FIPS186-4) A3768 Signature Type - PKCS 1.5 FIPS 186-4
+Modulo - 2048
+SHA2-256 A4008 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+SHA2-256 A4009 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Table 8: Approved Algorithms - Existing Validated Module [EVM]
+Page 10 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+Algorithm CAVP Cert Properties Reference
+RSA SigVer (FIPS186-4) A4008 Signature Type - PKCS 1.5 FIPS 186-4
+Modulo - 1024, 2048, 3072, 4096
+RSA SigVer (FIPS186-4) A4009 Signature Type - PKCS 1.5 FIPS 186-4
+Modulo - 1024, 2048, 3072, 4096
+SHA-1 A4008 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+SHA-1 A4009 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+SHA2-256 A4008 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+SHA2-256 A4009 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+SHA2-384 A4008 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+SHA2-384 A4009 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+SHA2-512 A4008 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+SHA2-512 A4009 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Table 9: Approved Algorithms -
+Vendor-Affirmed Algorithms:
+N/A for this module.
+Non-Approved, Allowed Algorithms:
+N/A for this module.
+Non-Approved, Allowed Algorithms with No Security Claimed:
+N/A for this module.
+Non-Approved, Not Allowed Algorithms:
+N/A for this module.
+Page 11 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+
+2.6 Security Function Implementations
+
+The table below lists the module’s Security Function Implementations. The Algorithms column presents algorithm and key size information for each
+CAVP certificate listed in Section 2.5 Algorithms. Blank cells are either not applicable or optional according to the CMVP. As the module has
+separate CAVP certificates for Windows 11 and Windows Server 2022, each approved algorithm is listed twice in the Algorithms column.
+
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+DigSig-Legacy  DigSig-SigVer  Legacy RSA signature    RSA SigVer (FIPS186-4):
+|     |     | verification used by the Verify  |     | (A4008, A4009)            |
+| --- | --- | -------------------------------- | --- | ------------------------- |
+|     |     | the Integrity of Executable      |     | Modulus Size:  1024 bits  |
+|     |     | Code service to verify           |     | SHA-1: (A4008, A4009)     |
+|     |     | integrity of digitally signed    |     | SHA Size:  160 bits       |
+drivers and other binary
+components of the OS. SHA
+secure hash functions
+support this by verifying the
+RSA signature.
+DigSig1  DigSig-SigVer  RSA signature verification    RSA SigVer (FIPS186-4):
+|     |     | used by the Verify the          |     | (A4008, A4009)              |
+| --- | --- | ------------------------------- | --- | --------------------------- |
+|     |     | Integrity of Executable Code    |     | Modulus Size:  2048, 3072,  |
+|     |     | service to verify integrity of  |     | and 4096 bits               |
+|     |     | digitally signed drivers and    |     | SHA2-256: (A4008, A4009)    |
+|     |     | other binary components of      |     | SHA Size:  256 bits         |
+|     |     | the OS. SHA secure hash         |     | SHA2-384: (A4008, A4009)    |
+|     |     | functions support this by       |     | SHA Size:  384 bits         |
+|     |     | verifying the RSA signature.    |     | SHA2-512: (A4008, A4009)    |
+SHA Size:  512 bits
+DigSig2  DigSig-SigVer  RSA signature verification    RSA SigVer (FIPS186-4):
+|     |     | used for the module pre-        |     | (A3767, A3768)            |
+| --- | --- | ------------------------------- | --- | ------------------------- |
+|     |     | operational software integrity  |     | Modulus Size:  2048 bits  |
+|     |     | check only, executed by the     |     | SHA2-256: (A4008, A4009)  |
+|     |     | [EVM] OS Loader module (IG      |     | SHA Size:  256 bits       |
+1.A Documentation
+Requirements 5). SHA secure
+hash functions support this by
+verifying the RSA signature.
+Page 12 of 37
+
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+Name Type Description Properties Algorithms
+SHS1 SHA Secure hash functions used SHA2-256: (A4008, A4009)
+by the Verify the Integrity of SHA Size: 256 bits
+Executable Code service. SHA2-384: (A4008, A4009)
+SHA Size: 384 bits
+SHA2-512: (A4008, A4009)
+SHA Size: 512 bits
+SHS2 SHA Secure hash function used for SHA2-256: (A4008, A4009)
+the module pre-operational SHA Size: 256 bits
+software integrity check only,
+executed by the [EVM] OS
+Loader module (IG 1.A
+Documentation Requirements
+5).
+Table 10: Security Function Implementations
+Page 13 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+2.7 Algorithm Specific Information
+2.7.1 FIPS 186-4 and 186-5
+The module claims compliance with FIPS 186-5 for RSA signature verification, although the CAVP testing for
+RSA was completed against FIPS 186-4. Because the FIPS 186-4 RSA CAVP tests are mathematically
+identical to the FIPS 186-5 RSA CAVP tests, the module can claim a FIPS 186-5 compliance for these tests.
+The scope of FIPS 186-4 testing complies with IG C.K. Additional Comment 3. Although FIPS 186-4 has been
+superseded by FIPS 186-5, algorithms implemented under FIPS 186-4 remain approved for use under NIST
+SP 800-131A Rev. 2.
+2.7.2 Legacy Signature Verification using RSA and SHA-1
+1. SHA-1 is used by the Verify the Integrity of Executable Code service for legacy signature verification only.
+2. RSA with a 1024-bit key is used by the Verify the Integrity of Executable Code service for legacy signature
+verification only.
+3. Algorithms designated as “Legacy” may only be used on data that was generated prior to the Legacy Date
+specified in FIPS 140-3 IG C.M.
+2.8 RBG and Entropy
+N/A for this module.
+N/A for this module.
+2.9 Key Generation
+N/A because the module does not generate cryptographic keys.
+2.10 Key Establishment
+N/A because the module does not perform key establishment.
+2.11 Industry Protocols
+N/A as none are claimed.
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+As a software module, the module has no physical ports of its own. The physical ports of the module are
+interpreted as those on the underlying hardware platform and control of them is outside the scope of the
+module.
+Page 14 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+Physical Logical Data That Passes
+Port Interface(s)
+N/A Data Input The Data Input Interface for the module is the set of exported and callable functions listed
+in section 3.4.1 Code Integrity Export Functions, with the exception of the initialization and
+status functions. Data and options are passed to the interface as input parameters to the
+export functions. Data Input is kept separate from Control Input by passing Data Input in
+separate parameters from Control Input.
+N/A Data Output The Data Output Interface for the module is the set of exported and callable functions
+listed in section 3.4.1 Code Integrity Export Functions, with the exception of the
+initialization and status functions. Data is returned to the function’s caller via output
+parameters.
+N/A Control Input The module Control Input Interface consists of the exported functions. Options for control
+operations are passed as input parameters to the export functions.
+N/A Status The Status Output Interface for the module consists of the exported and callable functions
+Output listed in section 3.4.1 Code Integrity Export Functions. The status information is returned to
+the caller as the return value of each function (for example, STATUS_SUCCESS,
+STATUS_UNSUCCESSFUL, STATUS_INVALID_IMAGE_HASH).
+N/A Power N/A
+Table 11: Ports and Interfaces
+3.4 Additional Information
+3.4.1 Code Integrity Export Functions
+The table below presents all the functions exported by the module to kernel-mode callers. The module is not
+callable outside the kernel.
+Function Description
+CiInitialize The function exported for initializing the image file integrity validation capability of the
+module. See section 10 Self-Tests for information regarding cryptographic self-tests.
+If the self-tests succeed, CiInitialize() returns a callback structure consisting of the
+binary executable file integrity validation functions, as listed in section 3.4.2 Code
+Integrity Callback Functions.
+CiGetPEInformation This function returns system configuration data which is related to the protected
+media subsystem.
+CiVerifyHashInCatalog For an input Authenticode file digest, this function validates that the digest is
+contained within a verified system catalog. It optionally returns information about the
+catalog.
+CiCheckSignedFile For an input Authenticode file digest and an Authenticode signature, this function
+verifies that the digest is in the signature and that the signature validates. It
+optionally returns information about the signature.
+CiFindPageHashesInCatalog For an input Authenticode digest of the first page of a PE image, this function
+validates that the digest is contained within a verified system catalog. It optionally
+returns information about the catalog.
+CiFindPageHashesInSignedFile For an input Authenticode digest of the first page of a PE image and an Authenticode
+signature, this function verifies that the digest is in the signature and that the
+signature validates. It optionally returns information about the signature.
+Page 15 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+Function Description
+CiFreePolicyInfo This function frees memory allocated by the CiVerifyHashInCatalog,
+CiCheckSignedFile, CiFindPageHashesInCatalog, and
+CiFindPageHashesInSignedFile functions.
+CiSetTrustedOriginClaimId This function is invoked by Appid.sys when an App Control for Business policy is
+being processed.
+CiValidateFileObject This function verifies the signature of a file object and returns the policy info along
+with the timestamp and signing time.
+Table 12: Functions Exported by the Module
+3.4.2 Code Integrity Callback Functions
+The functions listed and described in the following table are not exported but are accessed using a callback
+structure provided by the CiInitialize function.
+Function Description
+CiValidateImageHeader() When a caller, such as the Memory Manager, wants to obtain the set of trusted per-
+page hashes of an image file, it calls CiValidateImageHeader(). Trusted per-page
+hashes can use the following algorithms:
+ SHS (SHA-1)
+ SHS (SHA2-256)
+ SHS (SHA2-384)
+ SHS (SHA2-512)
+If CiValidateImageHeader() does not find the set of trusted per-page hashes for the
+cryptographic module, then CiValidateImageHeader() verifies the full cryptographic
+module image by verifying a trusted file hash. The trusted file hash may be:
+ SHS (SHA-1)
+ SHS (SHA2-256)
+ SHS (SHA2-384)
+ SHS (SHA2-512)
+If this validation process fails, the module is not valid and the module is not loaded.
+Both the trusted file image hash and trusted page hashes are signed using the RSA
+signature algorithm with PKCS#1 v1.5 padding.
+CiValidateImageData After calling CiValidateImageHeader to obtain the set of trusted per-page hashes of
+an image file, CiValidateImageData() is used to check the integrity of each page by
+computing the hash value of the page.
+If the computed hash matches the identified trusted hash, then CiValidateImageData
+confirms the integrity of the page. Otherwise, CiValidateImageData returns
+STATUS_INVALID_IMAGE_HASH.
+CiQueryInformation This function returns state data about whether code integrity is being enforced and
+whether test signing is enabled.
+CiSetFileCache For a verified file, this function saves the signature level and thumbprint of the signing
+certificate. If the file was not previously verified, it will verify the file against either its
+embedded signature or a system catalog.
+Page 16 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+Function Description
+CiGetFileCache For an input file, this function returns the previously validated signature level and the
+thumbprint of the signing certificate. This check was done during a previous
+validation, and this function is just returning a cached result.
+CiHashMemory() This function passes supplied data to MinCrypK_HashMemory and returns the hash
+of that data.
+KappxIsPackageFile This routine takes an input file object and parses out the full package name
+associated with the corresponding package. Package association is established
+based on the normalized path corresponding to the file object.
+CiCompareSigningLevels This routine determines if the source signing level is applicable for the target. For
+example, a source of Microsoft is not valid for a target of Windows, but vice-versa is
+valid.
+CiValidateFileAsImageType This routine determines if a PE file is signed appropriately for the specified image
+type. The file must be mapped as a view to a data section or be a copy of that view.
+CiRegisterSigningInformation This routine sets a signer, in addition to those already configured, for a specified
+signing level. Only those levels that are enabled for runtime configuration will accept
+signers supplied to this routine.
+CiUnregisterSigningInformation This routine removes a previous registered runtime signing information. Once a
+registration handle has been unregistered, it must be discarded.
+CiInitializePolicy This routine is called to get the configuration of CI for this boot and return the list of
+address ranges to be protected by Patch Guard.
+CipQueryPolicyInformation This routine returns information about the Code Integrity policy state.
+CiValidateDynamicCodePages This routine validates the contents of code pages generated dynamically.
+SIPolicyQuerySecurityPolicy This routine queries the secure setting for specific provider’s <Key,Value> pair.
+CiRevalidateImage This routine determines if previously validated images must be validated again.
+CiSetUnlockInformation This function sets unlock information for Code Integrity.
+CiGetBuildExpiryTime This routine determines the expiry time of the build. Zero time means the build never
+expires, which is true for production and test builds. Flight builds expire when the
+certificate that signs CI expires.
+CiGetStrongImageReference Note – this function is only included in the callback structure if HVCI is enabled. This
+routine returns the handle to a secure image.
+CiReleaseContext Note – this function is only included in the callback structure if HVCI is enabled. This
+routine closes a validation context.
+CiHvciSetImageBaseAddress Note – this function is only included in the callback structure if HVCI is enabled. This
+routine changes the base address of an image that is using secure relocations.
+Table 13: Functions Accessed Using Callback Structure Provided by the CiInitialize Function
+4 Roles, Services, and Authentication
+4.1 Authentication Methods
+N/A for this module.
+Page 17 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+4.2 Roles
+The module claims a single role, Cryptographic Officer (CO). All services are accessible by this role. The
+module is a library used solely by the Windows kernel and does not interact with the user through any service.
+The module’s functions are fully automatic and not configurable.
+Name Type Operator Type Authentication Methods
+Cryptographic Officer (CO) Role CO None
+Table 14: Roles
+Page 18 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+4.3 Approved Services
+The module provides approved services only. The indicator for each service is the successful completion of the service. The table below provides
+additional indicator details to enable the operator to verify each service’s successful completion.
+Name Description Indicator Inputs Outputs Security SSP
+Function Access
+s
+Perform The module Self-test success is Executed when the CiInitialize() If any self-test fails, the module DigSig1 Cryptographi
+Cryptographi provides a indicated by module and function is called and input will not load and a failure status, DigSig- c Officer
+c Algorithm power-up self- algorithm availability; parameters are provided. STATUS_INVALID_IMAGE_HAS Legacy (CO)
+Self-Tests test service failure is indicated by an H, is returned and the computer SHS1
+that is error. will not complete the boot
+automatically process. Otherwise,
+executed. STATUS_SUCCESS is returned
+and the boot process completes.
+Perform Pre- The pre- Integrity test success is This service is fully automatic The availability of the module is DigSig2 Cryptographi
+Operational operational indicated by module and and executed before the Code the service output. See section 10 SHS2 c Officer
+Software integrity test is algorithm availability; Integrity module is loaded into Self-Tests for more information. (CO)
+Integrity Test executed by failure is indicated by an memory.
+[EVM] the [EVM] OS error.
+Loader (IG
+1.A
+Documentatio
+n
+Requirements
+5).
+Page 19 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+
+Name  Description  Indicator  Inputs  Outputs  Security  SSP
+|     |     |     | Function | Access  |
+| --- | --- | --- | -------- | ------- |
+s
+Perform  Zeroizes  SSPs are zeroized. See  Procedural zeroization executed  The SSPs in non-volatile storage  DigSig- Cryptographi
+Zeroization  cryptographic  Section 9.3 SSP  by the user as described in  are zeroized.  Legacy  c Officer
+material.  Zeroization Methods for  section 9.3 Zeroization Methods  DigSig1  (CO)
+|     | more information.  |     | DigSig2  | - Embedded  |
+| --- | ------------------ | --- | -------- | ----------- |
+|     |                    |     | SHS1     | RSA         |
+|     |                    |     | SHS2     | Signatures  |
+for Code
+Integrity to
+Evaluate : Z
+- Embedded
+X.509
+Certificate for
+CI.DLL (This
+is not an
+SSP): Z
+- Hash Value
+for CI.DLL
+(This is not
+an SSP): Z
+- Hash
+Values for
+Code
+Integrity to
+Evaluate: Z
+Show Status  Implicit in  Operational status is  Executed whenever an integrity  Status is output across the  None  Cryptographi
+module  indicated by successfully  check function is completed,  module’s Status Output logical  c Officer
+initialization  initializing the module  specifically when one of the  interface.  (CO)
+| and status       | using CiInitialize() and  | following functions is called and  |     |     |
+| ---------------- | ------------------------- | ---------------------------------- | --- | --- |
+| messages         | success status            | input parameters are provided –    |     |     |
+| returned with    | messages using the        | for more information on the        |     |     |
+| function calls.  | binary integrity          | functions, see 3.4 Additional      |     |     |
+|                  | verification functions.   | Information:                       |     |     |
+CiQueryInformation()
+CiInitialize()   CiInitializePolicy()
+CipQueryPolicyInformation()
+CiRevalidateImage()   All
+exported functions
+Page 20 of 37
+
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+Name Description Indicator Inputs Outputs Security SSP
+Function Access
+s
+Show Provides the Version information is Module binary file. Version information is embedded None Cryptographi
+Version module provided in the Portable in the PE header of the binary. c Officer
+version Executable (PE) header (CO)
+number. of each module binary.
+The PE header contains
+Windows-specific fields
+such as the major and
+minor version
+(10.0.22621.1 for
+Windows 11 and
+10.0.20348.1668 for
+Windows Server). See
+the PE Format public
+documentation published
+on
+https://learn.microsoft.co
+m for more information..
+Page 21 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+
+Name  Description  Indicator  Inputs  Outputs  Security  SSP
+Function Access
+s
+Verify the  This service is  Results of the integrity  Executed whenever a binary  The cryptographic operation is  DigSig1  Cryptographi
+Integrity of  called by  check are returned via  executable is loaded,  completed, and status is returned.  DigSig- c Officer
+Executable  Windows to  the functions detailed in  specifically when one of the  Legacy  (CO)
+Code  verify the  Section 3.4 Additional  following functions is called and  SHS1  - Embedded
+integrity of  Information.  input parameters are provided –  RSA
+| digitally       | for more information on the    | Signatures    |
+| --------------- | ------------------------------ | ------------- |
+| signed device   | functions, see 3.4 Additional  | for Code      |
+| drivers and     | Information:                   | Integrity to  |
+| other critical  | CiGetPEInformation()           | Evaluate :    |
+| executable      | CiVerifyHashInCatalog()        | W,E           |
+| components      | CiCheckSignedFile()            | - Hash        |
+| of the          | CiFindPageHashesInCatalog()    | Values for    |
+| operating       | CiFindPageHashesInSignedFile   | Code          |
+| system.         | ()   CiFreePolicyInfo()        | Integrity to  |
+|                 | CiSetTrustedOriginClaimId()    | Evaluate:     |
+|                 | CiValidateFileObject()         | W,E           |
+CiValidateImageHeader()
+CiValidateImageData()
+CiSetFileCache()
+CiGetFileCache()
+CiHashMemory()
+KappxIsPackageFile()
+CiCompareSigningLevels()
+CiValidateFileAsImageType()
+CiRegisterSigningInformation()
+CiUnregisterSigningInformation(
+)
+CiValidateDynamicCodePages(
+)
+SIPolicyQuerySecurityPolicy()
+CiSetUnlockInformation()
+CiGetBuildExpiryTime()
+CiGetStrongImageReference()
+CiReleaseContext()
+CiHvciSetImageBaseAddress()
+Table 15: Approved Services
+
+Page 22 of 37
+
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+4.4 Non-Approved Services
+N/A for this module.
+4.5 External Software/Firmware Loaded
+The module does not load external software or firmware.
+5 Software/Firmware Security
+The secure installation, generation, and startup procedures of this module are part of the secure installation,
+configuration, and startup procedures of the Windows operating systems named in Section 2.2 Tested and
+Vendor Affirmed Module Version and Identification.
+In the Windows operating system, all kernel-mode modules, including CI.DLL, are loaded into the Windows
+Kernel (ntoskrnl.exe) which executes as a single process. The Windows operating system environment
+enforces process isolation from user-mode processes including memory and processor scheduling between
+the kernel and user-mode processes.
+5.1 Integrity Techniques
+Windows uses several mechanisms to provide integrity verification depending on the stage in the boot
+sequence and also on the hardware and configuration.
+The [EVM] Windows OS Loader module (IG 1.A Documentation Requirements 5) checks the integrity of the
+CI.DLL component of the Code Integrity module before it is loaded. The EVM uses approved RSA SigVer
+(FIPS 186-4, CAVP certificates A3767 and A3768) and SHA2-256 (FIPS 180-4, CAVP certificates A4008 and
+A4009) to perform the integrity check. To perform the module integrity test on demand, the user may restart
+the computer. See the table below for more information on the [EVM] Windows OS Loader module.
+The Code Integrity module is then, in certain configurations, responsible for checking the integrity of every
+other user and kernel mode system executable as they are loaded. Refer to Section 11.1 Installation,
+Initialization, and Startup Procedures for more information.
+The following table provides the details of the [EVM] Windows OS Loader (IG 1.A Documentation
+Requirements 5).
+EVM Name CMVP Certificate Version Details
+Windows OS Loader (Windows 11 v #5405 Windows 11 version 22H2, build
+22H2 and Windows Server 2022) 10.0.22621.1
+Windows Server 2022, build
+10.0.20348.1668
+Table 16: EVM Details
+The figure below shows the Integrity Chain of trust for the Windows builds and modules in scope for this
+validation.
+Page 23 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+Figure 2: Integrity Chain of Trust
+5.2 Initiate on Demand
+To initiate the integrity test on demand, the operator may restart the computer.
+Page 24 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Modifiable
+How Requirements are Satisfied:
+The modifiable operational environment for the module is the Windows operating system running on a
+supported hardware platform, as listed in Section 2.2 Tested and Vendor Affirmed Module Version and
+Identification. The module is invoked by the Windows kernel as a fully automatic service with no user
+interaction.
+7 Physical Security
+N/A for this module.
+8 Non-Invasive Security
+N/A for this module.
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+Storage Description Persistence
+Area Type
+Name
+Hard Persistent SSPs are stored on the operating system volume (see: Hard Disk in the block Static
+Disk diagram).
+RAM Volatile SSPs are temporarily stored in the computer’s memory while the module is Dynamic
+powered-on (see: RAM in the block diagram).
+Table 17: Storage Areas
+9.2 SSP Input-Output Methods
+The table below lists the input method for SSPs input into the module (Hash Values for Code Integrity to
+Evaluate and Embedded RSA Signatures for Code Integrity to Evaluate). The SFI or Algorithm column is blank
+as the module does not use any SFIs or algorithms when the SSP is input.
+Name From To Format Distribution Entry SFI or
+Type Type Type Algorithm
+Input from non-encrypted non-volatile Hard Disk RAM Plaintext Manual Electronic
+storage
+Table 18: SSP Input-Output Methods
+Page 25 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+9.3 SSP Zeroization Methods
+Zeroization Description Rationale Operator Initiation
+Method
+Procedural Operators may choose to Reformatting and overwriting Operators may use the Format
+zeroization overwrite SSPs in non-volatile the OS volume at least once command together with the /P
+storage by reformatting and ensures adequate zeroization. parameter which specifies the
+overwriting the storage media Operators may choose to number of overwrite passes. For
+for the operating system. overwrite multiple times at more information on the
+Operators may zeroize SSPs in their discretion. SSPs in command, operators may type
+volatile storage by powering off volatile storage are effectively “format /?” at the command
+the host General Purpose overwritten with zeros when prompt. Operators may power off
+Computer (GPC). power is lost. or reboot the host GPC to zeroize
+SSPs stored in volatile RAM.
+Table 19: SSP Zeroization Methods
+Page 26 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+9.4 SSPs
+The tables below list the keys and SSPs used by the module. Per the CMVP, public keys and file hashes used for the module integrity check are not
+considered SSPs and, as such, have no input method assigned and are categorized as neither PSP nor CSP. Blank cells are either not applicable
+or optional according to the CMVP.
+Name Description Size - Strength Type - Generated By Established Used
+Category By By
+Embedded RSA RSA signatures that Code Size: 1024 (legacy use Asymmetric Generated external to the DigSig-
+Signatures for Integrity uses to verify the only), 2048, 3072, 4096 Public Key - module by the Microsoft Legacy
+Code Integrity to authenticity of digitally signed bits - Strength: 80 (legacy PSP Windows build process for DigSig1
+Evaluate drivers and binary files. use only), 112, 128, and the Code Integrity catalog.
+152 bits
+Embedded X.509 Public key used for RSA Size: 2048-bit - Strength: Asymmetric Generated external to the DigSig2
+Certificate for PKCS #1 (v1.5) integrity 112 bits Public Key - module by the Microsoft
+CI.DLL (This is not verification of CI.DLL. Neither Windows build process.
+an SSP)
+Hash Value for File hash used to verify the Size: 256 bits - Strength: File Hash - Generated external to the SHS2
+CI.DLL (This is not integrity of CI.DLL. 128 bits Neither module by the Microsoft
+an SSP) Windows build process.
+Hash Values for File hashes that Code Size: 160 (legacy use File Hash - Generated external to the SHS1
+Code Integrity to Integrity uses to verify the only), 256, 384, or 512 bits PSP module by the Microsoft
+Evaluate integrity of digitally signed - Strength: 80 (legacy-use Windows build process for
+drivers and binary files. only), 128, 192, or 256 bits the Code Integrity catalog.
+Table 20: SSP Table 1
+Name Input - Output Storage Storage Zeroization Related
+Duration SSPs
+Embedded RSA Signatures for Code Integrity to Input from non-encrypted non-volatile RAM :Plaintext Until Procedural
+Evaluate storage zeroized zeroization
+Embedded X.509 Certificate for CI.DLL (This is Hard Disk Procedural
+not an SSP) :Plaintext zeroization
+Hash Value for CI.DLL (This is not an SSP) Hard Disk Procedural
+:Plaintext zeroization
+Hash Values for Code Integrity to Evaluate Input from non-encrypted non-volatile RAM :Plaintext Until Procedural
+storage zeroized zeroization
+Table 21: SSP Table 2
+Page 27 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+9.5 Transitions
+The following transition timelines apply to the approved algorithms named in the bullets below:
+ The SHA-1 algorithm will become disallowed for applying cryptographic protection starting January 1,
+2031, however, its use for legacy digital signature verification will continue to be allowed.
+ RSA with a security strength of less than 128 bits will become deprecated starting January 1, 2031,
+however, its use for legacy digital signature verification will continue to be allowed.
+ FIPS 186-4 has been superseded by FIPS 186-5. This transition began on July 25, 2023, and
+concluded on February 3, 2024. Although testing for this module was completed against FIPS 186-4, it
+claims compliance with FIPS 186-5 for RSA signature verification – see Section 2.7.1 FIPS 186-4 and
+186-5 for more information.
+10 Self-Tests
+Windows performs tests automatically to ensure integrity and correct functionality. The module will not perform
+cryptographic functions while in its self-test or error states. If a self-test fails, the module enters the error state
+and future cryptographic function calls fail. If the self-test passes, cryptographic functions are available for use.
+As the module has separate CAVP certificates for Windows 11 and Windows Server 2022, the self-test tables
+below list two identical rows for each algorithm self-test, one for Windows 11 and one for Windows Server
+2022.
+10.1 Pre-Operational Self-Tests
+The Windows OS Loader module (EVM) checks the integrity of CI.DLL before it is loaded. The algorithms used
+for the pre-operational self-tests pass their own algorithm self-tests before integrity verification is performed.
+See section 5.1 Integrity Techniques for details on the EVM and how the module’s integrity is checked.
+Algorithm or Test Properties Test Test Indicator Details
+Test Method Type
+RSA SigVer RSA PKCS#1v1.5 with Software SW/FW The Perform [EVM]
+(FIPS186-4) 2048-bit key and SHA2-256 Integrity Integrity Cryptographic Algorithm signature
+(A3767) (Windows 11 version 22H2) Self-Tests service runs. verification.
+RSA SigVer RSA PKCS#1v1.5 with Software SW/FW The Perform [EVM]
+(FIPS186-4) 2048-bit key and SHA2-256 Integrity Integrity Cryptographic Algorithm signature
+(A3768) (Windows Server 2022) Self-Tests service runs. verification.
+Table 22: Pre-Operational Self-Tests
+10.2 Conditional Self-Tests
+The module performs the conditional cryptographic algorithm self-tests automatically when the module is
+loaded into memory, after the pre-operational software integrity tests described above have completed. The
+module implements Known Answer Test (KAT) functions each time the module is loaded by the Windows
+kernel and CiInitialize is called. If any self-test fails, the module will not load and a failure status,
+STATUS_INVALID_IMAGE_HASH, is returned, and the computer will not complete the boot process.
+Otherwise, STATUS_SUCCESS is returned and the boot process completes.
+Page 28 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+Algorithm Test Properties Test Test Indicator Details Conditions
+or Test Method Type
+[EVM] RSA RSA PKCS#1v1.5 KAT CAST The Perform [EVM] The self-tests are
+SigVer with 2048-bit key Cryptographic Algorithm signature run prior to pre-
+(FIPS186-4) and SHA2-256 Self-Tests service runs. verification. operational integrity
+(A3767) (Windows 11 test during module
+version 22H2) initialization.
+[EVM] RSA RSA PKCS#1v1.5 KAT CAST The Perform [EVM] The self-tests are
+SigVer with 2048-bit key Cryptographic Algorithm signature run prior to pre-
+(FIPS186-4) and SHA2-256 Self-Tests service runs. verification. operational integrity
+(A3768) (Windows Server test during module
+2022) initialization.
+[EVM] SHA2- 256 bits (Windows KAT CAST The Perform [EVM] The self-tests are
+256 (A4008) 11 version 22H2) Cryptographic Algorithm Secure hash run prior to pre-
+Self-Tests service runs. operational integrity
+test during module
+initialization.
+[EVM] SHA2- 256 bits (Windows KAT CAST The Perform [EVM] The self-tests are
+256 (A4009) Server 2022) Cryptographic Algorithm Secure hash run prior to pre-
+Self-Tests service runs. operational integrity
+test during module
+initialization.
+RSA SigVer RSA PKCS#1v1.5 KAT CAST STATUS_SUCCESS Signature Run at every
+(FIPS186-4) with 2048-bit key returned to CiInitialize. verification module initialization
+(A4008) and SHA2-256 (when CiInitialize is
+(Windows 11 called) after the
+version 22H2) module integrity is
+verified.
+RSA SigVer RSA PKCS#1v1.5 KAT CAST STATUS_SUCCESS Signature Run at every
+(FIPS186-4) with 2048-bit key returned to CiInitialize. verification module initialization
+(A4009) and SHA2-256 (when CiInitialize is
+(Windows Server called) after the
+2022) module integrity is
+verified.
+SHA-1 160 bits (Windows KAT CAST STATUS_SUCCESS Secure hash Run at every
+(A4008) 11 version 22H2) returned to CiInitialize. module initialization
+(when CiInitialize is
+called) after the
+module integrity is
+verified.
+SHA-1 160 bits (Windows KAT CAST STATUS_SUCCESS Secure hash Run at every
+(A4009) Server 2022) returned to CiInitialize. module initialization
+(when CiInitialize is
+called) after the
+module integrity is
+verified.
+SHA2-256 256 bits (Windows KAT CAST STATUS_SUCCESS Secure hash Run at every
+(A4008) 11 version 22H2) returned to CiInitialize. module initialization
+(when CiInitialize is
+called) after the
+module integrity is
+verified.
+Page 29 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+Algorithm Test Properties Test Test Indicator Details Conditions
+or Test Method Type
+SHA2-256 256 bits (Windows KAT CAST STATUS_SUCCESS Secure hash Run at every
+(A4009) Server 2022) returned to CiInitialize. module initialization
+(when CiInitialize is
+called) after the
+module integrity is
+verified.
+SHA2-512 512 bits (Windows KAT CAST STATUS_SUCCESS Secure hash Run at every
+(A4008) 11 version 22H2) returned to CiInitialize. module initialization
+(when CiInitialize is
+called) after the
+module integrity is
+verified.
+SHA2-512 512 bits (Windows KAT CAST STATUS_SUCCESS Secure hash Run at every
+(A4009) Server 2022) returned to CiInitialize. module initialization
+(when CiInitialize is
+called) after the
+module integrity is
+verified.
+Table 23: Conditional Self-Tests
+10.3 Periodic Self-Test Information
+The tables below present the periodic self-test information for the module. The set of self-tests presented in
+tables 23 and 24 below is identical to the set of self-tests presented in tables 21 and 22 above. The Windows
+OS Loader module (EVM) checks the integrity of CI.DLL before it is loaded. See section 5.1 Integrity
+Techniques for details on the EVM and how the module’s integrity is checked.
+Algorithm or Test Test Method Test Type Period Periodic Method
+RSA SigVer Software Integrity SW/FW Integrity Pre-operational Manual on-demand
+(FIPS186-4) (A3767) integrity test is run at (operator initiated by
+every module rebooting the
+initialization before computer)
+the CASTs (Windows
+11 version 22H2).
+RSA SigVer Software Integrity SW/FW Integrity Pre-operational Manual on-demand
+(FIPS186-4) (A3768) integrity test is run at (operator initiated by
+every module rebooting the
+initialization before computer)
+the CASTs (Windows
+Server 2022).
+Table 24: Pre-Operational Periodic Information
+Algorithm or Test Test Method Test Type Period Periodic Method
+[EVM] RSA SigVer KAT CAST Conditional CAST is Manual on-demand
+(FIPS186-4) (A3767) run at every module (operator initiated by
+initialization prior to rebooting the
+module's integrity computer)
+check (Windows 11
+version 22H2).
+Page 30 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+[EVM] RSA SigVer  KAT  CAST  Conditional CAST is  Manual on-demand
+(FIPS186-4) (A3768)  run at every module  (operator initiated by
+|     |     |     | initialization prior to  | rebooting the  |
+| --- | --- | --- | ------------------------ | -------------- |
+|     |     |     | module's integrity       | computer)      |
+check (Windows
+Server 2022).
+[EVM] SHA2-256  KAT  CAST  Conditional CAST is  Manual on-demand
+| (A4008)  |     |     | run at every module      | (operator initiated by  |
+| -------- | --- | --- | ------------------------ | ----------------------- |
+|          |     |     | initialization prior to  | rebooting the           |
+|          |     |     | module's integrity       | computer)               |
+check (Windows 11
+version 22H2).
+[EVM] SHA2-256  KAT  CAST  Conditional CAST is  Manual on-demand
+| (A4009)  |     |     | run at every module      | (operator initiated by  |
+| -------- | --- | --- | ------------------------ | ----------------------- |
+|          |     |     | initialization prior to  | rebooting the           |
+|          |     |     | module's integrity       | computer)               |
+check (Windows
+Server 2022).
+| RSA SigVer  | KAT  | CAST  | Conditional CASTs  | Manual on-demand  |
+| ----------- | ---- | ----- | ------------------ | ----------------- |
+(FIPS186-4) (A4008)  are run at every  (operator initiated by
+|     |     |     | module initialization  | rebooting the  |
+| --- | --- | --- | ---------------------- | -------------- |
+|     |     |     | after the module       | computer)      |
+integrity is verified
+(Windows 11 version
+22H2).
+| RSA SigVer  | KAT  | CAST  | Conditional CASTs  | Manual on-demand  |
+| ----------- | ---- | ----- | ------------------ | ----------------- |
+(FIPS186-4) (A4009)  are run at every  (operator initiated by
+|     |     |     | module initialization  | rebooting the  |
+| --- | --- | --- | ---------------------- | -------------- |
+|     |     |     | after the module       | computer)      |
+integrity is verified
+(Windows Server
+2022).
+SHA-1 (A4008)  KAT  CAST  Conditional CASTs  Manual on-demand
+|     |     |     | are run at every       | (operator initiated by  |
+| --- | --- | --- | ---------------------- | ----------------------- |
+|     |     |     | module initialization  | rebooting the           |
+|     |     |     | after the module       | computer)               |
+integrity is verified
+(Windows 11 version
+22H2)
+SHA-1 (A4009)  KAT  CAST  Conditional CASTs  Manual on-demand
+|     |     |     | are run at every       | (operator initiated by  |
+| --- | --- | --- | ---------------------- | ----------------------- |
+|     |     |     | module initialization  | rebooting the           |
+|     |     |     | after the module       | computer)               |
+integrity is verified
+(Windows Server
+2022)
+SHA2-256 (A4008)  KAT  CAST  Conditional CASTs  Manual on-demand
+|     |     |     | are run at every       | (operator initiated by  |
+| --- | --- | --- | ---------------------- | ----------------------- |
+|     |     |     | module initialization  | rebooting the           |
+|     |     |     | after the module       | computer)               |
+integrity is verified
+(Windows 11 version
+22H2)
+Page 31 of 37
+
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+Algorithm or Test Test Method Test Type Period Periodic Method
+SHA2-256 (A4009) KAT CAST Conditional CASTs Manual on-demand
+are run at every (operator initiated by
+module initialization rebooting the
+after the module computer)
+integrity is verified
+(Windows Server
+2022)
+SHA2-512 (A4008) KAT CAST Conditional CASTs Manual on-demand
+are run at every (operator initiated by
+module initialization rebooting the
+after the module computer)
+integrity is verified
+(Windows 11 version
+22H2).
+SHA2-512 (A4009) KAT CAST Conditional CASTs Manual on-demand
+are run at every (operator initiated by
+module initialization rebooting the
+after the module computer)
+integrity is verified
+(Windows Server
+2022).
+Table 25: Conditional Periodic Information
+10.4 Error States
+Name Description Conditions Recovery Indicator
+Method
+Boot Boot failure The error state occurs if the module integrity test fails, Restart the Boot failure blue
+Fail if any of the cryptographic algorithm self-tests fail, or if computer screen error
+any of the binary integrity checks fail. message
+Table 26: Error States
+10.5 Operator Initiation of Self-Tests
+To perform the module self-tests on demand, including running the approved services Perform Pre-operational
+Software Integrity Test [EVM] and Perform Cryptographic Algorithm Self-Tests, the user may reboot the
+computer.
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+The Windows operating system must be pre-installed on a computer by an OEM, installed by the end-user, by
+an organization’s IT administrator, or updated from a previous Windows version downloaded from Windows
+Update. An inspection of authenticity can be made by following the guidance at this Microsoft web site:
+https://www.microsoft.com/en-us/howtotell/default.aspx.
+For Windows Updates, the client only accepts binaries signed by Microsoft certificates. The Windows Update
+client only accepts content whose SHA2 hash matches the SHA2 hash specified in the metadata. All metadata
+communication is done over a Transport Layer Security (TLS) port. Using TLS ensures that the client is
+Page 32 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+communicating with the real server and so prevents a malicious TLS server from communicating to the TLS
+client. The version and digital signature of new cryptographic module must be verified to match the version that
+was validated. See Section 11.2 Administrator Guidance for details on how to do this.
+Module initialization occurs automatically as part of the Windows boot process. The finite state model diagram
+below visualizes the initialization process along with other module states. Every state of the module can
+transition to the power-off state through power-cycle/rebooting the host machine.
+Power On
+OS Loader
+Performs Pre-
+Operational Integrity Fail
+Chack for Code
+Integrity
+Pass
+OS Loader Starts
+Code Integrity
+Code Integrity
+Conditional
+Cryptographic Fail
+Algorithm
+Self-Tests
+Pass
+Verify the Integrity of Executable Code
+Wait for Commands
+Executable
+Integrity
+Verification
+Request
+Executable
+Integrity
+Check
+OS Shut Down Boot Failure
+Page 33 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+Figure 3: Finite State Model
+11.2 Administrator Guidance
+The installed version of Windows must be checked to match the version that was validated. See Section 11.2.1
+Verifying the Installed Windows Version below for details on how to do this. To sanitize the module, the
+operator should reformat the hard drive or wipe the device as part of unenrollment for Azure Active Directory.
+11.2.1 Verifying the Installed Windows Version
+The following methods may be used to check the installed version of Windows against the version number
+listed in 2.2 Tested and Vendor Affirmed Module Version and Identification.
+Using the Windows command prompt or Windows PowerShell (local or remote):
+ Open a command prompt or PowerShell window.
+ At the prompt, type systeminfo and press the Enter key.
+ Near the top of the output, informa(cid:415)on like the following is displayed. The OS Version field lists the
+installed Windows version. Compare this version number against the version number listed in 2.2
+Tested and Vendor Affirmed Module Version and Iden(cid:415)fica(cid:415)on.
+OS Name: Microsoft Windows 11 Enterprise
+OS Version: 10.0.xxxxx N/A Build xxxxx
+OS Manufacturer: Microsoft Corporation
+For Windows installations without a user interface, e.g., Windows Server with the Core Installation option, a
+server management solution may also be used to validate the installed Windows version. For example, the
+Overview page of Windows Admin Center Server Manager lists the version number under the Operating
+System category. For more information, see Manage Servers with Windows Admin Center.
+11.2.2 Verifying the Cryptographic Module Version and its Signature
+To confirm the version number or digital signature of the module, locate the module binary or binaries named
+in 2.2 Tested and Vendor Affirmed Module Version and Identification in their default installation location. The
+list below identifies the default install locations for the Windows cryptographic module binaries for a system
+where Windows has been installed on the C: drive.
+ ci.dll - C:\Windows\System32\
+To validate the module version number, use Windows Explorer or PowerShell (local or remote).
+ Using Windows Explorer:
+o Open Windows Explorer and navigate to the folder where the binary is installed, referencing the
+list above for the correct loca(cid:415)on.
+o Find the file in the folder and right click on the file’s icon.
+o Select Proper(cid:415)es from the context menu.
+o Select the Details tab.
+Page 34 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+o Compare the version number in the File version field against the version iden(cid:415)fied in 2.2 Tested
+and Vendor Affirmed Module Version and Iden(cid:415)fica(cid:415)on.
+ Using PowerShell:
+o Open a PowerShell window.
+o Use the Get-ItemProperty cmdlet together with the path of the cryptographic module binary
+iden(cid:415)fied above, forma(cid:427)ng the output as a list. For example, if the binary path is
+C:\Windows\System32\ci.dll, the PowerShell command is:
+Get-ItemProperty -Path “C:\Windows\System32\ci.dll” | Format-
+List
+o The cmdlet will return output that summarizes file property details, including the version
+number. If the version number listed in the VersionInfo / ProductVersion field matches one of
+the version numbers iden(cid:415)fied in 2.2 Tested and Vendor Affirmed Module Version and
+Iden(cid:415)fica(cid:415)on, then the module version has been verified.
+o Full documenta(cid:415)on for the Get-ItemProperty cmdlet may be found at:
+h(cid:425)ps://learn.microso(cid:332).com/en-us/powershell/module/microso(cid:332).powershell.management/get-
+itemproperty.
+To validate the Windows digital signature for the module binary, use Windows Explorer or PowerShell (local or
+remote).
+ Using Windows Explorer:
+o Open Windows Explorer and navigate to the folder where the binary is installed, referencing the
+list at the beginning of this sec(cid:415)on for the correct loca(cid:415)on.
+o Find the file in the folder and right click on the file’s icon.
+o Select Proper(cid:415)es from the context menu.
+o Select the Digital Signatures tab.
+o In the Signature list, select the Microso(cid:332) Windows signer.
+o Click the Details bu(cid:425)on.
+o Under the Digital Signature Informa(cid:415)on, you should see: “This digital signature is
+OK.” If that condi(cid:415)on is true then the digital signature has been verified.
+ Using PowerShell:
+o Open a PowerShell window.
+Page 35 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+o Use the Get-Authen(cid:415)codeSignature cmdlet together with the path the path of the
+cryptographic module binary iden(cid:415)fied at the beginning of this sec(cid:415)on. For example, if the
+binary path is C:\Windows\System32\ci.dll, the PowerShell command is:
+Get-AuthenticodeSignature -FilePath “C:\Windows\System32\ci.dll”
+o The cmdlet will return output that summarizes signature details. If the signature is valid, the
+Status field will show “Valid” and the StatusMessage field will show “Signature
+verified.”
+o Full documenta(cid:415)on for the Get-Authen(cid:415)codeSignature cmdlet may be found at:
+h(cid:425)ps://learn.microso(cid:332).com/en-us/powershell/module/microso(cid:332).powershell.security/get-
+authen(cid:415)codesignature.
+11.3 Non-Administrator Guidance
+The module implements a single role only, Cryptographic Officer. See the Administrator Guidance above.
+11.4 Design and Rules
+The module is a software cryptographic module that provides cryptographic services within the Operational
+Environments listed in Section 2.2 Tested and Vendor Affirmed Module Version and Identification. The other
+sections of this Security Policy provide additional details on the design of the module and its rules of operation.
+12 Mitigation of Other Attacks
+12.1 Attack List
+The following table lists the mitigations of other attacks for this cryptographic module.
+Algorithm Protected Against Mitigation
+SHA-1 Timing Analysis Attack Constant time implementation.
+Cache Attack Memory access pattern is independent of any
+confidential data.
+SHA2 Timing Analysis Attack Constant time implementation.
+Cache Attack Memory access pattern is independent of any
+confidential data.
+Table 27: Mitigation of Other Attacks
+13 Standards References
+ FIPS 140-3, Security Requirements for Cryptographic Modules,
+h(cid:425)ps://csrc.nist.gov/publica(cid:415)ons/detail/fips/140/3/final
+ FIPS 180-4, Secure Hash Standard (SHS), h(cid:425)ps://csrc.nist.gov/publica(cid:415)ons/detail/fips/180/4/final
+Page 36 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.
+
+Code Integrity – Security Policy Document
+ FIPS 186-4, Digital Signature Standard (DSS), h(cid:425)ps://csrc.nist.gov/publica(cid:415)ons/detail/fips/186/4/final
+ FIPS 186-5, Digital Signature Standard (DSS), h(cid:425)ps://csrc.nist.gov/pubs/fips/186-5/final
+Page 37 of 37
+© 2026 Microsoft Corporation. All rights reserved. This non-proprietary Security Policy may be reproduced only in its original entirety without revision.

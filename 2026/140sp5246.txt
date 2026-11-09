@@ -1,0 +1,2998 @@
+Allegro Software Development Corporation
+Allegro Cryptographic Engine
+FIPS 140-3 Non-Proprietary Security Policy
+Document Revision 1.4
+December 2025
+
+Table of Contents
+1 General ................................................................................................................................... 5
+1.1 Overview .......................................................................................................................... 5
+1.2 Security Levels ................................................................................................................. 5
+2 Cryptographic Module Specification ........................................................................................ 5
+2.1 Description ....................................................................................................................... 5
+2.2 Tested and Vendor Affirmed Module Version and Identification ........................................ 7
+2.3 Excluded Components ...................................................................................................... 8
+2.4 Modes of Operation .......................................................................................................... 8
+2.5 Algorithms ........................................................................................................................ 8
+2.6 Security Function Implementations ..................................................................................14
+2.7 Algorithm Specific Information .........................................................................................19
+2.8 RBG and Entropy ............................................................................................................21
+2.9 Key Generation................................................................................................................21
+2.10 Key Establishment .........................................................................................................21
+2.11 Industry Protocols ..........................................................................................................21
+2.12 Additional Information ....................................................................................................21
+3 Cryptographic Module Interfaces............................................................................................21
+3.1 Ports and Interfaces ........................................................................................................21
+4 Roles, Services, and Authentication .......................................................................................22
+4.1 Authentication Methods ...................................................................................................22
+4.2 Roles ...............................................................................................................................22
+4.3 Approved Services ..........................................................................................................22
+4.4 Non-Approved Services ...................................................................................................34
+4.5 External Software/Firmware Loaded ................................................................................34
+5 Software/Firmware Security ...................................................................................................34
+5.1 Integrity Techniques ........................................................................................................34
+5.2 Initiate on Demand ..........................................................................................................35
+6 Operational Environment........................................................................................................35
+6.1 Operational Environment Type and Requirements ..........................................................35
+7 Physical Security ....................................................................................................................35
+8 Non-Invasive Security ............................................................................................................35
+9 Sensitive Security Parameters Management ..........................................................................35
+9.1 Storage Areas .................................................................................................................35
+9.2 SSP Input-Output Methods ..............................................................................................35
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 2 of 57
+
+9.3 SSP Zeroization Methods ................................................................................................36
+9.4 SSPs ...............................................................................................................................36
+10 Self-Tests .............................................................................................................................45
+10.1 Pre-Operational Self-Tests ............................................................................................45
+10.2 Conditional Self-Tests ....................................................................................................45
+10.3 Periodic Self-Test Information ........................................................................................50
+10.4 Error States ...................................................................................................................55
+10.5 Operator Initiation of Self-Tests .....................................................................................56
+11 Life-Cycle Assurance ...........................................................................................................56
+11.1 Installation, Initialization, and Startup Procedures ..........................................................56
+11.2 Administrator Guidance .................................................................................................56
+11.3 Non-Administrator Guidance ..........................................................................................56
+11.4 End of Life .....................................................................................................................56
+11.5 Additional Information ....................................................................................................57
+12 Mitigation of Other Attacks ...................................................................................................57
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 3 of 57
+
+List of Tables
+Table 1: Security Levels ............................................................................................................. 5
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets) .... 7
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid .................................. 8
+Table 4: Modes List and Description .......................................................................................... 8
+Table 5: Approved Algorithms - Cipher ...................................................................................... 9
+Table 6: Approved Algorithms - Message Authentication ..........................................................10
+Table 7: Approved Algorithms - Symmetric Key Wrap ...............................................................11
+Table 8: Approved Algorithms - Asymmetric Key Generation ....................................................11
+Table 9: Approved Algorithms - Asymmetric Key Verification ....................................................11
+Table 10: Approved Algorithms - Asymmetric Signature Generation .........................................11
+Table 11: Approved Algorithms - Asymmetric Signature Verification .........................................11
+Table 12: Approved Algorithms - Random Number Generation .................................................12
+Table 13: Approved Algorithms - Shared Secret Computation ..................................................12
+Table 14: Approved Algorithms - Key Derivation .......................................................................12
+Table 15: Approved Algorithms - Safe Primes Generation ........................................................13
+Table 16: Approved Algorithms - Safe Primes Verification ........................................................13
+Table 17: Approved Algorithms - Hash Function .......................................................................13
+Table 18: Vendor-Affirmed Algorithms ......................................................................................14
+Table 19: Non-Approved, Allowed Algorithms with No Security Claimed ...................................14
+Table 20: Security Function Implementations ............................................................................19
+Table 21: Ports and Interfaces ..................................................................................................22
+Table 22: Roles .........................................................................................................................22
+Table 23: Approved Services ....................................................................................................34
+Table 24: Storage Areas ...........................................................................................................35
+Table 25: SSP Input-Output Methods ........................................................................................36
+Table 26: SSP Zeroization Methods ..........................................................................................36
+Table 27: SSP Table 1 ..............................................................................................................41
+Table 28: SSP Table 2 ..............................................................................................................44
+Table 29: Pre-Operational Self-Tests ........................................................................................45
+Table 30: Conditional Self-Tests ...............................................................................................50
+Table 31: Pre-Operational Periodic Information .........................................................................50
+Table 32: Conditional Periodic Information ................................................................................55
+Table 33: Error States ...............................................................................................................55
+List of Figures
+Figure 1: Block Diagram ............................................................................................................. 7
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 4 of 57
+
+1 General
+1.1 Overview
+
+This  document  is  a  non-proprietary  cryptographic  module  security  policy  for  the  Allegro
+Cryptographic Engine (Software Version 6.50) from Allegro Software Development Corporation.
+This security policy contains specification of the security rules, under which the cryptographic
+module operates, including the security rules derived from the requirements of the FIPS 140-3
+standard.
+
+1.2 Security Levels
+
+| Section  | Title                                    | Security Level  |
+| -------- | ---------------------------------------- | --------------- |
+| 1        | General                                  | 1               |
+| 2        | Cryptographic module specification       | 1               |
+| 3        | Cryptographic module interfaces          | 1               |
+| 4        | Roles, services, and authentication      | 1               |
+| 5        | Software/Firmware security               | 1               |
+| 6        | Operational environment                  | 1               |
+| 7        | Physical security                        | N/A             |
+| 8        | Non-invasive security                    | N/A             |
+| 9        | Sensitive security parameter management  | 1               |
+| 10       | Self-tests                               | 1               |
+| 11       | Life-cycle assurance                     | 1               |
+| 12       | Mitigation of other attacks              | N/A             |
+|          | Overall Level                            | 1               |
+Table 1: Security Levels
+2 Cryptographic Module Specification
+2.1 Description
+
+Purpose and Use:
+
+The Allegro Cryptographic Engine (also informally referred to as “ACE,” and in this security policy
+as “the module”) is a software cryptographic module that runs on a general-purpose computer
+(GPC). It provides FIPS 140-3 approved cryptography that can be used by calling applications via
+a  C  language  Application  Programming  Interface  (API).  The  module  meets  the  overall
+requirements applicable to a multi-chip stand-alone embodiment at FIPS 140-3, Level 1. The
+module is a shared cryptographic library providing symmetric and asymmetric encryption and
+decryption,  message  digest,  message  authentication,  random  number  generation,  key
+generation, digital signature generation and verification, and other cryptographic functionality.
+
+As a software cryptographic module that executes on a general-purpose computer, the module
+depends upon the physical characteristics of the host platform. The module’s physical perimeter
+is defined by the enclosure around the host system on which it executes.
+
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 5 of 57
+
+The logical interface of the module is its Application Programming Interface, which a calling
+application must utilize to invoke the cryptographic services of the module, pass input data to the
+module and receive output data and status from the module.
+The module is packaged as a shared object for Linux 5.15 (Mint 21) and Windows 11 Pro. The
+module also includes a data file that is used for verifying the integrity of the module. The module
+has been validated on Linux 5.15 (Mint 21) and Windows 11 Pro.
+The module meets the overall requirements applicable at Level 1 security of FIPS 140-3.
+Module Type: Software
+Module Embodiment: Multi-Chip Standalone
+Module Characteristics:
+Cryptographic Boundary:
+The module’s cryptographic boundary is comprised of a single binary:
+• On Linux 5.15 (Mint 21), the binary is Acelib.so with the associated digest in
+AceLib.dat.
+• On Windows 11 Pro, the binary is AceDll.dll with the associated digest in
+AceDll.dll.dat.
+Tested Operational Environment’s Physical Perimeter (TOEPP):
+Figure 1 shows a block diagram of the module executing in memory, and its interactions with
+surrounding software components, as well as the module’s cryptographic boundary. The module
+supports an Application Programming Interface (API) which provides logical interfaces between
+the calling application and the module’s services.
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 6 of 57
+
+Figure 1: Block Diagram
+2.2 Tested and Vendor Affirmed Module Version and Identification
+Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets):
+Package or File Software/ Firmware Features Integrity Test
+Name Version
+Acelib.so (Linux 5.15) 6.50 PAA Enabled Binary HMAC-SHA2-256
+(Mint 21) (PAA (AceLib.dat)
+Enabled)
+AceDll.dll (Windows 6.50 PAA Enabled Binary HMAC-SHA2-256
+11 Pro) (PAA (AceDll.dll.dat)
+Enabled)
+Acelib.so (Linux 5.15) 6.50 PAA Disabled Binary HMAC-SHA2-256
+(Mint 21) (PAA (AceLib.dat)
+Disabled)
+AceDll.dll (Windows 6.50 PAA Disabled Binary HMAC-SHA2-256
+11 Pro) (PAA (AceDll.dll.dat)
+Disabled)
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets)
+Tested Operational Environments - Software, Firmware, Hybrid:
+Operating Hardware Processors PAA/PAI Hypervisor Version(s)
+System Platform or Host OS
+Linux 5.15 (Mint Intel NUC Intel® CoreTM i7- No N/A 6.50
+21) 1260P
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 7 of 57
+
+Operating  Hardware  Processors  PAA/PAI  Hypervisor  Version(s)
+| System  | Platform  |     |     | or Host OS  |     |
+| ------- | --------- | --- | --- | ----------- | --- |
+Linux 5.15 (Mint  Intel NUC  Intel® CoreTM i7- Yes  N/A  6.50
+| 21)             |            | 1260P             |     |      |       |
+| --------------- | ---------- | ----------------- | --- | ---- | ----- |
+| Windows 11 Pro  | Intel NUC  | Intel® CoreTM i7- | No  | N/A  | 6.50  |
+1260P
+| Windows 11 Pro  | Intel NUC  | Intel® CoreTM i7- | Yes  | N/A  | 6.50  |
+| --------------- | ---------- | ----------------- | ---- | ---- | ----- |
+1260P
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid
+
+Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid:
+
+N/A for this module.
+
+2.3 Excluded Components
+
+There are no components excluded from the module.
+
+2.4 Modes of Operation
+
+Modes List and Description:
+
+| Mode Name  | Description  |     |     | Type  | Status  |
+| ---------- | ------------ | --- | --- | ----- | ------- |
+Indicator
+Approved  Mode of operation where only approved security  Approved  Pass
+| Mode  | functions and services can be utilized  |     |     |     |     |
+| ----- | --------------------------------------- | --- | --- | --- | --- |
+Table 4: Modes List and Description
+The module supports an approved mode of operation only.
+
+2.5 Algorithms
+
+Approved Algorithms:
+
+Cipher
+| Algorit | CAV Properties  |     |     |     | Referen |
+| ------- | --------------- | --- | --- | --- | ------- |
+| hm      | P               |     |     |     | ce      |
+Cert
+| AES- | A33 Direction - Decrypt, Encrypt               |     |     |     | SP 800- |
+| ---- | ---------------------------------------------- | --- | --- | --- | ------- |
+| CBC  | 32  Key Length - 128, 192, 256                 |     |     |     | 38A     |
+| AES- | A33 Key Length - 128, 192, 256                 |     |     |     | SP 800- |
+| CCM  | 32  Tag Length - 112, 128, 32, 48, 64, 80, 96  |     |     |     | 38C     |
+IV Length - IV Length: 56, 64, 72, 80, 88, 96, 104
+Payload Length - Payload Length: 0
+AAD Length - AAD Length: 0
+| AES-  | A33 Direction - Decrypt, Encrypt  |     |     |     | SP 800- |
+| ----- | --------------------------------- | --- | --- | --- | ------- |
+| CFB1  | 32  Key Length - 128, 192, 256    |     |     |     | 38A     |
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 8 of 57
+
+| Algorit | CAV Properties  |     | Referen |
+| ------- | --------------- | --- | ------- |
+| hm      | P               |     | ce      |
+Cert
+| AES-    | A33 Direction - Decrypt, Encrypt  |     | SP 800- |
+| ------- | --------------------------------- | --- | ------- |
+| CFB128  | 32  Key Length - 128, 192, 256    |     | 38A     |
+| AES-    | A33 Direction - Decrypt, Encrypt  |     | SP 800- |
+| CFB8    | 32  Key Length - 128, 192, 256    |     | 38A     |
+| AES-    | A33 Direction - Decrypt, Encrypt  |     | SP 800- |
+| CTR     | 32  Key Length - 128, 192, 256    |     | 38A     |
+Payload Length - Payload Length: 128
+Supports Counter larger than maximum value - No
+Incremental Counter - Yes
+Counter Tests Performed - Yes
+| AES- | A33 Direction - Decrypt, Encrypt  |     | SP 800- |
+| ---- | --------------------------------- | --- | ------- |
+| ECB  | 32  Key Length - 128, 192, 256    |     | 38A     |
+| AES- | A33 Direction - Decrypt, Encrypt  |     | SP 800- |
+| FF1  | 32  Key Length - 128, 192, 256    |     | 38G     |
+Tweak Length - Tweak Length: 0-128 Increment 8
+Alphabet -
+0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO
+PQRSTUVWXYZ
+Radix - 62
+Maximum Payload Length - 2048
+Minimum Payload Length - 6
+| AES- | A33 Direction - Decrypt, Encrypt  |     | SP 800- |
+| ---- | --------------------------------- | --- | ------- |
+| GCM  | 32  IV Generation - Internal      |     | 38D     |
+IV Generation Mode - 8.2.1
+Key Length - 128, 192, 256
+Tag Length - 112, 120, 128, 32, 64, 96
+IV Length - IV Length: 96
+Payload Length - Payload Length: 128, 136, 256, 264
+AAD Length - AAD Length: 0, 128, 136, 256, 264
+| AES- | A33 Direction - Decrypt, Encrypt  |     | SP 800- |
+| ---- | --------------------------------- | --- | ------- |
+| OFB  | 32  Key Length - 128, 192, 256    |     | 38A     |
+| AES- | A33 Direction - Decrypt, Encrypt  |     | SP 800- |
+| XTS  | 32  Key Length - 128, 256         |     | 38E     |
+Testing  Payload Length - Payload Length: 128-16384 Increment 128
+| Revisio | Tweak Mode - Hex                               |     |     |
+| ------- | ---------------------------------------------- | --- | --- |
+| n 2.0   | Data Unit Length Matches Payload Length - Yes  |     |     |
+Table 5: Approved Algorithms - Cipher
+Message Authentication
+| Algorithm  | CAVP Cert  | Properties  | Reference  |
+| ---------- | ---------- | ----------- | ---------- |
+AES-CMAC  A3332  Direction - Generation, Verification  SP 800-38B
+Key Length - 128, 192, 256
+MAC Length - MAC Length: 8-128 Increment 8
+Message Length - Message Length: 0-524288
+Increment 8
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 9 of 57
+
+| Algorithm  | CAVP Cert  | Properties                    | Reference   |
+| ---------- | ---------- | ----------------------------- | ----------- |
+| AES-GMAC   | A3332      | Direction - Decrypt, Encrypt  | SP 800-38D  |
+IV Generation - Internal
+IV Generation Mode - 8.2.1
+Key Length - 128, 192, 256
+Tag Length - 104, 112, 120, 128, 32, 64, 96
+IV Length - IV Length: 96
+AAD Length - AAD Length: 0, 120, 128, 248,
+1024
+HMAC-SHA-1  A3332  MAC - MAC: 32-160 Increment 8  FIPS 198-1
+Key Length - Key Length: 256-448 Increment
+8
+| HMAC-SHA2- | A3332  | MAC - MAC: 32-224 Increment 8               | FIPS 198-1  |
+| ---------- | ------ | ------------------------------------------- | ----------- |
+| 224        |        | Key Length - Key Length: 256-448 Increment  |             |
+8
+| HMAC-SHA2- | A3332  | MAC - MAC: 32-256 Increment 8               | FIPS 198-1  |
+| ---------- | ------ | ------------------------------------------- | ----------- |
+| 256        |        | Key Length - Key Length: 256-448 Increment  |             |
+8
+| HMAC-SHA2- | A3332  | MAC - MAC: 32-384 Increment 8               | FIPS 198-1  |
+| ---------- | ------ | ------------------------------------------- | ----------- |
+| 384        |        | Key Length - Key Length: 256-448 Increment  |             |
+8
+| HMAC-SHA2- | A3332  | MAC - MAC: 32-512 Increment 8               | FIPS 198-1  |
+| ---------- | ------ | ------------------------------------------- | ----------- |
+| 512        |        | Key Length - Key Length: 256-448 Increment  |             |
+8
+| HMAC-SHA3- | A3332  | MAC - MAC: 32-224 Increment 8               | FIPS 198-1  |
+| ---------- | ------ | ------------------------------------------- | ----------- |
+| 224        |        | Key Length - Key Length: 256-448 Increment  |             |
+8
+| HMAC-SHA3- | A3332  | MAC - MAC: 32-256 Increment 8               | FIPS 198-1  |
+| ---------- | ------ | ------------------------------------------- | ----------- |
+| 256        |        | Key Length - Key Length: 256-448 Increment  |             |
+8
+| HMAC-SHA3- | A3332  | MAC - MAC: 32-384 Increment 8               | FIPS 198-1  |
+| ---------- | ------ | ------------------------------------------- | ----------- |
+| 384        |        | Key Length - Key Length: 256-448 Increment  |             |
+8
+| HMAC-SHA3- | A3332  | MAC - MAC: 32-512 Increment 8               | FIPS 198-1  |
+| ---------- | ------ | ------------------------------------------- | ----------- |
+| 512        |        | Key Length - Key Length: 256-448 Increment  |             |
+8
+Table 6: Approved Algorithms - Message Authentication
+Symmetric Key Wrap
+| Algorithm  | CAVP Cert  | Properties                    | Reference   |
+| ---------- | ---------- | ----------------------------- | ----------- |
+| AES-KW     | A3332      | Direction - Decrypt, Encrypt  | SP 800-38F  |
+Cipher - Cipher
+Key Length - 128, 192, 256
+Payload Length - Payload Length: 128, 192, 256,
+320, 4096
+| AES-KWP  | A3332  | Direction - Decrypt, Encrypt  | SP 800-38F  |
+| -------- | ------ | ----------------------------- | ----------- |
+Cipher - Cipher
+Key Length - 128, 192, 256
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 10 of 57
+
+| Algorithm  | CAVP Cert  | Properties  |     | Reference  |
+| ---------- | ---------- | ----------- | --- | ---------- |
+Payload Length - Payload Length: 8, 32, 72, 96,
+808
+Table 7: Approved Algorithms - Symmetric Key Wrap
+Asymmetric Key Generation
+| Algorithm  |     | CAVP Cert  | Properties  | Reference  |
+| ---------- | --- | ---------- | ----------- | ---------- |
+ECDSA KeyGen  A3332  Curve - P-224, P-256, P-384, P-521  FIPS 186-4
+| (FIPS186-4)  |     |     | Secret Generation Mode - Testing  |     |
+| ------------ | --- | --- | --------------------------------- | --- |
+Candidates
+RSA KeyGen (FIPS186- A3332  Key Generation Mode - B.3.6  FIPS 186-4
+| 4)  |     |     | Modulo - 2048, 3072, 4096  |     |
+| --- | --- | --- | -------------------------- | --- |
+Primality Tests - Table C.3
+Info Generated By Server - No
+Public Exponent Mode - Random
+Private Key Format - Standard
+Table 8: Approved Algorithms - Asymmetric Key Generation
+Asymmetric Key Verification
+| Algorithm  |     | CAVP Cert  | Properties  | Reference  |
+| ---------- | --- | ---------- | ----------- | ---------- |
+ECDSA KeyVer  A3332  Curve - P-192, P-224, P-256, P-384,  FIPS 186-4
+| (FIPS186-4)  |     |     | P-521  |     |
+| ------------ | --- | --- | ------ | --- |
+Table 9: Approved Algorithms - Asymmetric Key Verification
+Asymmetric Signature Generation
+| Algorithm  |     | CAVP  | Properties  | Reference  |
+| ---------- | --- | ----- | ----------- | ---------- |
+Cert
+ECDSA SigGen  A3332  Curve - P-224, P-256, P-384, P-521  FIPS 186-4
+| (FIPS186-4)  |     |     | Hash Algorithm - SHA2-224, SHA2-256,  |     |
+| ------------ | --- | --- | ------------------------------------- | --- |
+SHA2-384, SHA2-512
+RSA SigGen  A3332  Signature Type - ANSI X9.31, PKCSPSS  FIPS 186-4
+| (FIPS186-4)  |     |     | Modulo - 2048, 3072, 4096  |     |
+| ------------ | --- | --- | -------------------------- | --- |
+Hash Pair -
+Hash Algorithm - SHA2-224
+Table 10: Approved Algorithms - Asymmetric Signature Generation
+Asymmetric Signature Verification
+| Algorithm  |     | CAVP  | Properties  | Reference  |
+| ---------- | --- | ----- | ----------- | ---------- |
+Cert
+ECDSA SigVer  A3332  Curve - P-224, P-256, P-384, P-521  FIPS 186-4
+| (FIPS186-4)  |     |     | Hash Algorithm - SHA2-224, SHA2-256,  |     |
+| ------------ | --- | --- | ------------------------------------- | --- |
+SHA2-384, SHA2-512
+RSA SigVer  A3332  Signature Type - ANSI X9.31, PKCSPSS  FIPS 186-4
+| (FIPS186-4)  |     |     | Modulo - 2048, 3072, 4096  |     |
+| ------------ | --- | --- | -------------------------- | --- |
+Hash Pair -
+Hash Algorithm - SHA-1
+Public Exponent Mode - Random
+Table 11: Approved Algorithms - Asymmetric Signature Verification
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 11 of 57
+
+Random Number Generation
+Algorithm CAVP Cert Properties Reference
+Hash DRBG A3332 Mode - SHA2-256, SHA2-512 SP 800-90A Rev. 1
+Table 12: Approved Algorithms - Random Number Generation
+Shared Secret Computation
+Algorithm CAVP Properties Reference
+Cert
+KAS-ECC-SSC A3332 Domain Parameter Generation Methods - SP 800-56A
+Sp800-56Ar3 P-224, P-256, P-384, P-521 Rev. 3
+Hash Function Z - SHA2-512
+Scheme -
+ephemeralUnified -
+KAS Role - initiator, responder
+KAS-FFC-SSC A3332 Domain Parameter Generation Methods - SP 800-56A
+Sp800-56Ar3 MODP-2048, MODP-3072 Rev. 3
+Table 13: Approved Algorithms - Shared Secret Computation
+Key Derivation
+Algorithm CAVP Properties Reference
+Cert
+KDA HKDF A3332 Fixed Info Pattern - uPartyInfo||vPartyInfo SP 800-56C
+Sp800-56Cr1 Fixed Info Encoding - concatenation Rev. 2
+Derived Key Length - 2048
+Shared Secret Length - Shared Secret Length:
+224-2048 Increment 8
+HMAC Algorithm - SHA2-224, SHA2-256,
+SHA2-384, SHA2-512, SHA3-224, SHA3-256,
+SHA3-384, SHA3-512
+KDF SSH (CVL) A3332 Cipher - AES-128, AES-192, AES-256 SP 800-135
+Hash Algorithm - SHA-1, SHA2-224, SHA2-256, Rev. 1
+SHA2-384, SHA2-512
+PBKDF A3332 Iteration Count - Iteration Count: 1000-100000 SP 800-132
+Increment 1
+HMAC Algorithm - SHA-1
+Password Length - Password Length: 8-128
+Increment 1
+Salt Length - Salt Length: 128-4096 Increment
+128
+Key Data Length - Key Data Length: 112-4096
+Increment 8
+TLS v1.2 KDF A3332 Hash Algorithm - SHA2-256, SHA2-384, SHA2- SP 800-135
+RFC7627 (CVL) 512 Rev. 1
+TLS v1.3 KDF A3332 HMAC Algorithm - SHA2-256, SHA2-384 SP 800-135
+(CVL) KDF Running Modes - PSK-DHE Rev. 1
+Table 14: Approved Algorithms - Key Derivation
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 12 of 57
+
+Safe Primes Generation
+Algorithm CAVP Properties Reference
+Cert
+Safe Primes Key A3332 Safe Prime Groups - modp-2048, SP 800-56A
+Generation modp-3072 Rev. 3
+Table 15: Approved Algorithms - Safe Primes Generation
+Safe Primes Verification
+Algorithm CAVP Properties Reference
+Cert
+Safe Primes Key A3332 Safe Prime Groups - modp-2048, SP 800-56A
+Verification modp-3072 Rev. 3
+Table 16: Approved Algorithms - Safe Primes Verification
+Hash Function
+Algorithm CAVP Cert Properties Reference
+SHA-1 A3332 Message Length - Message Length: 0-65528 FIPS 180-4
+Increment 8
+SHA2-224 A3332 Message Length - Message Length: 0-65528 FIPS 180-4
+Increment 8
+SHA2-256 A3332 Message Length - Message Length: 0-65528 FIPS 180-4
+Increment 8
+SHA2-384 A3332 Message Length - Message Length: 0-65528 FIPS 180-4
+Increment 8
+SHA2-512 A3332 Message Length - Message Length: 0-65528 FIPS 180-4
+Increment 8
+SHA3-224 A3332 Message Length - Message Length: 0-65536 FIPS 202
+Increment 8
+SHA3-256 A3332 Message Length - Message Length: 0-65536 FIPS 202
+Increment 8
+SHA3-384 A3332 Message Length - Message Length: 0-65536 FIPS 202
+Increment 8
+SHA3-512 A3332 Message Length - Message Length: 0-65536 FIPS 202
+Increment 8
+SHAKE- A3332 Supports Bit-Oriented Messages - No FIPS 202
+128 Supports Empty Message - Yes
+Supports Bit-Oriented Output - No
+Output Length - Output Length: 16-65536
+Increment 8
+SHAKE- A3332 Supports Bit-Oriented Messages - No FIPS 202
+256 Supports Empty Message - Yes
+Supports Bit-Oriented Output - No
+Output Length - Output Length: 16-65536
+Increment 8
+Table 17: Approved Algorithms - Hash Function
+Per NIST SP 800-131Ar2, SHA-1 is considered "legacy (approved)" for digital signature
+verification, "acceptable" for non-digital-signature applications, and disallowed for digital signature
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 13 of 57
+
+generation (except where specifically allowed by NIST protocol-specific guidance). This module
+utilizes SHA-1 for message digest, RSA signature verification, and SSH key derivation.
+Vendor-Affirmed Algorithms:
+Name Properties Implementation Reference
+CKG Key Type:Symmetric N/A NIST SP 800-133 Rev. 2 (Section 4, Ex.
+& Asymmetric 1) Generation of Symmetric Keys & Seed
+for Asymmetric Keys
+Table 18: Vendor-Affirmed Algorithms
+The module includes vendor-affirmed Component Key Generation (CKG) per IG D.H and NIST
+SP 800-133rev2. The CKG uses the method described in Sections 4 and 6.1 of SP 800-133rev2.
+The module generates symmetric keys and seeds for asymmetric keys, from the direct output of
+the DRBG.
+Non-Approved, Allowed Algorithms:
+N/A for this module.
+Non-Approved, Allowed Algorithms with No Security Claimed:
+Name Caveat Use and Function
+MD5 Allowed in the approved mode with no security Used for TLS 1.2
+claimed interoperability
+Table 19: Non-Approved, Allowed Algorithms with No Security Claimed
+Caveats:
+• The module implements MD5 for use with TLS communications, which is allowed in the
+Approved mode of operation.
+• The module provides key derivation functions for use in TLS and SSHv2. No parts of the
+TLS or SSHv2 protocols, other than the KDF, have been tested by the CAVP and CMVP.
+Non-Approved, Not Allowed Algorithms:
+N/A for this module.
+2.6 Security Function Implementations
+Name Type Description Properties Algorithms
+DRBG DRBG Random Bit Hash DRBG:
+Generation (A3332)
+Message SHA Create SHA-1:
+Digest Message (A3332)
+Digest SHA2-224:
+(A3332)
+SHA2-256:
+(A3332)
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 14 of 57
+
+Name Type Description Properties Algorithms
+SHA2-384:
+(A3332)
+SHA2-512:
+(A3332)
+SHA3-224:
+(A3332)
+SHA3-256:
+(A3332)
+SHA3-384:
+(A3332)
+SHA3-512:
+(A3332)
+SHAKE-128:
+(A3332)
+SHAKE-256:
+(A3332)
+Generate DigSig-SigGen Create Digital ECDSA
+Digital Signatures SigGen
+Signature (FIPS186-4):
+(A3332)
+RSA SigGen
+(FIPS186-4):
+(A3332)
+SHA2-224:
+(A3332)
+SHA2-256:
+(A3332)
+SHA2-384:
+(A3332)
+SHA2-512:
+(A3332)
+Verify Digital DigSig-SigVer Verify Digital ECDSA SigVer
+Signature Signature (FIPS186-4):
+(A3332)
+RSA SigVer
+(FIPS186-4):
+(A3332)
+SHA-1:
+(A3332)
+SHA2-224:
+(A3332)
+SHA2-256:
+(A3332)
+SHA2-384:
+(A3332)
+SHA2-512:
+(A3332)
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 15 of 57
+
+| Name           | Type         | Description  | Properties  | Algorithms    |
+| -------------- | ------------ | ------------ | ----------- | ------------- |
+| Generate Keys  | AsymKeyPair- | Generate     |             | CKG: ()       |
+|                | KeyGen       | Symmetric &  |             | ECDSA         |
+|                | CKG          | Asymmetric   |             | KeyGen        |
+|                | DRBG         | Keys         |             | (FIPS186-4):  |
+(A3332)
+RSA KeyGen
+(FIPS186-4):
+(A3332)
+Hash DRBG:
+(A3332)
+Shared Secret  KAS-SSC  Shared Secret  Shared Secret  KAS-FFC-SSC
+Computation  Computation  Computation:Provides  Sp800-56Ar3:
+| (KAS-FFC- |     | (KAS-FFC- | 112 or 128 bits of   | (A3332)      |
+| --------- | --- | --------- | -------------------- | ------------ |
+| SSC)      |     | SSC)      | encryption strength  | Safe Primes  |
+Key
+Generation:
+(A3332)
+Safe Primes
+Key
+Verification:
+(A3332)
+Shared Secret  KAS-SSC  NIST SP 800- Shared Secret  KAS-ECC-SSC
+Computation  56Ar3 shared  Computation:Provides  Sp800-56Ar3:
+| (KAS-ECC- |     | secret       | between 112 and 256  | (A3332)       |
+| --------- | --- | ------------ | -------------------- | ------------- |
+| SSC)      |     | computation  | bits of encryption   | ECDSA         |
+|           |     | (KAS-ECC-    | strength             | KeyGen        |
+|           |     | SSC)         |                      | (FIPS186-4):  |
+(A3332)
+ECDSA
+SigGen
+(FIPS186-4):
+(A3332)
+ECDSA SigVer
+(FIPS186-4):
+(A3332)
+Hash DRBG:
+(A3332)
+| Derive Key  | KAS-56CKDF  | Key Derivation  |     | KDA HKDF      |
+| ----------- | ----------- | --------------- | --- | ------------- |
+| (HKDF)      | SHA         |                 |     | Sp800-56Cr1:  |
+(A3332)
+HMAC-SHA2-
+224: (A3332)
+HMAC-SHA2-
+256: (A3332)
+HMAC-SHA2-
+384: (A3332)
+HMAC-SHA2-
+512: (A3332)
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 16 of 57
+
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+HMAC-SHA3-
+224: (A3332)
+HMAC-SHA3-
+256: (A3332)
+HMAC-SHA3-
+384: (A3332)
+HMAC-SHA3-
+512: (A3332)
+| Derive Key  | KAS-135KDF  | Key Derivation  |     | TLS v1.2 KDF  |
+| ----------- | ----------- | --------------- | --- | ------------- |
+| (TLS 1.2)   | SHA         | for TLS 1.2     |     | RFC7627:      |
+|             |             | RFC 7627        |     | (A3332)       |
+SHA2-256:
+(A3332)
+SHA2-384:
+(A3332)
+SHA2-512:
+(A3332)
+| Derive Key  | KAS-135KDF  | Key Derivation  |     | TLS v1.3 KDF:  |
+| ----------- | ----------- | --------------- | --- | -------------- |
+| (TLS 1.3)   | SHA         | for TLS 1.3     |     | (A3332)        |
+SHA2-256:
+(A3332)
+SHA2-384:
+(A3332)
+| Derive Key  | KAS-135KDF  | Key Derivation  |     | KDF SSH:  |
+| ----------- | ----------- | --------------- | --- | --------- |
+| (SSH)       | SHA         | for SSH         |     | (A3332)   |
+SHA-1:
+(A3332)
+SHA2-224:
+(A3332)
+SHA2-256:
+(A3332)
+SHA2-384:
+(A3332)
+SHA2-512:
+(A3332)
+| Derive Key  | MAC    | Password-   |     | PBKDF:       |
+| ----------- | ------ | ----------- | --- | ------------ |
+| (PBKDF)     | PBKDF  | Based Key   |     | (A3332)      |
+|             |        | Derivation  |     | HMAC-SHA-1:  |
+(A3332)
+| Message         | MAC  | Message         |     | HMAC-SHA-1:  |
+| --------------- | ---- | --------------- | --- | ------------ |
+| Authentication  |      | Authentication  |     | (A3332)      |
+|                 |      | Algorithms      |     | HMAC-SHA2-   |
+224: (A3332)
+HMAC-SHA2-
+256: (A3332)
+HMAC-SHA2-
+384: (A3332)
+HMAC-SHA2-
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 17 of 57
+
+Name Type Description Properties Algorithms
+512: (A3332)
+HMAC-SHA3-
+224: (A3332)
+HMAC-SHA3-
+256: (A3332)
+HMAC-SHA3-
+384: (A3332)
+HMAC-SHA3-
+512: (A3332)
+AES-CMAC:
+(A3332)
+AES-GMAC:
+(A3332)
+Hash DRBG:
+(A3332)
+Symmetric BC-Auth Encryption & AES-CBC:
+Cipher BC-UnAuth Decryption (A3332)
+AES-CCM:
+(A3332)
+AES-CFB1:
+(A3332)
+AES-CFB128:
+(A3332)
+AES-CFB8:
+(A3332)
+AES-ECB:
+(A3332)
+AES-FF1:
+(A3332)
+AES-GCM:
+(A3332)
+AES-KW:
+(A3332)
+AES-KWP:
+(A3332)
+AES-OFB:
+(A3332)
+AES-XTS
+Testing
+Revision 2.0:
+(A3332)
+AES-CTR:
+(A3332)
+Verify AsymKeyPair- Verify ECDSA
+Asymmetric KeyVer Asymmetric KeyVer
+Keys Keys (FIPS186-4):
+(A3332)
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 18 of 57
+
+Name Type Description Properties Algorithms
+Key Wrapping BC-Auth Key Wrapping Standard:SP 800-38F AES-KW:
+Method (SP IG D.G:Approved (A3332)
+800-38F) (IG method from IG D.G AES-KWP:
+D.G) Caveat:Key (A3332)
+establishment
+methodology provides
+between 128 and 256
+bits of security
+strength
+Table 20: Security Function Implementations
+2.7 Algorithm Specific Information
+SHA-3 & SHAKE (IG C.C)
+SHA-3 and SHAKE were tested and validated on all of the module’s operating environments.
+RSA (IG C.F)
+• Modulus lengths supported by the module for RSA signature generation are 2048, 3072,
+and 4096 bits.
+• The module supports the number of Miller-Rabin tests specified in Table C.3 of FIPS 186-
+4.
+• The RSA signature algorithm implementations are tested.
+• For signature verification, the modulus size is at least 2048.
+AES-GCM (IG C.H)
+An AES-GCM key may either be generated internally or provided by application code to the
+cryptographic module. The IV for AES-GCM encryption shall not be generated outside the
+module. The probability that the authenticated encryption function will be invoked with the same
+initialization vector and the same key on two or more distinct sets of input data shall be no greater
+than 2-32. If the module’s power is lost and then restored, a new key for use with AES-GCM
+encryption/decryption must be established.
+Per IG C.H Option 2, the module generates 96-bit GCM IVs randomly as specified in SP800-38D
+section 8.2.2 using an approved DRBG (Cert. #A3332), that is internal to the module’s boundary.
+The Module does not implement the TLS protocol itself; however, it provides the cryptographic
+functions required for implementing the protocol. AES-GCM encryption is used in the context of
+the TLS protocol versions 1.2 and 1.3 (per Scenario 1 and Scenario 5 in FIPS 140-3 C.H
+respectively). For TLS v1.2, the mechanism for IV generation is compliant with RFC 5288. The
+counter portion of the IV is strictly increasing. When the IV exhausts the maximum number of
+possible values for a given session key, this results in a failure in encryption and a handshake to
+establish a new encryption key will be required. It is the responsibility of the user of the module
+i.e., the first party, client or server, to encounter this condition, to trigger this handshake in
+accordance with RFC 5246. For TLS v1.3, the mechanism for IV generation is compliant with RFC
+8446.
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 19 of 57
+
+The TLS 1.2 AES-GCM cipher suites from Section 3.3.1 of SP 800-52 Rev2 supported by the
+module are:
+• TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 (0xC0, 0x2B);
+• TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA384 (0xC0, 0x2C);
+• TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 (0xC0, 0x2F);
+• TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xC0, 0x30);
+• TLS_DHE_RSA_WITH_AES_128_GCM_SHA256 (0x00, 0x9E);
+• TLS_DHE_RSA_WITH_AES_256_GCM_SHA384 (0x00, 0x9F);
+• TLS_DHE_DSS_WITH_AES_128_GCM_SHA256 (0x00, 0xA2); and
+• TLS_DHE_DSS_WITH_AES_256_GCM_SHA384 (0x00, 0xA3).
+AES-XTS (IG C.I)
+AES-XTS shall only be used in storage applications. The module implements the Key_1 ≠ Key_2
+check prior to the first use of the algorithm.
+AES-FF1 (IG C.J)
+The lengths of the following parameters from SP 800-38G:
+• radix = 2 … 96;
+• minlen = 6;
+• maxlen = 2048; and
+• maxTlen = 21.
+SP 800-107 Requirements (IG C.L)
+The Allegro Cryptographic Engine is a software module toolkit. The operator utilizing the
+algorithms and schemes specified in IG C.L shall operate in accordance with the guidance.
+PBKDF2 (IG D.N)
+The Allegro Cryptographic Engine requires the password to be at least ten characters in length,
+the iteration count at least 1000, the salt at least 128 bits in length, and that the master key output
+from the PBKDF2 is at least 112 bits in length. Master keys may be used as Device Protection
+Keys (Option 1(a) from Section 5.4 of NIST SP 800-132). Alternately, they may be used with a
+key derivation function to produce a Device Protection Key (Option 1(b) from Section 5.4 of NIST
+SP 800-132).
+Passwords passed to the PBKDF2 implemented shall have a length of at least 10 characters and
+shall consist of upper- and lower-case letters and numbers (52 letters) and digits (0-9) as well as
+characters from the set ~!@#$%^&*. There are 71 different characters that can be used, in any
+order. The probability of guessing this password at random is 7110 = 1: 3.3 * 1018. This provides
+a password search space of more than 60 bits. The length of the random salt used in PBKDF2
+must be at least 128 bits. The iteration count used in PBKDF2 must be at least 1000 and should
+be as large as is tolerable by the calling application. The length of the master key generated by
+PBKDF2 must be at least 112 bits. The calling application may use the master key, the Data
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 20 of 57
+
+Protection Key, or it may derive the Data Protection Key from the master key using a key
+derivation function. The Data Protection Key shall be used for storage purposes only and shall
+use only approved encryption algorithms.
+Key Transport Scheme
+The module does not establish SSPs using an approved key transport scheme (KTS). However,
+it does offer approved authenticated algorithms that can be used by an external
+operator/application as part of an approved KTS.
+2.8 RBG and Entropy
+N/A for this module.
+N/A for this module.
+The entropy for seeding the SP 800-90Ar1 DRBG is determined by the user of the module, which
+is outside of the module’s cryptographic boundary. To be compliant, the target application shall
+supply at least 256 bits of entropy in order to meet the security strength required for the random
+number generation mechanism. Since entropy is loaded passively into the module, there is no
+assurance of the minimum strength of generated SSPs (e.g., keys).
+2.9 Key Generation
+SSPs that are generated internally by the module are generated using the module's approved
+DRBG.
+2.10 Key Establishment
+The module does not establish SSPs using an approved key agreement scheme (KAS).
+However, it does offer some or all of the underlying KAS cryptographic functionality to be used
+by an external operator/application as part of an approved KAS. The module also supports key
+transport methods compliant with NIST SP 800-38F.
+2.11 Industry Protocols
+While the module does not implement the TLS or SSH protocols, it does implement the key
+derivation functions for both, per NIST SP 800-135r1.
+2.12 Additional Information
+Please see Section 11 for details regarding the preparation of the operational environments,
+and installation of the module.
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 21 of 57
+
+| Physical  | Logical       | Data That Passes  |     |     |     |     |
+| --------- | ------------- | ----------------- | --- | --- | --- | --- |
+| Port      | Interface(s)  |                   |     |     |     |     |
+N/A  Data Input  Input data passed via API calls as function arguments or in
+memory buffers referenced by function arguments
+N/A  Data Output  Data returned by API calls using function arguments and related
+memory buffers
+N/A  Control Input  API function calls that initialize and control the operation of the
+module
+| N/A  | Status  | Values returned from API calls  |     |     |     |     |
+| ---- | ------- | ------------------------------- | --- | --- | --- | --- |
+Output
+Table 21: Ports and Interfaces
+As a software cryptographic module, the module’s physical and electrical characteristics, manual
+controls and physical indicators are those of the host system. The host system provides physical
+ports that the operating system or applications may use. The cryptographic module does not
+access or control the physical interface ports or physical indicators of the GPC. The module does
+not support a control output interface.
+4 Roles, Services, and Authentication
+
+4.1 Authentication Methods
+
+N/A for this module.
+The module does not identify or authenticate the operator. The Crypto Officer role is assumed
+by the operator. Only one operator can operate the module at any time.
+
+4.2 Roles
+
+| Name  |     | Type  | Operator Type   | Authentication Methods  |     |     |
+| ----- | --- | ----- | --------------- | ----------------------- | --- | --- |
+| CO    |     | Role  | Crypto Officer  | None                    |     |     |
+Table 22: Roles
+The Allegro Cryptographic Engine supports only one role, which is the Crypto Officer role.
+
+4.3 Approved Services
+
+| Name  |     | Descriptio | Indicat Inputs  | Outputs  | Security  | SSP     |
+| ----- | --- | ---------- | --------------- | -------- | --------- | ------- |
+|       |     | n          | or              |          | Function  | Access  |
+s
+| AcInit()    |     | Initialize   | Succes N/A  | Invocation  | None  | CO  |
+| ----------- | --- | ------------ | ----------- | ----------- | ----- | --- |
+|             |     | the module   | sful        | Success     |       |     |
+|             |     | for use in   | Invocat     | or          |       |     |
+|             |     | Approved     | ion         | Invocation  |       |     |
+|             |     | mode         | (Pass)      | Failure     |       |     |
+| AcDeInit()  |     | Zeroize all  | Succes N/A  | Invocation  | None  | CO  |
+|             |     | keys and     | sful        | Success     |       |     |
+|             |     | CSPs and     | Invocat     | or          |       |     |
+disable
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 22 of 57
+
+Name Descriptio Indicat Inputs Outputs Security SSP
+n or Function Access
+s
+crypto ion Invocation
+services (Pass) Failure
+AcRunSelfTest() Run Succes N/A Invocation DRBG CO
+cryptograp sful Success Message
+hic self- Invocat or Digest
+tests on ion Invocation Generate
+demand (Pass) Failure Digital
+Signature
+Verify
+Digital
+Signature
+Generate
+Keys
+Shared
+Secret
+Computat
+ion (KAS-
+FFC-
+SSC)
+Shared
+Secret
+Computat
+ion (KAS-
+ECC-
+SSC)
+Derive
+Key
+(HKDF)
+Derive
+Key (TLS
+1.2)
+Derive
+Key (TLS
+1.3)
+Derive
+Key
+(SSH)
+Derive
+Key
+(PBKDF)
+Message
+Authentic
+ation
+Symmetri
+c Cipher
+Verify
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 23 of 57
+
+| Name  | Descriptio | Indicat Inputs  | Outputs  | Security  | SSP     |
+| ----- | ---------- | --------------- | -------- | --------- | ------- |
+|       | n          | or              |          | Function  | Access  |
+s
+Asymmet
+ric Keys
+AcAceLibraryInfo()  Return the  Succes N/A  Module  None  CO
+| (Show Version)  | module    | sful    | Name,     |     |     |
+| --------------- | --------- | ------- | --------- | --- | --- |
+|                 | name and  | Invocat | Major     |     |     |
+|                 | version   | ion     | Version,  |     |     |
+|                 |           | (Pass)  | Minor     |     |     |
+Version,
+Build
+Number,
+Invocation
+Success
+or
+Invocation
+Failure
+AcGenerateRandom Generate  Succes API call  Random  DRBG  CO
+| Numbers()  | random  | sful  parame  | Number,     |     |     |
+| ---------- | ------- | ------------- | ----------- | --- | --- |
+|            | data    | Invocat ters  | Invocation  |     |     |
+|            |         | ion           | Success     |     |     |
+|            |         | (Pass)        | or          |     |     |
+Invocation
+Failure
+| AcDigest()        | Create       | Succes API call  | Hash,       | Message  | CO  |
+| ----------------- | ------------ | ---------------- | ----------- | -------- | --- |
+| AcDigestInit()    | message      | sful  parame     | Invocation  | Digest   |     |
+| AcDigestUpdate()  | digest from  | Invocat ters     | Success     |          |     |
+| AcDigestFinal()   | input data   | ion              | or          |          |     |
+|                   |              | (Pass)           | Invocation  |          |     |
+Failure
+AcDigestClone()  Duplicate  Succes API call  Hash,  None  CO
+|     | a message  | sful  parame  | Invocation  |     |     |
+| --- | ---------- | ------------- | ----------- | --- | --- |
+|     | digest     | Invocat ters  | Success     |     |     |
+|     |            | ion           | or          |     |     |
+|     |            | (Pass)        | Invocation  |     |     |
+Failure
+AcKeyedDigestInit()  Create a  Succes API call  Digest,   Message  CO
+|     | keyed       | sful  parame  | Invocation  | Digest    | - HMAC    |
+| --- | ----------- | ------------- | ----------- | --------- | --------- |
+|     | message     | Invocat ters  | Success     | Message   | Key: R,E  |
+|     | digest of   | ion           | or          | Authentic | - AES     |
+|     | input data  | (Pass)        | Invocation  | ation     | GMAC      |
+|     |             |               | Failure     |           | Key: R,E  |
+- AES
+CMAC
+Key: R,E
+AcSign() AcSignInit()  Create a  Succes API call  Signature,  Generate  CO
+AcSignUpdate()  Digital  sful  parame Invocation  Digital  - RSA
+AcSignFinal()  Signature  Invocat ters  Success  Signature  Private
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 24 of 57
+
+| Name  | Descriptio | Indicat Inputs  | Outputs  | Security  | SSP     |
+| ----- | ---------- | --------------- | -------- | --------- | ------- |
+|       | n          | or              |          | Function  | Access  |
+s
+|     |     | ion     | or          |     | Key: R,E  |
+| --- | --- | ------- | ----------- | --- | --------- |
+|     |     | (Pass)  | Invocation  |     | - ECDSA   |
+|     |     |         | Failure     |     | Private   |
+Key: R,E
+AcSignDigestBuffer()  Create a  Succes API call  Signature,  Generate  CO
+|     | digital     | sful  parame  | Invocation  | Digital    | - RSA     |
+| --- | ----------- | ------------- | ----------- | ---------- | --------- |
+|     | signature   | Invocat ters  | Success     | Signature  | Private   |
+|     | for a       | ion           | or          |            | Key: R,E  |
+|     | previously  | (Pass)        | Invocation  |            | - ECDSA   |
+|     | computed    |               | Failure     |            | Private   |
+|     | message     |               |             |            | Key: R,E  |
+digest
+AcVerify()  Verify a  Succes API call  Signature,  Verify  CO
+AcVerifyInit()  digital  sful  parame Invocation  Digital  - RSA
+AcVerifyUpdate()  signature  Invocat ters  Success  Signature  Public
+| AcVerifyFinal()  |     | ion     | or          | Verify    | Key: R,E  |
+| ---------------- | --- | ------- | ----------- | --------- | --------- |
+|                  |     | (Pass)  | Invocation  | Asymmet   | - ECDSA   |
+|                  |     |         | Failure     | ric Keys  | Public    |
+Key: R,E
+AcVerifyDigestBuffer( Verify a  Succes API call  Signature,  Verify  CO
+| )   | digital     | sful  parame  | Invocation  | Digital    | - RSA     |
+| --- | ----------- | ------------- | ----------- | ---------- | --------- |
+|     | signature   | Invocat ters  | Success     | Signature  | Public    |
+|     | for a       | ion           | or          | Verify     | Key: R,E  |
+|     | previously  | (Pass)        | Invocation  | Asymmet    | - ECDSA   |
+|     | computed    |               | Failure     | ric Keys   | Public    |
+|     | digest      |               |             |            | Key: R,E  |
+AcEncryptInit()  Encrypt or  Succes API call  Plaintext,  Symmetri CO
+|     | decrypt a  | sful  parame  | Ciphertext  | c Cipher  | - AES Key  |
+| --- | ---------- | ------------- | ----------- | --------- | ---------- |
+|     | block of   | Invocat ters  | ,           |           | : R,E      |
+|     | data       | ion           | Invocation  |           | - AES      |
+|     |            | (Pass)        | Success     |           | GCM Key:   |
+|     |            |               | or          |           | R,E        |
+|     |            |               | Invocation  |           | - AES      |
+|     |            |               | Failure     |           | GCM IV:    |
+R,E
+- AES
+CCM Key:
+R,E
+- AES-
+XTS
+Testing
+Revision
+2.0 Key:
+R,E
+- AES
+CMAC
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 25 of 57
+
+| Name  | Descriptio | Indicat Inputs  | Outputs  | Security  | SSP     |
+| ----- | ---------- | --------------- | -------- | --------- | ------- |
+|       | n          | or              |          | Function  | Access  |
+s
+Key: R,E
+- AES
+GMAC
+Key: R,E
+AcEncryptUpdate()  Encrypt or  Succes API call  Plaintext,  Symmetri CO
+|     | decrypt a  | sful  parame  | Ciphertext  | c Cipher  | - AES Key  |
+| --- | ---------- | ------------- | ----------- | --------- | ---------- |
+|     | block of   | Invocat ters  | ,           |           | : R,E      |
+|     | data       | ion           | Invocation  |           | - AES      |
+|     |            | (Pass)        | Success     |           | GCM Key:   |
+|     |            |               | or          |           | R,E        |
+|     |            |               | Invocation  |           | - AES      |
+|     |            |               | Failure     |           | GCM IV:    |
+R,E
+- AES
+CCM Key:
+R,E
+- AES-
+XTS
+Testing
+Revision
+2.0 Key:
+R,E
+- AES
+CMAC
+Key: R,E
+- AES
+GMAC
+Key: R,E
+AcEncryptFinal()  Encrypt or  Succes API call  Plaintext,  Symmetri CO
+|     | decrypt a  | sful  parame  | Ciphertext  | c Cipher  | - AES Key  |
+| --- | ---------- | ------------- | ----------- | --------- | ---------- |
+|     | block of   | Invocat ters  | ,           |           | : R,E      |
+|     | data       | ion           | Invocation  |           | - AES      |
+|     |            | (Pass)        | Success     |           | GCM Key:   |
+|     |            |               | or          |           | R,E        |
+|     |            |               | Invocation  |           | - AES      |
+|     |            |               | Failure     |           | GCM IV:    |
+R,E
+- AES
+CCM Key:
+R,E
+- AES-
+XTS
+Testing
+Revision
+2.0 Key:
+R,E
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 26 of 57
+
+| Name  | Descriptio | Indicat Inputs  | Outputs  | Security  | SSP     |
+| ----- | ---------- | --------------- | -------- | --------- | ------- |
+|       | n          | or              |          | Function  | Access  |
+s
+- AES
+CMAC
+Key: R,E
+- AES
+GMAC
+Key: R,E
+AcGenerateKey()  Generate  Succes API call  Key,   Generate  CO
+|     | symmetric  | sful  parame  | Invocation  | Keys  | - AES Key  |
+| --- | ---------- | ------------- | ----------- | ----- | ---------- |
+|     | keys       | Invocat ters  | Success     |       | : G,W      |
+|     |            | ion           | or          |       | - AES      |
+|     |            | (Pass)        | Invocation  |       | GCM Key:   |
+|     |            |               | Failure     |       | G,W        |
+- AES
+CMAC
+Key: G,W
+- AES-
+XTS
+Testing
+Revision
+2.0 Key:
+G,W
+- Key
+Encryption
+Key
+(KEK):
+G,W
+AcGenerateKeyPair()  Generate  Succes API call  KeyPair,  Generate  CO
+|     | asymmetri    | sful  parame  | Invocation  | Keys  | - RSA     |
+| --- | ------------ | ------------- | ----------- | ----- | --------- |
+|     | c key pairs  | Invocat ters  | Success     |       | Private   |
+|     |              | ion           | or          |       | Key: G,W  |
+|     |              | (Pass)        | Invocation  |       | - RSA     |
+|     |              |               | Failure     |       | Public    |
+Key: G,W
+- ECDSA
+Private
+Key: G,W
+- ECDSA
+Public
+Key: G,W
+- ECDH
+Private
+Compone
+nts: G,W
+- ECDH
+Public
+Compone
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 27 of 57
+
+| Name  | Descriptio | Indicat Inputs  | Outputs  | Security  | SSP     |
+| ----- | ---------- | --------------- | -------- | --------- | ------- |
+|       | n          | or              |          | Function  | Access  |
+s
+nts: G,W
+- DH
+Private
+Compone
+nts: G,W
+- DH
+Public
+Compone
+nts: G,W
+AcBuildKeyPairFrom Generate  Succes API call  KeyPair,  Generate  CO
+| Params()  | asymmetri    | sful  parame  | Invocation  | Keys      | - RSA     |
+| --------- | ------------ | ------------- | ----------- | --------- | --------- |
+|           | c key pairs  | Invocat ters  | Success     | Shared    | Private   |
+|           | using        | ion           | or          | Secret    | Key: G,W  |
+|           | specific     | (Pass)        | Invocation  | Computat  | - RSA     |
+|           | key          |               | Failure     | ion (KAS- | Public    |
+|           | parameter    |               |             | FFC-      | Key: G,W  |
+|           | s            |               |             | SSC)      | - ECDSA   |
+|           |              |               |             | Shared    | Private   |
+|           |              |               |             | Secret    | Key: G,W  |
+|           |              |               |             | Computat  | - ECDSA   |
+|           |              |               |             | ion (KAS- | Public    |
+|           |              |               |             | ECC-      | Key: G,W  |
+|           |              |               |             | SSC)      | - ECDH    |
+Private
+Compone
+nts: G,W
+- ECDH
+Public
+Compone
+nts: G,W
+- DH
+Private
+Compone
+nts: G,W
+- DH
+Public
+Compone
+nts: G,W
+| AcExportKey()  | Wrap Key  | Succes API call  | Key/KeyP    | Key       | CO          |
+| -------------- | --------- | ---------------- | ----------- | --------- | ----------- |
+|                |           | sful  parame     | air,        | Wrapping  | - Key       |
+|                |           | Invocat ters     | Invocation  |           | Encryption  |
+|                |           | ion              | Success     |           | Key         |
+|                |           | (Pass)           | or          |           | (KEK):      |
+|                |           |                  | Invocation  |           | R,E         |
+Failure
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 28 of 57
+
+| Name  | Descriptio | Indicat Inputs  | Outputs  | Security  | SSP     |
+| ----- | ---------- | --------------- | -------- | --------- | ------- |
+|       | n          | or              |          | Function  | Access  |
+s
+| AcImportKey()  | Unwrap  | Succes API call  | Key/KeyP    | Key       | CO          |
+| -------------- | ------- | ---------------- | ----------- | --------- | ----------- |
+|                | Key     | sful  parame     | air,        | Wrapping  | - Key       |
+|                |         | Invocat ters     | Invocation  |           | Encryption  |
+|                |         | ion              | Success     |           | Key         |
+|                |         | (Pass)           | or          |           | (KEK):      |
+|                |         |                  | Invocation  |           | W,E         |
+Failure
+AcKeySize()  Return the  Succes API call  Key Size,  None  CO
+|     | key size  | sful  parame  | Invocation  |     |     |
+| --- | --------- | ------------- | ----------- | --- | --- |
+|     | for a     | Invocat ters  | Success     |     |     |
+|     | selected  | ion           | or          |     |     |
+|     | Key       | (Pass)        | Invocation  |     |     |
+Failure
+AcKeyExchange()  Establish a  Succes API call  Shared,  Shared  CO
+|     | shared  | sful  parame  | Secret,     | Secret    | - ECDH    |
+| --- | ------- | ------------- | ----------- | --------- | --------- |
+|     | secret  | Invocat ters  | Key,        | Computat  | Private   |
+|     |         | ion           | Invocation  | ion (KAS- | Compone   |
+|     |         | (Pass)        | Success     | FFC-      | nts: R,E  |
+|     |         |               | or          | SSC)      | - ECDH    |
+|     |         |               | Invocation  | Shared    | Public    |
+|     |         |               | Failure     | Secret    | Compone   |
+|     |         |               |             | Computat  | nts: R,E  |
+|     |         |               |             | ion (KAS- | - DH      |
+|     |         |               |             | ECC-      | Private   |
+|     |         |               |             | SSC)      | Compone   |
+nts: R,E
+- DH
+Public
+Compone
+nts: R,E
+- DH
+Shared
+Secret:
+R,E
+- ECDH
+Shared
+Secret:
+R,E
+| AcDeriveKey()  | Derive a  | Succes API call  | Key,        | Derive    | CO         |
+| -------------- | --------- | ---------------- | ----------- | --------- | ---------- |
+|                | key       | sful  parame     | Invocation  | Key       | - TLS      |
+|                |           | Invocat ters     | Success     | (HKDF)    | Session    |
+|                |           | ion              | or          | Derive    | Key: G,W   |
+|                |           | (Pass)           | Invocation  | Key (TLS  | - PBKDF2   |
+|                |           |                  | Failure     | 1.2)      | DPK: G,W   |
+|                |           |                  |             | Derive    | - AES Key  |
+|                |           |                  |             | Key (TLS  | : G,W      |
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 29 of 57
+
+| Name  | Descriptio | Indicat Inputs  | Outputs  | Security  | SSP     |
+| ----- | ---------- | --------------- | -------- | --------- | ------- |
+|       | n          | or              |          | Function  | Access  |
+s
+|     |     |     |     | 1.3)     | - TLS RSA  |
+| --- | --- | --- | --- | -------- | ---------- |
+|     |     |     |     | Derive   | Premaster  |
+|     |     |     |     | Key      | Secret:    |
+|     |     |     |     | (SSH)    | G,W        |
+|     |     |     |     | Derive   | - TLS      |
+|     |     |     |     | Key      | Master     |
+|     |     |     |     | (PBKDF)  | Secret:    |
+G,W
+- TLS
+Integrity
+Key: G,W
+- PBKDF2
+Password:
+G,W
+- TLS
+Extended
+Master
+Secret:
+G,W
+AcReleaseHandle()  Zeroize  Succes API call  Invocation  None  CO
+|     | Keys  | sful  parame  | Success     |     | - AES Key  |
+| --- | ----- | ------------- | ----------- | --- | ---------- |
+|     |       | Invocat ters  | or          |     | : Z        |
+|     |       | ion           | Invocation  |     | - AES      |
+|     |       | (Pass)        | Failure     |     | GCM Key:   |
+Z
+- AES
+GCM IV: Z
+- AES
+CCM Key:
+Z
+- AES-
+XTS
+Testing
+Revision
+2.0 Key: Z
+- AES
+CMAC
+Key: Z
+- AES
+GMAC
+Key: Z
+- HMAC
+Key: Z
+- Key
+Encryption
+Key
+(KEK): Z
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 30 of 57
+
+Name Descriptio Indicat Inputs Outputs Security SSP
+n or Function Access
+s
+- PBKDF2
+DPK: Z
+- PBKDF2
+Password:
+Z
+- RSA
+Private
+Key: Z
+- ECDSA
+Private
+Key: Z
+- ECDH
+Private
+Compone
+nts: Z
+- TLS RSA
+Premaster
+Secret: Z
+- TLS
+Master
+Secret: Z
+- TLS
+Session
+Key: Z
+- TLS
+Integrity
+Key: Z
+- DRBG
+Entropy
+Input: Z
+- DRBG
+Seed: Z
+- DRBG
+'C' Value:
+Z
+- DRBG
+'V' Value :
+Z
+- RSA
+Public
+Key: Z
+- ECDSA
+Public
+Key: Z
+- ECDH
+Public
+Compone
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 31 of 57
+
+| Name  | Descriptio | Indicat Inputs  | Outputs  | Security  | SSP     |
+| ----- | ---------- | --------------- | -------- | --------- | ------- |
+|       | n          | or              |          | Function  | Access  |
+s
+nts: Z
+- TLS
+Extended
+Master
+Secret: Z
+- DH
+Shared
+Secret: Z
+- ECDH
+Shared
+Secret: Z
+AcAceLibraryStatus()  Query  Succes API call  Invocation  None  CO
+| (Show Status)  | whether        | sful  parame  | Success     |     |     |
+| -------------- | -------------- | ------------- | ----------- | --- | --- |
+|                | library is in  | Invocat ters  | or          |     |     |
+|                | the soft       | ion           | Invocation  |     |     |
+|                | error state    | (Pass)        | Failure     |     |     |
+AcKeyedDigest()  Message  Succes API call  Invocation  Message  CO
+|     | authenticat | sful  parame  | Success     | Digest    | - HMAC    |
+| --- | ----------- | ------------- | ----------- | --------- | --------- |
+|     | ion         | Invocat ters  | or          | Message   | Key: R,E  |
+|     |             | ion           | Invocation  | Authentic | - AES     |
+|     |             | (Pass)        | Failure     | ation     | CMAC      |
+Key: R,E
+- AES
+GMAC
+Key: R,E
+AcDigestSize()  Message  Succes API call  Invocation  None  CO
+|     | authenticat | sful  parame  | Success     |     |     |
+| --- | ----------- | ------------- | ----------- | --- | --- |
+|     | ion digest  | Invocat ters  | or          |     |     |
+|     | size        | ion           | Invocation  |     |     |
+|     |             | (Pass)        | Failure     |     |     |
+AcEncrypt()  Encrypt  Succes API call  Ciphertext Message  CO
+|     | plaintext  | sful  parame  | ,           | Authentic | - AES Key  |
+| --- | ---------- | ------------- | ----------- | --------- | ---------- |
+|     |            | Invocat ters  | Invocation  | ation     | : R,E      |
+|     |            | ion           | Success     | Symmetri  | - AES      |
+|     |            | (Pass)        | or          | c Cipher  | GCM Key:   |
+|     |            |               | Invocation  |           | R,E        |
+|     |            |               | Failure     |           | - AES      |
+GCM IV:
+R,E
+- AES
+CCM Key:
+R,E
+- AES-
+XTS
+Testing
+Revision
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 32 of 57
+
+| Name  | Descriptio | Indicat Inputs  | Outputs  | Security  | SSP     |
+| ----- | ---------- | --------------- | -------- | --------- | ------- |
+|       | n          | or              |          | Function  | Access  |
+s
+2.0 Key:
+R,E
+- AES
+CMAC
+Key: R,E
+- AES
+GMAC
+Key: R,E
+AcEncryptBlockSize()  Return  Succes API call  Invocation  None  CO
+|     | size of     | sful  parame  | Success     |     |     |
+| --- | ----------- | ------------- | ----------- | --- | --- |
+|     | ciphertext  | Invocat ters  | or          |     |     |
+|     |             | ion           | Invocation  |     |     |
+|     |             | (Pass)        | Failure     |     |     |
+AcSetOperationPara Sets/Confi Succes API call  Invocation  None  CO
+| meter()  | gures non-   | sful  parame  | Success     |     |     |
+| -------- | ------------ | ------------- | ----------- | --- | --- |
+|          | security     | Invocat ters  | or          |     |     |
+|          | relevant     | ion           | Invocation  |     |     |
+|          | operational  | (Pass)        | Failure     |     |     |
+parameter
+s
+AcGetVendorImplem Returns  Succes API call  Invocation  None  CO
+| entation()  | the           | sful  parame  | Success     |     |     |
+| ----------- | ------------- | ------------- | ----------- | --- | --- |
+|             | Module's      | Invocat ters  | or          |     |     |
+|             | Algorithm     | ion           | Invocation  |     |     |
+|             | capabilities  | (Pass)        | Failure     |     |     |
+AcAESFpeEncrypt( )  Encrypt  Succes API call  Ciphertext Symmetri CO
+|     | plaintext  | sful  parame  | ,           | c Cipher  | - AES Key  |
+| --- | ---------- | ------------- | ----------- | --------- | ---------- |
+|     |            | Invocat ters  | Invocation  |           | : R,E      |
+|     |            | ion           | Success     |           |            |
+|     |            | (Pass)        | or          |           |            |
+Invocation
+Failure
+AsGetCryptoDataPtr( Get Data  Succes API call  Data  None  CO
+| )   | Pointer  | sful  parame  | Pointer,    |     |     |
+| --- | -------- | ------------- | ----------- | --- | --- |
+|     |          | Invocat ters  | Invocation  |     |     |
+|     |          | ion           | Success     |     |     |
+|     |          | (Pass)        | or          |     |     |
+Invocation
+Failure
+AcGetAceError()  Get Error  Succes API call  Error  None  CO
+|     | Message  | sful  parame  | Message,    |     |     |
+| --- | -------- | ------------- | ----------- | --- | --- |
+|     |          | Invocat ters  | Invocation  |     |     |
+|     |          | ion           | Success     |     |     |
+|     |          | (Pass)        | or          |     |     |
+Invocation
+Failure
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 33 of 57
+
+| Name  | Descriptio | Indicat Inputs  | Outputs  | Security  | SSP     |
+| ----- | ---------- | --------------- | -------- | --------- | ------- |
+|       | n          | or              |          | Function  | Access  |
+s
+AcGatherSystemNois Gather  Succes API call  Entropy  None  CO
+| e()  | Entropy  | sful  parame  | Input,      |     | - DRBG       |
+| ---- | -------- | ------------- | ----------- | --- | ------------ |
+|      | Input    | Invocat ters  | Invocation  |     | Entropy      |
+|      |          | ion           | Success     |     | Input:       |
+|      |          | (Pass)        | or          |     | G,W,E        |
+|      |          |               | Invocation  |     | - DRBG       |
+|      |          |               | Failure     |     | 'V' Value :  |
+G,W,E
+- DRBG
+'C' Value:
+G,W,E
+AcGetPersonalization Get DRBG  Succes API call  Personaliz None  CO
+| Data()  | Personaliz  | sful  parame  | ation       |     | - DRBG     |
+| ------- | ----------- | ------------- | ----------- | --- | ---------- |
+|         | ation Data  | Invocat ters  | Data,       |     | Personaliz |
+|         |             | ion           | Invocation  |     | ation      |
+|         |             | (Pass)        | Success     |     | String: R  |
+|         |             |               | or          |     | - DRBG     |
+|         |             |               | Invocation  |     | Seed:      |
+|         |             |               | Failure     |     | G,W,E      |
+AcEncryptClone()  Duplicate  Succes API call  Encrypt  None  CO
+|     | an Encrypt  | sful  parame  | Operation,  |     |     |
+| --- | ----------- | ------------- | ----------- | --- | --- |
+|     | Operation   | Invocat ters  | Invocation  |     |     |
+|     |             | ion           | Success     |     |     |
+|     |             | (Pass)        | or          |     |     |
+Invocation
+Failure
+Table 23: Approved Services
+
+4.4 Non-Approved Services
+
+N/A for this module.
+
+4.5 External Software/Firmware Loaded
+
+The module does not support the external loading of software or firmware.
+5 Software/Firmware Security
+5.1 Integrity Techniques
+
+The module, which is made up of a single component, is provided in the form of binary executable
+code (Acelib.so for Linux and AceDll.dll for Windows). A software integrity test is performed on
+the runtime image of the module. The HMAC-SHA2-256 (Cert. #A3332) implemented in the
+module is used as an approved algorithm for the integrity test. If the test fails, the module enters
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 34 of 57
+
+an error state where no cryptographic services are provided, and data output is prohibited. (the
+module is not operational)
+5.2 Initiate on Demand
+The software integrity test is performed as part of the Pre-Operational self-tests. It is automatically
+executed at power-on. It can also be invoked by powering-off and reloading the module or using
+the AcRunSelfTest() service.
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Modifiable
+How Requirements are Satisfied:
+The module operates in a modifiable operational environment as described by the FIPS 140-3
+definition. The operating systems on which the module was tested run user processes in logically
+separate process spaces. When the module is present in memory, the operating system protects
+the module’s memory space from unauthorized access. The module functions entirely within the
+process space of the calling application.
+7 Physical Security
+The physical security requirements of FIPS 140-3 do not apply to software modules.
+8 Non-Invasive Security
+The module does not implement non-invasive attack mitigations.
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+Storage Description Persistence
+Area Type
+Name
+RAM Random Access Memory Dynamic
+Table 24: Storage Areas
+The module does not persistently store SSPs.
+9.2 SSP Input-Output Methods
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 35 of 57
+
+| Name  From      |     | To           | Format     | Distribution  | Entry       | SFI or     |
+| --------------- | --- | ------------ | ---------- | ------------- | ----------- | ---------- |
+|                 |     |              | Type       | Type          | Type        | Algorithm  |
+| Input  Calling  |     | Call stack   | Plaintext  | Manual        | Electronic  |            |
+| Process         |     | (API) input  |            |               |             |            |
+parameters
+Output  Call stack  Calling  Plaintext  Manual  Electronic
+| (API) output  |     | Process  |     |     |     |     |
+| ------------- | --- | -------- | --- | --- | --- | --- |
+parameters
+| KTS  Internal  |     | External  | Encrypted  | Manual  | Electronic  | Key       |
+| -------------- | --- | --------- | ---------- | ------- | ----------- | --------- |
+| Output         |     |           |            |         |             | Wrapping  |
+| KTS  External  |     | Internal  | Plaintext  | Manual  | Electronic  | Key       |
+| Input          |     |           |            |         |             | Wrapping  |
+Table 25: SSP Input-Output Methods
+Note: To prevent the inadvertent output of sensitive information, two independent internal
+actions shall be required in order to output any plaintext CSP.
+
+9.3 SSP Zeroization Methods
+
+| Zeroization  | Description  |     | Rationale  |     | Operator Initiation  |     |
+| ------------ | ------------ | --- | ---------- | --- | -------------------- | --- |
+Method
+Unload  Unload module  SSPs no longer present in  Operator unloads
+| Module  | from memory  |     | memory after unload  |     | module  |     |
+| ------- | ------------ | --- | -------------------- | --- | ------- | --- |
+API Call  API zeroize  SSPs no longer present in  AcDeInit()
+|     | instruction  |     | memory after API call  |     | AcReleaseHandle()  |     |
+| --- | ------------ | --- | ---------------------- | --- | ------------------ | --- |
+Remove  Power removed  SSPs no longer present in  Operator powers off
+| Power  | from host GPC  |     | memory after GPC power  |     | GPC  |     |
+| ------ | -------------- | --- | ----------------------- | --- | ---- | --- |
+loss
+Table 26: SSP Zeroization Methods
+SSPs are implicitly zeroized when unloading the module or removing power, and explicitly
+zeroized when using AcDeInit() and AcReleaseHandle() where SSPs are overwritten with zeros.
+
+9.4 SSPs
+
+Name  Descripti Size -  Type -  Generated  Establish Used By
+|     | on  | Strengt | Category  | By  | ed By  |     |
+| --- | --- | ------- | --------- | --- | ------ | --- |
+h
+| AES Key  | AES-ECB,  | 128,      | Symmetric -  | Generate  |     | Symmetric  |
+| -------- | --------- | --------- | ------------ | --------- | --- | ---------- |
+|          | AES-CBC,  | 192,      | CSP          | Keys      |     | Cipher     |
+|          | AES-      | 256 bits  |              |           |     |            |
+|          | CFB1,     | - 128,    |              |           |     |            |
+|          | AES-      | 192,      |              |           |     |            |
+|          | CFB8,     | 256 bits  |              |           |     |            |
+AES-
+CFB128,
+AES-CTR,
+AES-OFB,
+AES-FF1
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 36 of 57
+
+Name  Descripti Size -  Type -  Generated  Establish Used By
+|     | on  | Strengt Category  | By  | ed By  |     |
+| --- | --- | ----------------- | --- | ------ | --- |
+h
+| AES GCM  | AES-GCM  | 128,  Symmetric -  | Generate  |     | Symmetric  |
+| -------- | -------- | ------------------ | --------- | --- | ---------- |
+| Key      |          | 192,  CSP          | Keys      |     | Cipher     |
+256 bits
+- 128,
+192,
+256 bits
+AES GCM  AES-GCM  96 bits  Initialization  DRBG    Symmetric
+| IV  |     | - 96  Vector -  |     |     | Cipher  |
+| --- | --- | --------------- | --- | --- | ------- |
+bits  CSP
+| AES CCM  | AES-CCM  | 128,  Symmetric -  | Generate  |     | Symmetric  |
+| -------- | -------- | ------------------ | --------- | --- | ---------- |
+| Key      |          | 192,  CSP          | Keys      |     | Cipher     |
+|          |          | 256 bits           |           |     |            |
+- 128,
+192,
+256 bits
+| AES-XTS       | AES-XTS   | 128,  Symmetric -   | Generate  |     | Symmetric    |
+| ------------- | --------- | ------------------- | --------- | --- | ------------ |
+| Testing       | Testing   | 256 bits  CSP       | Keys      |     | Cipher       |
+| Revision 2.0  | Revision  | - 128,              |           |     |              |
+| Key           | 2.0       | 256 bits            |           |     |              |
+| AES CMAC      | AES-      | 128,  Message       | Generate  |     | Message      |
+| Key           | CMAC      | 192,  Authenticatio | Keys      |     | Authenticati |
+|               |           | 256 bits  n - CSP   |           |     | on           |
+- 128,
+192,
+256 bits
+| AES GMAC  | AES-  | 128,  Message       | Generate  |     | Message      |
+| --------- | ----- | ------------------- | --------- | --- | ------------ |
+| Key       | GMAC  | 192,  Authenticatio | Keys      |     | Authenticati |
+|           |       | 256 bits  n - CSP   |           |     | on           |
+- 128,
+192,
+256 bits
+| HMAC Key  | HMAC-   | 160,  Message       | Message      |     | Message      |
+| --------- | ------- | ------------------- | ------------ | --- | ------------ |
+|           | SHA-1,  | 224,  Authenticatio | Authenticati |     | Authenticati |
+|           | HMAC-   | 256,  n - CSP       | on           |     | on           |
+|           | SHA2-   | 384,                |              |     |              |
+|           | 224,    | 512 bits            |              |     |              |
+|           | HMAC-   | - 160,              |              |     |              |
+|           | SHA2-   | 224,                |              |     |              |
+|           | 256,    | 256,                |              |     |              |
+|           | HMAC-   | 384,                |              |     |              |
+|           | SHA2-   | 512 bits            |              |     |              |
+384,
+HMAC-
+SHA2-
+512,
+HMAC-
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 37 of 57
+
+Name  Descripti Size -  Type -  Generated  Establish Used By
+|     | on  | Strengt Category  | By  | ed By  |     |
+| --- | --- | ----------------- | --- | ------ | --- |
+h
+SHA3-
+224,
+HMAC-
+SHA3-
+256,
+HMAC-
+SHA3-
+384,
+HMAC-
+SHA3-512
+| Key         | AES-KW,  | 128,  Symmetric     | Generate  |     | Key       |
+| ----------- | -------- | ------------------- | --------- | --- | --------- |
+| Encryption  | AES-KWP  | 192,  Key           | Keys      |     | Wrapping  |
+| Key (KEK)   |          | 256 bits  Wrapping  |           |     |           |
+- 128,  (KTS) - CSP
+192,
+256 bits
+| PBKDF2  | PBKDF  | 112 bits  Data     | Derive Key  |     | Derive Key  |
+| ------- | ------ | ------------------ | ----------- | --- | ----------- |
+| DPK     |        | - 112  Protection  | (PBKDF)     |     | (PBKDF)     |
+bits  Key - CSP
+| PBKDF2    | PBKDF     | Greater  Password -  |     |     | Derive Key  |
+| --------- | --------- | -------------------- | --- | --- | ----------- |
+| Password  | Password  | than or  CSP         |     |     | (PBKDF)     |
+equal
+to 80
+bits of
+data -
+Greater
+than or
+equal
+to 80
+bits of
+data
+RSA Private  RSA (186- 2048,  Asymmetric  Generate    Generate
+| Key  | 4)  | 3072,  Private Key -  | Keys  |     | Digital    |
+| ---- | --- | --------------------- | ----- | --- | ---------- |
+|      |     | 4096  CSP             |       |     | Signature  |
+bits -
+112,
+128,
+150 bits
+| ECDSA        | ECDSA    | P-224,  Asymmetric     | Generate  |     | Generate   |
+| ------------ | -------- | ---------------------- | --------- | --- | ---------- |
+| Private Key  | (186-4)  | P-256,  Private Key -  | Keys      |     | Digital    |
+|              |          | P-384,  CSP            |           |     | Signature  |
+P-521 -
+112,
+128,
+192,
+256 bits
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 38 of 57
+
+Name  Descripti Size -  Type -  Generated  Establish Used By
+|     | on  | Strengt Category  | By  | ed By  |     |
+| --- | --- | ----------------- | --- | ------ | --- |
+h
+| ECDH        | KAS-ECC-  | P-224,  Asymmetric     | Shared     |     | Shared     |
+| ----------- | --------- | ---------------------- | ---------- | --- | ---------- |
+| Private     | SSC       | P-256,  Private Key -  | Secret     |     | Secret     |
+| Components  | (NIST SP  | P-384,  CSP            | Computatio |     | Computatio |
+|             | 800-      | P-521 -                | n (KAS-    |     | n (KAS-    |
+|             | 56Ar3)    | 112,                   | ECC-SSC)   |     | ECC-SSC)   |
+128,
+192,
+256 bits
+| TLS RSA    | Used to     | 384 bits  Premaster  |     |     | Derive Key  |
+| ---------- | ----------- | -------------------- | --- | --- | ----------- |
+| Premaster  | derive the  | - 384  Secret -      |     |     | (TLS 1.2)   |
+| Secret     | master      | bits  CSP            |     |     |             |
+secret
+| TLS Master  | Used to   | 384 bits  Master  |     | Derive    | Derive Key  |
+| ----------- | --------- | ----------------- | --- | --------- | ----------- |
+| Secret      | generate  | - 384  Secret -   |     | Key (TLS  | (TLS 1.2)   |
+|             | the       | bits  CSP         |     | 1.2)      | Derive Key  |
+|             | session   |                   |     | Derive    | (TLS 1.3)   |
+|             | keys      |                   |     | Key (TLS  |             |
+1.3)
+TLS Session  Used for  128 or  Session Key    Derive  Derive Key
+| Key  | data        | 256 bits  - CSP  |     | Key (TLS  | (TLS 1.2)   |
+| ---- | ----------- | ---------------- | --- | --------- | ----------- |
+|      | encryption  | - 128 or         |     | 1.2)      | Derive Key  |
+|      |             | 256 bits         |     | Derive    | (TLS 1.3)   |
+Key (TLS
+1.3)
+TLS Integrity  Used for  160 bits  Integrity Key    Derive  Derive Key
+| Key      | data        | - 160  - CSP        |     | Key (TLS  | (TLS 1.2)   |
+| -------- | ----------- | ------------------- | --- | --------- | ----------- |
+|          | integrity   | bits                |     | 1.2)      | Derive Key  |
+|          | and         |                     |     | Derive    | (TLS 1.3)   |
+|          | authenticit |                     |     | Key (TLS  |             |
+|          | y           |                     |     | 1.3)      |             |
+| DRBG     | NIST SP     | 256 bits  Entropy   |     |           | DRBG        |
+| Entropy  | 800-90A     | - 256  Input - CSP  |     |           |             |
+| Input    | DRBG        | bits                |     |           |             |
+Entropy
+Input
+| DRBG Seed  | NIST SP    | 440- Seed - CSP          |       |     | DRBG  |
+| ---------- | ---------- | ------------------------ | ----- | --- | ----- |
+|            | 800-90A    | 888 bits                 |       |     |       |
+|            | DRBG       | - 440-                   |       |     |       |
+|            | Seed       | 888 bits                 |       |     |       |
+| DRBG 'C'   | NIST SP    | 440- Internal            | DRBG  |     | DRBG  |
+| Value      | 800-90A    | 888 bits  State Value -  |       |     |       |
+|            | DRBG 'C'   | - 440- CSP               |       |     |       |
+|            | Value (IG  | 888 bits                 |       |     |       |
+D.L)
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 39 of 57
+
+Name  Descripti Size -  Type -  Generated  Establish Used By
+|     | on  | Strengt Category  | By  | ed By  |     |
+| --- | --- | ----------------- | --- | ------ | --- |
+h
+| DRBG 'V'  | NIST SP    | 440- Internal            | DRBG  |     | DRBG  |
+| --------- | ---------- | ------------------------ | ----- | --- | ----- |
+| Value     | 800-90A    | 888 bits  State Value -  |       |     |       |
+|           | DRBG 'V'   | - 440- CSP               |       |     |       |
+|           | Value (IG  | 888 bits                 |       |     |       |
+D.L)
+| RSA Public  | RSA         | 2048,  Asymmetric    | Generate  |     | Verify     |
+| ----------- | ----------- | -------------------- | --------- | --- | ---------- |
+| Key         | Public Key  | 3072,  Public Key -  | Keys      |     | Digital    |
+|             |             | 4096  PSP            |           |     | Signature  |
+bits -
+112,
+128,
+150 bits
+| ECDSA       | ECDSA       | P-224,  Asymmetric    | Generate  |     | Verify     |
+| ----------- | ----------- | --------------------- | --------- | --- | ---------- |
+| Public Key  | Public Key  | P-256,  Public Key -  | Keys      |     | Digital    |
+|             |             | P-384,  PSP           |           |     | Signature  |
+P-521 -
+112,
+128,
+192,
+256 bits
+| ECDH    | ECDH    | P-224,  Key        | Shared  |     | Shared  |
+| ------- | ------- | ------------------ | ------- | --- | ------- |
+| Public  | Public  | P-256,  Agreement  | Secret  |     | Secret  |
+Components  Compone P-384,  Components  Computatio Computatio
+|     | nts  | P-521 -  - PSP  | n (KAS-   |     | n (KAS-   |
+| --- | ---- | --------------- | --------- | --- | --------- |
+|     |      | 112,            | ECC-SSC)  |     | ECC-SSC)  |
+128,
+192,
+256 bits
+| TLS       | Binds the    | 384- Extended   |     | Derive    | Derive Key  |
+| --------- | ------------ | --------------- | --- | --------- | ----------- |
+| Extended  | master       | bits -  Master  |     | Key (TLS  | (TLS 1.2)   |
+| Master    | secret to a  | 384- Secret -   |     | 1.2)      |             |
+| Secret    | log of the   | bits  CSP       |     |           |             |
+full
+handshak
+e
+| DH Private  | Private  | MODP  Asymmetric      | Shared     |     | Shared     |
+| ----------- | -------- | --------------------- | ---------- | --- | ---------- |
+| Components  | componen | 2048,  Private Key -  | Secret     |     | Secret     |
+|             | ts for   | MODP  CSP             | Computatio |     | Computatio |
+|             | KAS-FFC- | 3072 -                | n (KAS-    |     | n (KAS-    |
+|             | SSC      | 112                   | FFC-SSC)   |     | FFC-SSC)   |
+bits,
+128 bits
+| DH Public   | Public   | MODP  Asymmetric     | Shared     |     | Shared     |
+| ----------- | -------- | -------------------- | ---------- | --- | ---------- |
+| Components  | componen | 2048,  Public Key -  | Secret     |     | Secret     |
+|             | ts for   | MODP  PSP            | Computatio |     | Computatio |
+3072 -
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 40 of 57
+
+Name  Descripti Size -  Type -  Generated  Establish Used By
+|     | on  | Strengt Category  |     | By  | ed By  |     |
+| --- | --- | ----------------- | --- | --- | ------ | --- |
+h
+|     | KAS-FFC- | 112    |     | n (KAS-   |     | n (KAS-   |
+| --- | -------- | ------ | --- | --------- | --- | --------- |
+|     | SSC      | bits,  |     | FFC-SSC)  |     | FFC-SSC)  |
+128 bits
+| DRBG          | Optional     | 128 to  Personalizati  |     |     |     | DRBG  |
+| ------------- | ------------ | ---------------------- | --- | --- | --- | ----- |
+| Personalizati | input to     | 256 bits  on String -  |     |     |     |       |
+| on String     | the DRBG     | - 128 to  Neither      |     |     |     |       |
+|               | instantiate  | 256 bits               |     |     |     |       |
+function
+| DH Shared  | Shared    | 112 bits  Shared  |     |     | Shared    | Derive Key  |
+| ---------- | --------- | ----------------- | --- | --- | --------- | ----------- |
+| Secret     | Secret    | or 128  Secret -  |     |     | Secret    | (HKDF)      |
+|            | from KAS- | bits -  CSP       |     |     | Computati | Derive Key  |
+|            | FFC-SSC   | 112 bits          |     |     | on (KAS-  | (TLS 1.2)   |
+|            | Computati | or 128            |     |     | FFC-SSC)  | Derive Key  |
+|            | on        | bits              |     |     |           | (TLS 1.3)   |
+Derive Key
+(SSH)
+| ECDH    | Shared    | 112,  Shared    |     |     | Shared    | Derive Key  |
+| ------- | --------- | --------------- | --- | --- | --------- | ----------- |
+| Shared  | Secret    | 128,  Secret -  |     |     | Secret    | (HKDF)      |
+| Secret  | from KAS- | 192,  CSP       |     |     | Computati | Derive Key  |
+|         | ECC-SSC   | 256 bits        |     |     | on (KAS-  | (TLS 1.2)   |
+|         | Computati | - 112,          |     |     | ECC-      | Derive Key  |
+|         | on        | 128,            |     |     | SSC)      | (TLS 1.3)   |
+|         |           | 192,            |     |     |           | Derive Key  |
+|         |           | 256 bits        |     |     |           | (SSH)       |
+Table 27: SSP Table 1
+
+| Name     | Input -  | Storage        | Storage      | Zeroization  | Related SSPs  |     |
+| -------- | -------- | -------------- | ------------ | ------------ | ------------- | --- |
+|          | Output   |                | Duration     |              |               |     |
+| AES Key  | Input    | RAM:Plaintext  | In volatile  | Unload       |               |     |
+|          |          |                | memory       | Module       |               |     |
+|          |          |                | until        | API Call     |               |     |
+|          |          |                | zeroized     | Remove       |               |     |
+Power
+AES GCM Key  Input  RAM:Plaintext  In volatile  Unload  AES GCM IV:Used
+|     |     |     | memory    | Module    | With  |     |
+| --- | --- | --- | --------- | --------- | ----- | --- |
+|     |     |     | until     | API Call  |       |     |
+|     |     |     | zeroized  | Remove    |       |     |
+Power
+AES GCM IV  Output  RAM:Plaintext  In volatile  Unload  AES GCM Key:Used
+|     |     |     | memory    | Module    | With  |     |
+| --- | --- | --- | --------- | --------- | ----- | --- |
+|     |     |     | until     | API Call  |       |     |
+|     |     |     | zeroized  | Remove    |       |     |
+Power
+| AES CCM Key  | Input  | RAM:Plaintext  | In volatile  | Unload  |     |     |
+| ------------ | ------ | -------------- | ------------ | ------- | --- | --- |
+|              |        |                | memory       | Module  |     |     |
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 41 of 57
+
+| Name  | Input -  Storage  | Storage   | Zeroization  | Related SSPs  |
+| ----- | ----------------- | --------- | ------------ | ------------- |
+|       | Output            | Duration  |              |               |
+|       |                   | until     | API Call     |               |
+|       |                   | zeroized  | Remove       |               |
+Power
+| AES-XTS       | Input  RAM:Plaintext  | In volatile  | Unload    |     |
+| ------------- | --------------------- | ------------ | --------- | --- |
+| Testing       |                       | memory       | Module    |     |
+| Revision 2.0  |                       | until        | API Call  |     |
+| Key           |                       | zeroized     | Remove    |     |
+Power
+| AES CMAC Key  | Input  RAM:Plaintext  | In volatile  | Unload    |     |
+| ------------- | --------------------- | ------------ | --------- | --- |
+|               |                       | memory       | Module    |     |
+|               |                       | until        | API Call  |     |
+|               |                       | zeroized     | Remove    |     |
+Power
+| AES GMAC Key  | Input  RAM:Plaintext  | In volatile  | Unload    |     |
+| ------------- | --------------------- | ------------ | --------- | --- |
+|               |                       | memory       | Module    |     |
+|               |                       | until        | API Call  |     |
+|               |                       | zeroized     | Remove    |     |
+Power
+| HMAC Key  | Input  RAM:Plaintext  | In volatile  | Unload    |     |
+| --------- | --------------------- | ------------ | --------- | --- |
+|           |                       | memory       | Module    |     |
+|           |                       | until        | API Call  |     |
+|           |                       | zeroized     | Remove    |     |
+Power
+| Key Encryption  | KTS  RAM:Plaintext  | In volatile  | Unload    |     |
+| --------------- | ------------------- | ------------ | --------- | --- |
+| Key (KEK)       | Output              | memory       | Module    |     |
+|                 | KTS                 | until        | API Call  |     |
+|                 | Input               | zeroized     | Remove    |     |
+Power
+PBKDF2 DPK  Output  RAM:Plaintext  In volatile  Unload  PBKDF2
+|     |     | memory    | Module    | Password:Derived  |
+| --- | --- | --------- | --------- | ----------------- |
+|     |     | until     | API Call  | From              |
+|     |     | zeroized  | Remove    |                   |
+Power
+PBKDF2  Input  RAM:Plaintext  In volatile  Unload  PBKDF2 DPK:Used
+| Password  |     | memory    | Module  | With  |
+| --------- | --- | --------- | ------- | ----- |
+|           |     | until     | Remove  |       |
+|           |     | zeroized  | Power   |       |
+RSA Private  Input  RAM:Plaintext  In volatile  Unload  RSA Public
+| Key  | Output  | memory    | Module    | Key:Paired With  |
+| ---- | ------- | --------- | --------- | ---------------- |
+|      |         | until     | API Call  |                  |
+|      |         | zeroized  | Remove    |                  |
+Power
+ECDSA Private  Input  RAM:Plaintext  In volatile  Unload  ECDSA Public
+| Key  | Output  | memory    | Module    | Key:Paired With  |
+| ---- | ------- | --------- | --------- | ---------------- |
+|      |         | until     | API Call  |                  |
+|      |         | zeroized  | Remove    |                  |
+Power
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 42 of 57
+
+| Name  | Input -  Storage  | Storage   | Zeroization  | Related SSPs  |
+| ----- | ----------------- | --------- | ------------ | ------------- |
+|       | Output            | Duration  |              |               |
+ECDH Private  Input  RAM:Plaintext  In volatile  Unload  ECDH Public
+| Components  | Output  | memory    | Module    | Components:Paired  |
+| ----------- | ------- | --------- | --------- | ------------------ |
+|             |         | until     | API Call  | With               |
+|             |         | zeroized  | Remove    |                    |
+Power
+| TLS RSA    |   RAM:Plaintext  | In volatile  | Unload    |     |
+| ---------- | ---------------- | ------------ | --------- | --- |
+| Premaster  |                  | memory       | Module    |     |
+| Secret     |                  | until        | API Call  |     |
+|            |                  | zeroized     | Remove    |     |
+Power
+TLS Master    RAM:Plaintext  In volatile  Unload  TLS RSA Premaster
+| Secret  |     | memory    | Module    | Secret:Derived From  |
+| ------- | --- | --------- | --------- | -------------------- |
+|         |     | until     | API Call  |                      |
+|         |     | zeroized  | Remove    |                      |
+Power
+TLS Session    RAM:Plaintext  In volatile  Unload  TLS Master
+| Key  |     | memory    | Module    | Secret:Derived From  |
+| ---- | --- | --------- | --------- | -------------------- |
+|      |     | until     | API Call  |                      |
+|      |     | zeroized  | Remove    |                      |
+Power
+TLS Integrity    RAM:Plaintext  In volatile  Unload  TLS Master
+| Key  |     | memory    | Module    | Secret:Derived From  |
+| ---- | --- | --------- | --------- | -------------------- |
+|      |     | until     | API Call  |                      |
+|      |     | zeroized  | Remove    |                      |
+Power
+DRBG Entropy  Input  RAM:Plaintext  In volatile  Unload  DRBG Seed:Used
+| Input  |     | memory    | Module    | With  |
+| ------ | --- | --------- | --------- | ----- |
+|        |     | until     | API Call  |       |
+|        |     | zeroized  | Remove    |       |
+Power
+DRBG Seed    RAM:Plaintext  In volatile  Unload  DRBG Entropy
+|     |     | memory    | Module  | Input:Derived From  |
+| --- | --- | --------- | ------- | ------------------- |
+|     |     | until     | Remove  |                     |
+|     |     | zeroized  | Power   |                     |
+DRBG 'C' Value    RAM:Plaintext  In volatile  Unload  DRBG Seed:Derived
+|     |     | memory    | Module    | From  |
+| --- | --- | --------- | --------- | ----- |
+|     |     | until     | API Call  |       |
+|     |     | zeroized  | Remove    |       |
+Power
+DRBG 'V' Value    RAM:Plaintext  In volatile  Unload  DRBG Seed:Derived
+|     |     | memory    | Module    | From  |
+| --- | --- | --------- | --------- | ----- |
+|     |     | until     | API Call  |       |
+|     |     | zeroized  | Remove    |       |
+Power
+RSA Public Key  Input  RAM:Plaintext  In volatile  Unload  RSA Private
+|     | Output  | memory  | Module  | Key:Paired With  |
+| --- | ------- | ------- | ------- | ---------------- |
+API Call
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 43 of 57
+
+| Name  | Input -  Storage  | Storage   | Zeroization  | Related SSPs  |
+| ----- | ----------------- | --------- | ------------ | ------------- |
+|       | Output            | Duration  |              |               |
+|       |                   | until     | Remove       |               |
+|       |                   | zeroized  | Power        |               |
+ECDSA Public  Input  RAM:Plaintext  In volatile  Unload  ECDSA Private
+| Key  | Output  | memory    | Module    | Key:Paired With  |
+| ---- | ------- | --------- | --------- | ---------------- |
+|      |         | until     | API Call  |                  |
+|      |         | zeroized  | Remove    |                  |
+Power
+ECDH Public  Input  RAM:Plaintext  In volatile  Unload  ECDH Private
+| Components  | Output  | memory    | Module    | Components:Paired  |
+| ----------- | ------- | --------- | --------- | ------------------ |
+|             |         | until     | API Call  | With               |
+|             |         | zeroized  | Remove    |                    |
+Power
+TLS Extended    RAM:Plaintext  In volatile  Unload  TLS RSA Premaster
+| Master Secret  |     | memory    | Module    | Secret:Derived From  |
+| -------------- | --- | --------- | --------- | -------------------- |
+|                |     | until     | API Call  |                      |
+|                |     | zeroized  | Remove    |                      |
+Power
+| DH Private  | Input  RAM:Plaintext  | In volatile  | Unload    |     |
+| ----------- | --------------------- | ------------ | --------- | --- |
+| Components  | Output                | memory       | Module    |     |
+|             |                       | until        | API Call  |     |
+|             |                       | zeroized     | Remove    |     |
+Power
+| DH Public   | Input  RAM:Plaintext  | In volatile  | Unload    |     |
+| ----------- | --------------------- | ------------ | --------- | --- |
+| Components  | Output                | memory       | Module    |     |
+|             |                       | until        | API Call  |     |
+|             |                       | zeroized     | Remove    |     |
+Power
+| DRBG             | Input  RAM:Plaintext  | In volatile  | Unload    |     |
+| ---------------- | --------------------- | ------------ | --------- | --- |
+| Personalization  |                       | memory       | Module    |     |
+| String           |                       | until        | API Call  |     |
+|                  |                       | zeroized     | Remove    |     |
+Power
+| DH Shared  | Input  RAM:Plaintext  | In volatile  | Unload    |     |
+| ---------- | --------------------- | ------------ | --------- | --- |
+| Secret     | Output                | memory       | Module    |     |
+|            |                       | until        | API Call  |     |
+|            |                       | zeroized     | Remove    |     |
+Power
+| ECDH Shared  | Input  RAM:Plaintext  | In volatile  | Unload    |     |
+| ------------ | --------------------- | ------------ | --------- | --- |
+| Secret       | Output                | memory       | Module    |     |
+|              |                       | until        | API Call  |     |
+|              |                       | zeroized     | Remove    |     |
+Power
+Table 28: SSP Table 2
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 44 of 57
+
+10 Self-Tests
+
+The Allegro Cryptographic Engine performs power-up and conditional CASTs automatically
+each time the module is loaded into memory. While the module is performing self-tests, all data
+output interfaces are inhibited. (Data output can only exit the data output interface when the
+commensurate API call is made.)
+
+10.1 Pre-Operational Self-Tests
+
+| Algorithm or  | Test        | Test       | Test       | Indicator  | Details       |
+| ------------- | ----------- | ---------- | ---------- | ---------- | ------------- |
+| Test          | Properties  | Method     | Type       |            |               |
+| HMAC-SHA2-    | HMAC-       | Software   | SW/FW      | Pass       | Keyed hash    |
+| 256 (A3332)   | SHA2-256    | Integrity  | Integrity  |            | performed on  |
+|               |             | Test       |            |            | Acelib.so or  |
+AceDll.dll
+Table 29: Pre-Operational Self-Tests
+The  module  performs  the  pre-operational  software  integrity  test  automatically  upon  every
+instantiation. (A CAST for HMAC-SHA2-256 executes prior to the software integrity test.)
+
+10.2 Conditional Self-Tests
+
+| Algorithm  | Test         | Test    | Test  Indicator  | Details  | Conditions  |
+| ---------- | ------------ | ------- | ---------------- | -------- | ----------- |
+| or Test    | Properties   | Method  | Type             |          |             |
+| AES-CBC    | 128, 192,    | KAT     | CAST  Pass       | Encrypt  | Power-On    |
+| Encrypt    | 256 bit Key  |         |                  |          |             |
+(A3332)
+| AES-CBC  | 128, 192,    | KAT  | CAST  Pass  | Decrypt  | Power-On  |
+| -------- | ------------ | ---- | ----------- | -------- | --------- |
+| Decrypt  | 256 bit Key  |      |             |          |           |
+(A3332)
+| AES-CCM  | 128, 192,    | KAT  | CAST  Pass  | Encrypt  | Power-On  |
+| -------- | ------------ | ---- | ----------- | -------- | --------- |
+| Encrypt  | 256 bit Key  |      |             |          |           |
+(A3332)
+| AES-CCM  | 128, 192,    | KAT  | CAST  Pass  | Decrypt  | Power-On  |
+| -------- | ------------ | ---- | ----------- | -------- | --------- |
+| Decrypt  | 256 bit Key  |      |             |          |           |
+(A3332)
+| AES-CFB1  | 128, 192,    | KAT  | CAST  Pass  | Encrypt  | Power-On  |
+| --------- | ------------ | ---- | ----------- | -------- | --------- |
+| Encrypt   | 256 bit Key  |      |             |          |           |
+(A3332)
+| AES-CFB  | 128, 192,    | KAT  | CAST  Pass  | Decrypt  | Power-On  |
+| -------- | ------------ | ---- | ----------- | -------- | --------- |
+| Decrypt  | 256 bit Key  |      |             |          |           |
+(A3332)
+| AES-CFB8  | 128, 192,    | KAT  | CAST  Pass  | Encrypt  | Power-On  |
+| --------- | ------------ | ---- | ----------- | -------- | --------- |
+| Encrypt   | 256 bit Key  |      |             |          |           |
+(A3332)
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 45 of 57
+
+| Algorithm  | Test         | Test    | Test  Indicator  | Details  | Conditions  |
+| ---------- | ------------ | ------- | ---------------- | -------- | ----------- |
+| or Test    | Properties   | Method  | Type             |          |             |
+| AES-CFB8   | 128, 192,    | KAT     | CAST  Pass       | Decrypt  | Power-On    |
+| Decrypt    | 256 bit Key  |         |                  |          |             |
+(A3332)
+| AES-    | 128, 192,    | KAT  | CAST  Pass  | Encrypt  | Power-On  |
+| ------- | ------------ | ---- | ----------- | -------- | --------- |
+| CFB128  | 256 bit Key  |      |             |          |           |
+Encrypt
+(A3332)
+| AES-    | 128, 192,    | KAT  | CAST  Pass  | Decrypt  | Power-On  |
+| ------- | ------------ | ---- | ----------- | -------- | --------- |
+| CFB128  | 256 bit Key  |      |             |          |           |
+Decrypt
+(A3332)
+| AES-CMAC  | 128, 192,    | KAT  | CAST  Pass  | Encrypt  | Power-On  |
+| --------- | ------------ | ---- | ----------- | -------- | --------- |
+| Encrypt   | 256 bit Key  |      |             |          |           |
+(A3332)
+| AES-CMAC  | 128, 192,    | KAT  | CAST  Pass  | Decrypt  | Power-On  |
+| --------- | ------------ | ---- | ----------- | -------- | --------- |
+| Decrypt   | 256 bit Key  |      |             |          |           |
+(A3332)
+| AES-CTR  | 128, 192,    | KAT  | CAST  Pass  | Encrypt  | Power-On  |
+| -------- | ------------ | ---- | ----------- | -------- | --------- |
+| Encrypt  | 256 bit Key  |      |             |          |           |
+(A3332)
+| AES-CTR  | 128, 192,    | KAT  | CAST  Pass  | Decrypt  | Power-On  |
+| -------- | ------------ | ---- | ----------- | -------- | --------- |
+| Decrypt  | 256 bit Key  |      |             |          |           |
+(A3332)
+| AES-ECB  | 128, 192,    | KAT  | CAST  Pass  | Encrypt  | Power-On  |
+| -------- | ------------ | ---- | ----------- | -------- | --------- |
+| Encrypt  | 256 bit Key  |      |             |          |           |
+(A3332)
+| AES-ECB  | 128, 192,    | KAT  | CAST  Pass  | Decrypt  | Power-On  |
+| -------- | ------------ | ---- | ----------- | -------- | --------- |
+| Decrypt  | 256 bit Key  |      |             |          |           |
+(A3332)
+| AES-FF1  | 128 bit Key  | KAT  | CAST  Pass  | Encrypt  | Power-On  |
+| -------- | ------------ | ---- | ----------- | -------- | --------- |
+Encrypt
+(A3332)
+| AES-GCM  | 128, 192,    | KAT  | CAST  Pass  | Encrypt  | Power-On  |
+| -------- | ------------ | ---- | ----------- | -------- | --------- |
+| Encrypt  | 256 bit Key  |      |             |          |           |
+(A3332)
+| AES-GCM  | 128, 192,    | KAT  | CAST  Pass  | Decrypt  | Power-On  |
+| -------- | ------------ | ---- | ----------- | -------- | --------- |
+| Decrypt  | 256 bit Key  |      |             |          |           |
+(A3332)
+| AES-OFB  | 128, 192,    | KAT  | CAST  Pass  | Encrypt  | Power-On  |
+| -------- | ------------ | ---- | ----------- | -------- | --------- |
+| Encrypt  | 256 bit Key  |      |             |          |           |
+(A3332)
+| AES-OFB  | 128, 192,    | KAT  | CAST  Pass  | Decrypt  | Power-On  |
+| -------- | ------------ | ---- | ----------- | -------- | --------- |
+| Decrypt  | 256 bit Key  |      |             |          |           |
+(A3332)
+| AES-XTS  | 128, 256 bit  | KAT  | CAST  Pass  | Encrypt  | Power-On  |
+| -------- | ------------- | ---- | ----------- | -------- | --------- |
+| Testing  | Key           |      |             |          |           |
+Revision 2.0
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 46 of 57
+
+| Algorithm  | Test        | Test    | Test  Indicator  | Details  | Conditions  |
+| ---------- | ----------- | ------- | ---------------- | -------- | ----------- |
+| or Test    | Properties  | Method  | Type             |          |             |
+Encrypt
+(A3332)
+| AES-XTS  | 128, 256 bit  | KAT  | CAST  Pass  | Decrypt  | Power-On  |
+| -------- | ------------- | ---- | ----------- | -------- | --------- |
+| Testing  | Key           |      |             |          |           |
+Revision 2.0
+Decrypt
+(A3332)
+| AES-GMAC  | 128, 192,  | KAT  | CAST  Pass  | Encrypt  | Power-On  |
+| --------- | ---------- | ---- | ----------- | -------- | --------- |
+| Encrypt   | 256        |      |             |          |           |
+(A3332)
+| AES-GMAC  | 128, 192,  | KAT  | CAST  Pass  | Decrypt  | Power-On  |
+| --------- | ---------- | ---- | ----------- | -------- | --------- |
+| Decrypt   | 256        |      |             |          |           |
+(A3332)
+ECDSA  P-384  Pairwise  PCT  Pass  Sign & Verify  Conditional
+| KeyGen       |        | Consistency  |             |       | upon ECDSA  |
+| ------------ | ------ | ------------ | ----------- | ----- | ----------- |
+| (FIPS186-4)  |        | Test         |             |       | KeyPair     |
+| (A3332)      |        |              |             |       | Generation  |
+| ECDSA        | P-384  | KAT          | CAST  Pass  | Sign  | Power-On    |
+| SigGen       | Curve  |              |             |       |             |
+(FIPS186-4)
+(A3332)
+| ECDSA   | P-384  | KAT  | CAST  Pass  | Verify  | Power-On  |
+| ------- | ------ | ---- | ----------- | ------- | --------- |
+| SigVer  | Curve  |      |             |         |           |
+(FIPS186-4)
+(A3332)
+Hash DRBG  SHA2-256,  KAT  CAST  Pass  Hash_DRBG  1. Power On
+| (A3332)  | SHA2-512     |     |     |     | 2. Instantiate:  |
+| -------- | ------------ | --- | --- | --- | ---------------- |
+|          | (NIST SP     |     |     |     | Any time that    |
+|          | 800-90A,     |     |     |     | a new DRBG       |
+|          | Section      |     |     |     | instance is      |
+|          | 11.3 Health  |     |     |     | created 3.       |
+|          | Tests)       |     |     |     | Generate:        |
+When new
+random data
+is generated
+4. Reseed:
+When the
+reseed
+counter has
+reached its
+pre-
+determined
+maximum
+value and the
+DRBG needs
+to be
+reseeded
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 47 of 57
+
+| Algorithm  | Test        | Test    | Test  Indicator  | Details     | Conditions  |
+| ---------- | ----------- | ------- | ---------------- | ----------- | ----------- |
+| or Test    | Properties  | Method  | Type             |             |             |
+| HMAC-SHA-  | 160 bit     | KAT     | CAST  Pass       | Keyed Hash  | Power-On    |
+| 1 (A3332)  | Hash        |         |                  |             |             |
+| HMAC-      | 224 bit     | KAT     | CAST  Pass       | Keyed Hash  | Power-On    |
+| SHA2-224   | Hash        |         |                  |             |             |
+(A3332)
+| HMAC-     | 256 bit  | KAT  | CAST  Pass  | Keyed Hash  | Power-On  |
+| --------- | -------- | ---- | ----------- | ----------- | --------- |
+| SHA2-256  | Hash     |      |             |             |           |
+(A3332)
+| HMAC-     | 384 bit  | KAT  | CAST  Pass  | Keyed Hash  | Power-On  |
+| --------- | -------- | ---- | ----------- | ----------- | --------- |
+| SHA2-384  | Hash     |      |             |             |           |
+(A3332)
+| HMAC-     | 512 bit  | KAT  | CAST  Pass  | Keyed Hash  | Power-On  |
+| --------- | -------- | ---- | ----------- | ----------- | --------- |
+| SHA2-512  | Hash     |      |             |             |           |
+(A3332)
+| HMAC-     | 224 bit  | KAT  | CAST  Pass  | Keyed Hash  | Power-On  |
+| --------- | -------- | ---- | ----------- | ----------- | --------- |
+| SHA3-224  | Hash     |      |             |             |           |
+(A3332)
+| HMAC-     | 256 bit  | KAT  | CAST  Pass  | Keyed Hash  | Power-On  |
+| --------- | -------- | ---- | ----------- | ----------- | --------- |
+| SHA3-256  | Hash     |      |             |             |           |
+(A3332)
+| HMAC-     | 384 bit  | KAT  | CAST  Pass  | Keyed Hash  | Power-On  |
+| --------- | -------- | ---- | ----------- | ----------- | --------- |
+| SHA3-384  | Hash     |      |             |             |           |
+(A3332)
+| HMAC-     | 512 bit  | KAT  | CAST  Pass  | Keyed Hash  | Power-On  |
+| --------- | -------- | ---- | ----------- | ----------- | --------- |
+| SHA3-512  | Hash     |      |             |             |           |
+(A3332)
+| KAS-ECC-   | P-384  | KAT  | CAST  Pass  | Primitive "Z"  | Power-On  |
+| ---------- | ------ | ---- | ----------- | -------------- | --------- |
+| SSC Sp800- | Curve  |      |             |                |           |
+56Ar3
+(A3332)
+| KAS-FFC-   | MODP-     | KAT  | CAST  Pass  | Primitive "Z"  | Power-On  |
+| ---------- | --------- | ---- | ----------- | -------------- | --------- |
+| SSC Sp800- | 2048,     |      |             |                |           |
+| 56Ar3      | MODP-     |      |             |                |           |
+| (A3332)    | 3072      |      |             |                |           |
+| KDA HKDF   | SHA2-256  | KAT  | CAST  Pass  | Hash           | Power-On  |
+Sp800-
+56Cr1
+(A3332)
+| KDF SSH  | AES-128,  | KAT  | CAST  Pass  | Hash  | Power-On  |
+| -------- | --------- | ---- | ----------- | ----- | --------- |
+| (A3332)  | AES-192,  |      |             |       |           |
+AES-256,
+SHA2-256
+| PBKDF    | 160 bit  | KAT  | CAST  Pass  | Keyed Hash  | Power-On  |
+| -------- | -------- | ---- | ----------- | ----------- | --------- |
+| (A3332)  | Keyed    |      |             |             |           |
+Hash
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 48 of 57
+
+| Algorithm  | Test        | Test    | Test  Indicator  | Details  | Conditions  |
+| ---------- | ----------- | ------- | ---------------- | -------- | ----------- |
+| or Test    | Properties  | Method  | Type             |          |             |
+RSA  2048 bit  Pairwise  PCT  Pass  Sign & Verify  Conditional
+| KeyGen       | key       | Consistency  |             |       | upon RSA    |
+| ------------ | --------- | ------------ | ----------- | ----- | ----------- |
+| (FIPS186-4)  |           | Test         |             |       | KeyPair     |
+| (A3332)      |           |              |             |       | Generation  |
+| RSA SigGen   | 2048 bit  | KAT          | CAST  Pass  | Sign  | Power-On    |
+| (FIPS186-4)  | Key       |              |             |       |             |
+(A3332)
+| RSA SigVer   | 2048 bit  | KAT  | CAST  Pass  | Verify  | Power-On  |
+| ------------ | --------- | ---- | ----------- | ------- | --------- |
+| (FIPS186-4)  | Key       |      |             |         |           |
+(A3332)
+| SHA-1      | 160 bit   | KAT  | CAST  Pass  | Hash  | Power-On  |
+| ---------- | --------- | ---- | ----------- | ----- | --------- |
+| (A3332)    | Hash      |      |             |       |           |
+| SHA2-224   | 224 bit   | KAT  | CAST  Pass  | Hash  | Power-On  |
+| (A3332)    | Hash      |      |             |       |           |
+| SHA2-256   | 256 bit   | KAT  | CAST  Pass  | Hash  | Power-On  |
+| (A3332)    | Hash      |      |             |       |           |
+| SHA2-384   | 384 bit   | KAT  | CAST  Pass  | Hash  | Power-On  |
+| (A3332)    | Hash      |      |             |       |           |
+| SHA2-512   | 512 bit   | KAT  | CAST  Pass  | Hash  | Power-On  |
+| (A3332)    | Hash      |      |             |       |           |
+| SHA3-224   | 224 bit   | KAT  | CAST  Pass  | Hash  | Power-On  |
+| (A3332)    | Hash      |      |             |       |           |
+| SHA3-256   | 256 bit   | KAT  | CAST  Pass  | Hash  | Power-On  |
+| (A3332)    | Hash      |      |             |       |           |
+| SHA3-384   | 384 bit   | KAT  | CAST  Pass  | Hash  | Power-On  |
+| (A3332)    | Hash      |      |             |       |           |
+| SHA3-512   | 512 bit   | KAT  | CAST  Pass  | Hash  | Power-On  |
+| (A3332)    | Hash      |      |             |       |           |
+| SHAKE-128  | 128 bits  | KAT  | CAST  Pass  | Hash  | Power-On  |
+(A3332)
+| SHAKE-256  | 256 bits  | KAT  | CAST  Pass  | Hash  | Power-On  |
+| ---------- | --------- | ---- | ----------- | ----- | --------- |
+(A3332)
+| TLS v1.2  | SHA2-256  | KAT  | CAST  Pass  | Hash  | Power-On  |
+| --------- | --------- | ---- | ----------- | ----- | --------- |
+KDF
+RFC7627
+(A3332)
+| TLS v1.3  | SHA2-256  | KAT  | CAST  Pass  | Hash  | Power-On  |
+| --------- | --------- | ---- | ----------- | ----- | --------- |
+KDF
+(A3332)
+AES-XTS  128, 256 bit  Key_1   CAST  Pass  Check  Conditional
+| Testing       | key  | Key_2 (IG  |     |     | upon first use  |
+| ------------- | ---- | ---------- | --- | --- | --------------- |
+| Revision 2.0  |      | C.I)       |     |     | of AES-XTS      |
+(A3332)
+KAS-ECC- P-224, P- Public Key  CAST  Pass  Check  Conditional
+| SSC Sp800- | 256, P-384,  | Assurance  |     |     | upon ECDSA  |
+| ---------- | ------------ | ---------- | --- | --- | ----------- |
+| 56Ar3      | P-521        | Test       |     |     | KeyPair     |
+Generation
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 49 of 57
+
+| Algorithm  | Test        | Test    | Test  Indicator  | Details  | Conditions  |
+| ---------- | ----------- | ------- | ---------------- | -------- | ----------- |
+| or Test    | Properties  | Method  | Type             |          |             |
+Assurance
+Test(A3332)
+| AES-KW   | 128, 192,  | KAT  | CAST  Pass  | Encrypt  | Power-On  |
+| -------- | ---------- | ---- | ----------- | -------- | --------- |
+| Encrypt  | 256        |      |             |          |           |
+(A3332)
+| AES-KW   | 128, 192,  | KAT  | CAST  Pass  | Decrypt  | Power-On  |
+| -------- | ---------- | ---- | ----------- | -------- | --------- |
+| Decrypt  | 256        |      |             |          |           |
+(A3332)
+| AES-KWP  | 128, 192,  | KAT  | CAST  Pass  | Encrypt  | Power-On  |
+| -------- | ---------- | ---- | ----------- | -------- | --------- |
+| Encrypt  | 256        |      |             |          |           |
+(A3332)
+| AES-KWP  | 128, 192,  | KAT  | CAST  Pass  | Decrypt  | Power-On  |
+| -------- | ---------- | ---- | ----------- | -------- | --------- |
+| Decrypt  | 256        |      |             |          |           |
+(A3332)
+KAS-FFC- 2048  Pairwise  PCT  Pass  Sign & verify  Conditional
+| SSC PCT  |     | Consistency  |     |     | upon Safe      |
+| -------- | --- | ------------ | --- | --- | -------------- |
+| (A3332)  |     | Test         |     |     | Prime KeyPair  |
+Generation
+Table 30: Conditional Self-Tests
+Conditional  CASTs  are  performed  automatically  upon  every  instantiation.  The  pairwise
+consistency tests are performed on the condition that an asymmetric keypair is requested, and
+the AES-XTS key validation test is performed prior to using the keys, per IG C.I. The DRBG health
+tests required by NIST SP 800-90A, Section 11.3 (instantiate, generate, reseed) execute upon
+instantiation of the module and also upon the following conditions:
+
+1.  Instantiate: Any time that a new DRBG instance is created.
+2.  Generate: When new random data is generated.
+3.  Reseed: When the reseed counter has reached its pre-determined maximum value and
+the DRBG needs to be reseeded.
+
+10.3 Periodic Self-Test Information
+
+| Algorithm or  | Test Method  | Test Type  |     | Period  | Periodic  |
+| ------------- | ------------ | ---------- | --- | ------- | --------- |
+| Test          |              |            |     |         | Method    |
+HMAC-SHA2- Software  SW/FW Integrity  On Demand  Reload Module
+| 256 (A3332)  | Integrity Test  |     |     |     | or  |
+| ------------ | --------------- | --- | --- | --- | --- |
+AcRunSelfTest()
+Table 31: Pre-Operational Periodic Information
+
+| Algorithm or     | Test Method  | Test Type  |     | Period     | Periodic       |
+| ---------------- | ------------ | ---------- | --- | ---------- | -------------- |
+| Test             |              |            |     |            | Method         |
+| AES-CBC          | KAT          | CAST       |     | On Demand  | Reload Module  |
+| Encrypt (A3332)  |              |            |     |            | or             |
+AcRunSelfTest()
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 50 of 57
+
+| Algorithm or     | Test Method  | Test Type  | Period     | Periodic       |
+| ---------------- | ------------ | ---------- | ---------- | -------------- |
+| Test             |              |            |            | Method         |
+| AES-CBC          | KAT          | CAST       | On Demand  | Reload Module  |
+| Decrypt (A3332)  |              |            |            | or             |
+AcRunSelfTest()
+| AES-CCM          | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Encrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-CCM          | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Decrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-CFB1         | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Encrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-CFB          | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Decrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-CFB8         | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Encrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-CFB8         | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Decrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-CFB128       | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Encrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-CFB128       | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Decrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-CMAC         | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Encrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-CMAC         | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Decrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-CTR          | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Encrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-CTR          | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Decrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-ECB          | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Encrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-ECB          | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Decrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 51 of 57
+
+| Algorithm or     | Test Method  | Test Type  | Period     | Periodic       |
+| ---------------- | ------------ | ---------- | ---------- | -------------- |
+| Test             |              |            |            | Method         |
+| AES-FF1          | KAT          | CAST       | On Demand  | Reload Module  |
+| Encrypt (A3332)  |              |            |            | or             |
+AcRunSelfTest()
+| AES-GCM          | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Encrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-GCM          | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Decrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-OFB          | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Encrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-OFB          | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Decrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-XTS           | KAT  | CAST  | On Demand  | Reload Module    |
+| ----------------- | ---- | ----- | ---------- | ---------------- |
+| Testing Revision  |      |       |            | or               |
+| 2.0 Encrypt       |      |       |            | AcRunSelfTest()  |
+(A3332)
+| AES-XTS           | KAT  | CAST  | On Demand  | Reload Module    |
+| ----------------- | ---- | ----- | ---------- | ---------------- |
+| Testing Revision  |      |       |            | or               |
+| 2.0 Decrypt       |      |       |            | AcRunSelfTest()  |
+(A3332)
+| AES-GMAC         | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Encrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-GMAC         | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Decrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| ECDSA KeyGen  | Pairwise     | PCT   | N/A        | N/A              |
+| ------------- | ------------ | ----- | ---------- | ---------------- |
+| (FIPS186-4)   | Consistency  |       |            |                  |
+| (A3332)       | Test         |       |            |                  |
+| ECDSA SigGen  | KAT          | CAST  | On Demand  | Reload Module    |
+| (FIPS186-4)   |              |       |            | or               |
+| (A3332)       |              |       |            | AcRunSelfTest()  |
+| ECDSA SigVer  | KAT          | CAST  | On Demand  | Reload Module    |
+| (FIPS186-4)   |              |       |            | or               |
+| (A3332)       |              |       |            | AcRunSelfTest()  |
+| Hash DRBG     | KAT          | CAST  | On Demand  | Reload Module    |
+| (A3332)       |              |       |            | or               |
+AcRunSelfTest()
+| HMAC-SHA-1  | KAT  | CAST  | On Demand  | Reload Module  |
+| ----------- | ---- | ----- | ---------- | -------------- |
+| (A3332)     |      |       |            | or             |
+AcRunSelfTest()
+| HMAC-SHA2-   | KAT  | CAST  | On Demand  | Reload Module  |
+| ------------ | ---- | ----- | ---------- | -------------- |
+| 224 (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 52 of 57
+
+| Algorithm or  | Test Method  | Test Type  | Period     | Periodic       |
+| ------------- | ------------ | ---------- | ---------- | -------------- |
+| Test          |              |            |            | Method         |
+| HMAC-SHA2-    | KAT          | CAST       | On Demand  | Reload Module  |
+| 256 (A3332)   |              |            |            | or             |
+AcRunSelfTest()
+| HMAC-SHA2-   | KAT  | CAST  | On Demand  | Reload Module  |
+| ------------ | ---- | ----- | ---------- | -------------- |
+| 384 (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| HMAC-SHA2-   | KAT  | CAST  | On Demand  | Reload Module  |
+| ------------ | ---- | ----- | ---------- | -------------- |
+| 512 (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| HMAC-SHA3-   | KAT  | CAST  | On Demand  | Reload Module  |
+| ------------ | ---- | ----- | ---------- | -------------- |
+| 224 (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| HMAC-SHA3-   | KAT  | CAST  | On Demand  | Reload Module  |
+| ------------ | ---- | ----- | ---------- | -------------- |
+| 256 (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| HMAC-SHA3-   | KAT  | CAST  | On Demand  | Reload Module  |
+| ------------ | ---- | ----- | ---------- | -------------- |
+| 384 (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| HMAC-SHA3-   | KAT  | CAST  | On Demand  | Reload Module  |
+| ------------ | ---- | ----- | ---------- | -------------- |
+| 512 (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| KAS-ECC-SSC  | KAT  | CAST  | On Demand  | Reload Module    |
+| ------------ | ---- | ----- | ---------- | ---------------- |
+| Sp800-56Ar3  |      |       |            | or               |
+| (A3332)      |      |       |            | AcRunSelfTest()  |
+| KAS-FFC-SSC  | KAT  | CAST  | On Demand  | Reload Module    |
+| Sp800-56Ar3  |      |       |            | or               |
+| (A3332)      |      |       |            | AcRunSelfTest()  |
+| KDA HKDF     | KAT  | CAST  | On Demand  | Reload Module    |
+| Sp800-56Cr1  |      |       |            | or               |
+| (A3332)      |      |       |            | AcRunSelfTest()  |
+| KDF SSH      | KAT  | CAST  | On Demand  | Reload Module    |
+| (A3332)      |      |       |            | or               |
+AcRunSelfTest()
+| PBKDF (A3332)  | KAT  | CAST  | On Demand  | Reload Module  |
+| -------------- | ---- | ----- | ---------- | -------------- |
+or
+AcRunSelfTest()
+| RSA KeyGen   | Pairwise     | PCT   | N/A        | N/A              |
+| ------------ | ------------ | ----- | ---------- | ---------------- |
+| (FIPS186-4)  | Consistency  |       |            |                  |
+| (A3332)      | Test         |       |            |                  |
+| RSA SigGen   | KAT          | CAST  | On Demand  | Reload Module    |
+| (FIPS186-4)  |              |       |            | or               |
+| (A3332)      |              |       |            | AcRunSelfTest()  |
+| RSA SigVer   | KAT          | CAST  | On Demand  | Reload Module    |
+| (FIPS186-4)  |              |       |            | or               |
+| (A3332)      |              |       |            | AcRunSelfTest()  |
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 53 of 57
+
+| Algorithm or   | Test Method  | Test Type  | Period     | Periodic       |
+| -------------- | ------------ | ---------- | ---------- | -------------- |
+| Test           |              |            |            | Method         |
+| SHA-1 (A3332)  | KAT          | CAST       | On Demand  | Reload Module  |
+or
+AcRunSelfTest()
+| SHA2-224  | KAT  | CAST  | On Demand  | Reload Module  |
+| --------- | ---- | ----- | ---------- | -------------- |
+| (A3332)   |      |       |            | or             |
+AcRunSelfTest()
+| SHA2-256  | KAT  | CAST  | On Demand  | Reload Module  |
+| --------- | ---- | ----- | ---------- | -------------- |
+| (A3332)   |      |       |            | or             |
+AcRunSelfTest()
+| SHA2-384  | KAT  | CAST  | On Demand  | Reload Module  |
+| --------- | ---- | ----- | ---------- | -------------- |
+| (A3332)   |      |       |            | or             |
+AcRunSelfTest()
+| SHA2-512  | KAT  | CAST  | On Demand  | Reload Module  |
+| --------- | ---- | ----- | ---------- | -------------- |
+| (A3332)   |      |       |            | or             |
+AcRunSelfTest()
+| SHA3-224  | KAT  | CAST  | On Demand  | Reload Module  |
+| --------- | ---- | ----- | ---------- | -------------- |
+| (A3332)   |      |       |            | or             |
+AcRunSelfTest()
+| SHA3-256  | KAT  | CAST  | On Demand  | Reload Module  |
+| --------- | ---- | ----- | ---------- | -------------- |
+| (A3332)   |      |       |            | or             |
+AcRunSelfTest()
+| SHA3-384  | KAT  | CAST  | On Demand  | Reload Module  |
+| --------- | ---- | ----- | ---------- | -------------- |
+| (A3332)   |      |       |            | or             |
+AcRunSelfTest()
+| SHA3-512  | KAT  | CAST  | On Demand  | Reload Module  |
+| --------- | ---- | ----- | ---------- | -------------- |
+| (A3332)   |      |       |            | or             |
+AcRunSelfTest()
+| SHAKE-128  | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------- | ---- | ----- | ---------- | -------------- |
+| (A3332)    |      |       |            | or             |
+AcRunSelfTest()
+| SHAKE-256  | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------- | ---- | ----- | ---------- | -------------- |
+| (A3332)    |      |       |            | or             |
+AcRunSelfTest()
+| TLS v1.2 KDF  | KAT  | CAST  | On Demand  | Reload Module    |
+| ------------- | ---- | ----- | ---------- | ---------------- |
+| RFC7627       |      |       |            | or               |
+| (A3332)       |      |       |            | AcRunSelfTest()  |
+| TLS v1.3 KDF  | KAT  | CAST  | On Demand  | Reload Module    |
+| (A3332)       |      |       |            | or               |
+AcRunSelfTest()
+| AES-XTS           | Key_1  Key_2  | CAST  | N/A  | N/A  |
+| ----------------- | ------------- | ----- | ---- | ---- |
+| Testing Revision  | (IG C.I)      |       |      |      |
+2.0 (A3332)
+| KAS-ECC-SSC  | Public Key      | CAST  | N/A  | N/A  |
+| ------------ | --------------- | ----- | ---- | ---- |
+| Sp800-56Ar3  | Assurance Test  |       |      |      |
+Assurance
+Test(A3332)
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 54 of 57
+
+| Algorithm or     | Test Method  | Test Type  | Period     | Periodic       |
+| ---------------- | ------------ | ---------- | ---------- | -------------- |
+| Test             |              |            |            | Method         |
+| AES-KW           | KAT          | CAST       | On Demand  | Reload Module  |
+| Encrypt (A3332)  |              |            |            | or             |
+AcRunSelfTest()
+| AES-KW           | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Decrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-KWP          | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Encrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| AES-KWP          | KAT  | CAST  | On Demand  | Reload Module  |
+| ---------------- | ---- | ----- | ---------- | -------------- |
+| Decrypt (A3332)  |      |       |            | or             |
+AcRunSelfTest()
+| KAS-FFC-SSC  | Pairwise     | PCT  | N/A  | N/A  |
+| ------------ | ------------ | ---- | ---- | ---- |
+| PCT (A3332)  | Consistency  |      |      |      |
+Test
+Table 32: Conditional Periodic Information
+The pre-operational software integrity test and all conditional CASTs can be executed on-demand
+by calling the AcRunSelfTest() service.
+
+10.4 Error States
+
+| Name  | Description  | Conditions  | Recovery Method  | Indicator  |
+| ----- | ------------ | ----------- | ---------------- | ---------- |
+Hard  Non-recoverable  Result of pre-operational  Reload module /  Fail
+| Error  | error state  | self-test failure       | Reinstall module  |     |
+| ------ | ------------ | ----------------------- | ----------------- | --- |
+| State  |              | Result of CAST failure  |                   |     |
+Soft Error  Recoverable error  Result of RSA pairwise  Automatic  Fail
+| State  | state  | consistency test failure  |     |     |
+| ------ | ------ | ------------------------- | --- | --- |
+Result of ECDSA pairwise
+consistency test failure
+Result of Key_1  Key_2 for
+AES-XTS
+Table 33: Error States
+The module implements two error states. A hard error state, whereby recovery may be attempted
+by restarting or reinstalling the module, and a software error state whereby conditional self-test
+failures such as the pairwise tests and the AES-XTS key validation test may be recovered. Self-
+tests in the module return an indication of whether the invocation passed or failed.
+
+If any self-test fails, the module’s data output interfaces will be inhibited, and only control input
+and status output commands will be allowed to execute. To correct an on-demand or conditional
+self-test error, the module must be restarted by calling the AllegroTaskInit() service after the
+module has been de-initialized. To correct a pre-operational self-test error, the module must be
+reloaded into memory by terminating and restarting the host application. If the pre-operational
+self-test fails after restarting the host application, it will be necessary to re-install the module.
+
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+
+Page 55 of 57
+
+10.5 Operator Initiation of Self-Tests
+The pre-operational software integrity test and all conditional CASTs can be executed by the
+operator using the API call AcRunSelfTest().
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+When built and executed, the module automatically operates in the approved mode. (Additional
+guidance is provided in Section 11.2.)
+11.2 Administrator Guidance
+Initial setup for the module consists of:
+1. Installing the host operating system: Linux 5.15 (Mint 21) or Windows 11 Pro.
+2. Creating a new user account on the Operating System (and providing that user account
+with a password).
+The host operating system will provide the operational environment required for the module to
+meet FIPS 140-3, Level 1 security specifications. The Crypto Officer will create a new admin
+account per the guidelines of the OS user manual. (The Crypto Officer shall refer to all
+administrative and guidance documents in order to create a new user account on the Operating
+System.)
+The Crypto Officer is in charge of the secure management and handling of the module. The
+Allegro Cryptographic Engine is shipped on a DVD and delivered via FedEx. A tracking number
+is provided to the Crypto Officer in order to track the progress of the shipment and ensure secure
+delivery. The Crypto Officer shall sign for the DVD upon arrival and shall maintain control of the
+DVD throughout its lifetime. Following the secure delivery of the module, the Crypto Officer shall
+first follow the steps outlined above.
+After the operational environment has been prepared, the module can be built in any configuration
+specified in Table 2 of this security policy, by consulting the build instructions provided in Chapter
+5 of the ACE™ Allegro Cryptography Engine Programming Reference, Version 6.50,
+included on the DVD.
+During normal operation, the operator may check the status of the module by attempting to run a
+service. If the service executes and does not return an error, the module is operating in the
+approved mode.
+11.3 Non-Administrator Guidance
+The module supports the role of Crypto Officer only, which is an administrative role.
+11.4 End of Life
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 56 of 57
+
+The module may be sanitized by uninstalling the binary and power-cycling the host GPC.
+11.5 Additional Information
+The operator shall adhere to the guidelines of this Security Policy. Operators in the Crypto Officer
+role are able to use the approved services listed in this security policy. The operator is responsible
+for monitoring the module for any irregular activity.
+12 Mitigation of Other Attacks
+The module does not attempt to mitigate specific attacks.
+(Allegro Software Development Corporation. © 2025) Version 1.0
+Public Material – May be reproduced only in its original entirety (without revision).
+Page 57 of 57

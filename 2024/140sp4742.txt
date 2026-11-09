@@ -1,0 +1,2657 @@
+SUSE Linux Enterprise GnuTLS Cryptographic
+Module
+version 1.1
+FIPS 140-3 Non-Proprietary Security Policy
+Version 1.2
+Last update: 2024-07-25
+Prepared by:
+atsec information security corporation
+4516 Seton Center Parkway, Suite 250
+Austin, TX 78759
+www.atsec.com
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+1 Table of Contents
+1 General ............................................................................................................... 4
+2 Cryptographic Module Specification ..................................................................... 5
+2.1 Module Embodiment .......................................................................................................... 5
+2.2 Module Design, Components, Versions .............................................................................. 5
+2.3 Modes of operation ............................................................................................................ 6
+2.4 Tested Operational Environments ...................................................................................... 6
+2.5 Vendor-Affirmed Operational Environments ...................................................................... 7
+2.6 Approved Algorithms ......................................................................................................... 8
+2.7 Non-Approved Algorithms Allowed in the Approved Mode of Operation .......................... 13
+2.8 Non-Approved Algorithms Allowed in the Approved Mode of Operation with No Security
+Claimed ....................................................................................................................................... 13
+2.9 Non-Approved Algorithms Not Allowed in the Approved Mode of Operation .................... 13
+3 Cryptographic Module Ports and Interfaces ........................................................ 16
+4 Roles, services, and authentication .................................................................... 17
+4.1 Services ........................................................................................................................... 17
+4.1.1 Approved Services .................................................................................................... 18
+5 Software/Firmware security ............................................................................... 25
+5.1 Integrity Techniques ........................................................................................................ 25
+5.2 On-Demand Integrity Test ................................................................................................ 25
+5.3 Executable Code .............................................................................................................. 25
+6 Operational Environment ................................................................................... 26
+6.1 Applicability ..................................................................................................................... 26
+6.2 Policy ............................................................................................................................... 26
+6.3 Requirements .................................................................................................................. 26
+7 Physical Security ............................................................................................... 27
+8 Non-invasive Security ........................................................................................ 28
+9 Sensitive Security Parameter Management ......................................................... 29
+9.1 Random Number Generation ........................................................................................... 35
+9.2 SSP Generation ................................................................................................................ 36
+9.3 SSP establishment ........................................................................................................... 36
+9.4 SSP Entry and Output ...................................................................................................... 38
+9.5 SSP Storage ..................................................................................................................... 38
+9.6 SSP Zeroization ................................................................................................................ 38
+10 Self-tests .......................................................................................................... 39
+10.1 Pre-Operational Tests ...................................................................................................... 39
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+2 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+10.2 Conditional Tests ............................................................................................................. 39
+10.2.1 Cryptographic algorithm tests .................................................................................. 39
+10.2.2 Pairwise Consistency Test ........................................................................................ 40
+10.2.3 Periodic/On-Demand Self-Test .................................................................................. 40
+10.3 Error States ...................................................................................................................... 40
+11 Life-cycle assurance .......................................................................................... 42
+11.1 Delivery and Operation .................................................................................................... 42
+11.1.1 Module Installation ................................................................................................... 42
+11.1.2 Operating Environment Configuration ...................................................................... 42
+11.1.3 Module Installation for Vendor Affirmed Platforms ................................................... 42
+11.1.4 End of Life Procedure ............................................................................................... 43
+11.2 Crypto Officer Guidance ................................................................................................... 43
+11.2.1 TLS ........................................................................................................................... 44
+11.2.2 AES XTS .................................................................................................................... 44
+11.2.3 AES GCM IV .............................................................................................................. 45
+11.2.4 Restrictions on environment variables and API functions ......................................... 45
+11.2.5 Key derivation using SP800-132 PBKDF ................................................................... 45
+12 Mitigation of other attacks ................................................................................ 47
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+3 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+1  General
+This document is the non-proprietary FIPS 140-3 Security Policy for version 1.1 of the SUSE Linux
+Enterprise GnuTLS Cryptographic Module. It has a one-to-one mapping to the [SP 800-140B]
+starting with section B.2.1 named “General” that maps to section 1 in this document and ending
+with section B.2.12 named “Mitigation of other attacks” that maps to section 12 in this document.
+This Non-Proprietary Security Policy may be reproduced and distributed, but only whole and intact
+and including this notice. Other documentation is proprietary to their authors.
+In preparing the Security Policy document, the laboratory formatted the vendor-supplied
+documentation for consolidation without altering the technical statements therein contained. The
+further refining of the Security Policy document was conducted iteratively throughout the
+conformance testing, wherein the Security Policy was submitted to the vendor, who would then
+edit, modify, and add technical contents. The vendor would also supply additional documentation,
+which the laboratory formatted into the existing Security Policy, and resubmitted to the vendor for
+their final editing.
+Table 1 describes the individual security areas of FIPS 140-3, as well as the security levels of those
+individual areas.
+| ISO/IEC 24759  | FIPS 140-3 Section Title  | Security Level  |
+| -------------- | ------------------------- | --------------- |
+Section 6. [Number
+Below]
+| 1   | General                                  | 1    |
+| --- | ---------------------------------------- | ---- |
+| 2   | Cryptographic Module Specification       | 1    |
+| 3   | Cryptographic Module Interfaces          | 1    |
+| 4   | Roles, Services, and Authentication      | 1    |
+| 5   | Software/Firmware Security               | 1    |
+| 6   | Operational Environment                  | 1    |
+| 7   | Physical Security                        | N/A  |
+| 8   | Non-invasive Security                    | N/A  |
+| 9   | Sensitive Security Parameter Management  | 1    |
+| 10  | Self-tests                               | 1    |
+| 11  | Life-cycle Assurance                     | 1    |
+| 12  | Mitigation of Other Attacks              | N/A  |
+|     | Overall                                  | 1    |
+Table 1 - Security Levels
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  4 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+2 Cryptographic Module Specification
+2.1 Module Embodiment
+The SUSE Linux Enterprise GnuTLS Cryptographic Module (hereafter referred to as “the module”)
+is a Software multi-chip standalone cryptographic module.
+2.2 Module Design, Components, Versions
+The software block diagram below shows the cryptographic boundary of the module, and its
+interfaces with the operational environment.
+Figure 1 - Cryptographic Boundary
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+5 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Table 2 lists the software components of the cryptographic module, which defines its
+cryptographic boundary.
+Components Description
+/usr/lib64/libgnutls.so.30 Provides the API for the calling applications to request
+cryptographic services, and implements the TLS protocol,
+DRBG, RSA Key Generation, Diffie-Hellman and EC Diffie-
+Hellman.
+/usr/lib64/libnettle.so.8 Provides the cryptographic algorithm implementations,
+including AES, SHA, HMAC, RSA Digital Signature and ECDSA.
+/usr/lib64/libhogweed.so.6 Provides primitives used by libgnutls and libnettle to support
+the asymmetric cryptographic operations.
+/usr/lib64/libgmp.so.10 Provides big number arithmetic operations to support the
+asymmetric cryptographic operations.
+/usr/lib64/.libgnutls.so.30.hmac The .hmac files contain the HMAC-SHA2-256 values of their
+associated library for integrity check during the power-up.
+/usr/lib64/.libnettle.so.8.hmac
+/usr/lib64/.libhogweed.so.6.hmac
+/usr/lib64/.libgmp.so.10.hmac
+Table 2 – Cryptographic Module Components
+2.3 Modes of operation
+When the module starts up successfully, after passing all the pre-operational and conditional
+cryptographic algorithms self-tests (CASTs), the module is operating in the approved mode of
+operation by default and can only be transitioned into the non-Approved mode by calling one of
+the non-Approved services listed in Table 11. The module switches between approved and non-
+approved mode based on the service requested. Please see section 4 for the details on service
+indicator provided by the module that identifies when an approved service is called.
+2.4 Tested Operational Environments
+The module has been tested on the following platforms with the corresponding module variants
+and configuration options:
+# Operating System Hardware Processor PAA/Acceleration
+Platform
+1 SUSE Linux Enterprise Server 15 SP4 Supermicro Intel® Xeon® With and without
+Super Server Silver 4215R AES-NI (PAA)
+SYS-6019P-
+WTR
+2 SUSE Linux Enterprise Server 15 SP4 GIGABYTE AMD EPYCÔ With and without
+R181-Z90-00 7371 AES-NI (PAA)
+3 SUSE Linux Enterprise Server 15 SP4 GIGABYTE ARM With and without
+G242-P32-QZ Ampere® Crypto Extensions
+Altra® Q80-30 (PAA)
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+6 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+| #   | Operating System  | Hardware  | Processor  | PAA/Acceleration  |
+| --- | ----------------- | --------- | ---------- | ----------------- |
+Platform
+4  SUSE Linux Enterprise Server 15 SP4  IBM z/15  z15  With and without
+CPACF (PAI)
+5  SUSE Linux Enterprise Server 15 SP4  IBM Power  Power10  With and without ISA
+| on PowerVM (VIOS 3.1.4.00)  |     | E1080 (9080- |     | (PAA)  |
+| --------------------------- | --- | ------------ | --- | ------ |
+HEX)
+Table 3 - Tested Operational Environments
+2.5  Vendor-Affirmed Operational Environments
+In addition to the platforms listed in Table 3, SUSE, LLC has also tested the module on the
+platforms in Table 4, and claims vendor affirmation on them.
+Note: the CMVP makes no statement as to the correct operation of the module or the security
+strengths of the generated keys when so ported if the specific operational environment is not
+listed on the validation certificate.
+| #   | Operating System  | Hardware  | Processor  | PAA/Acceleration  |
+| --- | ----------------- | --------- | ---------- | ----------------- |
+platform
+1  SUSE Linux Enterprise Server  IBM LinuxONE  z15  With and without CPACF
+| 15SP4  |     | III LT1  |     | (PAI)  |
+| ------ | --- | -------- | --- | ------ |
+2  SUSE Linux Enterprise Micro  Supermicro  Intel® Xeon®  With and without AES-NI
+| 5.3  |     | Super Server  | Silver 4215R  | (PAA)  |
+| ---- | --- | ------------- | ------------- | ------ |
+SYS-6019P-
+WTR
+3  SUSE Linux Enterprise Micro  GIGABYTE  AMD EPYCÔ   With and without AES-NI
+| 5.3  |     | R181-Z90-00  | 7371  | (PAA)  |
+| ---- | --- | ------------ | ----- | ------ |
+4  SUSE Linux Enterprise Micro  GIGABYTE  ARM  With and without
+| 5.3  |     | G242-P32-QZ  | Ampere®     | Cryptography Extensions  |
+| ---- | --- | ------------ | ----------- | ------------------------ |
+|      |     |              | Altra® Q80- | (PAA)                    |
+30
+5  SUSE Linux Enterprise Micro  IBM z/15  z15  With and without CPACF
+| 5.3  |     |     |     | (PAI)  |
+| ---- | --- | --- | --- | ------ |
+6  SUSE Linux Enterprise Micro  IBM LinuxONE  z15  With and without CPACF
+| 5.3  |     | III LT1  |     | (PAI)  |
+| ---- | --- | -------- | --- | ------ |
+7  SUSE Linux Enterprise Server  Supermicro  Intel® Xeon®  With and without AES-NI
+| for SAP 15SP4  |     | Super Server  | Silver 4215R  | (PAA)  |
+| -------------- | --- | ------------- | ------------- | ------ |
+SYS-6019P-
+WTR
+8  SUSE Linux Enterprise Server  GIGABYTE  AMD EPYCÔ   With and without AES-NI
+| for SAP 15SP4  |     | R181-Z90-00  | 7371  | (PAA)  |
+| -------------- | --- | ------------ | ----- | ------ |
+9  SUSE Linux Enterprise Server  IBM Power   Power10  With and without ISA
+| for SAP 15SP4  |     | E1080 (9080- |     | (PAA)  |
+| -------------- | --- | ------------ | --- | ------ |
+HEX)
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  7 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+| #  Operating System  | Hardware  | Processor  | PAA/Acceleration  |
+| -------------------- | --------- | ---------- | ----------------- |
+platform
+10  SUSE Linux Enterprise Base  Supermicro  Intel® Xeon®  With and without AES-NI
+| Container Image 15SP4  | Super Server  | Silver 4215R  | (PAA)  |
+| ---------------------- | ------------- | ------------- | ------ |
+SYS-6019P-
+WTR
+11  SUSE Linux Enterprise Base  GIGABYTE  AMD EPYCÔ  With and without AES-NI
+| Container Image 15SP4  | R181-Z90-00  |     | (PAA)  |
+| ---------------------- | ------------ | --- | ------ |
+7371
+12  SUSE Linux Enterprise Base  GIGABYTE  ARM  With and without
+Container Image 15SP4  G242-P32-QZ  Ampere®  Cryptography Extensions
+|     |     | Altra® Q80- | (PAA)  |
+| --- | --- | ----------- | ------ |
+30
+13  SUSE Linux Enterprise Base  IBM z/15  z15  With and without CPACF
+| Container Image 15SP4  |     |     | (PAI)  |
+| ---------------------- | --- | --- | ------ |
+14  SUSE Linux Enterprise Base  IBM LinuxONE  z15  With and without CPACF
+| Container Image 15SP4  | III LT1  |     | (PAI)  |
+| ---------------------- | -------- | --- | ------ |
+15  SUSE Linux Enterprise Base  IBM Power  Power10  With and without ISA
+| Container Image 15SP4  | E1080 (9080- |     | (PAA)  |
+| ---------------------- | ------------ | --- | ------ |
+HEX)
+16  SUSE Linux Enterprise Desktop  Supermicro  Intel® Xeon®  With and without AES-NI
+Super Server
+| 15SP4  |     | Silver 4215R  | (PAA)  |
+| ------ | --- | ------------- | ------ |
+SYS-6019P-
+WTR
+17  SUSE Linux Enterprise Desktop  GIGABYTE  AMD EPYCÔ   With and without AES-NI
+| 15SP4  | R181-Z90-00  | 7371  | (PAA)  |
+| ------ | ------------ | ----- | ------ |
+18  SUSE Linux Enterprise Real  Supermicro  Intel® Xeon®  With and without AES-NI
+| Time 15SP4  | Super Server  | Silver 4215R  | (PAA)  |
+| ----------- | ------------- | ------------- | ------ |
+SYS-6019P-
+WTR
+19  SUSE Linux Enterprise Real  GIGABYTE  With and without AES-NI
+AMD EPYCÔ
+| Time 15SP4  | R181-Z90-00  | 7371  | (PAA)  |
+| ----------- | ------------ | ----- | ------ |
+Table 4 - Vendor-Affirmed Operational Environments
+2.6  Approved Algorithms
+Table 5 lists all security functions of the module, including specific key strengths employed for
+approved services, and implemented modes of operation.
+The module supports RSA modulus sizes which are not tested by CAVP in compliance with FIPS
+140-3 IG C.F.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  8 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+CAVP Cert  Algorithm  Mode/Method  Description/Key  Use/Function
+|     | and       |     | Size(s)/Key  |     |
+| --- | --------- | --- | ------------ | --- |
+|     | Standard  |     | Strength(s)  |     |
+A2984, A2985,  AES  CBC  128, 192, 256-bit  Symmetric encryption;
+| A2986, A2987,  |     |     | keys with 128-256  | Symmetric decryption  |
+| -------------- | --- | --- | ------------------ | --------------------- |
+FIPS197,
+| A2992, A2996,  |     |     | bits of key strength  |     |
+| -------------- | --- | --- | --------------------- | --- |
+SP800-38A
+A2997, A3004,
+A3007
+A2984, A2996,  AES  CCM  128, 256-bit keys  Symmetric encryption;
+A3004, A3007  SP800-38C  with 128 or 256  Symmetric decryption;
+bits of key strength
+Authenticated symmetric
+encryption;
+Authenticated symmetric
+decryption
+A2989, A2990,  AES  CFB8  128, 192, 256-bit  Symmetric encryption;
+| A2995  | FIPS197,   |     | keys with 128-256     | Symmetric decryption  |
+| ------ | ---------- | --- | --------------------- | --------------------- |
+|        | SP800-38A  |     | bits of key strength  |                       |
+A2984, A2987,  AES  CMAC  128, 256-bit keys  Message authentication
+| A2992, A2996,  | SP800-38B  |     | with 128 or 256       | code (MAC)  |
+| -------------- | ---------- | --- | --------------------- | ----------- |
+| A3004          |            |     | bits of key strength  |             |
+A2984, A2985,  AES  GCM   128, 256-bit keys  Symmetric encryption and
+| A2986, A2987,  |     |     | with 128 or 256  | decryption in the context  |
+| -------------- | --- | --- | ---------------- | -------------------------- |
+SP800-38D
+| A2992, A2996,  |     |     | bits of key strength  | of the Transport Layer  |
+| -------------- | --- | --- | --------------------- | ----------------------- |
+RFC5288
+| A2997, A3004,  |     |     |     | Security (TLS) network  |
+| -------------- | --- | --- | --- | ----------------------- |
+RFC8446
+| A3007  |            |       |                    | protocol                |
+| ------ | ---------- | ----- | ------------------ | ----------------------- |
+| A2992  | AES        | GMAC  | 128, 256-bit keys  | Message authentication  |
+|        | SP800-38D  |       | with 128 or 256    | code (MAC)              |
+bits of key strength
+A2993  AES  XTS  128, 256-bit keys  Symmetric encryption (for
+|     | SP800-38E  |     | with 128 or 256       | data storage);             |
+| --- | ---------- | --- | --------------------- | -------------------------- |
+|     |            |     | bits of key strength  | Symmetric decryption (for  |
+data storage)
+Vendor Affirmed CKG  Key pair  RSA: 2048, 3072,  Key pair generation
+|     |     | generation   | 4096-bit keys with  |     |
+| --- | --- | ------------ | ------------------- | --- |
+SP800-
+|     | 133rev2  | (FIPS-186-4,     | 112, 128, 149 bits  |     |
+| --- | -------- | ---------------- | ------------------- | --- |
+|     |          | SP800-56Arev3,   | of key strength     |     |
+|     |          | SP800-90Arev1);  | ECDH/ECDSA: P-      |     |
+256, P-384,
+P-521 elliptic
+curves with 128-
+256 bits of key
+strength
+Safe Primes: 2048,
+3072, 4096, 6144,
+8192-bit keys with
+112-200 bits of key
+strength
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  9 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+CAVP Cert  Algorithm  Mode/Method  Description/Key  Use/Function
+|        | and       |                  | Size(s)/Key       |                |
+| ------ | --------- | ---------------- | ----------------- | -------------- |
+|        | Standard  |                  | Strength(s)       |                |
+| A2992  | DRBG      | CTR_DRBG:        | AES 256-bit key   | Random number  |
+|        |           |                  | with 256 bits of  | generation     |
+|        | SP800-    | AES-256 without  |                   |                |
+key strength
+|     | 90Arev1  | DF, without PR  |     |     |
+| --- | -------- | --------------- | --- | --- |
+
+A2992  ECDSA  ECDSA KeyGen  P-256, P-384,   Key pair generation
+|     |            | (B.4.2 Testing  | P-521 elliptic   |     |
+| --- | ---------- | --------------- | ---------------- | --- |
+|     | FIPS186-4  |                 |                  |     |
+|     |            | Candidates)     | curves with 128- |     |
+256 bits of key
+strength
+|     |     | ECDSA KeyVer  | P-256, P-384,   | Public key verification  |
+| --- | --- | ------------- | --------------- | ------------------------ |
+P-521 elliptic
+curves with 128-
+256 bits of key
+strength
+|     |     | ECDSA SigGen    | P-256, P-384, P-     | Digital signature  |
+| --- | --- | --------------- | -------------------- | ------------------ |
+|     |     | (SHA2-224,      | 521 elliptic curves  | generation         |
+|     |     | SHA2-256, SHA2- | with 128-256 bits    |                    |
+|     |     | 384, SHA2-512)  | of key strength      |                    |
+|     |     | ECDSA SigVer    | P-256, P-384, P-     | Digital signature  |
+|     |     | (SHA2-224,      | 521 elliptic curves  | verification       |
+|     |     | SHA2-256, SHA2- | with 128-256 bits    |                    |
+|     |     | 384, SHA2-512)  | of key strength      |                    |
+A2987, A2992,  HMAC  SHA-1, SHA2- 112-524288 bits  Message authentication
+| A2998, A3007  |     | 224, SHA2-256,  | with 112-256 bits  | code (MAC)  |
+| ------------- | --- | --------------- | ------------------ | ----------- |
+FIPS198-1
+|     |     | SHA2-384, SHA2- | of security strength  |     |
+| --- | --- | --------------- | --------------------- | --- |
+512
+A2992  KAS-ECC-SSC  ECC  P-256, P-384, P- EC Diffie-Hellman shared
+  SP800- Ephemeral  521 elliptic curves  secret computation;
+|     |          |                 | keys with 128-256  | Transport Layer Security  |
+| --- | -------- | --------------- | ------------------ | ------------------------- |
+|     | 56Arev3  | Unified Scheme  |                    |                           |
+bits of key strength
+(TLS) network protocol
+A2992  KAS-FFC-SSC  Safe Prime  2048, 3072, 4096,  Diffie-Hellman shared
+|     | SP800- | Groups:  | 6144, 8192-bit  | secret computation;  |
+| --- | ------ | -------- | --------------- | -------------------- |
+56Arev3  ffdhe2048,  keys with 112-200  Transport Layer Security
+|     |     | ffdhe3072,  | bits of key strength  (TLS) network protocol  |     |
+| --- | --- | ----------- | --------------------------------------------- | --- |
+ffdhe4096,
+ffdhe6144,
+ffdhe8192,
+MODP-2048,
+MODP-3072,
+MODP-4096,
+MODP-6144,
+MODP-8192
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  10 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+CAVP Cert  Algorithm  Mode/Method  Description/Key  Use/Function
+|     | and       |     | Size(s)/Key  |     |
+| --- | --------- | --- | ------------ | --- |
+|     | Standard  |     | Strength(s)  |     |
+A2991  KDA HKDF  HMAC-SHA2-224, HKDF derived key  HKDF key derivation
+HMAC-SHA2-256, with 112 to 256
+|     | SP800-56Cr1  |     |     | Transport Layer Security  |
+| --- | ------------ | --- | --- | ------------------------- |
+HMAC-SHA2-384, bits of key strength
+(TLS) network protocol
+HMAC-SHA2-512
+| A2992  | KDF TLS   | SHA-1  | TLS Derived key        | TLS key derivation  |
+| ------ | --------- | ------ | ---------------------- | ------------------- |
+|        | v1.0/1.1  |        | with 112 to 256        |                     |
+|        |           |        |                        |                     |
+|        | SP800-    |        | bits of key strength   |                     |
+135rev1 (CVL)
+
+A2992  TLS v1.2 KDF  SHA2-256,   TLS Derived key  TLS key derivation
+|     | SP800- | SHA2-384  | with 112 to 256  |     |
+| --- | ------ | --------- | ---------------- | --- |
+bits of key strength
+135rev1
+RFC7627
+(CVL)
+A2984, A2996,  AES CCM  KTS per IG D.G  128, 256-bit keys  Key wrapping;
+| A3004, A3007  |             |     | with 128 or 256  |                 |
+| ------------- | ----------- | --- | ---------------- | --------------- |
+|               | SP800-38C   |     |                  | Key unwrapping  |
+bits of key strength
+| A2984, A2985,  | AES GCM     | KTS per IG D.G  | 128, 256-bit keys     |     |
+| -------------- | ----------- | --------------- | --------------------- | --- |
+| A2986, A2987,  | SP800-38D   |                 | with 128 or 256       |     |
+| A2992, A2996,  |             |                 | bits of key strength  |     |
+A2997, A3004,
+A3007
+| AES            | AES CBC and  | KTS per IG D.G  | 128, 256-bit keys  |     |
+| -------------- | ------------ | --------------- | ------------------ | --- |
+| A2984, A2985,  | HMAC         |                 | with 128 or 256    |     |
+
+| A2986, A2987,  | SP800-38A,  |     | bits of key strength  |     |
+| -------------- | ----------- | --- | --------------------- | --- |
+| A2992, A2996,  | FIPS198-1   |     |                       |     |
+A2997, A3004,
+
+A3007
+
+HMAC
+A2987, A2992,
+A2998, A3007
+A2992  PBKDF  HMAC-SHA-1,  8-128 characters  Password-based key
+|     |            | HMAC-SHA2-224, with password  |     | derivation  |
+| --- | ---------- | ----------------------------- | --- | ----------- |
+|     | SP800-132  |                               |     |             |
+HMAC-SHA2-256, strength between
+HMAC-SHA2-384, 108 and 10128
+HMAC-SHA2-512
+A2992  RSA  RSA KeyGen  2048-15360 bits  Key pair generation
+|     | FIPS186-4  | (B.3.2 Random     | keys with 112-256  |     |
+| --- | ---------- | ----------------- | ------------------ | --- |
+|     |            | Provable Primes)  | bits of security   |     |
+strength
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  11 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+CAVP Cert  Algorithm  Mode/Method  Description/Key  Use/Function
+|     | and       |               | Size(s)/Key        |                    |
+| --- | --------- | ------------- | ------------------ | ------------------ |
+|     | Standard  |               | Strength(s)        |                    |
+|     |           | RSA SigGen    | 2048-15360 bits    | Digital signature  |
+|     |           | (PKCS#1v1.5:  | keys with 112-256  | generation         |
+bits of security
+|     |     | SHA2-224, SHA2- |           |     |
+| --- | --- | --------------- | --------- | --- |
+|     |     | 256, SHA2-384,  | strength  |     |
+SHA2-512)
+|     |     | RSA SigGen       | 2048-15360 bits    |                    |
+| --- | --- | ---------------- | ------------------ | ------------------ |
+|     |     | (PSS: SHA2-256,  | keys with 112-256  |                    |
+|     |     | SHA2-384, SHA2-  | bits of security   |                    |
+|     |     | 512)             | strength           |                    |
+|     |     | RSA SigVer       | 2048-15360 bits    | Digital signature  |
+|     |     | (PKCS#1v1.5:     | keys with 112-256  | verification       |
+|     |     | SHA2-224, SHA2-  | bits of security   |                    |
+strength
+256, SHA2-384,
+SHA2-512)
+|     |     | RSA SigVer (PSS:  | 2048-15360 bits    |     |
+| --- | --- | ----------------- | ------------------ | --- |
+|     |     | SHA2-256, SHA2-   | keys with 112-256  |     |
+|     |     | 384, SHA2-512)    | bits of security   |     |
+strength
+A2992  Safe Primes  Safe Prime  2048, 3072, 4096,  Key pair generation
+|     | Key         | Groups:     | 6144, 8192-bit        |     |
+| --- | ----------- | ----------- | --------------------- | --- |
+|     | Generation  | ffdhe2048,  | keys with 112-200     |     |
+|     | SP800-      | ffdhe3072,  | bits of key strength  |     |
+|     | 56Arev3     | ffdhe4096,  |                       |     |
+ffdhe6144,
+ffdhe8192,
+MODP-2048,
+MODP-3072,
+MODP-4096,
+MODP-6144,
+MODP-8192
+| A2988, A2994  | SHA-3    | SHA3-224, SHA3- | N/A  | Message digest  |
+| ------------- | -------- | --------------- | ---- | --------------- |
+|               | FIPS202  | 256, SHA3-384,  |      |                 |
+SHA3-512
+FIPS 140-3 IG
+C.C
+| A2987, A2992,  | SHA  | SHA-1, SHA2- | N/A  | Message digest  |
+| -------------- | ---- | ------------ | ---- | --------------- |
+| A2998, A3007   |      | 224,         |      |                 |
+FIPS180-4
+SHA2-256, SHA2-
+
+384, SHA2-512
+Table 5 - Approved Algorithms
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  12 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+2.7  Non-Approved Algorithms Allowed in the Approved Mode
+of Operation
+The module does not implement non-approved algorithms that are allowed in the approved mode
+of operation.
+2.8  Non-Approved Algorithms Allowed in the Approved Mode
+of Operation with No Security Claimed
+Table 6 lists the non-approved algorithms that are allowed in the approved mode of operation with
+no security claimed. These algorithms are used by the approved services listed in Table 10.
+| Algorithm1  | Caveat  | Use/Function  |
+| ----------- | ------- | ------------- |
+MD5  Only allowed as the PRF in TLSv1.0  Message digest used in TLS v1.0/1.1
+and v1.1 per IG 2.4.A  KDF only
+Table 6 - Non-Approved Algorithms Allowed in the Approved Mode of Operation with No Security Claimed
+2.9  Non-Approved Algorithms Not Allowed in the Approved
+Mode of Operation
+Table 7 lists non-approved algorithms that are not allowed in the approved mode of operation.
+These algorithms are used by the non-approved services listed in Table 11.
+Algorithm/Functions  Use/Function
+AES GCM when not used in the context of  Symmetric encryption; Symmetric decryption
+the TLS protocol.
+| Blowfish  | Symmetric encryption; Symmetric decryption  |     |
+| --------- | ------------------------------------------- | --- |
+| Camellia  | Symmetric encryption; Symmetric decryption  |     |
+| CAST      | Symmetric encryption; Symmetric decryption  |     |
+| ChaCha20  | Symmetric encryption; Symmetric decryption  |     |
+Chacha20 and Poly1305  Authenticated encryption; Authenticated decryption
+| CMAC with Triple-DES  | Message authentication code (MAC)           |     |
+| --------------------- | ------------------------------------------- | --- |
+| DES                   | Symmetric encryption; Symmetric decryption  |     |
+Diffie-Hellman with keys generated with  Key agreement; Diffie-Hellman shared secret
+| domain parameters other than safe  | computation  |     |
+| ---------------------------------- | ------------ | --- |
+primes
+
+1 These algorithms do not claim any security and are not used to meet FIPS 140-3 requirements. Therefore, SSPs do not
+map to these algorithms.
+
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  13 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Algorithm/Functions Use/Function
+DSA Key pair generation; Domain parameter generation;
+Digital signature generation; Digital signature
+verification
+ECDSA with curves not listed in Table 5. Key pair generation; Public key verification; Digital
+signature generation; Digital signature verification
+EC Diffie-Hellman with curves not listed in Key agreement; EC Diffie-Hellman shared secret
+Table 5 computation
+GMAC Message authentication code (MAC)
+GOST Symmetric encryption; Symmetric decryption;
+Message digest
+HMAC with keys smaller than 112-bit Message authentication code (MAC)
+HMAC with GOST Message authentication code (MAC)
+MD2, MD4, MD5 Message digest; Message authentication code (MAC)
+Non-supported cipher suites (not listed in Transport Layer Security (TLS) Network Protocol
+Appendix A)
+PBKDF with non-approved message digest Password-based key derivation
+algorithms
+RC2, RC4 Symmetric encryption; Symmetric decryption
+RMD160 Message digest; Message authentication code (MAC)
+RSA with keys smaller than 2048 bits or Key pair generation; Digital signature generation
+greater than 4096 bits
+RSA with keys smaller than 1024 bits or Digital signature verification
+greater than 4096 bits
+RSA encryption and decryption with any Key encapsulation; Key un-encapsulation
+key sizes
+Salsa20 Symmetric encryption; Symmetric decryption
+SEED Symmetric encryption; Symmetric decryption
+Serpent Symmetric encryption; Symmetric decryption
+SHA-1 Digital signature generation
+SRP Key agreement
+STREEBOG Message digest; Message authentication code (MAC)
+Triple-DES Symmetric encryption; Symmetric decryption
+Twofish Symmetric encryption; Symmetric decryption
+UMAC Message authentication code (MAC)
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+14 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Algorithm/Functions Use/Function
+Yarrow Random number generation
+Table 7 - Non-Approved Not Allowed in the Approved Mode of Operation
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+15 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+3 Cryptographic Module Ports and Interfaces
+As a software-only module, the module does not have physical ports. The operator can only
+interact with the module through the API provided by the module. Thus, the physical ports are
+interpreted to be the physical ports of the hardware platform on which the module runs. The
+following table shows the logical interfaces implemented in the module.
+All data output via data output interface is inhibited when the module is performing pre-
+operational test conditional cryptographic algorithms self-tests or zeroization or when the module
+enters error state.
+Logical Interface2 Data that passes over port/interface
+Data Input API input parameters, kernel I/O network or files on filesystem, TLS
+protocol input messages.
+Data Output API output parameters, kernel I/O network or files on filesystem, TLS
+protocol output messages.
+Control Input API function calls, API input parameters for control.
+Status Output API return codes, API output parameters for status output.
+Table 8 - Ports and Interfaces
+2 The control output interface is omitted on purpose because the module does not implement it.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+16 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+4  Roles, services, and authentication
+4.1  Services
+The module supports the Crypto Officer role only. This sole role is implicitly assumed by the
+operator of the module when performing a service. The module does not support authentication.
+| Role  | Service  |     | Input  | Output  |
+| ----- | -------- | --- | ------ | ------- |
+Crypto  Authenticated symmetric  Key, Plaintext, IV  Ciphertext, MAC tag
+Officer  encryption
+(CO)
+Authenticated symmetric  Key, Ciphertext, MAC tag  Plaintext
+decryption
+| Key pair generation  |     | RSA key size, Diffie-Hellman  |     | Key pair  |
+| -------------------- | --- | ----------------------------- | --- | --------- |
+Safe Prime or Elliptic Curve
+Diffie-Hellman shared secret  Private key, public key from  Shared secret
+computation  peer
+Digital signature generation  Message, private key, hash  Digital signature
+algorithm
+Digital signature verification  Signature, message, public  Verification result
+key, hash algorithm
+Domain parameter generation  Domain parameters input  Generated domain
+parameters
+EC Diffie-Hellman shared secret  Private key, public key from
+Shared secret
+computation  peer
+| HKDF key derivation  |     | Shared secret          |     | HKDF derived key  |
+| -------------------- | --- | ---------------------- | --- | ----------------- |
+| TLS key derivation   |     | TLS Pre-master secret  |     | Derived key       |
+| Key agreement        |     | Key pair               |     | Shared secret     |
+Key encapsulation  Key to be encapsulated, Key  Encapsulated key
+encapsulating key
+Key un-encapsulation  Encapsulated key, Key  Unencapsulated key
+encapsulating key
+| Key unwrapping  |     | Wrapped key, Key  |     | Unwrapped key  |
+| --------------- | --- | ----------------- | --- | -------------- |
+unwrapping key
+| Key wrapping  |     | Key to be wrapped, Key  |     | Wrapped key  |
+| ------------- | --- | ----------------------- | --- | ------------ |
+wrapping key
+Message authentication code  Message, HMAC key or AES  Message
+| (MAC)           |     | key      |     | authentication code    |
+| --------------- | --- | -------- | --- | ---------------------- |
+| Message digest  |     | Message  |     | Digest of the message  |
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  17 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+| Role  | Service  |     | Input  | Output  |
+| ----- | -------- | --- | ------ | ------- |
+Password-based key derivation  Password or passphrase, salt,  PBKDF Derived key
+iteration count
+| Public key verification   |     | Key pair                  |     | Pass/fail            |
+| ------------------------- | --- | ------------------------- | --- | -------------------- |
+| Random number generation  |     | Number of bits            |     | Random number        |
+| Self-tests                |     | Module reset or API call  |     | Result of self-test  |
+(pass/fail)
+| Symmetric decryption          |     | Key, Ciphertext  |     | Plaintext         |
+| ----------------------------- | --- | ---------------- | --- | ----------------- |
+| Symmetric encryption          |     | Key, Plaintext   |     | Ciphertext        |
+| Show module name and version  |     | None             |     | Name and version  |
+information
+| Show status  |     | N/A  |     | Return codes and/or  |
+| ------------ | --- | ---- | --- | -------------------- |
+log messages
+Transport Layer Security (TLS)  Cipher-suites, Digital  Return codes and/or
+network protocol  Certificate, Public and Private  log messages,
+|              |     | Keys, Application Data   |     | Application data   |
+| ------------ | --- | ------------------------ | --- | ------------------ |
+| Zeroization  |     | Context containing SSPs  |     | N/A                |
+Table 9 - Roles, Service Commands, Input and Output
+The module provides services to the users that assume one of the available roles. All services are
+shown in Table 10 and Table 11.
+4.1.1  Approved Services
+Table 10 lists the approved services. For each service, the table lists the associated cryptographic
+algorithm(s), the role to perform the service, the cryptographic keys or SSPs involved, and their
+access type(s). The following convention is used to specify access rights to an SSP:
+•  G = Generate: The module generates or derives the SSP.
+•  R = Read: The SSP is read from the module (e.g., the SSP is output).
+•  W = Write: The SSP is updated, imported, or written to the module.
+•  E = Execute: The module uses the SSP in performing a cryptographic operation.
+•  Z = Zeroize: The module zeroizes the SSP.
+•  N/A: the calling application does not access any SSP or key during its operation.
+The details of the approved cryptographic algorithms including the CAVP certificate numbers can
+be found in Table 5.
+The “Indicator” column shows the service indicator API function that must be used to verify the
+service indicator after executing a service. The gnutls_fips140_get_operation_state() function
+indicates GNUTLS_FIPS140_OP_APPROVED whether the API invoked corresponds to an approved
+algorithm.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  18 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+Service  Description  Approved  Keys and/or  Role  Access  Indicator
+|     |     | Security   | SSPs  | rights to  |     |
+| --- | --- | ---------- | ----- | ---------- | --- |
+|     |     | Functions  |       | Keys       |     |
+and/or
+SSPs
+Cryptographic Services
+Symmetric  Perform AES  AES-CBC  AES key  CO  W, E  GNUTLS_FIPS140_OP_
+| encryption  | encryption   | AES-CCM  |     |     | APPROVED  |
+| ----------- | ------------ | -------- | --- | --- | --------- |
+AES-CFB8
+AES-CMAC
+AES-GMAC
+AES-XTS
+Symmetric  Perform AES  AES-CBC  AES key  W, E  GNUTLS_FIPS140_OP_
+APPROVED
+| decryption  | decryption  | AES-CCM  |     |     |     |
+| ----------- | ----------- | -------- | --- | --- | --- |
+AES-CFB8
+AES-CMAC
+AES-GMAC
+AES-XTS
+| Authenticated  | Encrypt a  |          |          |       | GNUTLS_FIPS140_OP_ |
+| -------------- | ---------- | -------- | -------- | ----- | ------------------ |
+|                |            | AES-CCM  | AES key  | W, E  |                    |
+APPROVED
+| symmetric  | plaintext  |     |     |     |     |
+| ---------- | ---------- | --- | --- | --- | --- |
+encryption
+Authenticated  Decrypt a  AES-CCM  AES key  W, E  GNUTLS_FIPS140_OP_
+| symmetric  | ciphertext  |     |     |     | APPROVED  |
+| ---------- | ----------- | --- | --- | --- | --------- |
+decryption
+Key wrapping  Key wrapping  AES-CCM   AES key  W, E  GNUTLS_FIPS140_OP_
+|     | (as part of the  | AES-GCM  |     |     | APPROVED  |
+| --- | ---------------- | -------- | --- | --- | --------- |
+cipher suites in
+|     | the TLS    | AES-CBC,  | AES key   | W, E  |     |
+| --- | ---------- | --------- | --------- | ----- | --- |
+|     | protocol)  | HMAC      |           |       |     |
+|     |            |           | HMAC key  | W, E  |     |
+Key unwrapping Key unwrapping  AES-CCM   AES key  W, E  GNUTLS_FIPS140_OP_
+APPROVED
+|     | (as part of the  | AES-GCM  |     |     |     |
+| --- | ---------------- | -------- | --- | --- | --- |
+cipher suites in
+|     | the TLS    | AES-CBC,  | AES key   | W, E  |     |
+| --- | ---------- | --------- | --------- | ----- | --- |
+|     | protocol)  | HMAC      |           |       |     |
+|     |            |           | HMAC key  | W, E  |     |
+Key pair  Generate RSA,  CKG  Module- G, E, R  GNUTLS_FIPS140_OP_
+|             | DH, ECDH and     |       | generated       |     | APPROVED  |
+| ----------- | ---------------- | ----- | --------------- | --- | --------- |
+| generation  |                  | DRBG  |                 |     |           |
+|             | ECDSA key pairs  |       | Diffie-Hellman  |     |           |
+Safe primes key
+public key
+pair generation
+|     |     |     | Module- | G, E, R  |     |
+| --- | --- | --- | ------- | -------- | --- |
+RSA
+generated
+ECDSA
+Diffie-Hellman
+private key
+|     |     |     | Module- | G, E, R  |     |
+| --- | --- | --- | ------- | -------- | --- |
+generated RSA
+public key
+|     |     |     | Module- | G, E, R  |     |
+| --- | --- | --- | ------- | -------- | --- |
+generated RSA
+private key
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  19 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+Service  Description  Approved  Keys and/or  Role  Access  Indicator
+|     |     | Security   | SSPs  | rights to  |     |
+| --- | --- | ---------- | ----- | ---------- | --- |
+|     |     | Functions  |       | Keys       |     |
+and/or
+SSPs
+|     |     |     | Module- | G, E, R  |     |
+| --- | --- | --- | ------- | -------- | --- |
+generated
+ECDSA public
+key
+|     |     |     | Module- | G, E, R  |     |
+| --- | --- | --- | ------- | -------- | --- |
+generated
+ECDSA private
+key
+|     |     |     | Module- | G, E, R  |     |
+| --- | --- | --- | ------- | -------- | --- |
+generated EC
+Diffie-Hellman
+private key
+|     |     |     | Module- | G, E, R  |     |
+| --- | --- | --- | ------- | -------- | --- |
+generated EC
+Diffie-Hellman
+public key
+Digital  Generate RSA  SHA,  RSA private key  W, E  GNUTLS_FIPS140_OP_
+| signature   | and ECDSA  |      |                |     | APPROVED  |
+| ----------- | ---------- | ---- | -------------- | --- | --------- |
+|             |            | RSA  | ECDSA private  |     |           |
+| generation  | signature  |      |                |     |           |
+ECDSA
+key
+Digital  Verify RSA, and  SHA  RSA public key  W, E  GNUTLS_FIPS140_OP_
+| signature     | ECDSA      |         |               |     | APPROVED  |
+| ------------- | ---------- | ------- | ------------- | --- | --------- |
+|               |            | RSA     | ECDSA public  |     |           |
+| verification  | signature  |         |               |     |           |
+|               |            | ECDSA   | key           |     |           |
+Public key  Verify ECDSA  ECDSA  ECDSA public  W, E  GNUTLS_FIPS140_OP_
+| verification  | public key  |     | key  |     | APPROVED  |
+| ------------- | ----------- | --- | ---- | --- | --------- |
+Random  Generate  DRBG, Non- Entropy input  W, E   GNUTLS_FIPS140_OP_
+| number  | random  | Physical Entropy  |     |     | APPROVED  |
+| ------- | ------- | ----------------- | --- | --- | --------- |
+generation  bitstrings  Source  DRBG internal  G, E  GNUTLS_FIPS140_OP_
+|     |     |     | state: V value,  |     | APPROVED  |
+| --- | --- | --- | ---------------- | --- | --------- |
+key
+|     |     |     | DRBG seed  | E, G  |     |
+| --- | --- | --- | ---------- | ----- | --- |
+Message digest  Compute SHA  SHA  None  N/A  GNUTLS_FIPS140_OP_
+|     | hashes  |     |     |     | APPROVED  |
+| --- | ------- | --- | --- | --- | --------- |
+Message  Compute HMAC  HMAC  HMAC key  W, E  GNUTLS_FIPS140_OP_
+| authentication  |              |           |          |       | APPROVED  |
+| --------------- | ------------ | --------- | -------- | ----- | --------- |
+| code (MAC)      | Compute AES- | AES-CMAC  | AES key  | W, E  |           |
+based CMAC
+|     | Compute AES- | AES-GMAC  | AES key  | W, E  |     |
+| --- | ------------ | --------- | -------- | ----- | --- |
+based GMAC
+Diffie-Hellman  Perform shared  KAS-FFC-SSC  Diffie-Hellman  W, E  GNUTLS_FIPS140_OP_
+APPROVED
+| shared secret  | secret       |     | public key      |       |     |
+| -------------- | ------------ | --- | --------------- | ----- | --- |
+| computation    | computation  |     |                 |       |     |
+|                |              |     | Diffie-Hellman  | W, E  |     |
+private key
+|     |     |     | Diffie-Hellman  | G, R  |     |
+| --- | --- | --- | --------------- | ----- | --- |
+shared secret
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  20 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+Service  Description  Approved  Keys and/or  Role  Access  Indicator
+|     |     | Security   | SSPs  | rights to  |     |
+| --- | --- | ---------- | ----- | ---------- | --- |
+|     |     | Functions  |       | Keys       |     |
+and/or
+SSPs
+EC Diffie- Perform shared  KAS-ECC-SSC  EC Diffie- W, E  GNUTLS_FIPS140_OP_
+| Hellman shared  | secret       |     | Hellman public  |     | APPROVED  |
+| --------------- | ------------ | --- | --------------- | --- | --------- |
+| secret          | computation  |     | key             |     |           |
+computation
+|     |     |     | EC Diffie- | W, E  |     |
+| --- | --- | --- | ---------- | ----- | --- |
+Hellman
+private key
+EC Diffie-
+G, R
+Hellman shared
+secret
+HKDF key  Perform key  KDA HKDF  Diffie-Hellman  W, E  GNUTLS_FIPS140_OP_
+| derivation  | derivation using  |     | shared Secret  |     | APPROVED  |
+| ----------- | ----------------- | --- | -------------- | --- | --------- |
+HKDF (in the
+|     | context of TLS  |     | EC Diffie-      | W, E  |     |
+| --- | --------------- | --- | --------------- | ----- | --- |
+|     | 1.3)            |     | Hellman shared  |       |     |
+secret
+|     |     |     | HKDF derived  | G, R  |     |
+| --- | --- | --- | ------------- | ----- | --- |
+key
+Password-based Perform  PBKDF  Password or  W, E  GNUTLS_FIPS140_OP_
+| key derivation  | password-based  |     | passphrase  |     | APPROVED  |
+| --------------- | --------------- | --- | ----------- | --- | --------- |
+key derivation
+|     |     |     | PBKDF derived  | G, R  |     |
+| --- | --- | --- | -------------- | ----- | --- |
+key
+TLS KDF key  Perform key  TLS KDF  TLS Pre-master  W, E  GNUTLS_FIPS140_OP_
+APPROVED
+| derivation  | derivation using  | v1.0/1.1      | secret      |          |     |
+| ----------- | ----------------- | ------------- | ----------- | -------- | --- |
+|             | TLS 1.0/1.1, 1.2  | TLS KDF v1.2  |             |          |     |
+|             |                   |               | TLS Master  | W, E, G  |     |
+KDF
+|     |     | RFC7627  | secret       |       |     |
+| --- | --- | -------- | ------------ | ----- | --- |
+|     |     |          | TLS Derived  | G, R  |     |
+key
+Network Protocol Services
+Transport Layer  Establish TLS  Supported  RSA public key,  CO  W, E  GNUTLS_FIPS140_OP_
+APPROVED
+| Security (TLS)  | session  | cipher suites in  | RSA private key  |     |     |
+| --------------- | -------- | ----------------- | ---------------- | --- | --- |
+| network         |          | FIPS-validated    | ECDSA public     |     |     |
+| protocol        |          | configuration     | key, ECDSA       |     |     |
+|                 |          | (see Appendix A   | private key      |     |     |
+for the complete
+|     |     | list of valid   | Diffie-Hellman  | W, E, G, R  |     |
+| --- | --- | --------------- | --------------- | ----------- | --- |
+|     |     | cipher suites)  | public key,     |             |     |
+EC Diffie-
+Hellman public
+key
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+  21 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Service Description Approved Keys and/or Role Access Indicator
+Security SSPs rights to
+Functions Keys
+and/or
+SSPs
+TLS pre-master E, G
+secret,
+TLS Master
+secret,
+TLS Derived
+key,
+HKDF derived
+key,
+Diffie-Hellman
+private key,
+EC Diffie-
+Hellman
+private key
+Other FIPS-Related Services
+Show status Show module N/A None CO N/A Implicit (always
+status approved)
+Zeroization Zeroize SSPs N/A All SSPs Z Implicit (always
+approved)
+Self-tests Perform self- AES, Diffie- None N/A Implicit (always
+tests Hellman, EC approved)
+Diffie-Hellman,
+ECDSA, DRBG,
+HMAC, RSA,
+SHS, HKDF KDA,
+TLSv1.2 KDF
+(RFC7627)
+Show module Show module N/A None N/A Implicit (always
+name and name and approved)
+version version
+Table 10 - Approved Services
+Table 11 lists the non-approved services. The details of the non-approved cryptographic
+algorithms available in non-Approved mode can be found in Table 7.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+22 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Service Description Algorithms Accessed Role
+Symmetric Compute the cipher for AES GCM when not used in the context of CO
+encryption encryption the TLS protocol.
+Blowfish
+Camellia
+CAST
+ChaCha20
+DES
+GOST
+RC2, RC4
+Salsa20
+SEED
+Serpent
+Triple-DES
+Twofish
+Symmetric Compute the cipher for AES GCM when not used in the context of
+decryption decryption the TLS protocol.
+Blowfish
+Camellia
+CAST
+ChaCha20
+DES
+GOST
+RC2, RC4
+Salsa20
+SEED
+Serpent
+Triple-DES
+Twofish
+Key pair Generate RSA, DSA, and ECDSA DSA
+generation key pairs ECDSA with curves not listed in Table 5
+RSA with keys smaller than 2048 bits or
+greater than 4096 bits
+Digital signature Sign RSA, DSA, and ECDSA DSA
+generation signatures ECDSA with curves not listed in Table 5
+RSA with keys smaller than 2048 bits or
+greater than 4096 bits
+SHA-1
+Digital signature Verify RSA, DSA, and ECDSA DSA
+verification signatures
+ECDSA with curves not listed in Table 5
+RSA with keys smaller than 1024 bits or
+greater than 4096 bits.
+Domain Generate domain parameter DSA
+parameter
+generation
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+23 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+| Service         | Description             | Algorithms Accessed  | Role  |
+| --------------- | ----------------------- | -------------------- | ----- |
+| Message digest  | Compute message digest  | GOST                 |       |
+MD2, MD4, MD5
+RMD160
+STREEBOG
+| Message         | Compute message      | CMAC with Triple-DES  |     |
+| --------------- | -------------------- | --------------------- | --- |
+| authentication  | authentication code  |                       |     |
+GMAC
+code (MAC)
+HMAC with keys smaller than 112-bit
+HMAC with GOST
+MD2, MD4, MD5
+RMD160
+STREEBOG
+UMAC
+Key  Perform RSA key encapsulation  RSA encryption and decryption with any
+| encapsulation  |     | key sizes  |     |
+| -------------- | --- | ---------- | --- |
+Key un- Perform RSA key un- RSA encryption and decryption with any
+| encapsulation  | encapsulation  | key sizes  |     |
+| -------------- | -------------- | ---------- | --- |
+Diffie-Hellman  Shared secret computation  Diffie-Hellman with keys generated with
+| shared secret  | using DH  | domain parameters other than safe  |     |
+| -------------- | --------- | ---------------------------------- | --- |
+| computation    |           | primes                             |     |
+EC Diffie-Hellman  Shared secret computation  EC Diffie-Hellman with curves not listed in
+| shared secret  | using ECDH  | Table 5  |     |
+| -------------- | ----------- | -------- | --- |
+computation
+Key agreement  Perform key agreement  Diffie-Hellman with keys generated with
+domain parameters other than safe
+primes
+EC Diffie-Hellman with curves not listed in
+Table 5
+SRP
+Password-based  Perform key derivation using  PBKDF with non-approved message digest
+| key derivation  | PBKDF  | algorithms  |     |
+| --------------- | ------ | ----------- | --- |
+Public key  Verify ECDSA public key  ECDSA with curves not listed in Table 5.
+verification
+Transport Layer  Establish non-supported TLS  Non-supported cipher suites (see
+Security (TLS)  channel  Appendix A for the complete list of valid
+| Network Protocol   |     | cipher suites)  |     |
+| ------------------ | --- | --------------- | --- |
+Table 11 - Non-Approved Services
+
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+|     |     |     | 24 of 55  |
+| --- | --- | --- | --------- |
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+5 Software/Firmware security
+5.1 Integrity Techniques
+The integrity of the module is verified by comparing an HMAC-SHA2-256 value calculated at run
+time with the HMAC value stored in the .hmac file that was computed at build time for each
+software component of the module listed in section 2. If the HMAC values do not match, the test
+fails, and the module enters the error state.
+5.2 On-Demand Integrity Test
+The module provides the Self-Test service to perform self-tests on demand which includes the pre-
+operational test (i.e., integrity test) and the cryptographic algorithm self-tests (CASTs). The Self-
+Tests service can be called on demand by invoking the gnutls_fips140_run_self_tests() function
+which will perform integrity tests and the cryptographic algorithms self-tests. Additionally, the Self-
+Test service can be invoked by powering-off and reloading the module. During the execution of the
+on-demand self-tests, services are not available, and no data output is possible.
+5.3 Executable Code
+The module consists of executable code in the form of libgnutls, libnettle, libhogweed, and libgmp
+shared libraries as stated in the Table 2.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+25 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+6 Operational Environment
+6.1 Applicability
+This module operates in a modifiable operational environment per the FIPS 140-3 level 1
+specifications. The SUSE Linux Enterprise Server operating system is used as the basis of other
+products. Compliance is maintained for SUSE products whenever the binary is found unchanged
+per the vendor affirmation from SUSE based on the allowance FIPS 140-3 management manual
+section 7.9.1 bullet 1 a i).
+Note: The CMVP makes no statement as to the correct operation of the module or the security
+strengths of the generated keys when supported if the specific operational environment is not
+listed on the validation certificate.
+6.2 Policy
+The module does not support concurrent operators.
+Instrumentation tools like the ptrace system call, gdb and strace utilities, as well as other tracing
+mechanisms offered by the Linux environment such as ftrace or systemtap, shall not be used in the
+operational environment. The use of any of these tools implies that the cryptographic module is
+running in a non-tested operational environment.
+6.3 Requirements
+The module shall be installed as stated in section 11. The operating system provides process
+isolation and memory protection mechanisms that ensure appropriate separation for memory
+access among the processes on the system. Each process has control over its own data and
+uncontrolled access to the data of other processes is prevented.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+26 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+7 Physical Security
+The module is comprised of software only, and therefore this section is not applicable.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+27 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+8 Non-invasive Security
+This module does not implement any non-invasive security mechanism, and therefore this section
+is not applicable.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+28 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+9  Sensitive Security Parameter Management
+Table 12 summarizes the SSPs that are used by the cryptographic services implemented in the
+module.
+Key / SSP  Strength  Security  Generation  Import/Export  Establis Storag Zeroization  Use &
+| Name /  | Function and  |     |     | hment  | e   | related keys  |
+| ------- | ------------- | --- | --- | ------ | --- | ------------- |
+Type  Cert. Number3
+AES key  AES-XTS:  AES-CBC,   N/A  MD/EE  N/A   RAM  gnutls_cipher_ Use:
+|     | 128, 256  AES-CCM,   |     |     |     |   deinit()                 | Symmetric  |
+| --- | -------------------- | --- | --- | --- | -------------------------- | ---------- |
+|     | Other  AES-CFB8,     |     |     |     | gnutls_aead_ciencryption;  |            |
+Import: CM
+|     | modes:  AES-CMAC,  |     |     |     | pher_deinit()  | Symmetric  |
+| --- | ------------------ | --- | --- | --- | -------------- | ---------- |
+from TOEPP
+|     | 128, 192,  AES-GCM,  |     | Path.  |     |     | decryption;  |
+| --- | -------------------- | --- | ------ | --- | --- | ------------ |
+AES-GMAC,
+|     | 256  |     |     |     |     | Authenticated  |
+| --- | ---- | --- | --- | --- | --- | -------------- |
+AES-XTS   Passed to the
+symmetric
+A2984, A2985,  module via API
+|     |     |     | parameters in  |     |     | encryption;  |
+| --- | --- | --- | -------------- | --- | --- | ------------ |
+Authenticated
+A2986, A2987,  plaintext (P)
+symmetric
+A2989, A2990,  format.
+decryption;
+A2992, A2993,  Export: None
+Message
+|     | A2995, A2996,  |     |     |     |     | authentication  |
+| --- | -------------- | --- | --- | --- | --- | --------------- |
+A2997, A3004,  code (MAC);
+A3007  Key wrapping;
+Key
+unwrapping;
+Related
+SSPs: N/A
+HMAC key  112-256  HMAC  N/A  MD/EE  N/A   RAM  gnutls_hmac_dUse: Message
+|     | A2987, A2992,  |     |     |     |   einit()  | Authentication  |
+| --- | -------------- | --- | --- | --- | ---------- | --------------- |
+Code (MAC);
+A2998, A3007  Import: CM
+|     |     |     | from TOEPP      |     |     | Key wrapping;  |
+| --- | --- | --- | --------------- | --- | --- | -------------- |
+|     |     |     | Path.           |     |     | Key            |
+|     |     |     | Passed to the   |     |     | unwrapping;    |
+|     |     |     | module via API  |     |     | Related        |
+|     |     |     | parameters in   |     |     | SSPs: N/A      |
+plaintext (P)
+format.
+Export: None
+Use: Key pair
+Module- 112 to  RSA  Generated  MD/EE  N/A  RAM  gnutls_privkey
+generated  256  CTR_DRBG  using the FIPS    _deinit()  generation
+| RSA public  |        | 186-4 key   |                |     |                             |          |
+| ----------- | ------ | ----------- | -------------- | --- | --------------------------- | -------- |
+|             | A2992  |             | Export: CM to  |     | gnutls_x509_p               | Related  |
+| key         |        | generation  |                |     |                             |          |
+|             |        |             | TOEPP Path.    |     | rivkey_deinit() SSPs: DRBG  |          |
+method; the
+|     |     |               | Passed from the  |     | gnutls_rsa_par | internal state:  |
+| --- | --- | ------------- | ---------------- | --- | -------------- | ---------------- |
+|     |     | random value  |                  |     |                | V value, key;    |
+|     |     |               | module via API   |     | ams_deinit()   |                  |
+used in key
+|     |     |     | parameters in  |     |     | Module- |
+| --- | --- | --- | -------------- | --- | --- | ------- |
+generation is
+|     |     |                | plaintext (P)  |     |     | generated RSA  |
+| --- | --- | -------------- | -------------- | --- | --- | -------------- |
+|     |     | obtained from  |                |     |     | private key    |
+|     |     | the SP800-     | format.        |     |     |                |
+90Arev1 DRBG.  Import: None
+Module- 112 to  RSA  Generated  MD/EE  N/A  RAM  gnutls_privkey Use: Key pair
+generated  256  CTR_DRBG  using the FIPS    _deinit()  generation
+| RSA private  |     | 186-4 key  |     |     | gnutls_x509_p | Related  |
+| ------------ | --- | ---------- | --- | --- | ------------- | -------- |
+A2992  Export: CM to
+| key  |     | generation    | TOEPP Path.      |     | rivkey_deinit() SSPs: DRBG  |                  |
+| ---- | --- | ------------- | ---------------- | --- | --------------------------- | ---------------- |
+|      |     | method; the   |                  |     | gnutls_rsa_par              | internal state:  |
+|      |     | random value  | Passed from the  |     |                             |                  |
+|      |     |               |                  |     | ams_deinit()                | V value, key;    |
+|      |     | used in key   | module via API   |     |                             |                  |
+|      |     |               | parameters in    |     |                             | Module-          |
+generation is
+|     |     |     | plaintext (P)  |     |     | generated RSA  |
+| --- | --- | --- | -------------- | --- | --- | -------------- |
+obtained from
+|     |     |     | format.  |     |     | public key  |
+| --- | --- | --- | -------- | --- | --- | ----------- |
+
+3 see Table 5 for the certificate number of each algorithm listed in this column.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+|     |     |     |     |     |     | 29 of 55  |
+| --- | --- | --- | --- | --- | --- | --------- |
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+Key / SSP  Strength  Security  Generation  Import/Export  Establis Storag Zeroization  Use &
+| Name /  | Function and  |     |     | hment  | e   | related keys  |
+| ------- | ------------- | --- | --- | ------ | --- | ------------- |
+Type  Cert. Number3
+|     |     | the SP800- | Import: None  |     |     |     |
+| --- | --- | ---------- | ------------- | --- | --- | --- |
+90Arev1 DRBG.
+RSA private  112-256  RSA  N/A  MD/EE  N/A  RAM  gnutls_privkey Use: Digital
+| key  | A2992  |     |             |     | _deinit()                  | signature    |
+| ---- | ------ | --- | ----------- | --- | -------------------------- | ------------ |
+|      |        |     | Import: CM  |     | gnutls_x509_p              | generation;  |
+|      |        |     | from TOEPP  |     | rivkey_deinit() Transport  |              |
+Layer Security
+|     |     |     | Path.  |     | gnutls_rsa_par |     |
+| --- | --- | --- | ------ | --- | -------------- | --- |
+(TLS) network
+|     |     |     | Passed to the  |     | ams_deinit()  |     |
+| --- | --- | --- | -------------- | --- | ------------- | --- |
+protocol
+module via API
+Related
+parameters in
+SSPs: RSA
+plaintext (P)
+public key
+format.
+Export: None
+RSA public  112-256  RSA  N/A  MD/EE  N/A  RAM  gnutls_privkey Use: Digital
+| key  | A2992  |     |                 |     | _deinit()                  | signature       |
+| ---- | ------ | --- | --------------- | --- | -------------------------- | --------------- |
+|      |        |     | Import: CM      |     | gnutls_x509_p              | verification;   |
+|      |        |     | from TOEPP      |     | rivkey_deinit() Transport  |                 |
+|      |        |     | Path.           |     | gnutls_rsa_par             | Layer Security  |
+|      |        |     | Passed to the   |     | ams_deinit()               | (TLS) network   |
+|      |        |     | module via API  |     |                            | protocol        |
+|      |        |     | parameters in   |     |                            | Related         |
+|      |        |     | plaintext (P)   |     |                            | SSPs: RSA       |
+|      |        |     | format.         |     |                            | private key     |
+Export: None
+Module- 128, 192,  ECDSA  Generated  MD/EE  N/A  RAM  gnutls_pk_par Use:  Key pair
+generated  256  CTR_DRBG  using the FIPS    ams_clear()  generation
+| ECDSA        | A2992  | 186-4 key   | Export: CM to  |     |     | Related     |
+| ------------ | ------ | ----------- | -------------- | --- | --- | ----------- |
+| private key  |        | generation  |                |     |     |             |
+|              |        |             | TOEPP Path.    |     |     | SSPs: DRBG  |
+method; the
+internal state:
+|     |     | random value  | Passed from the  |     |     |                |
+| --- | --- | ------------- | ---------------- | --- | --- | -------------- |
+|     |     |               | module via API   |     |     | V value, key;  |
+used in key
+|     |     |     | parameters in  |     |     | Module- |
+| --- | --- | --- | -------------- | --- | --- | ------- |
+generation is
+|     |     |     | plaintext (P)  |     |     | generated  |
+| --- | --- | --- | -------------- | --- | --- | ---------- |
+obtained from
+|     |     |            | format.  |     |     | ECDSA public  |
+| --- | --- | ---------- | -------- | --- | --- | ------------- |
+|     |     | the SP800- |          |     |     | key           |
+90Arev1 DRBG.  Import: None
+Module- 128, 192,  ECDSA  Generated  MD/EE  N/A  RAM  gnutls_pk_par Use: Key pair
+| generated  | 256  | using the FIPS  |     |     | ams_clear()  | generation  |
+| ---------- | ---- | --------------- | --- | --- | ------------ | ----------- |
+CTR_DRBG
+| ECDSA  |     | 186-4 key  |     |     |     | Related  |
+| ------ | --- | ---------- | --- | --- | --- | -------- |
+A2992  Export: CM to
+| public key  |     | generation  |     |     |     | SSPs: DRBG  |
+| ----------- | --- | ----------- | --- | --- | --- | ----------- |
+TOEPP Path.
+|     |     | method; the  |     |     |     | internal state:  |
+| --- | --- | ------------ | --- | --- | --- | ---------------- |
+Passed from the
+|     |     | random value  |                 |     |     | V value, key;  |
+| --- | --- | ------------- | --------------- | --- | --- | -------------- |
+|     |     | used in key   | module via API  |     |     |                |
+Module-
+|     |     | generation is  | parameters in  |     |     |     |
+| --- | --- | -------------- | -------------- | --- | --- | --- |
+generated
+|     |     | obtained from  | plaintext (P)  |     |     |                |
+| --- | --- | -------------- | -------------- | --- | --- | -------------- |
+|     |     |                | format.        |     |     | ECDSA private  |
+the SP800-
+key
+|     |     | 90Arev1 DRBG  | Import: None  |     |     |     |
+| --- | --- | ------------- | ------------- | --- | --- | --- |
+ECDSA  128, 192,  ECDSA  N/A   MD/EE  N/A  RAM  gnutls_pk_par Use: Digital
+| public key   | 256  A2992  |     |     |     | ams_clear()  | signature  |
+| ------------ | ----------- | --- | --- | --- | ------------ | ---------- |
+verification;
+Import: CM
+Public key
+from TOEPP
+verification;
+Path.
+Transport
+Passed to the
+Layer Security
+module via API
+(TLS) network
+parameters in
+protocol
+plaintext (P)
+Related
+format.
+SSPs: ECDSA
+Export: None
+private key
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+|     |     |     |     |     |     | 30 of 55  |
+| --- | --- | --- | --- | --- | --- | --------- |
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+Key / SSP  Strength  Security  Generation  Import/Export  Establis Storag Zeroization  Use &
+| Name /  | Function and  |     |     | hment  | e   | related keys  |
+| ------- | ------------- | --- | --- | ------ | --- | ------------- |
+Type  Cert. Number3
+ECDSA  128, 192,  ECDSA  N/A  MD/EE  N/A  RAM  gnutls_pk_par Use: Digital
+| private key  | 256  A2992  |     |     |     | ams_clear()  | signature  |
+| ------------ | ----------- | --- | --- | --- | ------------ | ---------- |
+generation;
+Import: CM
+|     |     |     | from TOEPP  |     |     | Transport  |
+| --- | --- | --- | ----------- | --- | --- | ---------- |
+Layer Security
+Path.
+(TLS) network
+|     |     |     | Passed to the  |     |     | protocol;  |
+| --- | --- | --- | -------------- | --- | --- | ---------- |
+module via API
+Public key
+parameters in
+verification;
+plaintext (P)
+Related
+format.
+SSPs: ECDSA
+Export: None
+public key
+Module- 112 to  KAS-FFC-SSC  Generated  MD/EE  N/A  RAM  gnutls_dh_par Use: Key pair
+generated  200  CTR_DRBG  using the SP      ams_deinit()  generation;
+| Diffie-     |        | 800-56Arev3      |                |     |               | Transport       |
+| ----------- | ------ | ---------------- | -------------- | --- | ------------- | --------------- |
+|             | A2992  |                  | Export: CM to  |     | gnutls_pk_par |                 |
+| Hellman     |        | Safe Primes key  |                |     |               | Layer Security  |
+|             |        |                  | TOEPP Path.    |     | ams_clear()   |                 |
+| public key  |        | generation       |                |     |               | (TLS) network   |
+Passed from the
+|     |     | method;  |     |     |     | protocol  |
+| --- | --- | -------- | --- | --- | --- | --------- |
+module via API
+|     |     | random values  |     |     |     | Related  |
+| --- | --- | -------------- | --- | --- | --- | -------- |
+parameters in
+|     |     | are obtained  |     |     |     | SSPs: Module- |
+| --- | --- | ------------- | --- | --- | --- | ------------- |
+plaintext (P)
+|     |     | from the SP800- |          |     |     | generated  |
+| --- | --- | --------------- | -------- | --- | --- | ---------- |
+|     |     | 90Arev1 DRBG.   | format.  |     |     |            |
+Diffie-Hellman
+Import: None
+private key;
+DRBG internal
+state: V value,
+key; TLS pre-
+master secret
+
+Module- 112 to  KAS-FFC-SSC  Generated  MD/EE  N/A  RAM  gnutls_dh_par Use: Key pair
+generated  200  CTR_DRBG  using the SP      ams_deinit()  generation;
+| Diffie- | A2992  | 800-56Arev3  |     |     | gnutls_pk_par | Transport  |
+| ------- | ------ | ------------ | --- | --- | ------------- | ---------- |
+Export: CM to
+| Hellman  |     | Safe Primes key  |     |     | ams_clear()  | Layer Security  |
+| -------- | --- | ---------------- | --- | --- | ------------ | --------------- |
+TOEPP Path.
+| private key  |     | generation     |                  |     |     | (TLS) network  |
+| ------------ | --- | -------------- | ---------------- | --- | --- | -------------- |
+|              |     | method;        | Passed from the  |     |     | protocol       |
+|              |     | random values  | module via API   |     |     |                |
+Related
+|     |     | are obtained    | parameters in  |     |     |               |
+| --- | --- | --------------- | -------------- | --- | --- | ------------- |
+|     |     |                 | plaintext (P)  |     |     | SSPs: Module- |
+|     |     | from the SP800- |                |     |     | generated     |
+format.
+|     |     | 90Arev1 DRBG.  |               |     |     | Diffie-Hellman  |
+| --- | --- | -------------- | ------------- | --- | --- | --------------- |
+|     |     |                | Import: None  |     |     | public key;     |
+DRBG internal
+state: V value,
+key; TLS pre-
+master secret
+Diffie- 112 to  KAS-FFC-SSC    MD/EE  N/A  RAM  gnutls_dh_par Use: Diffie-
+| Hellman  | 200  A2992  |     |     |     | ams_deinit()  | Hellman  |
+| -------- | ----------- | --- | --- | --- | ------------- | -------- |
+
+| public key  |     |     |             |     |               | shared secret  |
+| ----------- | --- | --- | ----------- | --- | ------------- | -------------- |
+|             |     |     | Import: CM  |     | gnutls_pk_par |                |
+|             |     |     |             |     | ams_clear()   | computation;   |
+from TOEPP
+Transport
+Path.
+Layer Security
+Passed to the
+(TLS) network
+module via API
+protocol
+parameters in
+|     |     |     | plaintext (P)  |     |     | Related       |
+| --- | --- | --- | -------------- | --- | --- | ------------- |
+|     |     |     | format.        |     |     | keys: Diffie- |
+Hellman
+Export: None
+private key;
+
+Diffie-Hellman
+|     |     |     |     |     |     | shared secret  |
+| --- | --- | --- | --- | --- | --- | -------------- |
+Diffie- 112 to  KAS-FFC-SSC    MD/EE  N/A  RAM  gnutls_dh_par Use: Diffie-
+| Hellman      | 200  A2992  |     |     |     | ams_deinit()  | Hellman        |
+| ------------ | ----------- | --- | --- | --- | ------------- | -------------- |
+| private key  |             |     |     |     | gnutls_pk_par | shared secret  |
+|              |             |     |     |     | ams_clear()   | computation;   |
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+|     |     |     |     |     |     | 31 of 55  |
+| --- | --- | --- | --- | --- | --- | --------- |
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+Key / SSP  Strength  Security  Generation  Import/Export  Establis Storag Zeroization  Use &
+| Name /  | Function and  |     |     | hment  | e   | related keys  |
+| ------- | ------------- | --- | --- | ------ | --- | ------------- |
+Type  Cert. Number3
+|     |     |     | Import: CM  |     |     | Transport       |
+| --- | --- | --- | ----------- | --- | --- | --------------- |
+|     |     |     | from TOEPP  |     |     | Layer Security  |
+|     |     |     | Path.       |     |     | (TLS) network   |
+protocol
+Passed to the
+|     |     |     | module via API  |     |     | Related         |
+| --- | --- | --- | --------------- | --- | --- | --------------- |
+|     |     |     | parameters in   |     |     | keys: Diffie-   |
+|     |     |     | plaintext (P)   |     |     | Hellman public  |
+|     |     |     | format.         |     |     | key; Diffie-    |
+|     |     |     | Export: None    |     |     | Hellman         |
+shared secret
+Module- 128, 192,  KAS-ECC-SSC  Generated  MD/EE  N/A  RAM  gnutls_pk_par Use: Key pair
+| generated  | 256  | internally by  |     |     | ams_clear()  | generation;  |
+| ---------- | ---- | -------------- | --- | --- | ------------ | ------------ |
+CTR_DRBG
+| EC Diffie- |     | the module  |     |     |     | Transport  |
+| ---------- | --- | ----------- | --- | --- | --- | ---------- |
+A2992  Export: CM to
+| Hellman  |     | using the  |     |     |     | Layer Security  |
+| -------- | --- | ---------- | --- | --- | --- | --------------- |
+TOEPP Path.
+| private key  |     | ECDSA key  |     |     |     | (TLS) network  |
+| ------------ | --- | ---------- | --- | --- | --- | -------------- |
+Passed from the
+|     |     | generation  |     |     |     | protocol  |
+| --- | --- | ----------- | --- | --- | --- | --------- |
+module via API
+|     |     | method  |     |     |     | Related  |
+| --- | --- | ------- | --- | --- | --- | -------- |
+parameters in
+|     |     | compliant with   |                |     |     | keys: Module- |
+| --- | --- | ---------------- | -------------- | --- | --- | ------------- |
+|     |     | [FIPS186-4] and  | plaintext (P)  |     |     |               |
+generated EC
+|     |     | [SP800- | format.  |     |     |     |
+| --- | --- | ------- | -------- | --- | --- | --- |
+Diffie-Hellman
+|     |     | 56Arev3]; the  | Import: None  |     |     |     |
+| --- | --- | -------------- | ------------- | --- | --- | --- |
+public key;
+|     |     | random value   |     |     |     | DRBG internal    |
+| --- | --- | -------------- | --- | --- | --- | ---------------- |
+|     |     | used in key    |     |     |     | state: V value,  |
+|     |     | generation is  |     |     |     | key; TLS pre-    |
+|     |     | obtained from  |     |     |     | master secret    |
+the SP800-
+90Arev1 DRBG
+Module- 128, 192,  KAS-ECC-SSC  Generated  MD/EE  N/A  RAM  gnutls_pk_par Use: Key pair
+generated  256  CTR_DRBG  internally by    ams_clear()  generation;
+| EC Diffie- | A2992  | the module  |     |     |     | Transport  |
+| ---------- | ------ | ----------- | --- | --- | --- | ---------- |
+Export: CM to
+| Hellman     |     | using the   | TOEPP Path.      |     |     | Layer Security  |
+| ----------- | --- | ----------- | ---------------- | --- | --- | --------------- |
+| public key  |     | ECDSA key   |                  |     |     | (TLS) network   |
+|             |     | generation  | Passed from the  |     |     | protocol        |
+|             |     | method      | module via API   |     |     |                 |
+|             |     |             | parameters in    |     |     | Related         |
+compliant with
+|     |     |                  | plaintext (P)  |     |     | keys: Module- |
+| --- | --- | ---------------- | -------------- | --- | --- | ------------- |
+|     |     | [FIPS186-4] and  |                |     |     | generated EC  |
+format.
+|     |     | [SP800- |     |     |     | Diffie-Hellman  |
+| --- | --- | ------- | --- | --- | --- | --------------- |
+Import: None
+|     |     | 56Arev3]; the  |     |     |     | private key;   |
+| --- | --- | -------------- | --- | --- | --- | -------------- |
+|     |     | random value   |     |     |     | DRBG internal  |
+used in key
+state: V value,
+generation is
+key; TLS pre-
+obtained from
+master secret
+the SP800-
+90Arev1 DRBG
+EC Diffie- 128, 192,  KAS-ECC-SSC  N/A  MD/EE  N/A  RAM  gnutls_pk_par Use: EC Diffie-
+| Hellman      | 256  A2992  |     |     |     | ams_clear()  | Hellman        |
+| ------------ | ----------- | --- | --- | --- | ------------ | -------------- |
+| private key  |             |     |     |     |              | shared secret  |
+Import: CM
+computation;
+from TOEPP
+|     |     |     | Path.  |     |     | Related  |
+| --- | --- | --- | ------ | --- | --- | -------- |
+keys: EC
+Passed to the
+Diffie-Hellman
+module via API
+shared secret;
+parameters in
+EC Diffie-
+plaintext (P)
+Hellman public
+format.
+key
+Export: None
+
+EC Diffie- 128, 192,  KAS-ECC-SSC  N/A  MD/EE  N/A  RAM  gnutls_pk_par Use: EC Diffie-
+| Hellman     | 256  A2992  |     |             |     | ams_clear()  | Hellman        |
+| ----------- | ----------- | --- | ----------- | --- | ------------ | -------------- |
+| public key  |             |     | Import: CM  |     |              | shared secret  |
+|             |             |     | from TOEPP  |     |              | computation;   |
+|             |             |     | Path.       |     |              | Related        |
+keys: EC
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+|     |     |     |     |     |     | 32 of 55  |
+| --- | --- | --- | --- | --- | --- | --------- |
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+Key / SSP  Strength  Security  Generation  Import/Export  Establis Storag Zeroization  Use &
+| Name /  | Function and  |     |     | hment  | e   | related keys  |
+| ------- | ------------- | --- | --- | ------ | --- | ------------- |
+Type  Cert. Number3
+|     |     |     | Passed to the   |     |     | Diffie-Hellman   |
+| --- | --- | --- | --------------- | --- | --- | ---------------- |
+|     |     |     | module via API  |     |     | private key; EC  |
+|     |     |     | parameters in   |     |     | Diffie-Hellman   |
+|     |     |     | plaintext (P)   |     |     | shared secret    |
+format.
+Export: None
+Diffie- 112 to  KAS-FFC-SSC  N/A  MD/EE  Generate RAM  zeroize_key()  Use: Diffie-
+| Hellman  | 200  A2992  |     |     | d during  |     | Hellman        |
+| -------- | ----------- | --- | --- | --------- | --- | -------------- |
+| shared   |             |     |     | the       |     | shared secret  |
+Import: CM
+| secret  |     |     | to/from TOEPP   | Diffie-  |     | computation;  |
+| ------- | --- | --- | --------------- | -------- | --- | ------------- |
+|         |     |     | Path.           | Hellman  |     | HKDF key      |
+|         |     |     |                 | key      |     | derivation    |
+|         |     |     | Passed to/from  | agreeme  |     |               |
+|         |     |     | the module via  |          |     | Related       |
+nt and
+|     |     |     | API parameters  |         |     | keys: Diffie-   |
+| --- | --- | --- | --------------- | ------- | --- | --------------- |
+|     |     |     |                 | shared  |     | Hellman public  |
+in plaintext (P)
+|     |     |     |     | secret  |     | key, Diffie- |
+| --- | --- | --- | --- | ------- | --- | ------------ |
+format
+|     |     |     |     | computat |     | Hellman  |
+| --- | --- | --- | --- | -------- | --- | -------- |
+Export: CM from ion per
+private key;
+|     |     |     | TOEPP Path.      | SP800-    |     |     |
+| --- | --- | --- | ---------------- | --------- | --- | --- |
+|     |     |     | Passed from the  | 56Arev3.  |     |     |
+module via API
+parameters in
+plaintext (P)
+format.
+EC Diffie- 112 to  KAS-ECC-SSC  N/A  MD/EE  Generate RAM  zeroize key()  Use: EC Diffie-
+| Hellman  | 256  A2992  |     |     | d during  |     | Hellman        |
+| -------- | ----------- | --- | --- | --------- | --- | -------------- |
+| shared   |             |     |     | the EC    |     | shared secret  |
+Import: CM
+| secret  |     |     |     | Diffie- |     | computation;  |
+| ------- | --- | --- | --- | ------- | --- | ------------- |
+to/from TOEPP
+|     |     |     |     | Hellman  |     | HKDF key  |
+| --- | --- | --- | --- | -------- | --- | --------- |
+Path.
+|     |     |     |     | key  |     | derivation  |
+| --- | --- | --- | --- | ---- | --- | ----------- |
+Passed to/from
+|     |     |     |     | agreeme |     | Related  |
+| --- | --- | --- | --- | ------- | --- | -------- |
+the module via
+|     |     |     |     | nt and  |     | keys: EC  |
+| --- | --- | --- | --- | ------- | --- | --------- |
+API parameters
+|     |     |     |                   | shared  |     | Diffie-Hellman  |
+| --- | --- | --- | ----------------- | ------- | --- | --------------- |
+|     |     |     | in plaintext (P)  | secret  |     |                 |
+public key; EC
+|     |     |     | format.  | computat |     |     |
+| --- | --- | --- | -------- | -------- | --- | --- |
+Diffie-Hellman
+Export: CM from ion per
+private key;
+|     |     |     | TOEPP Path.      | SP800-    |     |     |
+| --- | --- | --- | ---------------- | --------- | --- | --- |
+|     |     |     | Passed from the  | 56Arev3.  |     |     |
+module via API
+parameters in
+plaintext (P)
+format.
+PBKDF  Password  PBKDF  N/A   MD/EE  N/A  RAM  Internal PBKDF Use:
+| password or strength  | A2992  |     |     |     | state is  | Password- |
+| --------------------- | ------ | --- | --- | --- | --------- | --------- |
+(key material is
+| passphrase  | 1020 -  | entered via API  |     |     | zeroized  | based key  |
+| ----------- | ------- | ---------------- | --- | --- | --------- | ---------- |
+Import: CM to
+|     | 10128  | parameters)   |     |     | automatically  | derivation  |
+| --- | ------ | ------------- | --- | --- | -------------- | ----------- |
+TOEPP Path.
+when function Related
+Passed to the
+|     |     |     |     |     | returns.   | keys: PBKDF  |
+| --- | --- | --- | --- | --- | ---------- | ------------ |
+module via API
+derived key
+parameters in
+plaintext (P)
+format.
+Export: None
+PBKDF  112-256  PBKDF  Derived during  MD/EE  N/A  RAM  zeroize_key()  Use:
+| derived key  | bits  A2992  | the PBKDF  |     |     |     | Password- |
+| ------------ | ------------ | ---------- | --- | --- | --- | --------- |
+
+based key
+Export: CM from
+derivation
+TOEPP Path.
+Related
+Passed from the
+keys:  PBKDF
+module via API
+password or
+parameters in
+passphrase
+plaintext (P)
+format.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+|     |     |     |     |     |     | 33 of 55  |
+| --- | --- | --- | --- | --- | --- | --------- |
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+Key / SSP  Strength  Security  Generation  Import/Export  Establis Storag Zeroization  Use &
+| Name /  | Function and  |     |     | hment  | e   | related keys  |
+| ------- | ------------- | --- | --- | ------ | --- | ------------- |
+Type  Cert. Number3
+Import: None
+Entropy  192 to  DRBG  N/A  Import: None   N/A  RAM  gnutls_global_ Use: Random
+| input   | 384 bits  A2992  |     |     |     | deinit()  | number  |
+| ------- | ---------------- | --- | --- | --- | --------- | ------- |
+Export: None
+generation
+|         |               |     | it remains within  |     |     |          |
+| ------- | ------------- | --- | ------------------ | --- | --- | -------- |
+| IG D.L  | ESV E28, E29  |     | the                |     |     | Related  |
+keys: DRBG
+| compliant  |     |     | cryptographic  |     |     |     |
+| ---------- | --- | --- | -------------- | --- | --- | --- |
+seed
+boundary.
+DRBG seed  192 to  CTR_DRBG  Generated from Import: None   N/A  RAM  gnutls_global_ Use: Random
+|            | 384 bits  A2992  | the entropy       |                    |     | deinit()  | number         |
+| ---------- | ---------------- | ----------------- | ------------------ | --- | --------- | -------------- |
+|            |                  |                   | Export: None       |     |           |                |
+|            |                  | input as defined  |                    |     |           | generation     |
+| IG D.L     |                  |                   | it remains within  |     |           |                |
+|            |                  | in SP800-         |                    |     |           | Related        |
+| compliant  | ESV E28, E29     |                   | the                |     |           |                |
+|            |                  | 90Arev1           |                    |     |           | SSPs: Entropy  |
+cryptographic
+input; DRBG
+boundary.
+internal state:
+V value, key
+DRBG  128 to  CTR_DRBG  Generated from Import: None   N/A  RAM  gnutls_global_ Use: Random
+A2992
+internal  256 bits  the DRBG seed  Export: None  deinit()  number
+| state: V  |     | as defined in  |     |     |     | generation  |
+| --------- | --- | -------------- | --- | --- | --- | ----------- |
+
+| value, key  |     | SP800-90Arev1  |     |     |     |     |
+| ----------- | --- | -------------- | --- | --- | --- | --- |
+Related
+|     |     |     |     |     |     | keys: DRBG  |
+| --- | --- | --- | --- | --- | --- | ----------- |
+seed, Module-
+IG D.L
+generated
+compliant
+ECDSA public
+key, Module-
+generated
+ECDSA private
+key, Module-
+generated RSA
+public key,
+Module-
+generated RSA
+private key,
+Module-
+generated
+Diffie-Hellman
+public key,
+Module-
+generated
+Diffie-Hellman
+private key,
+Module-
+generated EC
+Diffie-Hellman
+public key,
+Module-
+generated EC
+Diffie-Hellman
+private key
+TLS pre- DH 112 to KDF TLS, TLS  N/A  MD/EE  Generate RAM  gnutls_deinit() Use:
+| master  | 200  v1.2 KDF     |     |     | d during  |     | Transport       |
+| ------- | ----------------- | --- | --- | --------- | --- | --------------- |
+|         |                   |     |     |           |     |                 |
+| secret  | ECDH 112 RFC7627  |     |     | the EC    |     | Layer Security  |
+Export: None
+|     | to  A2992  |     |     | Diffie- |     | (TLS) network  |
+| --- | ---------- | --- | --- | ------- | --- | -------------- |
+Import: CM to
+|     | 256 bits    |     |     | Hellman /  |     | protocol; TLS  |
+| --- | ----------- | --- | --- | ---------- | --- | -------------- |
+TOEPP Path.
+|     |     |     |                 | Diffie-  |     | key derivation   |
+| --- | --- | --- | --------------- | -------- | --- | ---------------- |
+|     |     |     | Passed to the   |          |     |                  |
+|     |     |     |                 | Hellman  |     | Related          |
+|     |     |     | module via API  | key      |     |                  |
+keys: TLS
+|     |     |     | parameters in  | agreeme |     |     |
+| --- | --- | --- | -------------- | ------- | --- | --- |
+master secret
+|     |     |     | plaintext (P)  | nt and  |     |     |
+| --- | --- | --- | -------------- | ------- | --- | --- |
+|     |     |     | format.        | shared  |     |     |
+secret
+computat
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+|     |     |     |     |     |     | 34 of 55  |
+| --- | --- | --- | --- | --- | --- | --------- |
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+Key / SSP  Strength  Security  Generation  Import/Export  Establis Storag Zeroization  Use &
+| Name /  |     | Function and   |     |     | hment  | e   | related keys  |
+| ------- | --- | -------------- | --- | --- | ------ | --- | ------------- |
+| Type    |     | Cert. Number3  |     |     |        |     |               |
+ion per
+SP800-
+56Arev3.
+TLS master  112 to  KDF TLS, TLS  Derived from  MD/EE  N/A  RAM  gnutls_deinit() Use:
+| secret  | 256 bits  | v1.2 KDF  | TLS pre-master  |               |     |     | Transport       |
+| ------- | --------- | --------- | --------------- | ------------- | --- | --- | --------------- |
+|         |           | RFC7627   | secret using    |               |     |     | Layer Security  |
+|         |           | A2992     |                 | Export: None  |     |     |                 |
+|         |           |           | TLS KDF per     |               |     |     | (TLS) network   |
+Import: None
+|     |     |     | SP800-135rev1  |     |     |     | protocol; TLS    |
+| --- | --- | --- | -------------- | --- | --- | --- | ---------------- |
+|     |     |     | (TLSv1.0/1.1)  |     |     |     | key derivation   |
+|     |     |     | TLS v1.2 KDF   |     |     |     | Related          |
+|     |     |     | RFC7627        |     |     |     | keys: TLS pre-   |
+master secret,
+
+TLS Derived
+key
+TLS Derived 112 to  KDF TLS, TLS  Derived from  MD/EE  N/A  RAM  gnutls_deinit() Use:
+| key   | 256 bits  | v1.2 KDF  | TLS master       |                  |     |     | Transport       |
+| ----- | --------- | --------- | ---------------- | ---------------- | --- | --- | --------------- |
+|       |           | RFC7627   | secret during    | Export: CM from  |     |     | Layer Security  |
+|       |           | A2992     | the TLS KDF per  |                  |     |     | (TLS) network   |
+TOEPP Path.
+|     |     |     | SP800-135rev1  |     |     |     | protocol; TLS  |
+| --- | --- | --- | -------------- | --- | --- | --- | -------------- |
+
+|     |     |     | (TLSv1.0/1.1)  | Passed from the  |     |     | key derivation   |
+| --- | --- | --- | -------------- | ---------------- | --- | --- | ---------------- |
+module via API
+|     |     |     | TLS v1.2 KDF  |     |     |     | Related  |
+| --- | --- | --- | ------------- | --- | --- | --- | -------- |
+parameters in
+|     |     |     | RFC7627  |     |     |     | keys: TLS pre- |
+| --- | --- | --- | -------- | --- | --- | --- | -------------- |
+plaintext (P)
+master secret;
+|     |     |     |     | format.  |     |     |     |
+| --- | --- | --- | --- | -------- | --- | --- | --- |
+TLS master
+Import: None
+secret
+HKDF  112 to  KDA HKDF  Derived (as part MD/EE  N/A  RAM  gnutls_deinit() Use:
+| derived key  | 256 bits  | A2991  | of TLSv1.3) with   |     |     |     | Transport       |
+| ------------ | --------- | ------ | ------------------ | --- | --- | --- | --------------- |
+|              |           |        | KDA HKDF           |     |     |     | Layer Security  |
+Export: CM from
+(TLS) network
+TOEPP Path.
+protocol; HKDF
+Passed from the
+key derivation
+module via API
+Related keys:
+parameters in
+EC Diffie-
+plaintext (P)
+Hellman
+format.
+shared secret;
+Import: None
+Diffie-Hellman
+shared secret
+Table 12 - SSPs
+| 9.1  | Random Number Generation  |     |     |     |     |     |     |
+| ---- | ------------------------- | --- | --- | --- | --- | --- | --- |
+The module employs a Deterministic Random Bit Generator (DRBG) based on [SP800-90Arev1] for
+the creation of seeds for asymmetric keys, random numbers for security functions (e.g. ECDSA
+signature generation), and server and client random numbers for the TLS protocol. In addition, the
+module provides a Random Number Generation service to calling applications.
+The DRBG supports the CTR_DRBG with AES-256, without derivation function and without
+prediction resistance. The module uses an SP800-90B-compliant entropy source specified in Table
+13. This entropy source is located within the physical perimeter, but outside of the cryptographic
+boundary of the module. The module obtains 384 bits to seed the DRBG, and 256 bits to reseed it,
+sufficient to provide a DRBG with 256 bits of security strength.
+| Entropy  |     | Minimum number      |     |     | Details  |     |     |
+| -------- | --- | ------------------- | --- | --- | -------- | --- | --- |
+| Sources  |     | of bits of entropy  |     |     |          |     |     |
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+|     |     |     |     |     |     |     | 35 of 55  |
+| --- | --- | --- | --- | --- | --- | --- | --------- |
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Non-Physical 256 bits of entropy Userspace Standalone CPU Time Jitter RNG version
+Entropy Source in the 256-bit 3.4.0 entropy source (using SHA-3 as the vetted
+ESV E28, E29 output conditioning component) is located within the
+physical perimeter of the operational environment but
+outside the module cryptographic boundary.
+Table 13 - Non-Deterministic Random Number Generation Specification
+9.2 SSP Generation
+In accordance with FIPS 140-3 IG D.H, the cryptographic module performs Cryptographic Key
+Generation (CKG) for asymmetric keys according to section 4, 5.1 and 5.2 of [SP800-133rev2] by
+obtaining a random bit string directly from an approved [SP800-90Arev1] DRBG and that can
+support the required security strength requested by the caller (without any V, as described in
+Additional Comments 2 of IG D.H).
+• For generating RSA and ECDSA keys, the module implements asymmetric cryptographic
+key generation (CKG) services compliant with [FIPS186-4].
+• The public and private keys used in the EC Diffie-Hellman key agreement schemes are
+generated internally by the module using the ECDSA key generation method compliant with
+[FIPS186-4] and [SP800-56Arev3].
+• The public and private keys used in the Diffie-Hellman key agreement scheme are also
+compliant with [SP800-56Arev3]. The module generates keys using safe primes defined in
+RFC7919 and RFC3526, as described in the next section.
+The module provides the following SSP generation methods with associated SSP sizes and
+strengths:
+• RSA [FIPS186-4] B.3.2 Random Provable Primes - 2048, 3072, 4096-bit keys with 112-149
+bits of key strength
+• ECDH/ECDSA [FIPS186-4] B.4.2 Testing Candidates - P-256, P-384, P-521 elliptic curves with
+128-256 bits of key strength
+• Safe Primes Key Generation [SP800-56Arev3] - 2048, 3072, 4096, 6144, 8192-bit keys with
+112-200 bits of key strength.
+The module supports the following key derivation methods according to [SP800-135rev1]:
+• KDF for the TLS protocol, used as pseudo-random functions (PRF) for TLSv1.0/1.1 and
+TLSv1.2 (RFC7627).
+The module supports the following key derivation methods according to [SP800-56Cr1]:
+• HKDF for the TLS protocol TLSv1.3.
+The module also supports password-based key derivation (PBKDF). The implementation is
+compliant with option 1a of [SP800-132]. Keys derived from passwords or passphrases using this
+method can only be used in storage applications.
+9.3 SSP establishment
+The module provides Diffie-Hellman and EC Diffie-Hellman shared secret computation compliant
+with SP800-56Arev3, in accordance with scenario 2 (1) of IG D.F and used as part of the TLS
+protocol key exchange in accordance with scenario 2 (2) of IG D.F; that is, the shared secret
+computation (KAS-FFC-SSC and KAS-ECC-SSC) followed by the derivation of the keying material
+using SP800-135rev1 KDF.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+36 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+For Diffie-Hellman, the module supports the use of safe primes from RFC7919 for domain
+parameters and key generation, which are used in the TLS key agreement implemented by the
+module.
+• TLS (RFC7919)
+◦ ffdhe2048 (ID = 256)
+◦ ffdhe3072 (ID = 257)
+◦ ffdhe4096 (ID = 258)
+◦ ffdhe6144 (ID = 259)
+◦ ffdhe8192 (ID = 260)
+The module also supports the use of safe primes from RFC3526, which are part of the Modular
+Exponential (MODP) Diffie-Hellman groups that can be used for Internet Key
+Exchange (IKE). Note that the module only implements key generation and verification, and
+shared secret computation using safe primes, but no part of the IKE protocol.
+• IKEv2 (RFC3526)
+◦ MODP-2048 (ID=14)
+◦ MODP-3072 (ID=15)
+◦ MODP-4096 (ID=16)
+◦ MODP-6144 (ID=17)
+◦ MODP-8192 (ID=18)
+The module also provides the following key transport mechanisms:
+• Key wrapping using AES-CCM, AES-GCM, and AES-CBC with HMAC, used in the context of
+the TLS protocol cipher suites (in compliance with IG D.G) with 128-bit or 256-bit keys,
+providing 128, 256 bits of key strength.
+According to Table 2: Comparable strengths in [SP 800-57rev5], the key sizes of AES, RSA, Diffie-
+Hellman and EC Diffie-Hellman provides the following security strength in approved mode of
+operation:
+• AES key wrapping using AES-CCM, AES-GCM, and AES in CBC mode and HMAC, provides
+between 128 or 256 bits of encryption strength.
+• Diffie-Hellman key agreement provides between 112 and 200 bits of encryption strength.
+• EC Diffie-Hellman key agreement provides between 128 and 256 bits of encryption
+strength.
+SP 800-56Ar3 Assurances
+To comply with the assurances found in Section 5.6.2 of SP 800-56Ar3, the operator must use the
+module together with an application that implements the TLS protocol. Additionally, the module’s
+approved “Key pair generation” service must be used to generate ephemeral Diffie- Hellman or EC
+Diffie-Hellman key pairs, or the key pairs must be obtained from another FIPS-validated module.
+As part of this service, the module will internally perform the full public key validation of the
+generated public key. The module’s shared secret computation service will internally perform the
+full public key validation of the peer public key, complying with Sections 5.6.2.2.1 and 5.6.2.2.2 of
+SP 800-56Ar3.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+37 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+9.4 SSP Entry and Output
+The module does not support manual SSP entry or intermediate SSP generation output. The SSPs
+are provided to the module via API input parameters in plaintext form and output via API output
+parameters in plaintext form within the physical perimeter of the operational environment. This is
+allowed by [FIPS140-3_IG] IG 9.5.A, according to the “CM Software to/from App via TOEPP Path”
+entry on the Key Establishment Table.
+9.5 SSP Storage
+All SSPs not generated by the module are provided by the calling application.
+The module does not perform persistent storage of SSPs. The SSPs are temporarily stored in the
+RAM in plaintext form. SSPs are provided to the module by the calling process and are destroyed
+when released by the appropriate zeroization function calls.
+9.6 SSP Zeroization
+The memory occupied by SSPs is allocated by regular memory allocation operating system calls.
+The application that is acting as the CO is responsible for calling the appropriate zeroization
+functions provided in the module's API and listed in Table 12. Calling the gnutls_global_deinit() will
+zeroize the SSPs stored in the TLS protocol internal state and also invoke the corresponding API
+functions listed in Table 12 to zeroize SSPs. The zeroization functions overwrite the memory
+occupied by SSPs with “zeros” and deallocate the memory with the regular memory deallocation
+operating system call. The completion of a zeroization routine(s) will indicate that a zeroization
+procedure succeeded.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+38 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+10 Self-tests
+The module performs the pre-operational self-test and CASTs automatically when the module is
+loaded into memory. The pre-operational self-test ensure that the module is not corrupted, and
+the CASTs ensure that the cryptographic algorithms work as expected. While the module is
+executing the self-tests, services are not available, and input and output are inhibited. The module
+is not available for use by the calling application until the pre-operational tests and CASTs are
+completed successfully. After the pre-operational test and the CASTs succeed, the module
+becomes operational. If any of the pre-operational test or any of the CASTs fail an error message is
+returned, and the module transitions to the error state.
+10.1 Pre-Operational Tests
+The module performs the integrity test using HMAC-SHA2-256. The details of integrity test are
+provided in 5.1.
+10.2 Conditional Tests
+10.2.1 Cryptographic algorithm tests
+Table 14 specifies all the CASTs. The CASTs are performed in the form of the Known Answer Tests
+(KATs) and are run prior to performing the integrity test. A KAT includes the comparison of a
+calculated output with an expected known answer, hard coded as part of the test vectors used in
+the test. If the values do not match, the KAT fails.
+Algorithm Test
+AES KAT AES CBC mode with 128, 256-bit keys, encryption and decryption
+(separately tested);
+KAT AES GCM mode with 256-bit key, encryption and decryption
+(separately tested);
+KAT AES XTS mode with 256-bit keys, encryption and decryption
+(separately tested);
+KAT AES CFB8 mode with 256-bit keys, encryption and decryption
+(separately tested);
+KAT AES CMAC mode with 256-bit keys, encryption and decryption
+(separately tested);
+Diffie-Hellman Primitive “Z” Computation KAT with 3072-bit key using ffdhe3072 safe-
+prime.
+DRBG KAT CTR_DRBG with AES with 256-bit keys without DF, without PR
+Health tests according to section 11.3 of [SP800-90Arev1]
+EC Diffie-Hellman Primitive “Z” Computation KAT with P-256 curve
+ECDSA KAT ECDSA with P-256 using SHA-256, P-384 using SHA-384, and P-521
+using SHA-512, signature generation and verification (separately tested)
+HKDF KDA KAT with HMAC-SHA2-256
+HMAC KAT HMAC-SHA-1, HMAC-SHA2-224, HMAC-SHA2-256, HMAC-SHA2-384,
+HMAC- SHA2-512
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+39 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Algorithm Test
+PBKDF2 KDF KAT with HMAC-SHA2-256
+RSA KAT RSA with 2048-bit key using SHA2-256, signature generation and
+verification (separately tested);
+SHA-3 KAT SHA3-224, SHA3-256, SHA3-384, SHA3-512
+TLSv1.2 KDF KAT with SHA2-256
+(RFC7627)
+Table 14 - Conditional Cryptographic Algorithms Self-Tests
+10.2.2 Pairwise Consistency Test
+The module performs the Pair-wise Consistency Tests (PCT) shown in the following table. If at least
+one of the tests fails, the module returns an error code and enters the Error state. When the
+module is in the Error state, no data is output, and cryptographic operations are not allowed.
+Algorithm Test
+ECDSA key generation PCT using SHA2-256, signature generation and verification.
+RSA key generation PCT using SHA2-256, signature generation and verification.
+Diffie-Hellman key generation PCT according to section 5.6.2.1.4 of [SP800-56Arev3]
+EC Diffie-Hellman key Covered by ECDSA PCT as allowed by IG 10.3.A additional
+generation comment 1
+Table 15 - Pairwise Consistency Test
+10.2.3 Periodic/On-Demand Self-Test
+The module provides the Self-Test service to perform self-tests on demand which includes the pre-
+operational test (i.e., integrity test) and the cryptographic algorithm self-tests (CASTs). The Self-
+Tests service can be called on demand by invoking the gnutls_fips140_run_self_tests() function
+which will perform integrity tests and the cryptographic algorithms self-tests. Additionally, the Self-
+Test service can be invoked by powering-off and reloading the module. During the execution of the
+on-demand self-tests, services are not available, and no data output is possible.
+10.3 Error States
+When the module fails any pre-operational self-test or conditional test, the module will return an
+error code to indicate the error and enters error state. Any further cryptographic operations and
+the data output via the data output interface are inhibited. The calling application can obtain the
+module state by calling the gnutls_fips140_get_operation_state() API function. The function returns
+GNUTLS_FIPS140_OP_ERROR if the module is in the Error state.
+The following table shows the error codes and the corresponding condition:
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+40 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Error Cause of Error Status Indicator
+State
+Error When the integrity tests or KATs fail at GNUTLS_E_SELF_TEST_ERROR (-400)
+State power-up.
+When the KAT of DRBG fails during pre- GNUTLS_E_RANDOM_FAILED (-206)
+operational tests
+When the newly generated RSA, ECDSA, GNUTLS_E_PK_GENERATION_ERROR (-403)
+Diffie-Hellman or EC Diffie-Hellman key
+pair fails the PCT
+When the module is in error state and GNUTLS_E_LIB_IN_ERROR_STATE (-402)
+caller requests cryptographic operations
+Table 16 - Error States
+Self-test errors transition the module into an error state that keeps the module operational but
+prevents any cryptographic related operations. The module must be restarted and perform the
+per-operational self-test and the CASTs to recover from these errors. If failures persist, the module
+must be re-installed.
+A completed list of the error codes can be found in Appendix C “Error Codes and Descriptions” in
+the gnutls.pdf provided with the module's code.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+41 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+11 Life-cycle assurance
+The following sections describe the Delivery and Operation and Crypto Officer Guidance of the
+module.
+11.1 Delivery and Operation
+11.1.1 Module Installation
+The Crypto Officer can install the RPM packages containing the module as listed in Table 18 using
+the zypper tool. The integrity of the RPM package is automatically verified during the installation,
+and the Crypto Officer shall not install the RPM package if there is any integrity error.
+11.1.2 Operating Environment Configuration
+The operating environment needs to be configured to support FIPS, so the following steps shall be
+performed with the root privilege:
+1. Install the dracut-fips RPM package:
+# zypper install dracut-fips
+2. Recreate the INITRAMFS image:
+# dracut -f
+3. After regenerating the initrd, the Crypto Officer has to append the following parameter in the
+/etc/default/grub configuration file in the GRUB_CMDLINE_LINUX_DEFAULT line:
+fips=1
+4. After editing the configuration file, please run the following command to change the setting in
+the boot loader:
+# grub2-mkconfig -o /boot/grub2/grub.cfg
+If /boot or /boot/efi resides on a separate partition, the kernel parameter boot=<partition of /boot
+or /boot/efi> must be supplied. The partition can be identified with the command "df /boot" or "df
+/boot/efi" respectively. For example:
+# df /boot
+Filesystem 1K-blocks Used Available Use% Mounted on
+/dev/sda1 233191 30454 190296 14% /boot
+The partition of /boot is located on /dev/sda1 in this example. Therefore, the following string needs
+to be appended in the aforementioned grub file:
+"boot=/dev/sda1"
+5. Reboot to apply these settings.
+Now, the operating environment is configured to support FIPS operation. The Crypto Officer should
+check the existence of the file /proc/sys/crypto/fips_enabled, and verify it contains a numeric value
+“1”. If the file does not exist or does not contain “1”, the operating environment is not configured
+to support FIPS and the module will not operate as a FIPS-validated module properly.
+11.1.3 Module Installation for Vendor Affirmed Platforms
+Table 17 includes the information on module installation process for the vendor affirmed platforms
+that are listed in Table 4.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+42 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Product Link
+SUSE Linux Enterprise https://documentation.suse.com/sle-micro/5.3/single-html/SLE-Micro-
+Micro 5.3 security/#sec-fips-slemicro-install
+SUSE Linux Enterprise https://documentation.suse.com/sles/15-SP4/html/SLES-all/book-
+Server for SAP 15SP4 security.html
+SUSE Linux Enterprise Base https://documentation.suse.com/smart/linux/html/concept-
+Container Image 15SP4 bci/index.html
+SUSE Linux Enterprise https://documentation.suse.com/sled/15-SP4/html/SLED-all/book-
+Desktop 15SP4 security.html
+SUSE Linux Enterprise Real https://documentation.suse.com/sle-rt/15-SP4/
+Time 15SP4
+Table 17 - Installation for Vendor Affirmed Platforms
+Note: Per section 7.9 in the FIPS 140-3 Management Manual [FIPS140-3_MM], the Cryptographic
+Module Validation Program (CMVP) makes no statement as to the correct operation of the module
+or the security strengths of the generated keys when this module is ported and executed in an
+operational environment not listed on the validation certificate.
+11.1.4 End of Life Procedure
+For secure sanitization of the cryptographic module, the module needs first to be powered off,
+which will zeroize all keys and CSPs in volatile memory. Then, for actual deprecation, the module
+shall be upgraded to a newer version that is FIPS 140-3 validated.
+The module does not possess persistent storage of SSPs, so further sanitization steps are not
+needed.
+11.2 Crypto Officer Guidance
+The binaries of the module are contained in the RPM packages for delivery. The Crypto Officer
+shall follow section 11.1.1 and 11.1.2 to configure the operational environment and install the
+module to be operated as a FIPS 140-3 validated module.
+Table 16 lists the RPM packages that contain the FIPS validated module. The "Show module name
+and version" service returns the value “GnuTLS version 3.7.3-150400.4.35.1”, which matches the
+version included in the RPM package filenames, and map to version 1.1 of the cryptogtaphic
+module.
+Processor Architecture RPM Packages
+Intel 64-bit libgnutls30-3.7.3-150400.4.35.1.x86_64.rpm
+libnettle8-3.7.3-150400.2.21.x86_64.rpm
+libhogweed6-3.7.3-150400.2.21.x86_64.rpm
+libgmp10-6.1.2-4.9.1.x86_64.rpm
+AMD 64-bit libgnutls30-3.7.3-150400.4.35.1.x86_64.rpm
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+43 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Processor Architecture RPM Packages
+libnettle8-3.7.3-150400.2.21.x86_64.rpm
+libhogweed6-3.7.3-150400.2.21.x86_64.rpm
+libgmp10-6.1.2-4.9.1.x86_64.rpm
+IBM z15 libgnutls30-3.7.3-150400.4.35.1.s390x.rpm
+libnettle8-3.7.3-150400.2.21.s390x.rpm
+libhogweed6-3.7.3-150400.2.21.s390x.rpm
+libgmp10-6.1.2-4.9.1.s390x.rpm
+ARMv8 64-bit libgnutls30-3.7.3-150400.4.35.1.aarch64.rpm
+libnettle8-3.7.3-150400.2.21.aarch64.rpm
+libhogweed6-3.7.3-150400.2.21.aarch64.rpm
+libgmp10-6.1.2-4.9.1.aarch64.rpm
+IBM Power10 64-bit libgnutls30-3.7.3-150400.4.35.1.ppc64le.rpm
+libnettle8-3.7.3-150400.2.21.ppc64le.rpm
+libhogweed6-3.7.3-150400.2.21.ppc64le.rpm
+libgmp10-6.1.2-4.9.1.ppc64le.rpm
+Table 18 - RPM packages
+11.2.1 TLS
+The TLS protocol implementation provides both server and client sides. In order to operate in the
+approved mode, digital certificates used for server and client authentication shall comply with the
+restrictions of key size and message digest algorithms imposed by [SP800-131Arev2]. In addition,
+as required also by [SP800-131Arev2], Diffie-Hellman with keys smaller than 2048 bits must not be
+used.
+The TLS protocol lacks the support to negotiate the used Diffie-Hellman key sizes. To ensure full
+support for all TLS protocol versions, the TLS client implementation of the module accepts Diffie-
+Hellman key sizes smaller than 2048 bits offered by the TLS server.
+For complying with the requirement to not allow Diffie-Hellman key sizes smaller than 2048 bits,
+the Crypto Officer must ensure that:
+• in case the module is used as a TLS server, the Diffie-Hellman parameters must be 2048
+bits or larger;
+• in case the module is used as a TLS client, the TLS server must be configured to only offer
+Diffie-Hellman keys of 2048 bits or larger.
+11.2.2 AES XTS
+The AES algorithm in XTS mode can be only used for the cryptographic protection of data on
+storage devices, as specified in [SP800-38E]. The length of a single data unit encrypted with the
+XTS-AES shall not exceed 2²⁰ AES blocks, that is 16MB of data.
+The module implements a check that ensures, before performing any cryptographic operation,
+that the two AES keys used in AES XTS mode are not identical (in compliance with IG C.I).
+Note: AES-XTS shall be used with 128 and 256-bit keys only. AES-XTS with 192-bit keys is not an
+Approved service.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+44 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+11.2.3 AES GCM IV
+The module implements AES GCM for being used in the TLS v1.2 and v1.3 protocols. AES GCM IV
+generation is in compliance with [FIPS140-3_IG] IG C.H for both protocols as follows:
+• For TLS v1.2, IV generation is in compliance with scenario 1.a of IG C.H and [RFC5288]. The
+module supports acceptable AES-GCM ciphersuites from section 3.3.1 of [SP800-52rev2].
+• For TLS v1.3, IV generation is in compliance with scenario 5 of IG C.H and [RFC8446]. The
+module supports acceptable AES-GCM ciphersuites from section 3.3.1 of [SP800-52rev2].
+The IV generated in both scenarios is only used within the context of the TLS protocol
+implementation. The nonce_explicit part of the IV does not exhaust the maximum number of
+possible values for a given session key. The design of the TLS protocol in this module implicitly
+ensures that the nonce_explicit, or counter portion of the IV will not exhaust all of its possible
+values.
+In case the module's power is lost and then restored, the key used for the AES GCM encryption or
+decryption shall be redistributed.
+11.2.4 Restrictions on environment variables and API functions
+The module cannot use the following environment variables:
+• GNUTLS_NO_EXPLICIT_INIT
+• GNUTLS_SKIP_FIPS_INTEGRITY_CHECKS
+The module can only be used with the cryptographic algorithms provided. Therefore, the following
+API functions are forbidden in the approved mode of operation:
+• gnutls_crypto_register_cipher
+• gnutls_crypto_register_aead_cipher
+• gnutls_crypto_register_mac
+• gnutls_crypto_register_digest
+• gnutls_privkey_import_ext4
+11.2.5 Key derivation using SP800-132 PBKDF
+The module provides password-based key derivation (PBKDF), compliant with SP800-132 and IG
+D.N. The module supports option 1a from section 5.4 of [SP800-132], in which the Master Key (MK)
+or a segment of it is used directly as the Data Protection Key (DPK).
+In accordance with [SP800-132], the following requirements shall be met.
+• Derived keys shall only be used in storage applications. The Master Key (MK) shall not be
+used for other purposes. The length of the MK or DPK shall be of 112 bits or more (this is
+verified by the module to determine the service is approved).
+• A portion of the salt, with a length of at least 128 bits (this is verified by the module to
+determine the service is approved), shall be generated randomly using the SP800-90Arev1
+DRBG,
+• The iteration count shall be selected as large as possible, as long as the time required to
+generate the key using the entered password is acceptable for the users. The minimum
+value shall be 1000 (this is verified by the module to determine the service is approved).
+• Passwords or passphrases, used as an input for the PBKDF, shall not be used as
+cryptographic keys.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+45 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+• The length of the password or passphrase shall be of at least 20 characters (this is verified
+by the module to determine the service is approved), and shall consist of lower-case, upper-
+case and numeric characters. The probability of guessing the value is estimated to be 10-20
+(assuming all digits).
+The calling application shall also observe the rest of the requirements and recommendations
+specified in [SP800-132].
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+46 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+12 Mitigation of other attacks
+The module does not offer mitigation of other attacks.
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+47 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+| Appendix A.  | TLS Cipher Suites  |     |     |
+| ------------ | ------------------ | --- | --- |
+The module supports the following cipher suites for the TLS protocol version 1.0, 1.1, 1.2 and 1.3,
+compliant with section 3.3.1 of [SP800-52rev2]. Each cipher suite defines the key exchange
+algorithm, the bulk encryption algorithm (including the symmetric key size) and the MAC
+algorithm.
+|                                      | Cipher Suite  | ID              | Reference  |
+| ------------------------------------ | ------------- | --------------- | ---------- |
+| TLS_DH_RSA_WITH_AES_128_CBC_SHA      |               | { 0x00, 0x31 }  | RFC3268    |
+| TLS_DHE_RSA_WITH_AES_128_CBC_SHA     |               | { 0x00, 0x33 }  | RFC3268    |
+| TLS_DH_RSA_WITH_AES_256_CBC_SHA      |               | { 0x00, 0x37 }  | RFC3268    |
+| TLS_DHE_RSA_WITH_AES_256_CBC_SHA     |               | { 0x00, 0x39 }  | RFC3268    |
+| TLS_DH_RSA_WITH_AES_128_CBC_SHA256   |               | { 0x00,0x3F }   | RFC5246    |
+| TLS_DHE_RSA_WITH_AES_128_CBC_SHA256  |               | { 0x00,0x67 }   | RFC5246    |
+| TLS_DH_RSA_WITH_AES_256_CBC_SHA256   |               | { 0x00,0x69 }   | RFC5246    |
+| TLS_DHE_RSA_WITH_AES_256_CBC_SHA256  |               | { 0x00,0x6B }   | RFC5246    |
+| TLS_PSK_WITH_AES_128_CBC_SHA         |               | { 0x00, 0x8C }  | RFC4279    |
+| TLS_PSK_WITH_AES_256_CBC_SHA         |               | { 0x00, 0x8D }  | RFC4279    |
+TLS_DHE_RSA_WITH_AES_128_GCM_SHA256  { 0x00, 0x9E }  RFC5288
+TLS_DHE_RSA_WITH_AES_256_GCM_SHA384  { 0x00, 0x9F }  RFC5288
+| TLS_DH_RSA_WITH_AES_128_GCM_SHA256  |     | { 0x00, 0xA0 }  | RFC5288  |
+| ----------------------------------- | --- | --------------- | -------- |
+| TLS_DH_RSA_WITH_AES_256_GCM_SHA384  |     | { 0x00, 0xA1 }  | RFC5288  |
+TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA  { 0xC0, 0x04 }  RFC4492
+TLS_ECDH_ECDSA_WITH_AES_256_CBC_SHA  { 0xC0, 0x05 }  RFC4492
+TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA  { 0xC0, 0x09 }  RFC4492
+TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA  { 0xC0, 0x0A }  RFC4492
+| TLS_ECDH_RSA_WITH_AES_128_CBC_SHA   |     | { 0xC0, 0x0E }  | RFC4492  |
+| ----------------------------------- | --- | --------------- | -------- |
+| TLS_ECDH_RSA_WITH_AES_256_CBC_SHA   |     | { 0xC0, 0x0F }  | RFC4492  |
+| TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA  |     | { 0xC0, 0x13 }  | RFC4492  |
+| TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA  |     | { 0xC0, 0x14 }  | RFC4492  |
+TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256  { 0xC0, 0x23 }  RFC5289
+TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384  { 0xC0, 0x24 }  RFC5289
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+|     |     |     | 48 of 55  |
+| --- | --- | --- | --------- |
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module  FIPS 140-3 Non-Proprietary Security Policy
+|     | Cipher Suite  | ID  | Reference  |
+| --- | ------------- | --- | ---------- |
+TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA256  { 0xC0, 0x25 }  RFC5289
+TLS_ECDH_ECDSA_WITH_AES_256_CBC_SHA384  { 0xC0, 0x26 }  RFC5289
+TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256  { 0xC0, 0x27 }  RFC5289
+TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384  { 0xC0, 0x28 }  RFC5289
+TLS_ECDH_RSA_WITH_AES_128_CBC_SHA256  { 0xC0, 0x29 }  RFC5289
+TLS_ECDH_RSA_WITH_AES_256_CBC_SHA384  { 0xC0, 0x2A }  RFC5289
+TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256  { 0xC0, 0x2B }  RFC5289
+TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384  { 0xC0, 0x2C }  RFC5289
+TLS_ECDH_ECDSA_WITH_AES_128_GCM_SHA256  { 0xC0, 0x2D }  RFC5289
+TLS_ECDH_ECDSA_WITH_AES_256_GCM_SHA384  { 0xC0, 0x2E }  RFC5289
+TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256  { 0xC0, 0x2F }  RFC5289
+TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384  { 0xC0, 0x30 }  RFC5289
+TLS_ECDH_RSA_WITH_AES_128_GCM_SHA256  { 0xC0, 0x31 }  RFC5289
+TLS_ECDH_RSA_WITH_AES_256_GCM_SHA384  { 0xC0, 0x32 }  RFC5289
+| TLS_DHE_RSA_WITH_AES_128_CCM    |     | { 0xC0, 0x9E }  | RFC6655  |
+| ------------------------------- | --- | --------------- | -------- |
+| TLS_DHE_RSA_WITH_AES_256_CCM    |     | { 0xC0, 0x9F }  | RFC6655  |
+| TLS_DHE_RSA_WITH_AES_128_CCM_8  |     | { 0xC0, 0xA2 }  | RFC6655  |
+| TLS_DHE_RSA_WITH_AES_256_CCM_8  |     | { 0xC0, 0xA3 }  | RFC6655  |
+| TLS_AES_128_GCM_SHA256          |     | { 0x13, 0x01 }  | RFC8446  |
+| TLS_AES_256_GCM_SHA384          |     | { 0x13, 0x02 }  | RFC8446  |
+| TLS_AES_128_CCM_SHA256          |     | { 0x13, 0x04 }  | RFC8446  |
+| TLS_AES_128_CCM_8_SHA256        |     | { 0x13, 0x05 }  | RFC8446  |
+Table 19 - TLS Cipher Suites
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+|     |     |     | 49 of 55  |
+| --- | --- | --- | --------- |
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Appendix B. Glossary and Abbreviations
+AES Advanced Encryption Standard
+AES-NI Advanced Encryption Standard New Instructions
+CAVP Cryptographic Algorithm Validation Program
+CBC Cipher Block Chaining
+CCM Counter with Cipher Block Chaining-Message Authentication Code
+CFB Cipher Feedback
+CMAC Cipher-based Message Authentication Code
+CMVP Cryptographic Module Validation Program
+CPACF Central Processor Assist for Cryptographic Function
+CSP Critical Security Parameter
+CTR Counter Mode
+DES Data Encryption Standard
+DF Derivation Function
+DSA Digital Signature Algorithm
+DRBG Deterministic Random Bit Generator
+ECB Electronic Code Book
+ECC Elliptic Curve Cryptography
+FFC Finite Field Cryptography
+FIPS Federal Information Processing Standards Publication
+FSM Finite State Model
+GCM Galois Counter Mode
+HMAC Hash Message Authentication Code
+KAS Key Agreement Schema
+KAT Known Answer Test
+MAC Message Authentication Code
+NIST National Institute of Science and Technology
+OFB Output Feedback
+O/S Operating System
+PAA Processor Algorithm Acceleration
+PAI Processor Algorithm Implementation
+PR Prediction Resistance
+PSS Probabilistic Signature Scheme
+RNG Random Number Generator
+RSA Rivest, Shamir, Addleman
+SHA Secure Hash Algorithm
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+50 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+SHS Secure Hash Standard
+SSH Secure Shell
+SSP Sensitive Security Parameter
+TDES Triple-DES
+XTS XEX-based Tweaked-codebook mode with cipher text Stealing
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+51 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Appendix C. References
+FIPS140-3 FIPS PUB 140-3 - Security Requirements For Cryptographic
+Modules
+March 2019
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.140-3.pdf
+FIPS140-3_IG Implementation Guidance for FIPS PUB 140-3 and the
+Cryptographic Module Validation Program
+March 2024
+https://csrc.nist.gov/csrc/media/Projects/cryptographic-module-validation-
+program/documents/fips%20140-3/FIPS%20140-3%20IG.pdf
+FIPS140-3_MM FIPS 140-3 Cryptographic Module Validation Program -
+Management Manual
+April 2024
+https://csrc.nist.gov/csrc/media/Projects/cryptographic-module-validation-
+program/documents/fips%20140-3/FIPS-140-3-
+CMVP%20Management%20Manual.pdf
+FIPS180-4 Secure Hash Standard (SHS)
+August 2015
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf
+FIPS186-4 Digital Signature Standard (DSS)
+July 2013
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-4.pdf
+FIPS197 Advanced Encryption Standard
+November 2001
+https://csrc.nist.gov/publications/fips/fips197/fips-197.pdf
+FIPS198-1 The Keyed Hash Message Authentication Code (HMAC)
+July 2008
+https://csrc.nist.gov/publications/fips/fips198-1/FIPS-198-1_final.pdf
+FIPS202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output
+Functions
+August 2015
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf
+PKCS#1 Public Key Cryptography Standards (PKCS) #1: RSA Cryptography
+Specifications Version 2.1
+February 2003
+https://www.ietf.org/rfc/rfc3447.txt
+RFC3394 Advanced Encryption Standard (AES) Key Wrap Algorithm
+September 2002
+https://www.ietf.org/rfc/rfc3394.txt
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+52 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+SP800-38A NIST Special Publication 800-38A - Recommendation for Block
+Cipher Modes of Operation Methods and Techniques
+December 2001
+https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-
+38a.pdf
+SP800-38B NIST Special Publication 800-38B - Recommendation for Block
+Cipher Modes of Operation: The CMAC Mode for Authentication
+May 2005
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38b.pdf
+SP800-38C NIST Special Publication 800-38C - Recommendation for Block
+Cipher Modes of Operation: the CCM Mode for Authentication and
+Confidentiality
+May 2004
+https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-
+38c.pdf
+SP800-38D NIST Special Publication 800-38D - Recommendation for Block
+Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC
+November 2007
+https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-
+38d.pdf
+SP800-38E NIST Special Publication 800-38E - Recommendation for Block
+Cipher Modes of Operation: The XTS AES Mode for Confidentiality
+on Storage Devices
+January 2010
+https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-
+38e.pdfhttps://csrc.nist.gov/publications/nistpubs/800-38E/nist-sp-800-
+38E.pdf
+SP800-38F NIST Special Publication 800-38F - Recommendation for Block
+Cipher Modes of Operation: Methods for Key Wrapping
+December 2012
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38F.pdf
+SP800-38G NIST Special Publication 800-38G - Recommendation for Block
+Cipher Modes of Operation: Methods for Format - Preserving
+Encryption
+March 2016
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38G.pdf
+SP800-52rev2 NIST Special Publication 800-52 Revision 2 - Guidelines for the
+Selection, Configuration, and Use of Transport Layer Security (TLS)
+Implementations
+August 2019
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-52r2.pdf
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+53 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+SP800-56Arev3 NIST Special Publication 800-56A Revision 3 - Recommendation for
+Pair Wise Key Establishment Schemes Using Discrete Logarithm
+Cryptography
+April 2018
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-56Ar3.pdf
+SP800-56Crev2 NIST Special Publication 800-56C Revision 2 - Recommendation for
+Key Derivation through Extraction-then-Expansion
+August 2020
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-56Cr2.pdf
+SP800-57rev5 NIST Special Publication 800-57 Part 1 Revision 5 -
+Recommendation for Key Management Part 1: General
+May 2020
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-
+57pt1r5.pdf
+SP800-90Arev1 NIST Special Publication 800-90A Revision 1 - Recommendation for
+Random Number Generation Using Deterministic Random Bit
+Generators
+June 2015
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90Ar1.pdf
+SP800-90B NIST Special Publication 800-90B - Recommendation for the
+Entropy Sources Used for Random Bit Generation
+January 2018
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90B.pdf
+SP800-108rev1 NIST Special Publication 800-108 Revision 1 - Recommendation for
+Key Derivation Using Pseudorandom Functions (Revised)
+August 2022
+https://csrc.nist.gov/publications/nistpubs/800-108/sp800-108.pdf
+SP800-131Arev2 NIST Special Publication 800-131 Revision 2 - Transitions:
+Recommendation for Transitioning the Use of Cryptographic
+Algorithms and Key Lengths
+March 2019
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-
+131Ar2.pdf
+SP800-132 NIST Special Publication 800-132 - Recommendation for Password-
+Based Key Derivation - Part 1: Storage Applications
+December 2010
+https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-
+132.pdf
+SP800-133rev2 NIST Special Publication 800-133 Revision 2 - Recommendation for
+Cryptographic Key Generation
+June 2020
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-133r2.pdf
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+54 of 55
+
+SUSE Linux Enterprise GnuTLS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+SP800-135rev1 NIST Special Publication 800-135 Revision 1 - Recommendation for
+Existing Application-Specific Key Derivation Functions
+December 2011
+https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-
+135r1.pdf
+SP800-140B NIST Special Publication 800-140B - CMVP Security Policy
+Requirements
+March 2020
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-140B.pdf
+RFC7627 Transport Layer Security (TLS) Session Hash and Extended Master
+Secret Extension
+September 2015
+https://www.rfc-editor.org/rfc/rfc7627.txt
+RFC5288 AES Galois Counter Mode (GCM) Cipher Suites for TLS
+August 2008
+https://www.rfc-editor.org/rfc/rfc5288.txt
+RFC8446 The Transport Layer Security (TLS) Protocol Version 1.3
+August 2018
+https://www.rfc-editor.org/rfc/rfc8446.txt
+© 2024 SUSE, LLC / atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+55 of 55

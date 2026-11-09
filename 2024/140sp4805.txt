@@ -1,0 +1,1466 @@
+Panorama Virtual Appliance 10.1
+FIPS 140-3 Non-Proprietary Security Policy
+Version: 1.2
+Revision Date: February 13, 2025
+Palo Alto Networks, Inc.
+www.paloaltonetworks.com
+© 2025 Palo Alto Networks, Inc. Palo Alto Networks is a registered trademark of Palo Alto Networks. A list of our trademarks can
+be found at https://www.paloaltonetworks.com/company/trademarks.html. All other marks mentioned herein may be trademarks
+of their respective companies.
+This document may be freely reproduced and distributed whole and intact including this copyright notice.
+
+Table of Contents
+1. General 3
+2. Cryptographic Module Specification 3
+3. Cryptographic Module Interfaces 10
+4. Roles, Services, and Authentication 11
+5. Software/Firmware Security 17
+6. Operational Environment 18
+7. Physical Security 18
+8. Non-Invasive Security 18
+9. Sensitive Security Parameters Management 18
+10. Self-Tests 21
+11. Life-cycle Assurance 23
+12. Mitigation of Other Attacks 25
+13. References 25
+14. Definitions and Acronyms 25
+© 2025 Palo Alto Networks, Inc. Panorama VM 10.1 Security Policy 2
+
+1.  General
+The Panorama Virtual Appliance 10.1 from Palo Alto Networks Inc., hereafter referred to as “Panorama VM” or the
+“cryptographic module” are multi-chip standalone cryptographic modules designed to fulfill FIPS 140-3 level 1 requirements.
+The Panorama VM provides a centralized monitoring and management of multiple Palo Alto Networks next-generation (NG)
+firewalls and Wildfire appliances.
+For purposes of this validation, the exact software version of the module tested was 10.1.5. The cryptographic module meets
+the overall requirements applicable to Level 1 security of FIPS 140-3.
+Table 1 - Security Levels
+ISO/IEC 24759 Section 6.  FIPS 140-3 Section Title       Security Level
+| 1   | General                              | 1    |
+| --- | ------------------------------------ | ---- |
+| 2   | Cryptographic Module Specification   | 1    |
+| 3   | Cryptographic Module Interfaces      | 1    |
+| 4   | Roles, Services, and Authentication  | 3    |
+| 5   | Software/Firmware Security           | 1    |
+| 6   | Operational Environment              | 1    |
+| 7   | Physical Security                    | N/A  |
+| 8   | Non-Invasive Security                | N/A  |
+| 9   | Security Parameter Management        | 1    |
+| 10  | Self-Tests                           | 1    |
+| 11  | Life-Cycle Assurance                 | 3    |
+| 12  | Mitigation of Other Attacks          | N/A  |
+|     | Overall Level                        | 1    |
+
+2.  Cryptographic Module Specification
+The tested operational environments are highlighted in Table 2.
+
+Table 2 – Tested Operational Environments
+#  Operating System  Hardware Platform  Processor   PAA/Accelerati
+on
+1  VMware ESXi v7.0  Dell PowerEdge R740  Intel Gold 6248  N/A
+2  KVM on Ubuntu 20.04  Dell PowerEdge R740  Intel Gold 6248  N/A
+3  Hyper-V 2019 on Microsoft Hyper-V  Dell PowerEdge R740  Intel Gold 6248  N/A
+Server 2019
+
+© 2025      Palo Alto Networks, Inc.  Panorama VM 10.1 Security Policy    3
+
+Table 3 – Vendor Affirmed Operational Environments
+# Operating System Hardware Platform
+1 Amazon Web Services (AWS) x86 Architecture
+2 Microsoft Azure (Note: Specific processor/hardware is dependent on Instance/Machine
+Type selected for operation system)
+3 Google Cloud Platform (GCP)
+Operator Porting Rules
+The CMVP allows user porting of a validated software module to an operational environment which was not included as part
+of the validation testing. An operator may install and run this module on any general purpose computer (GPC) or platform
+using the specified hypervisor and operating system on the validation certificate or other compatible operating and/or
+hypervisor system and affirm the module's continued FIPS 140-3 validation compliance.
+The CMVP makes no statement as to the correct operation of the module or the security strengths of the generated keys
+when ported and executed in an operational environment not listed on the validation certificate.
+Approved Mode of Operation
+The following procedure will initialize the modules into the Approved mode of operation:
+● During initial boot up, break the boot sequence via the console port connection (by pressing the maint button when
+instructed to do so) to access the main menu.
+● Select “Continue.”
+● Select the “Set FIPS-CC Mode” option to initialize the Approved mode.
+● Select “Enable FIPS-CC Mode”.
+● When prompted, select “Reboot” and the module will re-initialize and continue into the Approved mode of operation
+(FIPS-CC mode).
+● The module will reboot.
+● In “FIPS-CC” mode, the console port is available only as a status output port.
+● Once the module has finished booting, the Crypto Officer can authenticate using the default credentials that come
+with the module
+o Once authenticated, the module will automatically require the operator to change their password; and the
+default credential is overwritten
+The module will automatically indicate the Approved mode of operation in the following manner:
+● Status output interface will indicate “**** FIPS-CC MODE ENABLED ****” via the CLI session.
+● Status output interface will indicate “FIPS-CC mode enabled successfully” via the console port.
+● The module will display “FIPS-CC” at all times in the status bar at the bottom of the web interface.
+● The module will display “fips-cc” when “show system info” is entered via the CLI
+Should one or more power-up self-tests fail, the Approved mode of operation will not be achieved. Feedback will consist of:
+● The module will output “FIPS-CC failure”
+● The module will reboot and enter a state in which the reason for the reboot can be determined.
+● To determine which self-test caused the system to reboot into the error state, connect the console cable and follow
+the on-screen instructions to view the self-test output.
+Note: Disabling “FIPS-CC” mode causes a complete factory reset, which is described in the Zeroization section below.
+© 2025 Palo Alto Networks, Inc. Panorama VM 10.1 Security Policy 4
+
+Non-Compliant State
+Failure to follow the directions in the Approved Mode of Operation above or rules noted in Section 11 will result in the
+module operating in a non-compliant state, which is considered out of scope of this validation.
+Selecting Panorama, Management-Only, and Log Collector System Modes
+The Panorama VM supports multiple configurations that provide varying services. The Cryptographic Officer can initialize
+the module into different System Mode. The module supports the following System Modes:
+● Panorama
+● Management-Only
+● Log Collector
+The default and primary mode of operation is Panorama mode. An additional mode, Log Collector mode, focuses primarily on
+log gathering instead of management. The final mode supported by the module is Management-Only, which focuses
+primarily on management functions without logging capabilities.
+To convert the module from the default mode, Panorama mode, to Log Collector or Management-Only mode, follow the steps
+below:
+Convert the Panorama VM from Panorama mode to Log Collector or Management-Only mode:
+● Log into the CLI via SSH, CO is authenticated with username/password
+● Enter “request system system-mode logger” or “request system system-mode management-only”
+● Enter “Y” to confirm the change to the selected mode.
+● The system will reboot and perform the required power on self-tests.
+Convert the Panorama VM from Log Collector or Management-Only mode to Panorama mode:
+● Log into the CLI via SSH, CO is authenticated with username/password
+● Enter “request system system-mode panorama”
+● Enter “Y” to confirm the change to the selected mode.
+● The system will reboot and perform the required power on self-tests
+Note: Changing the System Mode does not change FIPS-CC Mode.
+Zeroization
+The following procedure will zeroize the module:
+● Access the module’s CLI via SSH, and command the module to enter maintenance mode (“debug system
+maintenance-mode”); the module will reboot
+o Note: Establish a serial connection to the console port
+● After reboot, select “Continue.”
+● Select “Factory Reset”
+● The module will perform a zeroization, and provide the following message once complete:
+o “Factory Reset Status: Success”
+Note: Following the completion of this procedure, the module will be placed back into an uninitialized state.
+Approved and Allowed Algorithms
+The cryptographic modules support the following Approved algorithms. Only the algorithms, modes, and key sizes specified
+in this table are used by the module. The CAVP certificate may contain more tested options than listed in this table.
+© 2025 Palo Alto Networks, Inc. Panorama VM 10.1 Security Policy 5
+
+     Table 4 – Approved Algorithms
+CAVP  Algorithm  Mode/Method  Description/Key Size(s)/Key  Use/Function
+| Cert  | and Standard  |     | Strength(s)  |     |
+| ----- | ------------- | --- | ------------ | --- |
+ Conditioning
+|        | Component     |               |            | Vetted conditioning component for ESV  |
+| ------ | ------------- | ------------- | ---------- | -------------------------------------- |
+| A1791  |               |  AES-CBC-MAC  |  128 bits  |                                        |
+|        | AES-CBC-MAC   |               |            | Cert. #E129                            |
+SP 800-90B
+Encryption
+AES-CBC [SP
+| A2244  |     | CBC  | 128, 192 and 256 bits  | Decryption  |
+| ------ | --- | ---- | ---------------------- | ----------- |
+800-38A]
+
+Encryption
+AES-CFB128 [SP
+| A2244  |     | CFB128  | 128 bits  | Decryption  |
+| ------ | --- | ------- | --------- | ----------- |
+800-38A]
+
+Encryption
+AES-CTR [SP
+| A2244  |     | CTR  | 128, 192 and 256 bits  | Decryption  |
+| ------ | --- | ---- | ---------------------- | ----------- |
+800-38A]
+
+|        | AES-GCM       | GCM**  | 128 and 256 bits  | Encryption  |
+| ------ | ------------- | ------ | ----------------- | ----------- |
+| A2244  |               |        |                   |             |
+|        | [SP 800-38D]  |        |                   | Decryption  |
+
+Counter DRBG
+A2244  Counter DRBG  AES 256 bits with Derivation Function Enabled  Random Bit Generator
+[SP 800-90Arev1]
+|        | ECDSA KeyGen  | ECDSA KeyGen  |                      | Key Generation         |
+| ------ | ------------- | ------------- | -------------------- | ---------------------- |
+| A2244  |               |               | P-256, P-384, P-521  |                        |
+|        | (FIPS 186-4)  | (FIPS 186-4)  |                      |                        |
+|        | ECDSA KeyVer  | ECDSA KeyVer  |                      | Public Key Validation  |
+| A2244  |               |               | P-256, P-384, P-521  |                        |
+|        | (FIPS 186-4)  | (FIPS 186-4)  |                      |                        |
+ECDSA SigGen  ECDSA SigGen  P-256, P-384, P-521 with SHA2-224, SHA2-256,  Signature Generation
+A2244
+|        | (FIPS 186-4)  | (FIPS 186-4)  | SHA2-384, and SHA2-512                     |                               |
+| ------ | ------------- | ------------- | ------------------------------------------ | ----------------------------- |
+|        | ECDSA SigVer  | ECDSA SigVer  | P-256, P-384, P-521 with SHA-1, SHA2-224,  |                               |
+| A2244  |               |               |                                            | Signature Verification        |
+|        | (FIPS 186-4)  | (FIPS 186-4)  | SHA2-256, SHA2-384, and SHA2-512           |                               |
+| A2244  | HMAC-SHA-1    |               |                                            |                               |
+|        |               | HMAC          | HMAC-SHA-1 with λ=160                      | Authentication for protocols  |
+[FIPS 198-1]
+| A2244  | HMAC-SHA2-224   |       | HMAC-SHA2-224 with λ=224  |                               |
+| ------ | --------------- | ----- | ------------------------- | ----------------------------- |
+|        | [FIPS 198-1]    | HMAC  |                           | Authentication for protocols  |
+| A2244  | HMAC-SHA2-256   |       |                           |                               |
+HMAC  HMAC-SHA2-256 with λ=256   Authentication for protocols
+[FIPS 198-1]
+| A2244  | HMAC-SHA2-384  |     |     |     |
+| ------ | -------------- | --- | --- | --- |
+HMAC  HMAC-SHA2-384 with λ=384  Authentication for protocols
+ [FIPS 198-1]
+| A2244  | HMAC-SHA2-512  |     |     |     |
+| ------ | -------------- | --- | --- | --- |
+HMAC  HMAC-SHA2-512 with λ=512   Authentication for protocols
+[FIPS 198-1]
+|        | KAS-ECC-SSC  | KAS  | Ephemeral Unified Model: P-256/P-384/P-521  |               |
+| ------ | ------------ | ---- | ------------------------------------------- | ------------- |
+| A2244  |              |      |                                             | Key Exchange  |
+|        | Sp800-56Ar3  |      |                                             |               |
+A2244  KAS-FFC-SSC SP  KAS  dhEphem: MODP-2048  Key Exchange
+800-56Ar3
+KDF SNMP [SP
+Engine ID:
+| A2244  | 800-135rev1]  | SNMPv3 KDF  |     | SNMPv3  |
+| ------ | ------------- | ----------- | --- | ------- |
+80001F88043030303030343935323630
+(CVL)
+KDF SSH [SP
+A2244  800-135rev1]  SSHv2 KDF  SHA-1, SHA2-256, SHA2-512  SSH
+(CVL)
+|        |          | TLS 1.0/1.1 KDF,  | TLS v1.0/1.1                                 |        |
+| ------ | -------- | ----------------- | -------------------------------------------- | ------ |
+| A2244  | KDF TLS  |                   |                                              | TLS    |
+|        |          | TLS1.2 KDF        | TLS v1.2 Hash Algorithm: SHA2-256, SHA2-384  |        |
+
+© 2025      Palo Alto Networks, Inc.  Panorama VM 10.1 Security Policy    6
+
+|     | [SP  |     |     |     |
+| --- | ---- | --- | --- | --- |
+800-135rev1]
+(CVL)
+|        | RSA KeyGen    | RSA KeyGen (FIPS  |                            | Key Pair Generation  |
+| ------ | ------------- | ----------------- | -------------------------- | -------------------- |
+| A2244  |               |                   | 2048, 3072, and 4096 bits  |                      |
+|        | (FIPS 186-4)  | 186-4)            |                            |                      |
+(ANSI X9.31, RSASSA-PKCS1_v1-5,
+|        | RSA SigGen    | RSA SigGen (FIPS  |                                             | Signature Generation  |
+| ------ | ------------- | ----------------- | ------------------------------------------- | --------------------- |
+| A2244  |               |                   | RSASSA-PSS): 2048, 3072, and 4096-bit with  |                       |
+|        | (FIPS 186-4)  | 186-4)            |                                             |                       |
+hashes SHA2-256/384/512
+(ANSI X9.31, RSASSA-PKCS1_v1-5,
+RSASSA-PSS): 2048, 3072, 4096-bit (per IG C.F)
+with hashes SHA-1 and
+|        | RSA SigVer (FIPS  | RSA SigVer (FIPS  | SHA2-224+++/256/384/512 (Signature  |                         |
+| ------ | ----------------- | ----------------- | ----------------------------------- | ----------------------- |
+| A2244  |                   |                   |                                     | Signature Verification  |
+|        | 186-4)            | 186-4)            | Verification)                       |                         |
+
++++ This Hash algorithm is not supported for
+ANSI X9.31
+Digital Signature
+Generation/Verification
+|        | SHA-1 [FIPS  |      | SHA-1  |     |
+| ------ | ------------ | ---- | ------ | --- |
+| A2244  |              | SHA  |        |     |
+|        | 180-4]       |      |        |     |
+Non-Digital Signature Applications
+(e.g. component of HMAC)
+Digital Signature
+Generation/Verification
+SHA2-224 [FIPS
+| A2244  |     | SHA2  | SHA-224  |     |
+| ------ | --- | ----- | -------- | --- |
+180-4]
+Non-Digital Signature Applications
+(e.g. component of HMAC)
+Digital Signature
+Generation/Verification
+SHA2-256 [FIPS
+| A2244  |     | SHA2  | SHA-256  |     |
+| ------ | --- | ----- | -------- | --- |
+180-4]
+Non-Digital Signature Applications
+(e.g. component of HMAC)
+Digital Signature
+Generation/Verification
+SHA2-384 [FIPS
+| A2244  |     | SHA2  | SHA-384  |     |
+| ------ | --- | ----- | -------- | --- |
+180-4]
+Non-Digital Signature Applications
+(e.g. component of HMAC)
+Digital Signature
+Generation/Verification
+SHA2-512 [FIPS
+| A2244  |     | SHA2  | SHA-512  |     |
+| ------ | --- | ----- | -------- | --- |
+180-4]
+Non-Digital Signature Applications
+(e.g. component of HMAC)
+Safe Primes Key
+Safe Primes Key
+A2244  Generation [RFC  MODP-2048  Safe Primes Key Generation
+Generation
+3526]
+Safe Primes Key
+Safe Primes Key
+A2244  Verification [RFC  MODP-2048  Safe Primes Key Verification
+Verification
+3526]
+SP 800-38A, FIPS
+AES Cert.
+|     |     | 198-1, and SP  |     | Key Wrapping. AES-CBC or AES-CTR  |
+| --- | --- | -------------- | --- | --------------------------------- |
+#A2244
+KTS [SP  800-38F. KTS (key  128, 192, and 256-bit keys providing 128, 192, or  with HMAC-SHA-1, HMAC-SHA2-256,
+and HMAC
+800-38F]  wrapping and  256 bits of encryption strength  HMAC-SHA2-384, or
+Cert.
+|     |     | unwrapping) per IG  |     | HMAC-SHA2-512   |
+| --- | --- | ------------------- | --- | --------------- |
+#A2244
+D.G.
+SP 800-38D and SP
+| AES-GCM  |           | 800-38F. KTS (key   |                                                 |                         |
+| -------- | --------- | ------------------- | ----------------------------------------------- | ----------------------- |
+|          | KTS [SP   |                     | 128 and 256-bit keys providing 128 or 256 bits  |                         |
+| Cert.    |           | wrapping and        |                                                 | Key Wrapping. AES-GCM.  |
+|          | 800-38F]  |                     | of encryption strength                          |                         |
+| #A2244   |           | unwrapping) per IG  |                                                 |                         |
+D.G.
+| ESV Cert.  |             |      | Palo Alto Networks DRNG RDSEED Entropy  |           |
+| ---------- | ----------- | ---- | --------------------------------------- | --------- |
+|            | SP 800-90B  | ESV  |                                         | Entropy   |
+| #E129      |             |      | Source                                  |           |
+
+© 2025      Palo Alto Networks, Inc.  Panorama VM 10.1 Security Policy    7
+
+KAS-ECC-S
+SC Cert.
+SP 800-56Arev3.
+#A2244, KAS [SP P-256, P-384, and P-521 curves providing 128,
+KAS-ECC per IG D.F Key Exchange with protocol KDF
+KDF SSH 800-56Arev3] 192, or 256 bits of encryption strength
+Scenario 2 path (2).
+Cert.
+#A2244
+KAS-ECC-S
+SC Cert.
+SP 800-56Arev3.
+#A2244, KAS [SP P-256, P-384, and P-521 curves providing 128,
+KAS-ECC per IG D.F Key Exchange with protocol KDF
+KDF TLS 800-56Arev3] 192, or 256 bits of encryption strength
+Scenario 2 path (2).
+Cert.
+#A2244
+KAS-FFC-S
+SC Cert.
+SP 800-56Arev3.
+#A2244, KAS [SP 2048-bit key providing 112 bits of encryption
+KAS-FFC per IG D.F Key Exchange with protocol KDF
+KDF SSH 800-56Arev3] strength
+Scenario 2 path (2).
+Cert.
+#A2244
+KAS-FFC-S
+SC Cert.
+SP 800-56Arev3.
+#A2244, KAS [SP 2048-bit key providing 112 bits of encryption
+KAS-FFC per IG D.F Key Exchange with protocol KDF
+KDF TLS 800-56Arev3] strength
+Scenario 2 path (2).
+Cert.
+#A2244
+Key Generation
+Note:The seeds used for asymmetric
+Vendor CKG (SP Section 5.1, Section Cryptographic Key Generation; SP 800-133rev2
+key pair generation are produced using
+Affirmed 800-133rev2) 5.2 and IG D.I (asymmetric seeds).
+the unmodified/direct output of the
+DRBG
+** The module is compliant to IG C.H: GCM is used in the context of TLS and SSH:
+● For TLS, The GCM implementation meets Scenario 1 of IG C.H: it is used in a manner compliant with SP
+800-52 and in accordance with Section 4 of RFC 5288 for TLS key establishment, and ensures when the
+nonce_explicit part of the IV exhausts all possible values for a given session key, that a new TLS
+handshake is initiated per sections 7.4.1.1 and 7.4.1.2 of RFC 5246. During operational testing, the
+module was tested against an independent version of TLS and found to behave correctly.
+o From this RFC 5288, the GCM cipher suites in use are
+TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
+TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
+TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, and
+TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+● For SSH, the module meets Scenario 1 of IG C.H. The module conforms to RFCs 4252, 4253, and 5647.
+The fixed field is 32 bits in length and is derived using the SSH KDF; this ensures the fixed field is unique
+for any given GCM session. The invocation field is 64 bits in length and is incremented for each invocation
+of GCM; this prevents the IV from repeating until the entire invocation field space of 264 is exhausted,
+which can take hundreds of years. (in FIPS-CC Mode, SSH rekey is automatically configured at 1 GB of
+data or 1 hour, whichever comes first)
+In all the above cases, the nonce explicit is always generated deterministically. Also, AES GCM keys are zeroized
+when the module is power-cycled. For each new TLS or SSH session, a new AES GCM key is established.
+© 2025 Palo Alto Networks, Inc. Panorama VM 10.1 Security Policy 8
+
+The module is compliant to IG C.F:
+The module utilizes approved modulus sizes 2048, 3072, and 4096 bits for RSA signatures. This functionality has
+been CAVP tested as noted above. The minimum number of Miller Rabin tests for each modulus size is implemented
+according to Table C.2 of FIPS 186-4. For modulus size 4096 the module implements the largest number of
+Miller-Rabin tests shown in Table C.2. RSA SigVer is CAVP tested for all three supported modulus sizes as noted
+above. The module does not perform FIPS 186-2 SigVer. All supported modulus sizes are CAVP testable and tested
+as noted above. The module does not implement RSA key transport in the approved mode.
+The module does not have any algorithms that fall under:
+- Non-Approved Algorithms Allowed in the Approved Mode of Operation
+- Non-Approved Algorithms Not Allowed in the Approved Mode of Operation
+The cryptographic module supports the following non-Approved algorithms that are allowed for use in the Approved mode
+of operation:
+Table 5A - Non-Approved Algorithms Allowed in the Approved Mode of Operation with No Security Claimed
+Algorithm Caveat Use / Function
+MD5 Only allowed as the PRF in TLSv1.1 per Message digest used in TLSv1.0 / v1.1
+IG 2.4.AOnly allowed as the PRF in KDF only
+TLSv1.0 and v1.1 per IG 2.4.A
+Table 6 - Supported Protocols in the Approved Mode
+Supported Protocols*
+TLS v1.1, v1.2
+SSHv2
+SNMPv3
+*Note: No parts of these protocols, other than the approved cryptographic algorithms and the KDFs, have been tested or
+reviewed by the CAVP and CMVP.
+Cryptographic Boundary
+The Panorama Virtual Appliance is a software cryptographic module and requires an underlying general purpose computer
+(GPC) environment. The module consists of a GPC (multi-chip standalone embodiment) with the cryptographic boundary
+defined below. The cryptographic boundary (CB) includes all of the software components of the module, which is included in
+the file name in Section 11 (Panorama_pc-10.1.5) and also the configuration file that resides on the virtual machine’s virtual
+disk. The physical perimeter (PP) is defined by the enclosure around the host GPC on which it runs. Figure 1 depicts the
+boundary and illustrates the hardware components of a GPC.
+© 2025 Palo Alto Networks, Inc. Panorama VM 10.1 Security Policy 9
+
+Figure 1 – Cryptographic Boundary
+3. Cryptographic Module Interfaces
+The Panorama VM is designed to operate on a general-purpose computer (GPC) platform. The module supports the
+following FIPS 140-3 interfaces, which have physical and logical ports consistent with a GPC operating environment. The
+module does not implement a control output interface.
+Table 7 –Ports and Interfaces
+Physical Port Logical Interface Data that passes over port/interface
+Power Power Power supplies
+Console, GPC I/O Status Output Self-test status output
+Ethernet Data input, control input, control HTTPS, TLS, SNMP, and SSH traffic data.
+output, data output, status output
+© 2025 Palo Alto Networks, Inc. Panorama VM 10.1 Security Policy 10
+
+4. Roles, Services, and Authentication
+Roles and Services
+While in the Approved mode of operation, all CO and User services are accessed via SSH or TLS sessions. Approved and
+allowed algorithms, relevant CSPs and public keys related to these protocols are accessed to support the following services.
+CSP access by services is further described in the following tables.
+Table 8 – Roles, Service Commands, Input and Output
+Role Service Input Output
+Show Version Query module for version Module provides version
+CO
+Access web portal Connect to web portal from TLS Confirmation of service via
+CO, User
+client. Configuration Logs
+Access CLI Connect to SSH server from SSH Confirmation of service via
+CO, User
+client Configuration Logs
+System Provisioning Configuring and managing Confirmation of service via
+system configurations (e.g., IP Configuration Logs
+CO
+address, system time, etc.) via CLI
+or WebUI
+Panorama Software Update Loading new image Message output noting version
+CO updated successfully via System
+Logs
+Panorama Manager Setup Configuring and managing Confirmation of service via
+Manager configurations (e.g., Configuration Logs
+CO
+HTTPS, NTP, etc.) via CLI or
+WebUI
+Manage Panorama Configuring and managing Confirmation of service via
+Administrative Access Administrative configurations Configuration Logs
+CO (e.g., creating user accounts,
+setting authentication method,
+etc.) via CLI or WebUI
+Configure High Availability Configuring and managing High Confirmation of service via
+CO Availability (HA) configuration via Configuration Logs
+CLI or WebUI
+Panorama Certificate Configuring and managing Confirmation of service via
+CO
+Management certificates via CLI or WebUI Configuration Logs
+Panorama Log Setting Configuring and managing log Confirmation of service via
+CO
+settings via CLI or WebUI Configuration Logs
+Panorama Server Profiles Configuring and managing Server Confirmation of service via
+CO configurations (e.g. SNMP, etc.) Configuration Logs
+via CLI or WebUI
+Setup Managed Devices and Configuring and managing Confirmation of service via
+Deployment Managed Devices configurations Configuration Logs
+CO
+(e.g., Versions, Licenses, etc.) via
+CLI or WebUI
+© 2025 Palo Alto Networks, Inc. Panorama VM 10.1 Security Policy 11
+
+Configure Managed Log Configuring and managing Confirmation of service via
+CO Collectors Managed Log Collectors Configuration Logs
+configurations via CLI or WebUI
+CO, Zeroize Zeroize from CLI Zeroization Indicator
+Unauthenticated
+CO, User, Self-Test Run self-test via CLI or WebUI Output results via System Logs
+Unauthenticated
+Show Status Show status via CLI or WebUI FIPS-CC Mode Indicator
+CO, User
+System Audit View system audit records via Audit records via System Logs
+CO, User
+CLI or WebUI
+Monitor System Status and View system status records via System status via System Logs
+CO, User
+Logs CLI or WebUI
+Panorama Log Collector Configuring and managing Log Confirmation of service via
+CO Setup Collectors configurations via CLI Configuration Logs.
+or WebUI
+Assumption of Roles
+The module supports distinct operator roles. The cryptographic module in Panorama or Management-Only mode enforces
+the separation of roles using unique authentication credentials associated with operator accounts. The Log Collector mode
+only supports one role, the Crypto-Officer (CO) role.
+The module does not provide a maintenance role or bypass capability.
+Table 9 - Roles and Authentication
+Role Authentication Method Authentication Strength
+CO Password-based
+Minimum length is eight1 (8) characters (95 possible
+characters). The probability that a random attempt will succeed
+Memorized Secret (Unique or a false acceptance will occur is 1/(958) which is less than
+Username/password) and/or 1/1,000,000. The probability of successfully authenticating to
+Single-Factor Cryptographic the module within one minute is 10/(958), which is less than
+Software (certificate 1/100,000. The module’s configuration supports at most ten
+common name / public failed attempts to authenticate in a one-minute period.
+key-based authentication)
+Certificate/Public key-based
+The security modules support public-key based authentication
+using RSA 2048 and certificate-based authentication using RSA
+Memorized Secret (Unique 2048, RSA 3072, RSA 4096, ECDSA P-256, P-384, or P-521.
+User
+Username/password) and/or
+1 In FIPS-CC Mode, the module checks and enforces the minimum password length of eight (8) as specified in SP 800-63B. Passwords are securely stored
+hashed with salt value, with very restricted access control, and rate limiting mechanism for authentication attempts.
+© 2025 Palo Alto Networks, Inc. Panorama VM 10.1 Security Policy 12
+
+Single-Factor Cryptographic  The minimum equivalent strength supported is 112 bits.  The
+Software (certificate  probability that a random attempt will succeed is 1/(2112) which
+common name / public  is less than 1/1,000,000.  The probability of successfully
+key-based authentication)  authenticating to the module within a one minute period is
+10/(2112), which is less than 1/100,000.  The module supports at
+most 10 failed attempts and locks out afterwards.
+
+Definition of CSPs Modes of Access
+The following table defines the relationship between access to CSPs and the different module services.  The modes of access
+shown in the table are defined as:
+G = Generate: The module generates or derives the SSP.
+R = Read: The SSP is read from the module (e.g. the SSP is output).
+W = Write: The SSP is updated, imported, or written to the module.
+E = Execute: The module uses the SSP in performing a cryptographic operation.
+Z = Zeroise: The module zeroises the SSP.
+Note: Unless otherwise specified, all services are available in all system modes.  If there is a service that is specific to a certain system
+mode, it is noted in the Description column.
+
+Table 10 – Approved Services
+Service  Description  Approved Security  Keys and/or  Roles  Access  Indicator
+|     |     | Functions  | SSPs  | rights to  |     |
+| --- | --- | ---------- | ----- | ---------- | --- |
+Keys
+and/or
+SSPs
+Show Version  Query the module to  N/A  N/A  CO  N/A  Version displayed via
+|     | display the version  |                                    |                        |          | System Logs / CLI / UI  |
+| --- | -------------------- | ---------------------------------- | ---------------------- | -------- | ----------------------- |
+|     |                      | RSA SigVer (186-4)                 | CA Certificates        | G/R/E/W  |                         |
+|     |                      | RSA SigVer (186-4)                 | RSA Public Keys        | G/R/E/W  |                         |
+|     |                      | ECDSA SigVer (186-4)               | ECDSA Public Keys      | G/R/E/W  |                         |
+|     |                      | KDF TLS (CVL),                     | TLS Pre-Master Secret  | G/E/Z    |                         |
+|     |                      | MD5 (No security claimed)          | TLS Master Secret      | G/E/Z    |                         |
+|     |                      |  CKG,                              | TLS DHE/ECDHE Private  | G/E/Z    |                         |
+|     |                      | KAS   ECDSA KeyGen (FIPS  186-4),  | Components             |          |                         |
+CO,
+|     |                          | ECDSA KeyVer (FIPS 186-4),  | TLS DHE/ECDHE Public  |       |     |
+| --- | ------------------------ | --------------------------- | --------------------- | ----- | --- |
+|     | Connect to module’s web  |                             |                       | User  |     |
+|     |                          |  KAS-ECC-SSC, KAS-FFC-SSC,  | Components            |       |     |
+Access web  portal to invoke services.  Safe Primes Key Generation,  G/E/Z
+|         |     |                                |     |     | System Logs  |
+| ------- | --- | ------------------------------ | --- | --- | ------------ |
+| portal  |     | Safe Primes  Key Verification  |     |     |              |
+(Panorama or
+|     |     | HMAC-SHA-1  | TLS HMAC Keys    |     |     |
+| --- | --- | ----------- | ---------------- | --- | --- |
+Management-Only Mode)
+|     |     | HMAC-SHA2-256  |     | G/E/Z  |     |
+| --- | --- | -------------- | --- | ------ | --- |
+KTS
+HMAC-SHA2-384
+|     |     |  AES-CBC       | TLS Encryption Keys  | G/E/Z  |     |
+| --- | --- | -------------- | -------------------- | ------ | --- |
+|     |     | KTS   AES-GCM  | TLS Encryption Keys  | G/E/Z  |     |
+ DRBG Seed
+DRBG V
+|     |     | Counter DRBG, ESV  |     | CO  G/E  |     |
+| --- | --- | ------------------ | --- | -------- | --- |
+DRBG Key
+Entropy Input String
+|             | Connect to module’s CLI via  | HMAC-SHA-1     | SSH Session          | CO,    |              |
+| ----------- | ---------------------------- | -------------- | -------------------- | ------ | ------------ |
+| Access CLI  |                              | KTS            |                      | G/E/Z  | System Logs  |
+|             | SSH                          | HMAC-SHA2-256  | Authentication Keys  | User   |              |
+
+© 2025      Palo Alto Networks, Inc.  Panorama VM 10.1 Security Policy    13
+
+HMAC-SHA2-512
+AES-CBC
+SSH Session  G/E/Z
+AES-CTR
+Encryption Keys
+KTS   AES-GCM  G/E/Z
+SSH DHE/ECDHE
+KDF SSH (CVL)  G/E/Z
+Private Components
+KAS-ECC-SSC
+KAS
+KAS-FFC-SSC
+|     |     | Safe Primes Key Generation  | SSH DHE/ECDHE  |   G/E/R/W/Z  |     |
+| --- | --- | --------------------------- | -------------- | ------------ | --- |
+Public Components
+Safe Primes Key
+Verification
+ DRBG Seed
+DRBG V
+|     |     | Counter DRBG, ESV  |     | CO  G/E  | System Logs  |
+| --- | --- | ------------------ | --- | -------- | ------------ |
+DRBG Key
+Entropy Input String
+Perform panorama
+licensing, diagnostics,
+debug functions, manage
+Panorama support
+information and switch
+| System         |                   |      |      |          | System and          |
+| -------------- | ----------------- | ---- | ---- | -------- | ------------------- |
+|                | between Panorama  | N/A  | N/A  | CO  N/A  |                     |
+| Provisioning   |                   |      |      |          | Configuration logs  |
+Management-only, and
+Logger modes.
+
+(Panorama or
+Management-Only Mode)
+| Panorama  |                       |     | Public Key for  |     |             |
+| --------- | --------------------- | --- | --------------- | --- | ----------- |
+|           | Download and install  |     |                 |     | System and  |
+Software  RSA SigVer (FIPS 186-4)  Software Content Load  CO  W/E
+| Update  | software updates  |       | Test               |         | Configuration logs  |
+| ------- | ----------------- | ----- | ------------------ | ------- | ------------------- |
+|         |                   |  CKG  |  RSA Private Keys  |  G/W/E  |                     |
+ RSA KeyGen (FIPS 186-4)
+ RSA SigGen (FIPS 186-4)
+|     |     |  CKG  |  ECDSA Private Keys  |  G/W/E  |     |
+| --- | --- | ----- | -------------------- | ------- | --- |
+ ECDSA KeyGen
+ ( FIPS 186-4)
+ ECDSA SigGen
+ (FIPS 186-4)
+|     |     | RSA SigVer (FIPS 186-4)    | RSA Public Keys        |  G/R/E/W  |     |
+| --- | --- | -------------------------- | ---------------------- | --------- | --- |
+|     |     | ECDSA SigVer (FIPS 186-4)  | ECDSA Public Keys      |  G/R/E/W  |     |
+|     |     |                            | SNMPv3 Authentication  | W/E       |     |
+|     |     | KDF SNMP (CVL)             | Secret                 |           |     |
+|     |     |                            | SNMPv3 Privacy Secret  | W/E       |     |
+Presents configuration  HMAC-SHA-1  Authentication Key  G/E/Z
+|                | options for management       | HMAC-SHA2-224             |              |        |                     |
+| -------------- | ---------------------------- | ------------------------- | ------------ | ------ | ------------------- |
+|                | interfaces and               | HMAC-SHA2-256             |              |        |                     |
+|                | communication for peer       | HMAC-SHA2-384             |              |        |                     |
+|                | services (e.g., SNMP,        | HMAC-SHA2-512             |              |        |                     |
+| Panorama       | RADIUS).                     |                           | Session Key  | G/E/Z  | System and          |
+|                | Import, Export, Save, Load,  | AES-CFB128                |              |  CO    |                     |
+| Manager Setup  |                              |                           |              |        | Configuration logs  |
+|                | revert and validate          |  RSA SigVer (FIPS 186-4)  |              |        |                     |
+Panorama configurations   ECDSA SigVer   CA Certificates  G/R/E/W
+|     | and state role  | (FIPS  186-4)  |     |     |     |
+| --- | --------------- | -------------- | --- | --- | --- |
+
+|     |                        |                            | TLS Pre-Master Secret  | G/E/Z  |     |
+| --- | ---------------------- | -------------------------- | ---------------------- | ------ | --- |
+|     | (Panorama or           |  KDF TLS (CVL),            |                        |        |     |
+|     | Management-Only Mode)  | MD5 (No security claimed)  | TLS Master Secret      |        |     |
+G/E/Z
+|     |     |  CKG,  | TLS DHE/ECDHE Private  |     |     |
+| --- | --- | ------ | ---------------------- | --- | --- |
+G/E/Z
+|     |     | KAS  ECDSA KeyGen (FIPS 186-4),  | Components            |     |     |
+| --- | --- | -------------------------------- | --------------------- | --- | --- |
+|     |     | ECDSA KeyVer (FIPS 186-4),       | TLS DHE/ECDHE Public  |     |     |
+KAS-ECC-SSC, KAS-FFC-SSC,
+|     |     |     | Components  | G/E/R/W/Z  |     |
+| --- | --- | --- | ----------- | ---------- | --- |
+Safe Primes Key Generation,
+Safe Primes Key Verification
+|     |     | HMAC-SHA-1     | TLS HMAC Keys    |        |     |
+| --- | --- | -------------- | ---------------- | ------ | --- |
+|     |     | HMAC-SHA2-256  |                  | G/E/Z  |     |
+KTS  HMAC-SHA2-384
+|     |     | AES-CBC  | TLS Encryption Keys  |     |     |
+| --- | --- | -------- | -------------------- | --- | --- |
+G/E/Z
+|     |     | KTS  AES-GCM  | TLS Encryption Keys  | G/E/Z  |     |
+| --- | --- | ------------- | -------------------- | ------ | --- |
+
+© 2025      Palo Alto Networks, Inc.  Panorama VM 10.1 Security Policy    14
+
+|     |     |     | KTS  HMAC-SHA-1  |     | SSH Session          | G/E/Z  |     |
+| --- | --- | --- | ---------------- | --- | -------------------- | ------ | --- |
+|     |     |     | HMAC-SHA2-256    |     | Authentication Keys  |        |     |
+HMAC-SHA2-512
+|     |     |     | AES-CBC, AES-CTR  |     | SSH Session Encryption  | G/E/Z  |     |
+| --- | --- | --- | ----------------- | --- | ----------------------- | ------ | --- |
+Keys
+|     |     |     | KTS  AES-GCM        |     |                        |        |     |
+| --- | --- | --- | ------------------- | --- | ---------------------- | ------ | --- |
+|     |     |     | KAS  KDF SSH (CVL)  |     | SSH DHE/ECDHE Private  | G/E/Z  |     |
+Components
+KAS-ECC-SSC
+KAS-FFC-SSC
+|     |     |     | Safe Primes Key Generation,   |     | SSH DHE/ECDHE Public  | G/E/R/W/Z  |     |
+| --- | --- | --- | ----------------------------- | --- | --------------------- | ---------- | --- |
+|     |     |     | Safe Primes Key Verification  |     | Components            |            |     |
+|     |     |     |                               |     | Protocol Secrets      | W/E        |     |
+CO
+N/A
+|     |     |     | Counter DRBG, ESV  |     | DRBG Seed  | G/E  |     |
+| --- | --- | --- | ------------------ | --- | ---------- | ---- | --- |
+DRBG V
+|     |     |     |     |     |     | CO  | System Logs  |
+| --- | --- | --- | --- | --- | --- | --- | ------------ |
+DRBG Key
+Entropy Input String
+|     | Define access control  |     | N/A  |     | CO, User Password  | G/E/W  |     |
+| --- | ---------------------- | --- | ---- | --- | ------------------ | ------ | --- |
+methods via admin profiles,
+|         |                           |     | RSA SigVer (FIPS 186-4)  |     | SSH Client Public Key  | W/E  |     |
+| ------- | ------------------------- | --- | ------------------------ | --- | ---------------------- | ---- | --- |
+| Manage  | configure administrators  |     |                          |     |                        |      |     |
+and password profiles
+| Panorama        |                       |                       |                           |                 |     |     | System and          |
+| --------------- | --------------------- | --------------------- | ------------------------- | --------------- | --- | --- | ------------------- |
+|                 | Configure local user  |                       |                           |                 |     | CO  |                     |
+| Administrative  |                       |                       |                           |                 |     |     | Configuration logs  |
+| Access          | d a ta b a s e ,  a   | u t h e n ti ca tion  | R SA   S ig V e r  ( F IP | S  1 8 6 - 4 )  |     |     |                     |
+pr o fi le s ,  s e q u e n c e  o f  SSH Host Public Key  G/R/E/W
+|     |     |     | EC D S A   Si g V e r  (F | I P S  1 8 6 -4)  |     |     |     |
+| --- | --- | --- | ------------------------- | ----------------- | --- | --- | --- |
+methods and access
+domains
+Configure High Availability  RSA SigVer (FIPS 186-4)  RSA Public Key  G/R/E/W
+communication settings
+| Configure High  |     |     |     |     |     | CO  | Configuration Logs  |
+| --------------- | --- | --- | --- | --- | --- | --- | ------------------- |
+Availability
+(Panorama or  ECDSA SigVer (FIPS 186-4)  ECDSA Public Key  G/R/E/W
+Management-Only Mode)
+ECDSA SigGen
+|     |     |     | (FIPS 186-4)  |     | RSA Private Keys    |          |                      |
+| --- | --- | --- | ------------- | --- | ------------------- | -------- | -------------------- |
+|     |     |     |               |     |                     | G/R/W/E  | Configuration Logs   |
+|     |     |     | RSA SigGen    |     | ECDSA Private Keys  |          |                      |
+(FIPS 186-4)
+|     | Manage RSA/ECDSA  |     | ECDSA SigVer   |     |                  |     |     |
+| --- | ----------------- | --- | -------------- | --- | ---------------- | --- | --- |
+|     |                   |     | (FIPS 186-4)   |     | RSA Public Keys  |     |     |
+Panorama  certificates and private  G/R/W/E  Configuration Logs
+Certificate  keys, certificate profiles,  RSA SigVer  ECDSA Public Keys  CO
+| Management   | revocation status, and  |     |  (FIPS 186-4)  |     |             |     |     |
+| ------------ | ----------------------- | --- | -------------- | --- | ----------- | --- | --- |
+|              | usage; show status.     |     |                |     | DRBG Seed   |     |     |
+DRBG V
+|     |     |     | Counter DRBG, ESV  |     |     | G/E  | System Logs  |
+| --- | --- | --- | ------------------ | --- | --- | ---- | ------------ |
+DRBG Key
+Entropy Input String
+Configure log forwarding
+| Panorama Log  |               |     | N/A  |     | N/A  | CO  N/A  | Configuration Logs   |
+| ------------- | ------------- | --- | ---- | --- | ---- | -------- | -------------------- |
+| Setting       | (Panorama or  |     |      |     |      |          |                      |
+Management-Only Mode)
+|     |     |     |     |     | SNMPv3 Authentication  | W/E  |     |
+| --- | --- | --- | --- | --- | ---------------------- | ---- | --- |
+Secret
+KDF SNMP (CVL)
+|     | Configure communication  |     |     |     | SNMPv3 Privacy Secret  | W/E  |     |
+| --- | ------------------------ | --- | --- | --- | ---------------------- | ---- | --- |
+parameters and
+|     | information for peer  |     | HMAC-SHA-1  |     | Authentication Key  | G/E/Z  |     |
+| --- | --------------------- | --- | ----------- | --- | ------------------- | ------ | --- |
+Panorama
+| Server Profiles  | servers  |     | HMAC-SHA2-224  |     |     | CO  | System Logs  |
+| ---------------- | -------- | --- | -------------- | --- | --- | --- | ------------ |
+
+HMAC-SHA2-256
+|     | (Panorama or           |     | HMAC-SHA2-384  |     |              |        |     |
+| --- | ---------------------- | --- | -------------- | --- | ------------ | ------ | --- |
+|     | Management-Only Mode)  |     | HMAC-SHA2-512  |     |              |        |     |
+|     |                        |     |                |     | Session Key  | G/E/Z  |     |
+AES-CFB128
+Set-up and define managed
+Setup Managed
+devices, device groups for
+| Devices and  |            |     | N/A  |     | N/A  | CO  N/A  | Configuration Logs   |
+| ------------ | ---------- | --- | ---- | --- | ---- | -------- | -------------------- |
+| Deployment   | firewalls  |     |      |     |      |          |                      |
+
+© 2025      Palo Alto Networks, Inc.  Panorama VM 10.1 Security Policy    15
+
+Configure device
+deployment applications
+and licenses
+
+View current deployment
+information on the
+managed firewalls. It also
+allows you to manage
+software/firmware versions
+and schedule updates on
+the managed firewalls and
+managed log collectors.
+
+(Panorama or
+Management-Only Mode)
+Setup and manage other
+Log Collector management,
+communication and storage
+settings
+View current deployment
+information on the
+Configure
+|     | managed Log Collectors. It  |     |     |     | System and  |
+| --- | --------------------------- | --- | --- | --- | ----------- |
+Managed Log  also allows you to manage  N/A  CO, User Password  CO  G/E/W  Configuration logs
+Collectors
+software/firmware versions
+and schedule updates on
+managed log collectors.
+
+(Panorama or
+Management-Only Mode)
+CO,
+Zeroize  Overwrite all CSPs  N/A   All keys and SSPs  Unauth Z  Zeroization Indicator
+enticate
+d
+CO,
+|     | Run power up self-tests on  |     |     | User,  |     |
+| --- | --------------------------- | --- | --- | ------ | --- |
+Software Integrity
+Self-Test  demand by power cycling  N/A  Unauth E  System Logs
+|     | the module.  |     | Verification Key  | enticate |     |
+| --- | ------------ | --- | ----------------- | -------- | --- |
+d
+Show Status   View status of the module  N/A  N/A  CO,  N/A  FIPS-CC Mode
+|     |     |     |     | User  | Indicator  |
+| --- | --- | --- | --- | ----- | ---------- |
+Allows review of limited
+configuration and system
+status via SNMPv3, logs,
+dashboard, show status,
+and configuration screens.
+|                |                    |      |      | CO,   |               |
+| -------------- | ------------------ | ---- | ---- | ----- | ------------- |
+| System Audit   |                    | N/A  | N/A  | N/A   | System Logs   |
+|                | CO Only: Provides  |      |      | User  |               |
+configuration commit
+capability.
+
+(Panorama or
+Management-Only Mode)
+Review system status via
+the panorama system CLI,
+| Monitor  | dashboard and logs; show  |     |     |     |     |
+| -------- | ------------------------- | --- | --- | --- | --- |
+CO,
+| System Status  | status.   | N/A  | N/A  | User  N/A  | System Logs   |
+| -------------- | --------- | ---- | ---- | ---------- | ------------- |
+| and Logs       |           |      |      |            |               |
+(Panorama or
+Management-Only Mode)
+|     |     |  CKG                      |  RSA Private Keys  |  G/W/E  |     |
+| --- | --- | ------------------------- | ------------------ | ------- | --- |
+|     |     |  RSA KeyGen (FIPS 186-4)  |                    |         |     |
+ RSA SigGen (FIPS 186-4)
+Presents configuration
+|     |     |  CKG  |  ECDSA Private Keys  |  G/W/E  |     |
+| --- | --- | ----- | -------------------- | ------- | --- |
+options for management
+|     | interfaces and          |  ECDSA KeyGen   |     |     |             |
+| --- | ----------------------- | --------------- | --- | --- | ----------- |
+|     | communication for peer  |  ( FIPS 186-4)  |     |     |             |
+|     |                         |  ECDSA SigGen   |     |     |             |
+|     | services                |                 |     |     | System and  |
+Panorama Log  Import, Export, Save, Load,   (FIPS 186-4)    CO  Configuration logs
+Collector Setup
+|     | revert and validate  |                          |                  |  G/R/E/W  |     |
+| --- | -------------------- | ------------------------ | ---------------- | --------- | --- |
+|     |                      | RSA SigVer (FIPS 186-4)  | RSA Public Keys  |           |     |
+Panorama configurations
+|     |     | ECDSA SigVer (FIPS 186-4)  | ECDSA Public Keys  |  G/R/E/W  |     |
+| --- | --- | -------------------------- | ------------------ | --------- | --- |
+and state
+
+|     |     |     | TLS Pre-Master Secret  | G/E/Z  |     |
+| --- | --- | --- | ---------------------- | ------ | --- |
+(Log Collector mode)
+KAS  KDF TLS (CVL),
+
+© 2025      Palo Alto Networks, Inc.  Panorama VM 10.1 Security Policy    16
+
+| MD5 (No security claimed)  | TLS Master Secret      | G/E/Z  |
+| -------------------------- | ---------------------- | ------ |
+| CKG,                       | TLS DHE/ECDHE Private  |        |
+G/E/Z
+| ECDSA KeyGen (FIPS 186-4),  | Components            |     |
+| --------------------------- | --------------------- | --- |
+| ECDSA KeyVer (FIPS 186-4),  | TLS DHE/ECDHE Public  |     |
+KAS-ECC-SSC, KAS-FFC-SSC,
+|     | Components  | G/E/R/W/Z  |
+| --- | ----------- | ---------- |
+Safe Primes Key Generation,
+Safe Primes Key Verification
+| HMAC-SHA-1     | TLS HMAC Keys    |        |
+| -------------- | ---------------- | ------ |
+| HMAC-SHA2-256  |                  | G/E/Z  |
+KTS  HMAC-SHA2-384
+| AES-CBC  | TLS Encryption Keys  |     |
+| -------- | -------------------- | --- |
+G/E/Z
+| AES-GCM        | TLS Encryption Keys  |        |
+| -------------- | -------------------- | ------ |
+| KTS            |                      | G/E/Z  |
+| HMAC-SHA-1     | SSH Session          | G/E/Z  |
+| HMAC-SHA2-256  | Authentication Keys  |        |
+KTS  HMAC-SHA2-512
+| AES-CBC, AES-CTR  | SSH Session Encryption  | G/E/Z  |
+| ----------------- | ----------------------- | ------ |
+Keys
+AES-GCM
+KTS
+| KDF SSH (CVL)  | SSH DHE/ECDHE Private  | G/E/Z  |
+| -------------- | ---------------------- | ------ |
+Components
+KAS  KAS-ECC-SSC
+KAS-FFC-SSC
+Safe Primes Key Generation,
+Safe Primes Key Verification
+DRBG Seed
+DRBG V
+| Counter DRBG, ESV  |     | G/E  |
+| ------------------ | --- | ---- |
+DRBG Key
+Entropy Input String
+
+Note: Configuration/System Logs for Approved services above will indicate FIPS-CC mode is enabled and that the service succeeded.
+
+5.  Software/Firmware Security
+The module performs the Software Integrity test by using HMAC-SHA-256 (HMAC Cert. #A2244) during the
+Pre-Operational Self-Test.  In addition, the module also conducts a software load test by using RSA 2048 with SHA-256 (Cert.
+#A2244) for the new validated software to be uploaded into the module via the Panorama Software Update service. The
+Software Integrity Verification key and Public key for Software Content Load Test used for the Software Integrity and
+Software Load test, respectively, are generated externally and delivered as part of the module software image.
+The pre-operational self-tests can be initiated by power cycling the module. When this is performed, the module
+automatically runs the cryptographic algorithm self-tests in addition to the pre-operational software integrity test.
+Any software loaded into this module that is not shown on the module certificate is out of scope of this validation, and
+requires a separate FIPS 140-3 validation.
+
+6.  Operational Environment
+
+The module is a modifiable operational environment as per FIPS 140-3 Level 1 specifications.  The hypervisor environment
+provides an isolated operating environment and is the single operator of the virtual machine.
+
+© 2025      Palo Alto Networks, Inc.  Panorama VM 10.1 Security Policy    17
+
+The tested operating environments isolate virtual systems into separate isolated process spaces. Each process space is
+logically separated from all other processes by the operating environments software and hardware. The module functions
+entirely within the process space of the isolated system as managed by the single operational environment. This implicitly
+meets the FIPS 140-3 requirement that only one (1) entity at a time can use the cryptographic module.
+7. Physical Security
+The module is a software only module; FIPS 140-3 physical security requirements are not applicable.
+8. Non-Invasive Security
+There are currently no defined Approved non-invasive attack mitigation test metrics in SP 800-140F.
+9. Sensitive Security Parameters Management
+The following table details all the sensitive security parameters utilized by the module.
+“TLS or SSH Session Key Encrypted” corresponds to the following KTS entries listed in the Approved Algorithms table:
+● AES Cert. #A2244, HMAC Cert. #A2244
+● AES-GCM Cert. #A2244
+“SSH, KAS SP 800-56A Rev. 3” corresponds to the following KAS entries listed in the Approved Algorithms table:
+● KAS-ECC-SSC Cert. #A2244, KDF SSH Cert. #A2244
+● KAS-FFC-SSC Cert. #A2244, KDF SSH Cert. #A2244
+“TLS, KAS SP 800-56A Rev. 3” corresponds to the following KAS entries listed in the Approved Algorithms table:
+● KAS-ECC-SSC Cert. #A2244, KDF TLS Cert. #A2244
+● KAS-FFC-SSC Cert. #A2244, KDF TLS Cert. #A2244
+Table 11 – SSPs
+Key/SSP/Name/Type Streng Security Generati Import/Exp Establishm Storage Zeroization1 Use & Related Keys
+th Function and on ort ent
+Cert.
+Number
+ECDSA/RSA Public key -
+Used to trust a root CA
+RSA SigVer (FIPS HDD –
+intermediate CA and
+186-4) Zeroize
+TLS or SSH leaf /end entity
+112 - 256 ECDSA SigVer DRBG, FIPS HDD/RAM – Service
+CA Certificates Session Key N/A certificates
+bits (FIPS 186-4) 186-4 plaintext RAM - Zeroize
+Encrypted (RSA 2048, 3072, and
+at session
+4096 bits)
+Cert. #A2244 termination
+(ECDSA P-256, P-384,
+and P-521)
+RSA public keys
+TLS or SSH
+managed as certificates
+RSA SigVer Session Key
+112 - 150 DRBG, FIPS HDD/RAM – Zeroize for the verification of
+RSA Public Keys (FIPS 186-4) Encrypted or N/A
+bits 186-4 plaintext Service signatures,
+Cert. #A2244 Plaintext
+establishment of TLS,
+TLS handshake
+operator authentication
+© 2025 Palo Alto Networks, Inc. Panorama VM 10.1 Security Policy 18
+
+and peer
+authentication.
+(RSA 2048, 3072, or
+4096-bit)
+RSA Private keys for
+HDD –
+generation of
+Zeroize
+112 - 150  RSA SigGen   DRBG, FIPS  TLS or SSH  HDD/RAM –  Service  signatures,
+RSA Private Keys  (FIPS 186-4)  Session Key  N/A  authentication or key
+|     | bits          | 186-4      |     | plaintext  | RAM - Zeroize  |                 |
+| --- | ------------- | ---------- | --- | ---------- | -------------- | --------------- |
+|     | Cert. #A2244  | Encrypted  |     |            |                | establishment.  |
+at session
+|     |     |     |     |     | termination  | (RSA 2048, 3072, or  |
+| --- | --- | --- | --- | --- | ------------ | -------------------- |
+4096-bit)
+ECDSA public keys
+managed as certificates
+for the verification of
+TLS or SSH
+signatures,
+128 - 256  ECDSA SigVer  DRBG, FIPS  Session Key  HDD/RAM –  Zeroize  establishment of TLS,
+| ECDSA Public Keys  | (FIPS 186-4)  | Encrypted or  | N/A  |            |          |                          |
+| ------------------ | ------------- | ------------- | ---- | ---------- | -------- | ------------------------ |
+|                    | bits          | 186-4         |      | plaintext  | Service  | operator authentication  |
+Cert. #A2244  Plaintext
+and peer
+TLS handshake  authentication.
+(ECDSA P-256, P-384,
+or P-521)
+HDD –
+ECDSA Private key for
+Zeroize
+|     | ECDSA SigGen  | TLS or SSH  |     |     |     | generation of signatures  |
+| --- | ------------- | ----------- | --- | --- | --- | ------------------------- |
+ECDSA Private Keys   128 - 256  (FIPS 186-4)  DRBG, FIPS  Session Key  N/A  HDD/RAM –  Service  and authentication
+|     | bits          | 186-4      |     | plaintext  | RAM - Zeroize  |                    |
+| --- | ------------- | ---------- | --- | ---------- | -------------- | ------------------ |
+|     | Cert. #A2244  | Encrypted  |     |            |                | (P-256, P-384, or  |
+at session
+P-521)
+termination
+KAS-FFC or KAS-ECC
+Ephemeral values used
+TLS DHE/ECDHE  112 - 256  KAS-ECC-SSC  DRBG, SP  Zeroize at  in key agreement
+|                     | KAS-FFC-SSC   | 800-56A Rev. N/A  | N/A  | RAM - plaintext  | session      |                      |
+| ------------------- | ------------- | ----------------- | ---- | ---------------- | ------------ | -------------------- |
+| Private Components  | bits          |                   |      |                  |              | (KAS-FFC MODP-2048,  |
+|                     | Cert. #A2244  | 3                 |      |                  | termination  |                      |
+KAS-ECC P-256, P-384,
+P-521)
+KAS-FFC or KAS-ECC
+|     | KAS-ECC-SSC  | DRBG, SP  |     |     | Zeroize at  | Ephemeral values used  |
+| --- | ------------ | --------- | --- | --- | ----------- | ---------------------- |
+TLS DHE/ECDHE Public  112 - 256  Plaintext - TLS  in key agreement
+|             | KAS-FFC-SSC   | 800-56A Rev.  | N/A  | N/A  | session      |                      |
+| ----------- | ------------- | ------------- | ---- | ---- | ------------ | -------------------- |
+| Components  | bits          | handshake     |      |      |              | (KAS-FFC MODP-2048,  |
+|             | Cert. #A2244  | 3             |      |      | termination  |                      |
+KAS-ECC P-256, P-384,
+P-521)
+|     |                | KAS-ECC-SSC  |     |     |             | Secret value used to   |
+| --- | -------------- | ------------ | --- | --- | ----------- | ---------------------- |
+|     | KDF TLS (CVL)  | or           |     |     | Zeroize at  | derive the TLS Master  |
+112 bits  Cert. #A2244,
+TLS Pre-Master Secret  KAS-FFC-SSCN/A   N/A  RAM – plaintext  session  Secret along with client
+minimum  MD5 (No Security
+|     |           | , SP 800-56A  |     |     | termination  | and server random  |
+| --- | --------- | ------------- | --- | --- | ------------ | ------------------ |
+|     | Claimed)  | Rev. 3        |     |     |              | nonces             |
+KDF TLS (CVL)
+|     | Cert. #A2244,  | KDF TLS  |     |     | Zeroize at  | Secret value used to  |
+| --- | -------------- | -------- | --- | --- | ----------- | --------------------- |
+TLS Master Secret  384 bits  N/A  N/A  RAM – plaintext  session  derive the TLS session
+MD5 (No Security (CVL)
+|     |     |     |     |     | termination  | keys  |
+| --- | --- | --- | --- | --- | ------------ | ----- |
+Claimed)
+AES (128 or 256 bit)
+|     | AES-CBC or  |          |              |     | Zeroize at  |                   |
+| --- | ----------- | -------- | ------------ | --- | ----------- | ----------------- |
+|     | 128 or 256  | KDF TLS  | TLS, KAS SP  |     |             | keys used in TLS  |
+TLS Encryption Keys  bits   AES-GCM  (CVL)  N/A  800-56A Rev. 3  RAM - plaintext  session  connections (GCM;
+|     | Cert. #A2244  |     |     |     | termination  |     |
+| --- | ------------- | --- | --- | --- | ------------ | --- |
+CBC)
+|     | HMAC-SHA-1  |     |     |     |     | HMAC keys used in TLS  |
+| --- | ----------- | --- | --- | --- | --- | ---------------------- |
+Zeroize at
+|                | HMAC-SHA2-256 KDF TLS  |      | TLS, KAS SP     |                  |          | connections (SHA-1,  |
+| -------------- | ---------------------- | ---- | --------------- | ---------------- | -------- | -------------------- |
+| TLS HMAC Keys  | 256 bits               | N/A  |                 | RAM - plaintext  | session  |                      |
+|                | HMAC-SHA2-384 (CVL)    |      | 800-56A Rev. 3  |                  |          | 256, 384)            |
+termination
+|     | Cert. #A2244  |     |     |     |     | (160, 256, 384 bits)  |
+| --- | ------------- | --- | --- | --- | --- | --------------------- |
+KAS-FFC or KAS-ECC
+|                     | KAS-ECC-SSC   | DRBG, SP          |      |                  | Zeroize at   | public component     |
+| ------------------- | ------------- | ----------------- | ---- | ---------------- | ------------ | -------------------- |
+| SSH DHE/ECDHE       | 112 - 256     |                   |      |                  |              | (KAS-FFC MODP-2048,  |
+|                     | KAS-FFC-SSC   | 800-56A Rev. N/A  | N/A  | RAM - plaintext  | session      |                      |
+| Private Components  | bits          |                   |      |                  |              | KAS-ECC P-256,       |
+|                     | Cert. #A2244  | 3                 |      |                  | termination  |                      |
+KAS-ECC P-384,
+KAS-ECC P-521)
+  KAS-FFC or KAS-ECC
+Plaintext SSH  public component
+|     | KAS-ECC-SSC  | DRBG, SP  |     |     | Zeroize at  |     |
+| --- | ------------ | --------- | --- | --- | ----------- | --- |
+SSH DHE/ECDHE Public  112 - 256  handshake  (KAS-FFC Group 14,
+|             | KAS-FFC-SSC   | 800-56A Rev.  | N/A  | RAM - plaintext  | session      |                 |
+| ----------- | ------------- | ------------- | ---- | ---------------- | ------------ | --------------- |
+| Components  | bits          |               |      |                  |              | KAS-ECC P-256,  |
+|             | Cert. #A2244  | 3             |      |                  | termination  |                 |
+KAS-ECC P-384,
+KAS-ECC P-521)
+SSH Host Public Key  112 - 256  RSA SigVer   DRBG, FIPS  N/A  N/A  HDD/RAM –  Zeroize  SSH Host Public Key
+bits   (FIPS 186-4)  186-4  plaintext  Service  (RSA 2048, RSA 3072,
+
+© 2025      Palo Alto Networks, Inc.  Panorama VM 10.1 Security Policy    19
+
+|     | ECDSA SigVer  |     |     |     |     | RSA 4096, ECDSA          |
+| --- | ------------- | --- | --- | --- | --- | ------------------------ |
+|     | (FIPS 186-4)  |     |     |     |     | P-256, P-384, or P-521)  |
+
+Cert. #A2244
+Public RSA key used to
+RSA SigVer   TLS or SSH
+SSH Client Public Key  112 - 150  (FIPS 186-4)  N/A  Session Key  N/A  HDD/RAM –  Zeroize  authenticate client.
+|     | bits  |     |     | plaintext  | Service  | (RSA 2048, 3072, and  |
+| --- | ----- | --- | --- | ---------- | -------- | --------------------- |
+Cert. #A2244  Encrypted
+4096 bits)
+Used in all SSH
+connections to the
+AES-CBC,
+|     |     |     |     |     | Zeroize at  | security module’s  |
+| --- | --- | --- | --- | --- | ----------- | ------------------ |
+SSH Session Encryption  128 - 256  AES-CTR, or  KDF SSH  N/A  SSH, KAS SP  RAM - plaintext  session  command line interface.
+| Keys  | bits  AES-GCM  | (CVL)  | 800-56A Rev. 3  |     |              |                          |
+| ----- | -------------- | ------ | --------------- | --- | ------------ | ------------------------ |
+|       |                |        |                 |     | termination  | (128, 192, or 256 bits:  |
+Cert. #A2244
+CBC or CTR)
+(128 or 256 bits: GCM)
+Authentication keys
+used in all SSH
+connections to the
+HMAC-SHA-1
+|              |                                   |     |              |     | Zeroize at  | security module’s  |
+| ------------ | --------------------------------- | --- | ------------ | --- | ----------- | ------------------ |
+| SSH Session  | 160 - 256  HMAC-SHA2-256 KDF SSH  |     | SSH, KAS SP  |     |             |                    |
+Authentication Keys  bits  HMAC-SHA2-512 (CVL)  N/A  800-56A Rev. 3  RAM - plaintext  session  command line interface
+|     |     |     |     |     | termination  | (HMAC-SHA-1,  |
+| --- | --- | --- | --- | --- | ------------ | ------------- |
+Cert. #A2244
+HMAC-SHA2-256,
+HMAC-SHA2-512)
+(160, 256, 512 bits)
+Used to check the
+integrity of all software
+HMAC-SHA2-256,
+Import only, TLS  code.
+| Software integrity  | ECDSA SigVer  | Factory  |     |     |     |     |
+| ------------------- | ------------- | -------- | --- | --- | --- | --- |
+128 bits  or SSH Session  N/A  HDD - plaintext  N/A  (HMAC-SHA-256 and
+verification key   (FIPS 186-4)  preload  Key Encrypted  ECDSA P-256) (Note:
+Cert. #A2244
+This is not considered an
+SSP)
+Used to authenticate
+|                          | RSA SigVer  | Import only, TLS  |     |     |     | software and content to  |
+| ------------------------ | ----------- | ----------------- | --- | --- | --- | ------------------------ |
+| Public key for software  |             | Factory           |     |     |     |                          |
+content load test  112 bits  (FIPS 186-4)  preload  or SSH Session  N/A  HDD - plaintext  N/A  be installed on the
+|     | Cert. #A2244  | Key Encrypted  |     |     |     | module (RSA 2048 with  |
+| --- | ------------- | -------------- | --- | --- | --- | ---------------------- |
+SHA-256)
+TLS or SSH  Authentication string
+|     | SHA2-256  |     |     | HDD - a password  |     |     |
+| --- | --------- | --- | --- | ----------------- | --- | --- |
+CO, User Password  N/A  External  Session Key  N/A  Zeroize Service  with a minimum length
+|     | Cert. #A2244  |     |     | hash (SHA2-256)  |     |     |
+| --- | ------------- | --- | --- | ---------------- | --- | --- |
+Encrypted  of eight (8) characters.
+TLS or SSH
+|     |     |     |     | HDD/RAM –  |     | Secrets used by RADIUS  |
+| --- | --- | --- | --- | ---------- | --- | ----------------------- |
+Protocol Secrets  N/A  N/A  External  Session Key  N/A  Zeroize Service
+|     |     | Encrypted  |     | plaintext  |     | (8 characters minimum)  |
+| --- | --- | ---------- | --- | ---------- | --- | ----------------------- |
+CKG (vendor
+Entropy input string
+affirmed), Counter
+|     |     | Entropy as  |     |     |     | coming from the  |
+| --- | --- | ----------- | --- | --- | --- | ---------------- |
+DRBG
+Entropy Input String  194 bits  per   N/A  N/A  RAM - plaintext  Power cycle  entropy source
+|     |     | SP 800-90B  |     |     |     |     |
+| --- | --- | ----------- | --- | --- | --- | --- |
+Cert. #A2244
+Input length = 384 bits
+
+CKG (vendor
+|     | affirmed), Counter  |             |     |     |     | DRBG seed coming from  |
+| --- | ------------------- | ----------- | --- | --- | --- | ---------------------- |
+|     | DRBG                | Entropy as  |     |     |     | the entropy source     |
+ DRBG Seed   194 bits  per   N/A  N/A  RAM - Plaintext  Power cycle
+|     |     |     |     |     |     |     |
+| --- | --- | --- | --- | --- | --- | --- |
+SP 800-90B
+|     | Cert. #A2244  |     |     |     |     | Seed length = 384 bits  |
+| --- | ------------- | --- | --- | --- | --- | ----------------------- |
+
+CKG (vendor
+|     | affirmed), Counter  |     |     |     |     | AES 256 CTR DRBG  |
+| --- | ------------------- | --- | --- | --- | --- | ----------------- |
+Entropy as
+|     | DRBG   |     |     |     |     | state Key used in the  |
+| --- | ------ | --- | --- | --- | --- | ---------------------- |
+DRBG Key  256 bits  per   N/A  N/A  RAM - plaintext  Power cycle
+|     |               | SP 800-90B  |     |     |     | generation of a random  |
+| --- | ------------- | ----------- | --- | --- | --- | ----------------------- |
+|     | Cert. #A2244  |             |     |     |     | values                  |
+
+CKG (vendor
+|     | affirmed), Counter  |             |     |     |     | AES 256 CTR DRBG     |
+| --- | ------------------- | ----------- | --- | --- | --- | -------------------- |
+|     | DRBG                | Entropy as  |     |     |     | state V used in the  |
+DRBG V  128 bits  per   N/A  N/A  RAM - plaintext  Power cycle
+|     |     |     |     |     |     | generation of a random  |
+| --- | --- | --- | --- | --- | --- | ----------------------- |
+SP 800-90B
+|     | Cert. #A2244  |     |     |     |     | values   |
+| --- | ------------- | --- | --- | --- | --- | -------- |
+
+| SNMPv3 Authentication  |     | TLS or SSH  |     |     |     | Used to support  |
+| ---------------------- | --- | ----------- | --- | --- | --- | ---------------- |
+Secret  N/A  KDF SNMP (CVL)  N/A  Session Key  N/A  HDD/RAM –  Zeroize Service  SNMPv3 services
+|     | Cert. #A2244  |            |     | plaintext  |     |                         |
+| --- | ------------- | ---------- | --- | ---------- | --- | ----------------------- |
+|     |               | Encrypted  |     |            |     | (Minimum 8 characters)  |
+
+© 2025      Palo Alto Networks, Inc.  Panorama VM 10.1 Security Policy    20
+
+TLS or SSH Used to support
+KDF SNMP (CVL) HDD/RAM –
+SNMPv3 Privacy Secret N/A N/A Session Key N/A Zeroize Service SNMPv3 services
+Cert. #A2244 plaintext
+Encrypted (Minimum 8 characters)
+HMAC-SHA-1
+HMAC-SHA2-224 HMAC–SHA-1/224/256
+SNMPv3 Authentication 160 - 256 HMAC-SHA2-256 KDF SNMP HDD/RAM - Zeroize /384/512
+N/A N/A
+Key bits HMAC-SHA2-384 (CVL) Plaintext Service Authentication protocol
+HMAC-SHA2-512 key (160 bits)
+Cert. #A2244
+Privacy protocol
+128 - 256 AES-CFB128 KDF SNMP HDD/RAM - Zeroize encryption key
+SNMPv3 Session Key N/A N/A
+bits Cert. #A2244 (CVL) Plaintext Service (AES 128/192/256
+CFB128)
+Note: SSPs are implicitly zeroized when power is lost, or explicitly zeroized by the zeroize service. In the case of implicit zeroization, the SSPs are
+implicitly overwritten with random values due to their ephemeral memory being reset upon power loss. For the zeroization service and zeroization at
+session termination, the SSP's memory location is overwritten with random values.
+The module utilizes the following entropy source, which is internal to the physical perimeter of the host GPC.
+Table 12 - Non-Deterministic Random Number Generation Specification
+Entropy Source Minimum number of bits of Details
+entropy
+ESV Cert. #E129
+The entropy source provides at least 0.506 bits of
+entropy per bit of output. The DRBG is seeded
+with 384-bits of output from the entropy source.
+Palo Alto Networks DRNG RDSEED Therefore the DRBG is seeded with at least 194
+194 bits
+Entropy Source bits of entropy before generating keys.
+The module generates SSPs (e.g., keys) whose
+strengths are modified by available entropy
+10. Self-Tests
+The cryptographic module performs the following tests below. The operator can command the module to perform the
+pre-operational and cryptographic algorithm self-tests by cycling power of the module. The pre-operational and conditional
+self-tests are performed automatically and do not require any additional operator action.
+Pre-operational Self-Tests
+Pre-operational Software Integrity Test
+● Verified with HMAC-SHA-256 and ECDSA P-256
+Note: the ECDSA and HMAC-SHA-256 KATs are performed prior to the Software integrity test
+Conditional self-tests
+Cryptographic algorithm self-tests
+● AES 128-bit ECB Encrypt Known Answer Test*
+© 2025 Palo Alto Networks, Inc. Panorama VM 10.1 Security Policy 21
+
+● AES 128-bit ECB Decrypt Known Answer Test*
+● AES 128-bit CMAC Known Answer Test*
+● AES 256-bit GCM Encrypt Known Answer Test
+● AES 256-bit GCM Decrypt Known Answer Test
+● AES 192-bit CCM Encrypt Known Answer Test*
+● AES 192-bit CCM Decrypt Known Answer Test *
+● RSA 2048-bit PKCS#1 v1.5 with SHA-256 Sign Known Answer Test
+● RSA 2048-bit PKCS#1 v1.5 with SHA-256 Verify Known Answer Test
+● RSA 2048-bit Encrypt Known Answer Test*
+● RSA 2048-bit Decrypt Known Answer Test*
+● ECDSA P-256 with SHA-512 Sign Known Answer Test
+● ECDSA P-256 with SHA-512 Verify Known Answer Test
+● HMAC-SHA-1 Known Answer Test
+● HMAC-SHA-256 Known Answer Test
+● HMAC-SHA-384 Known Answer Test
+● HMAC-SHA-512 Known Answer Test
+● SHA-1 Known Answer Test
+● SHA-256 Known Answer Test
+● SHA-384 Known Answer Test
+● SHA-512 Known Answer Test
+● DRBG SP800-90Arev1 Instantiate/Generate/Reseed Known Answer Tests
+● SP 800-90Arev1 Instantiate/Generate/Reseed Section 11.3 Health Tests
+● SP 800-56Ar3 KAS-FFC-SSC 2048-bit Known Answer Test
+● SP 800-56Ar3 KAS-ECC-SSC P-256 Known Answer Test
+● SP 800-135rev1 TLS 1.0/1.1 KDF Known Answer Test
+● SP 800-135rev1 TLS 1.2 KDF with SHA-256 Known Answer Test
+● SP 800-135rev1 SSH KDF with SHA-256 Known Answer Test
+● SP 800-135rev1 IKEv2 KDF Known Answer Test*
+● SP 800-90B RCT/APT Health Tests on Entropy Source
+Note: The SP 800-90B Health Tests are implemented by the entropy source.
+*Note: Supported by the module cryptographic implementation, but only utilized for CAST
+Conditional Pairwise Consistency Self-Tests
+● RSA Pairwise Consistency Test
+● ECDSA/KAS-ECC Pairwise Consistency Test
+● KAS-FFC Pairwise Consistency Test
+Conditional Software Load test
+● Software Load Test – Verify RSA 2048 with SHA-256 signature on software at time of load
+Conditional Critical Functions Tests
+● SP 800-56A Rev. 3 Assurance Tests (Based on Sections 5.5.2, 5.6.2, and 5.6.3)
+Error Handling
+In the event of a conditional test failure, the module will output a description of the error. These are summarized below.
+© 2025 Palo Alto Networks, Inc. Panorama VM 10.1 Security Policy 22
+
+Table 13 - Errors and Indicators
+Cause of Error Error State Indicator
+Conditional Cryptographic Algorithm Self-Test or Software FIPS-CC mode failure. <Algorithm test> failed.
+Integrity Test Failure
+Conditional Pairwise Consistency or Critical Functions Test System log prints an error message.
+Failure
+Conditional Software Load Test Failure System prints Invalid image message.
+11. Life-cycle Assurance
+The vendor provided life-cycle assurance documentation describes configuration management, design, finite state model,
+development, testing, delivery & operation, end of life procedures, and guidance. For details regarding the approved mode of
+operation, see “Approved Mode of Operation''. For details regarding secure installation, initialization, startup, and operation
+of the module, see below.
+Installation Instructions
+The module can be retrieved by downloading Panorama_pc-10.1.5 from the support site:
+https://support.paloaltonetworks.com/Support/Index, and a checksum (SHA-256) is available to ensure the module is
+correct:
+Panorama_pc-10.1.5: 018fd6b322d1d65023751496ac3f9a7c4890fdd523f9d5a9145c752447b492cb
+Alternatively, the module version can be obtained by running the following commands via CLI (as an authorized
+administrator):
+1. request system software check
+2. request system software download version 10.1.5
+3. request system software install version 10.1.5
+4. request restart system
+Palo Alto Network provides an Administrator Guide for additional information noted in the “References” section of this
+Security Policy.
+The module design corresponds to the module security rules.
+Module Enforced Security Rules
+When FIPS-CC mode is enabled, the module runs all the required items noted in Section 10 Self-Tests. This section
+documents the security rules enforced by the cryptographic module to implement the security requirements of this FIPS
+140-3 Level 1 module.
+1. The cryptographic module shall provide distinct operator roles. When the module has not been placed in a valid
+role, the operator shall not have access to any cryptographic services.
+2. The cryptographic module shall clear previous authentications on power cycle.
+© 2025 Palo Alto Networks, Inc. Panorama VM 10.1 Security Policy 23
+
+3. The module shall support the generation of key material with the approved DRBG. The entropy provided must
+be greater than or equal to the strength of the key being generated.
+4. Data output shall be inhibited during power-up self-tests and error states.
+5. Processes performing key generation and zeroization processes shall be logically isolated from the logical data
+output paths.
+6. The module does not output intermediate key generation values.
+7. Status information output from the module shall not contain CSPs or sensitive data that if misused could lead to
+a compromise of the module.
+8. There are no restrictions on which keys or CSPs are zeroized by the zeroization service.
+9. The module maintains separation between concurrent operators.
+10. The module does not support a maintenance interface or role.
+11. The module does not have any external input/output devices used for entry/output of data.
+12. The module does not enter or output plaintext CSPs.
+Vendor Imposed Security Rules
+In FIPS-CC mode, the following rules shall apply:
+1. The operator should not enable TLSv1.0 or use RSA for key wrapping; it is disabled by default.
+a. Checked via CLI using “show shared” command
+2. When FIPS-CC mode is enabled, the operator shall not install plugins.
+a. Checked via CLI using “show plugins installed”
+3. When FIPS-CC mode is enabled, the operator shall not use TACACS+. RADIUS may be used but must be
+protected by TLS protocol.
+a. Checked via CLI using “show deviceconfig” command
+Failure to follow these Security Rules will cause the module to operate in a non-compliant state.
+Key to Entity
+The cryptographic module associates all keys (secret, private, or public) stored within, entered into or output from the
+module with authenticated operators of the module. Keys stored within the module are only made available to
+authenticated operators via TLS or SSH. Keys are only input or output from the module by the authenticated operator via a
+SSH or TLS protected communication. Any attempt to intervene in the key to entity relationship would require defeating the
+module TLS or SSH encryption and authentication/integrity mechanism.
+12. Mitigation of Other Attacks
+This module is not designed to mitigate other attacks outside the scope of FIPS 140-3.
+13. References
+[FIPS 140-3] FIPS Publication 140-3 Security Requirements for Cryptographic Modules
+[AGD] Panorama Administrator’s Guide Version 10.1:
+https://docs.paloaltonetworks.com/content/dam/techdocs/en_US/pdf/panorama/10-1/panorama-admin/panorama-admin.p
+df
+© 2025 Palo Alto Networks, Inc. Panorama VM 10.1 Security Policy 24
+
+14. Definitions and Acronyms
+AES – Advanced Encryption Standard
+CA – Certificate Authority
+CLI – Command Line Interface
+CO – Crypto-Officer
+CSP – Critical Security Parameter
+CVL – Component Validation List
+DB9 – D-sub series, E size, 9 pins
+DES – Data Encryption Standard
+DH – Diffie-Hellman
+DRBG – Deterministic Random Bit Generator
+EDC – Error Detection Code
+ECDH – Elliptical Curve Diffie-Hellman
+ECDSA – Elliptical Curve Digital Signature Algorithm
+FIPS – Federal Information Processing Standard
+HMAC – (Keyed) Hashed Message Authentication Code
+KDF – Key Derivation Function
+LED – Light Emitting Diode
+RJ45 – Networking Connector
+RNG –Random number generator
+RSA – Algorithm developed by Rivest, Shamir and Adleman
+SHA – Secure Hash Algorithm
+SNMP – Simple Network Management Protocol
+SSH – Secure Shell
+TLS – Transport Layer Security
+USB – Universal Serial Bus
+VGA – Video Graphics Array
+© 2025 Palo Alto Networks, Inc. Panorama VM 10.1 Security Policy 25

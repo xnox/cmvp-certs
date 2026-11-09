@@ -1,0 +1,3275 @@
+Ctrl IQ, Inc.
+Rocky Linux 8 and 9 NSS Cryptographic Module
+FIPS 140-3 Non-Proprietary Security Policy
+Prepared by:
+atsec information security corporation
+4516 Seton Center Pkwy, Suite 250
+Austin, TX 78759 Document version: 1.4
+www.atsec.com Last update: 2026-05-08
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 1 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Table of Contents
+1 General ............................................................................................................................................................. 5
+1.1 Overview ..................................................................................................................................................... 5
+1.2 Security Levels ............................................................................................................................................ 5
+2 Cryptographic Module Specification ............................................................................................................... 6
+2.1 Description .................................................................................................................................................. 6
+2.2 Tested and Vendor Affirmed Module Version and Identification ........................................................... 7
+2.3 Excluded Components ................................................................................................................................ 8
+2.4 Modes of Operation .................................................................................................................................... 8
+2.5 Algorithms ................................................................................................................................................... 9
+2.6 Security Function Implementations ......................................................................................................... 19
+2.7 Algorithm Specific Information ............................................................................................................... 23
+2.7.1 AES-GCM IV ................................................................................................................................ 23
+2.7.2 Key Derivation using SP 800-132 PBKDF2 ................................................................................ 24
+2.7.3 SP 800-56Ar3 Assurances ............................................................................................................ 25
+2.7.4 RSA Approved Modulus Size ...................................................................................................... 25
+2.7.5 Legacy Use .................................................................................................................................... 25
+2.8 RBG and Entropy ...................................................................................................................................... 25
+2.9 Key Generation ......................................................................................................................................... 26
+2.10 Key Establishment ................................................................................................................................ 27
+2.11 Industry Protocols ................................................................................................................................ 27
+3 Cryptographic Module Interfaces .................................................................................................................. 28
+3.1 Ports and Interfaces .................................................................................................................................. 28
+4 Roles, Services, and Authentication ............................................................................................................... 29
+4.1 Authentication Methods ........................................................................................................................... 29
+4.2 Roles........................................................................................................................................................... 29
+4.3 Approved Services ..................................................................................................................................... 29
+4.4 Non-Approved Services ............................................................................................................................ 37
+4.5 External Software/Firmware Loaded ....................................................................................................... 38
+5 Software/Firmware Security .......................................................................................................................... 39
+5.1 Integrity Techniques ................................................................................................................................. 39
+5.2 Initiate on Demand ................................................................................................................................... 39
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 2 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+6 Operational Environment .............................................................................................................................. 40
+6.1 Operational Environment Type and Requirements ................................................................................ 40
+6.2 Configuration Settings and Restrictions .................................................................................................. 40
+7 Physical Security ............................................................................................................................................ 41
+7.1 Mechanisms and Actions Required .......................................................................................................... 41
+7.2 EFP/EFT Information ............................................................................................................................... 41
+7.3 Hardness Testing Temperature Ranges .................................................................................................... 41
+8 Non-Invasive Security .................................................................................................................................... 42
+9 Sensitive Security Parameters Management .................................................................................................. 43
+9.1 Storage Areas ............................................................................................................................................. 43
+9.2 SSP Input-Output Methods ...................................................................................................................... 43
+9.3 SSP Zeroization Methods .......................................................................................................................... 44
+9.4 SSPs ............................................................................................................................................................ 44
+9.5 Transitions ................................................................................................................................................. 51
+10 Self-Tests .................................................................................................................................................... 53
+10.1 Pre-Operational Self-Tests ................................................................................................................... 53
+10.2 Conditional Self-Tests .......................................................................................................................... 54
+10.3 Periodic Self-Test Information ............................................................................................................. 67
+10.4 Error States ............................................................................................................................................ 72
+10.5 Operator Initiation of Self-Tests .......................................................................................................... 73
+11 Life-Cycle Assurance ................................................................................................................................. 74
+11.1 Installation, Initialization, and Startup Procedures ............................................................................ 74
+11.2 Administrator Guidance ....................................................................................................................... 74
+11.3 Non-Administrator Guidance .............................................................................................................. 74
+11.4 End of Life ............................................................................................................................................. 75
+12 Mitigation of Other Attacks ....................................................................................................................... 76
+12.1 Attack List ............................................................................................................................................. 76
+Appendix A Glossary and Abbreviations................................................................................................................ 77
+Appendix B References ........................................................................................................................................... 79
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 3 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+List of Tables
+Table 1: Security Levels ................................................................................................................................................ 5
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets) ............................... 7
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid .............................................................. 8
+Table 4: Modes List and Description ........................................................................................................................... 9
+Table 5: Approved Algorithms ................................................................................................................................... 17
+Table 6: Vendor-Affirmed Algorithms ...................................................................................................................... 17
+Table 7: Non-Approved, Not Allowed Algorithms ................................................................................................... 19
+Table 8: Security Function Implementations ............................................................................................................ 23
+Table 9: Entropy Certificates ..................................................................................................................................... 25
+Table 10: Entropy Sources .......................................................................................................................................... 26
+Table 11: Ports and Interfaces .................................................................................................................................... 28
+Table 12: Roles ............................................................................................................................................................ 29
+Table 13: Approved Services ...................................................................................................................................... 36
+Table 14: Non-Approved Services ............................................................................................................................. 38
+Table 15: EFP/EFT Information ................................................................................................................................. 41
+Table 16: Hardness Testing Temperatures ................................................................................................................ 41
+Table 17: Storage Areas .............................................................................................................................................. 43
+Table 18: SSP Input-Output Methods ....................................................................................................................... 43
+Table 19: SSP Zeroization Methods ........................................................................................................................... 44
+Table 20: SSP Table 1 ................................................................................................................................................. 48
+Table 21: SSP Table 2 ................................................................................................................................................. 51
+Table 22: Pre-Operational Self-Tests ......................................................................................................................... 53
+Table 23: Conditional Self-Tests ................................................................................................................................ 66
+Table 24: Pre-Operational Periodic Information ...................................................................................................... 67
+Table 25: Conditional Periodic Information ............................................................................................................. 72
+Table 26: Error States ................................................................................................................................................. 72
+List of Figures
+Figure 1: Block Diagram ............................................................................................................................................... 7
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 4 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+1  General
+1.1  Overview
+This document is the non-proprietary FIPS 140-3 Security Policy for version rocky8.20240909 and
+rocky9.20240909 of the Rocky Linux 8 and 9 NSS Cryptographic Module. It contains the security rules under
+which the module must operate and describes how this module meets the requirements as specified in FIPS
+PUB 140-3 (Federal Information Processing Standards Publication 140-3) for an overall Security Level 1
+module.
+This Non-Proprietary Security Policy may be reproduced and distributed, but only whole and intact and
+including this notice. Other documentation is proprietary to their authors.
+1.2  Security Levels
+| Section  | Title                                    | Security Level  |
+| -------- | ---------------------------------------- | --------------- |
+| 1        | General                                  | 1               |
+| 2        | Cryptographic module specification       | 1               |
+| 3        | Cryptographic module interfaces          | 1               |
+| 4        | Roles, services, and authentication      | 1               |
+| 5        | Software/Firmware security               | 1               |
+| 6        | Operational environment                  | 1               |
+| 7        | Physical security                        | N/A             |
+| 8        | Non-invasive security                    | N/A             |
+| 9        | Sensitive security parameter management  | 1               |
+| 10       | Self-tests                               | 1               |
+| 11       | Life-cycle assurance                     | 1               |
+| 12       | Mitigation of other attacks              | 1               |
+|          | Overall Level                            | 1               |
+Table 1: Security Levels
+
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 5 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+2 Cryptographic Module Specification
+2.1 Description
+Purpose and Use:
+The Rocky Linux 8 and 9 NSS Cryptographic Module (hereafter referred to as “the module”) is defined as a
+software module in a multi-chip standalone embodiment. It provides a C language application program
+interface (API) designed to support cross-platform development of security-enabled client and server
+applications. Applications built with NSS can support SSLv3, TLS, IKEv2, PKCS#5, PKCS#7, PKCS#11,
+PKCS#12, S/MIME, X.509 v3 certificates, and other security standards supporting FIPS 140-3 validated
+cryptographic algorithms. It combines a vertical stack of Linux components intended to limit the external
+interface each separate component may provide.
+Module Type: Software
+Module Embodiment: Multi-Chip Standalone
+Cryptographic Boundary:
+The cryptographic boundary consists only of the libsoftokn3.so and libfreeblpriv3.so libraries along with their
+associated integrity check values as listed in Section 2.2. If any other NSS API outside of these two libraries is
+invoked, the user is not interacting with the module specified in this Security Policy.
+Tested Operational Environment’s Physical Perimeter (TOEPP):
+The TOEPP of the module is defined as the general-purpose computer on which the module is installed.
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 6 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Figure 1: Block Diagram
+2.2 Tested and Vendor Affirmed Module Version and Identification
+Tested Module Identification – Hardware:
+N/A for this module.
+Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets):
+Package or File Name Software/ Firmware Features Integrity Test
+Version
+libsoftokn3.so, rocky8.20240909 N/A HMAC-SHA-256
+libfreeblpriv3.so on
+Rocky Linux 8
+libsoftokn3.so, rocky9.20240909 N/A HMAC-SHA-256
+libfreeblpriv3.so on
+Rocky Linux 9
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets)
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 7 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Tested Module Identification – Hybrid Disjoint Hardware:
+N/A for this module.
+Tested Operational Environments - Software, Firmware, Hybrid:
+Operating Hardware Platform Processors PAA/PAI Hypervisor Version(s)
+System or Host OS
+Rocky SuperMicro Intel Kaby Lake Xeon Yes N/A rocky8.20240909
+Linux 8 SuperServer 5039MS E3-1270 v6
+Rocky SuperMicro Intel Kaby Lake Xeon Yes N/A rocky9.20240909
+Linux 9 SuperServer 5039MS E3-1270 v6
+Rocky SuperMicro Intel Kaby Lake Xeon No N/A rocky8.20240909
+Linux 8 SuperServer 5039MS E3-1270 v6
+Rocky SuperMicro Intel Kaby Lake Xeon No N/A rocky9.20240909
+Linux 9 SuperServer 5039MS E3-1270 v6
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid
+Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid:
+N/A for this module.
+2.3 Excluded Components
+There are no components within the cryptographic boundary excluded from the FIPS 140-3 requirements.
+2.4 Modes of Operation
+Modes List and Description:
+Mode Description Type Status Indicator
+Name
+Approved Automatically entered Approved Equivalent to the indicator of the requested service
+whenever an approved (“CKR_OK” for approved DRBG service and
+service is requested. NSC_NSSGetFIPSStatus returns CKS_NSS_FIPS_OK
+(1) for all other approved services).
+Non- Automatically entered Non- Equivalent to the indicator of the requested service
+Approved whenever a non- Approved (NSC_NSSGetFIPSStatus does not return
+CKS_NSS_FIPS_OK (1)).
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 8 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Mode Description Type Status Indicator
+Name
+approved service is
+requested.
+Table 4: Modes List and Description
+After passing all pre-operational self-tests and cryptographic algorithm self-tests executed on start-up, the
+module automatically transitions to the approved mode. No operator intervention is required to reach this
+point.
+Mode Change Instructions and Status:
+The module automatically switches between the approved and non-approved modes depending on the services
+requested by the operator. The status indicator of the mode of operation is equivalent to the indicator of the
+service that was requested.
+2.5 Algorithms
+Approved Algorithms:
+Algorithm CAVP Properties Reference
+Cert
+AES-CBC A5915 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-CBC A5917 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-CBC A5921 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-CBC A5923 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-CBC-CS1 A5915 Direction - decrypt, encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-CBC-CS1 A5917 Direction - decrypt, encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-CBC-CS1 A5921 Direction - decrypt, encrypt SP 800-38A
+Key Length - 128, 192, 256
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 9 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+| Algorithm  | CAVP  Properties  | Reference  |
+| ---------- | ----------------- | ---------- |
+Cert
+AES-CBC-CS1  A5923  Direction - decrypt, encrypt  SP 800-38A
+Key Length - 128, 192, 256
+| AES-CMAC  | A5915  Direction - Generation  | SP 800-38B  |
+| --------- | ------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-CMAC  | A5917  Direction - Generation  | SP 800-38B  |
+| --------- | ------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-CMAC  | A5921  Direction - Generation  | SP 800-38B  |
+| --------- | ------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-CMAC  | A5923  Direction - Generation  | SP 800-38B  |
+| --------- | ------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-CTR  | A5915  Direction - Decrypt, Encrypt  | SP 800-38A  |
+| -------- | ------------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-CTR  | A5917  Direction - Decrypt, Encrypt  | SP 800-38A  |
+| -------- | ------------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-CTR  | A5921  Direction - Decrypt, Encrypt  | SP 800-38A  |
+| -------- | ------------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-CTR  | A5923  Direction - Decrypt, Encrypt  | SP 800-38A  |
+| -------- | ------------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-ECB  | A5915  Direction - Decrypt, Encrypt  | SP 800-38A  |
+| -------- | ------------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-ECB  | A5917  Direction - Decrypt, Encrypt  | SP 800-38A  |
+| -------- | ------------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-ECB  | A5921  Direction - Decrypt, Encrypt  | SP 800-38A  |
+| -------- | ------------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-ECB  | A5923  Direction - Decrypt, Encrypt  | SP 800-38A  |
+| -------- | ------------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-GCM  | A5915  Direction - Decrypt, Encrypt  | SP 800-38D  |
+| -------- | ------------------------------------ | ----------- |
+IV Generation - External, Internal
+Key Length - 128, 192, 256
+IV Generation Mode - 8.2.1, 8.2.2
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 10 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+| Algorithm  | CAVP  Properties  | Reference  |
+| ---------- | ----------------- | ---------- |
+Cert
+| AES-GCM  | A5917  Direction - Decrypt, Encrypt  | SP 800-38D  |
+| -------- | ------------------------------------ | ----------- |
+IV Generation - External, Internal
+Key Length - 128, 192, 256
+IV Generation Mode - 8.2.1, 8.2.2
+| AES-GCM  | A5918  Direction - Decrypt, Encrypt  | SP 800-38D  |
+| -------- | ------------------------------------ | ----------- |
+IV Generation - External, Internal
+Key Length - 128, 192, 256
+IV Generation Mode - 8.2.1, 8.2.2
+| AES-GCM  | A5921  Direction - Decrypt, Encrypt  | SP 800-38D  |
+| -------- | ------------------------------------ | ----------- |
+IV Generation - External, Internal
+Key Length - 128, 192, 256
+IV Generation Mode - 8.2.1, 8.2.2
+| AES-GCM  | A5923  Direction - Decrypt, Encrypt  | SP 800-38D  |
+| -------- | ------------------------------------ | ----------- |
+IV Generation - External, Internal
+Key Length - 128, 192, 256
+IV Generation Mode - 8.2.1, 8.2.2
+| AES-GCM  | A5924  Direction - Decrypt, Encrypt  | SP 800-38D  |
+| -------- | ------------------------------------ | ----------- |
+IV Generation - External, Internal
+Key Length - 128, 192, 256
+IV Generation Mode - 8.2.1, 8.2.2
+| AES-KW  | A5915  Direction - Decrypt, Encrypt  | SP 800-38F  |
+| ------- | ------------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-KW  | A5917  Direction - Decrypt, Encrypt  | SP 800-38F  |
+| ------- | ------------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-KW  | A5921  Direction - Decrypt, Encrypt  | SP 800-38F  |
+| ------- | ------------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-KW  | A5923  Direction - Decrypt, Encrypt  | SP 800-38F  |
+| ------- | ------------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-KWP  | A5915  Direction - Decrypt, Encrypt  | SP 800-38F  |
+| -------- | ------------------------------------ | ----------- |
+Key Length - 128, 192, 256
+| AES-KWP  | A5917  Direction - Decrypt, Encrypt  | SP 800-38F  |
+| -------- | ------------------------------------ | ----------- |
+Key Length - 128, 192, 256
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 11 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Algorithm CAVP Properties Reference
+Cert
+AES-KWP A5921 Direction - Decrypt, Encrypt SP 800-38F
+Key Length - 128, 192, 256
+AES-KWP A5923 Direction - Decrypt, Encrypt SP 800-38F
+Key Length - 128, 192, 256
+ECDSA KeyGen A5915 Curve - P-256, P-384, P-521 FIPS 186-5
+(FIPS186-5) Secret Generation Mode - testing candidates
+ECDSA KeyGen A5921 Curve - P-256, P-384, P-521 FIPS 186-5
+(FIPS186-5) Secret Generation Mode - testing candidates
+ECDSA SigGen A5915 Curve - P-256, P-384, P-521 FIPS 186-5
+(FIPS186-5) Hash Algorithm - SHA2-224, SHA2-256, SHA2-384, SHA2-
+512
+Component - No
+ECDSA SigGen A5921 Curve - P-256, P-384, P-521 FIPS 186-5
+(FIPS186-5) Hash Algorithm - SHA2-224, SHA2-256, SHA2-384, SHA2-
+512
+Component - No
+ECDSA SigVer A5915 Curve - P-256, P-384, P-521 FIPS 186-5
+(FIPS186-5) Hash Algorithm - SHA2-224, SHA2-256, SHA2-384, SHA2-
+512
+ECDSA SigVer A5921 Curve - P-256, P-384, P-521 FIPS 186-5
+(FIPS186-5) Hash Algorithm - SHA2-224, SHA2-256, SHA2-384, SHA2-
+512
+Hash DRBG A5915 Prediction Resistance - No, Yes SP 800-90A
+Mode - SHA2-256 Rev. 1
+Hash DRBG A5921 Prediction Resistance - No, Yes SP 800-90A
+Mode - SHA2-256 Rev. 1
+HMAC-SHA2- A5915 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+224
+HMAC-SHA2- A5919 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+224
+HMAC-SHA2- A5921 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+224
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 12 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Algorithm CAVP Properties Reference
+Cert
+HMAC-SHA2- A5925 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+224
+HMAC-SHA2- A5915 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+256
+HMAC-SHA2- A5919 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+256
+HMAC-SHA2- A5921 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+256
+HMAC-SHA2- A5925 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+256
+HMAC-SHA2- A5915 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+384
+HMAC-SHA2- A5919 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+384
+HMAC-SHA2- A5921 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+384
+HMAC-SHA2- A5925 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+384
+HMAC-SHA2- A5915 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+512
+HMAC-SHA2- A5919 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+512
+HMAC-SHA2- A5921 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+512
+HMAC-SHA2- A5925 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+512
+KAS-ECC-SSC A5915 Domain Parameter Generation Methods - P-256, P-384, P-521 SP 800-56A
+Sp800-56Ar3 Scheme - Rev. 3
+ephemeralUnified -
+KAS Role - initiator, responder
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 13 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Algorithm CAVP Properties Reference
+Cert
+KAS-ECC-SSC A5921 Domain Parameter Generation Methods - P-256, P-384, P-521 SP 800-56A
+Sp800-56Ar3 Scheme - Rev. 3
+ephemeralUnified -
+KAS Role - initiator, responder
+KAS-FFC-SSC A5915 Domain Parameter Generation Methods - ffdhe2048, SP 800-56A
+Sp800-56Ar3 ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192, MODP-2048, Rev. 3
+MODP-3072, MODP-4096, MODP-6144, MODP-8192
+Scheme -
+dhEphem -
+KAS Role - initiator, responder
+KAS-FFC-SSC A5921 Domain Parameter Generation Methods - ffdhe2048, SP 800-56A
+Sp800-56Ar3 ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192, MODP-2048, Rev. 3
+MODP-3072, MODP-4096, MODP-6144, MODP-8192
+Scheme -
+dhEphem -
+KAS Role - initiator, responder
+KDA HKDF A5914 Derived Key Length - 2048 SP 800-56C
+SP800-56Cr2 Shared Secret Length - Shared Secret Length: 224-8192 Rev. 2
+Increment 8
+HMAC Algorithm - SHA-1, SHA2-224, SHA2-256, SHA2-384,
+SHA2-512
+KDA HKDF A5920 Derived Key Length - 2048 SP 800-56C
+SP800-56Cr2 Shared Secret Length - Shared Secret Length: 224-8192 Rev. 2
+Increment 8
+HMAC Algorithm - SHA-1, SHA2-224, SHA2-256, SHA2-384,
+SHA2-512
+KDF IKEv2 A5916 Diffie-Hellman Shared Secret Length - Diffie-Hellman Shared SP 800-135
+(CVL) Secret Length: 224, 2048, 8192 Rev. 1
+Derived Keying Material Length - Derived Keying Material
+Length: 1056, 3072
+Hash Algorithm - SHA-1, SHA2-224, SHA2-256, SHA2-384,
+SHA2-512
+KDF IKEv2 A5922 Diffie-Hellman Shared Secret Length - Diffie-Hellman Shared SP 800-135
+(CVL) Secret Length: 224, 2048, 8192 Rev. 1
+Derived Keying Material Length - Derived Keying Material
+Length: 1056, 3072
+Hash Algorithm - SHA-1, SHA2-224, SHA2-256, SHA2-384,
+SHA2-512
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 14 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Algorithm CAVP Properties Reference
+Cert
+KDF SP800-108 A5915 KDF Mode - Counter, Double Pipeline Iteration, Feedback SP 800-108
+Supported Lengths - Supported Lengths: 112-4096 Increment Rev. 1
+8
+KDF SP800-108 A5921 KDF Mode - Counter, Double Pipeline Iteration, Feedback SP 800-108
+Supported Lengths - Supported Lengths: 112-4096 Increment Rev. 1
+8
+PBKDF A5915 Iteration Count - Iteration Count: 1000-10000 Increment 1 SP 800-132
+Password Length - Password Length: 8-128 Increment 1
+PBKDF A5921 Iteration Count - Iteration Count: 1000-10000 Increment 1 SP 800-132
+Password Length - Password Length: 8-128 Increment 1
+RSA KeyGen A5915 Key Generation Mode - probable FIPS 186-5
+(FIPS186-5) Modulo - 2048, 3072, 4096, 6144, 8192
+Primality Tests - 2pow100
+Private Key Format - standard
+RSA KeyGen A5921 Key Generation Mode - probable FIPS 186-5
+(FIPS186-5) Modulo - 2048, 3072, 4096, 6144, 8192
+Primality Tests - 2pow100
+Private Key Format - standard
+RSA SigGen A5915 Modulo - 2048, 3072, 4096 FIPS 186-5
+(FIPS186-5) Signature Type - pkcs1v1.5, pss
+RSA SigGen A5921 Modulo - 2048, 3072, 4096 FIPS 186-5
+(FIPS186-5) Signature Type - pkcs1v1.5, pss
+RSA SigVer A5915 Signature Type - PKCS 1.5, PKCSPSS FIPS 186-4
+(FIPS186-2) Modulo - 1536
+RSA SigVer A5921 Signature Type - PKCS 1.5, PKCSPSS FIPS 186-4
+(FIPS186-2) Modulo - 1536
+RSA SigVer A5915 Signature Type - PKCS 1.5, PKCSPSS FIPS 186-4
+(FIPS186-4) Modulo - 1024
+RSA SigVer A5921 Signature Type - PKCS 1.5, PKCSPSS FIPS 186-4
+(FIPS186-4) Modulo - 1024
+RSA SigVer A5915 Modulo - 2048, 3072, 4096 FIPS 186-5
+(FIPS186-5) Signature Type - pkcs1v1.5, pss
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 15 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Algorithm CAVP Properties Reference
+Cert
+RSA SigVer A5921 Modulo - 2048, 3072, 4096 FIPS 186-5
+(FIPS186-5) Signature Type - pkcs1v1.5, pss
+Safe Primes Key A5915 Safe Prime Groups - ffdhe2048, ffdhe3072, ffdhe4096, SP 800-56A
+Generation ffdhe6144, ffdhe8192, MODP-2048, MODP-3072, MODP- Rev. 3
+4096, MODP-6144, MODP-8192
+Safe Primes Key A5921 Safe Prime Groups - ffdhe2048, ffdhe3072, ffdhe4096, SP 800-56A
+Generation ffdhe6144, ffdhe8192, MODP-2048, MODP-3072, MODP- Rev. 3
+4096, MODP-6144, MODP-8192
+SHA2-224 A5915 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-224 A5919 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-224 A5921 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-224 A5925 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-256 A5915 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-256 A5919 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-256 A5921 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-256 A5925 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-384 A5915 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-384 A5919 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-384 A5921 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 16 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Algorithm CAVP Properties Reference
+Cert
+SHA2-384 A5925 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-512 A5915 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-512 A5919 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-512 A5921 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+SHA2-512 A5925 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+Large Message Sizes - 1, 2, 4, 8
+TLS v1.2 KDF A5915 Hash Algorithm - SHA2-256, SHA2-384, SHA2-512 SP 800-135
+RFC7627 (CVL) Rev. 1
+TLS v1.2 KDF A5921 Hash Algorithm - SHA2-256, SHA2-384, SHA2-512 SP 800-135
+RFC7627 (CVL) Rev. 1
+Table 5: Approved Algorithms
+The table above lists all approved cryptographic algorithms of the module, including specific key lengths
+employed for approved services in Section 4.3, and implemented modes or methods of operation of the
+algorithms.
+Vendor-Affirmed Algorithms:
+Name Properties Implementation Reference
+Symmetric Cryptographic Key Key N/A SP 800-133r2, section 4,
+Generation (CKG) type:Symmetric example 1, and section 6.1
+Asymmetric Cryptographic Key Key N/A SP 800-133r2, section 4,
+Generation (CKG) type:Asymmetric example 1
+Table 6: Vendor-Affirmed Algorithms
+Non-Approved, Allowed Algorithms:
+N/A for this module.
+Non-Approved, Allowed Algorithms with No Security Claimed:
+N/A for this module.
+Non-Approved, Not Allowed Algorithms:
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 17 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Name Use and Function
+MD2, MD5, SHA-1 Message digest
+RC2, RC4, DES, Triple-DES, CDMF, Camellia, SEED, ChaCha20(- Encryption, Decryption
+Poly1305)
+AES GCM (external IV) Encryption
+CBC-MAC, AES XCBC-MAC, AES XCBC-MAC-96 Message authentication
+HMAC (MD2, MD5, SHA-1; < 112-bit keys) Message authentication
+HMAC/SSLv3 MAC (constant-time implementation) Message authentication
+MD2, MD5, SHA-1, SHA-224, SHA-256, SHA-384, SHA-512, Key derivation
+DES, Triple-DES, AES, Camellia, SEED, ANS X9.63 KDF, SSL 3
+PRF, IKEv1 PRF, TLS 1.0/1.1 KDF, TLS KDF without extended
+master secret
+KBKDF, HKDF, TLS 1.2 KDF, IKEv2 PRF (< 112-bit keys) Key derivation
+KBKDF (MD2, MD5) Key derivation
+IKEv2 PRF (MD2, MD5) Key derivation
+PKCS#5 PBE, PKCS#12 PBE Password-based key derivation
+PBKDF2 (short password; short salt; insufficient iterations; < 112- Password-based key derivation
+bit keys)
+J-PAKE Shared secret computation
+KAS-FFC-SSC (FIPS 186-type groups) Shared secret computation
+X25519 Shared secret computation
+RSA (primitive; PKCS#1 v1.5 or PSS with MD2, MD5, SHA-1) Signature generation, Signature
+verification
+RSA (< 2048-bit keys) Signature generation
+RSA (< 1024-bit keys) Signature verification
+ECDSA (component) Signature generation, Signature
+verification
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 18 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+| Name  |     |     | Use and Function  |     |
+| ----- | --- | --- | ----------------- | --- |
+RSA (data encryption / decryption)  Asymmetric encryption, Asymmetric
+decryption
+| DSA  |     |     | Parameter generation, Parameter  |     |
+| ---- | --- | --- | -------------------------------- | --- |
+verification, Key pair generation,
+Signature generation, Signature
+verification
+| Diffie-Hellman (FIPS 186-type groups)  |     |     | Key pair generation  |     |
+| -------------------------------------- | --- | --- | -------------------- | --- |
+| RSA (< 2048 bits; > 4096 bits)         |     |     | Key pair generation  |     |
+| Ed25519, X25519                        |     |     | Key pair generation  |     |
+Symmetric key generation (< 112 bits)  Secret key generation
+Table 7: Non-Approved, Not Allowed Algorithms
+The table above lists all the non-approved cryptographic algorithms of the module employed by the non-
+approved services in Section 4.4.
+2.6  Security Function Implementations
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+Encryption with  BC-UnAuth  Encryption using  Keys:128, 192, 256  AES-CBC: (A5915,
+| AES  |     | AES  | bits with 128-256     | A5917, A5921,  |
+| ---- | --- | ---- | --------------------- | -------------- |
+|      |     |      | bits of key strength  | A5923)         |
+AES-CBC-CS1:
+(A5915, A5917,
+A5921, A5923)
+AES-CTR: (A5915,
+A5917, A5921,
+A5923)
+AES-ECB: (A5915,
+A5917, A5921,
+A5923)
+Decryption with  BC-UnAuth  Decryption using  Keys:128, 192, 256  AES-CBC: (A5915,
+| AES  |     | AES  | bits with 128-256     | A5917, A5921,  |
+| ---- | --- | ---- | --------------------- | -------------- |
+|      |     |      | bits of key strength  | A5923)         |
+AES-CBC-CS1:
+(A5915, A5917,
+A5921, A5923)
+AES-CTR: (A5915,
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 19 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+A5917, A5921,
+A5923)
+AES-ECB: (A5915,
+A5917, A5921,
+A5923)
+Authenticated  BC-Auth  Authenticated  Keys:128, 192, 256  AES-GCM: (A5915,
+Encryption with  encryption using  bits with 128-256  A5917, A5918,
+| AES  |     | AES  | bits of key strength  | A5921, A5923,  |
+| ---- | --- | ---- | --------------------- | -------------- |
+A5924)
+Authenticated  BC-Auth  Authenticated  Keys:128, 192, 256  AES-GCM: (A5915,
+Decryption with  decryption using  bits with 128-256  A5917, A5918,
+| AES  |     | AES  | bits of key strength  | A5921, A5923,  |
+| ---- | --- | ---- | --------------------- | -------------- |
+A5924)
+Key Derivation  PBKDF  Key derivation  Derived keys:112- PBKDF: (A5915,
+| with PBKDF2  |     | using PBKDF2  | 256 bits  | A5921)  |
+| ------------ | --- | ------------- | --------- | ------- |
+Key Derivation  KBKDF  Key derivation  Derived keys:112- KDF SP800-108:
+| with KBKDF  |     | using KBKDF  | 256 bits  | (A5915, A5921)  |
+| ----------- | --- | ------------ | --------- | --------------- |
+Key Derivation  Key derivation  Derived keys:112- KDA HKDF SP800-
+KAS-56CKDF
+| with HKDF  |     | using HKDF  | 256 bits  | 56Cr2: (A5914,  |
+| ---------- | --- | ----------- | --------- | --------------- |
+A5920)
+Key Derivation  KAS-135KDF  Key derivation  Derived keys:112- TLS v1.2 KDF
+with TLS 1.2 KDF  using TLS 1.2 KDF  256 bits  RFC7627: (A5915,
+A5921)
+Key Derivation  KAS-135KDF  Key derivation  Derived keys:112- KDF IKEv2:
+| with IKEv2 KDF  |     | using IKEv2 KDF  | 256 bits  | (A5916, A5922)  |
+| --------------- | --- | ---------------- | --------- | --------------- |
+Key Wrapping  KTS-Wrap  Key wrapping  Keys:128, 192, 256  AES-KW: (A5915,
+| with AES  |     | using AES  | bits with 128-256  | A5917, A5921,     |
+| --------- | --- | ---------- | ------------------ | ----------------- |
+|           |     |            | bits of key        | A5923)            |
+|           |     |            | strength;          | AES-KWP: (A5915,  |
+|           |     |            | Compliant with IG  | A5917, A5921,     |
+|           |     |            | D.G                | A5923)            |
+Key Unwrapping  KTS-Wrap  Key unwrapping  Keys:128, 192, 256  AES-KW: (A5915,
+| with AES  |     | using AES  | bits with 128-256  | A5917, A5921,     |
+| --------- | --- | ---------- | ------------------ | ----------------- |
+|           |     |            | bits of key        | A5923)            |
+|           |     |            | strength;          | AES-KWP: (A5915,  |
+A5917, A5921,
+A5923)
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 20 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+| Name  | Type  | Description  | Properties         | Algorithms        |
+| ----- | ----- | ------------ | ------------------ | ----------------- |
+|       |       |              | Compliant with IG  | AES-GCM: (A5915,  |
+|       |       |              | D.G                | A5917, A5918,     |
+A5921, A5923,
+A5924)
+| Message  | MAC  | Message  | Keys:112-256 bits  | HMAC-SHA2-224:  |
+| -------- | ---- | -------- | ------------------ | --------------- |
+Authentication  authentication  with 112-256 bits  (A5915, A5919,
+| with HMAC  |     | using HMAC  | of key strength  | A5921, A5925)  |
+| ---------- | --- | ----------- | ---------------- | -------------- |
+HMAC-SHA2-256:
+(A5915, A5919,
+A5921, A5925)
+HMAC-SHA2-384:
+(A5915, A5919,
+A5921, A5925)
+HMAC-SHA2-512:
+(A5915, A5919,
+A5921, A5925)
+| Message  | MAC  | Message  | Keys:128, 192, 256  | AES-CMAC:  |
+| -------- | ---- | -------- | ------------------- | ---------- |
+Authentication  authentication  bits with 128-256  (A5915, A5917,
+| with CMAC  |     | using CMAC  | bits of key strength  | A5921, A5923)  |
+| ---------- | --- | ----------- | --------------------- | -------------- |
+Random Number  DRBG  Random number  Hash:SHA2-256  Hash DRBG:
+| Generation with  |     | generation using  |     | (A5915, A5921)  |
+| ---------------- | --- | ----------------- | --- | --------------- |
+| Hash_DRBG        |     | Hash_DRBG         |     |                 |
+Shared Secret  KAS-SSC  Shared secret  Curves:P-256, P- KAS-ECC-SSC
+Computation with  computation using  384, P-521 with  Sp800-56Ar3:
+| KAS-ECC-SSC  |     | KAS-ECC-SSC  | 128, 192 and 256  | (A5915, A5921)  |
+| ------------ | --- | ------------ | ----------------- | --------------- |
+bits of key
+strength;
+Compliant with IG
+D.F scenario 2(1)
+Shared Secret  KAS-SSC  Shared secret  Groups:MODP- KAS-FFC-SSC
+Computation with  computation using  2048, MODP-3072,   Sp800-56Ar3:
+| KAS-FFC-SSC  |     | KAS-FFC-SSC  | MODP-4096,   | (A5915, A5921)  |
+| ------------ | --- | ------------ | ------------ | --------------- |
+MODP-6144,
+MODP-8192,
+ffdhe2048,
+ffdhe3072,
+ffdhe4096,
+ffdhe6144,
+ffdhe8192 with
+112-200 bits of key
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 21 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+strength;
+Compliant with IG
+D.F scenario 2(1)
+Signature  DigSig-SigGen  Signature  Keys:2048, 3072,  RSA SigGen
+Generation with  generation using  4096 bits with 112- (FIPS186-5):
+| RSA  |     | RSA  | 150 bits of key  | (A5915, A5921)  |
+| ---- | --- | ---- | ---------------- | --------------- |
+strength
+Signature  DigSig-SigGen  Signature  Curves:P-256, P- ECDSA SigGen
+Generation with  generation using  384, P-521 with  (FIPS186-5):
+| ECDSA  |     | ECDSA  | 128, 192 and 256  | (A5915, A5921)  |
+| ------ | --- | ------ | ----------------- | --------------- |
+bits of key strength
+Signature  DigSig-SigVer  Signature  Keys:1024, 1280,  RSA SigVer
+Verification with  verification using  1536, 1792, 2048,  (FIPS186-2):
+| RSA  |     | RSA  | 3072, 4096 bits      | (A5915, A5921)  |
+| ---- | --- | ---- | -------------------- | --------------- |
+|      |     |      | with 80-150 bits of  | RSA SigVer      |
+|      |     |      | key strength         | (FIPS186-4):    |
+(A5915, A5921)
+RSA SigVer
+(FIPS186-5):
+(A5915, A5921)
+Signature  DigSig-SigVer  Signature  Curves:P-256, P- ECDSA SigVer
+Verification with  verification using  384, P-521 with  (FIPS186-5):
+| ECDSA  |     | ECDSA  | 128, 192, 256 bits  | (A5915, A5921)  |
+| ------ | --- | ------ | ------------------- | --------------- |
+of key strength
+Symmetric Key  CKG  Direct symmetric  Keys:112-256 bits  Hash DRBG:
+Generation with  key generation  with 112-256 bits  (A5915, A5921)
+| Hash_DRBG  |     | using Hash_DRBG  | of key strength;  |     |
+| ---------- | --- | ---------------- | ----------------- | --- |
+Compliant with
+SP800-133r2
+section 6.1
+Key Pair  AsymKeyPair- Key pair generation  Keys:2048, 3072,  RSA KeyGen
+Generation with  KeyGen  using RSA  4096 bits with 112- (FIPS186-5):
+| RSA  |     |     | 150 bits of key  | (A5915, A5921)  |
+| ---- | --- | --- | ---------------- | --------------- |
+strength
+Key Pair  AsymKeyPair- Key pair generation  Curves:P-256, P- ECDSA KeyGen
+Generation with  KeyGen  using ECDSA  384, P-521 with  (FIPS186-5):
+| ECDSA  |     |     | 128, 192 and 256  | (A5915, A5921)  |
+| ------ | --- | --- | ----------------- | --------------- |
+bits of key strength
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 22 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Name Type Description Properties Algorithms
+Key Pair AsymKeyPair- Key pair generation Groups:MODP- Safe Primes Key
+Generation with KeyGen using Safe Primes 2048, MODP-3072, Generation:
+Safe Primes MODP-4096, (A5915, A5921)
+MODP-6144,
+MODP-8192,
+ffdhe2048,
+ffdhe3072,
+ffdhe4096,
+ffdhe6144,
+ffdhe8192 with
+112-200 bits of key
+strength
+Message Digest SHA Message digest SHA2-224: (A5915,
+with SHA using SHA A5919, A5921,
+A5925)
+SHA2-256: (A5915,
+A5919, A5921,
+A5925)
+SHA2-384: (A5915,
+A5919, A5921,
+A5925)
+SHA2-512: (A5915,
+A5919, A5921,
+A5925)
+Table 8: Security Function Implementations
+2.7 Algorithm Specific Information
+2.7.1 AES-GCM IV
+The Crypto Officer shall consider the following requirements and restrictions when using the module.
+For TLS 1.2, the module offers the AES-GCM implementation and uses the context of Scenario 1 of FIPS 140-3
+IG C.H. NSS is compliant with SP 800-52r2 Section 3.3.1 and the mechanism for IV generation is compliant
+with RFC 5288.
+The module does not implement the TLS protocol. The module’s implementation of AES-GCM is used together
+with an application that runs outside the module’s cryptographic boundary. The design of the TLS protocol
+implicitly ensures that the counter (the nonce_explicit part of the IV) does not exhaust the maximum number
+of possible values for a given session key.
+In the event the module’s power is lost and restored, the consuming application must ensure that a new key for
+use with the AES-GCM key encryption or decryption under this scenario shall be established.
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 23 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Alternatively, the Crypto Officer can use the module’s API to perform AES-GCM encryption using internal IV
+generation that complies with Scenario 2 of the IG C.H. These IVs are always at least 96 bits and generated
+using the approved DRBG internal to the module’s boundary.
+Additionally, the module offers an internal deterministic IV generation mode compliant with Scenario 3 of
+FIPS 140-3 IG C.H. The size of the fixed (name) field used by this IV generation mode is at least 32 bits. The
+module then internally generates a 32 bit or longer deterministic non-repetitive counter. The module explicitly
+ensures that this counter is monotonically increasing at each invocation of the AES-GCM for the same
+encryption key, and that this counter does not exhaust all its possible values. The generated GCM IV is at least
+96 bits in length.
+In case the module’s power is lost and then restored, a new key for use with the AES-GCM
+encryption/decryption shall be established.
+Finally, for TLS 1.3, the AES-GCM implementation uses the context of Scenario 5 of FIPS 140-3 IG C.H. The
+protocol that provides this compliance is TLS 1.3, defined in RFC 8446 of August 2018, using the cipher-suites
+that explicitly select AES-GCM as the encryption/decryption cipher (Appendix B.4 of RFC 8446). The module
+supports acceptable AES-GCM cipher suites from Section 3.3.1 of SP800-52r2. TLS 1.3 employs separate 64-bit
+sequence numbers, one for protocol records that are received, and one for protocol records that are sent to a
+peer. These sequence numbers are set at zero at the beginning of a TLS 1.3 connection and each time when the
+AES-GCM key is changed. After reading or writing a record, the respective sequence number is incremented by
+one. The protocol specification determines that the sequence number should not wrap, and if this condition is
+observed, then the protocol implementation must either trigger a re-key of the session (i.e., a new key for AES-
+GCM), or terminate the connection.
+In case the module’s power is lost and then restored, a new key for use with the AES-GCM
+encryption/decryption shall be established.
+2.7.2 Key Derivation using SP 800-132 PBKDF2
+The module provides password-based key derivation (PBKDF2), compliant with SP 800-132. The module
+supports option 1a from Section 5.4 of SP 800-132, in which the Master Key (MK) or a segment of it is used
+directly as the Data Protection Key (DPK). In accordance to SP 800-132 and FIPS 140-3 IG D.N, the following
+requirements shall be met:
+• Derived keys shall only be used in storage applications. The MK shall not be used for other purposes.
+The module enforces the length of the MK or DPK to be of 112 bits or
+more for the service to be approved.
+• Passwords or passphrases, used as an input for the PBKDF2, shall not be used as cryptographic keys.
+• The minimum length of the password or passphrase accepted by the module is 8
+characters. The probability of guessing the value is estimated to be at most 1/628 = 4 x 10-15, when the
+password is a combination of lowercase, uppercase, and numeric characters. If the password solely
+consists of digits, the probability of guessing the value is estimated to be 10-8. Combined with the
+minimum iteration count as described below, this provides an acceptable trade-off between user
+experience and security against brute-force attacks.
+• A portion of the salt shall be generated randomly using the SP 800-90Ar1 DRBG
+provided by the module. The module restricts minimum length to 128 bits.
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 24 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+• The iteration count shall be selected as large as possible, as long as the time required to generate the
+key using the entered password is acceptable for the users. The module only allows minimum iteration
+count to be 1000.
+2.7.3 SP 800-56Ar3 Assurances
+To comply with the assurances found in Section 5.6.2 of SP 800-56Ar3, the operator must use the module
+together with an application that implements the TLS protocol. Additionally, the module’s approved Key Pair
+Generation service (see Section 4.3) must be used to generate ephemeral FFC or ECC key pairs, or the key pairs
+must be obtained from another FIPS-validated module. As part of this service, the module will internally
+perform the full public key validation of the generated public key.
+The module’s shared secret computation service will internally perform the full public key validation of the
+peer public key, complying with Sections 5.6.2.2.1 and 5.6.2.2.2 of SP 800-56Ar3.
+2.7.4 RSA Approved Modulus Size
+As allowed by FIPS 140-3 IG C.F, the module implements approved RSA signature verification with 1024, 1280,
+1536 and 1792-bit moduli. The 1024-bit modulus has been CAVP tested for RSA signature verification in
+compliance with FIPS 186-4, while the 1536-bit modulus has been CAVP tested for RSA signature verification
+in compliance with FIPS 186-2. The 1280 and 1792-bit modulus are approved for FIPS 186-2 signature
+verification, but are untested as no CAVP testing is available for these moduli.
+For all other approved moduli (namely 2048, 3072, and 4096 bit keys) supported by the
+module, RSA key pair generation, signature generation, and signature verification are approved and CAVP
+tested in compliance with FIPS 186-5.
+2.7.5 Legacy Use
+Digital signature using RSA with 1024, 1280, 1536, 1792-bit moduli is allowed for legacy use only.
+These legacy algorithms can only be used on data that was generated prior to the Legacy Date specified in FIPS
+140-3 IG C.M.
+2.8 RBG and Entropy
+Cert Vendor
+Number Name
+E210 Ctrl IQ, Inc.
+Table 9: Entropy Certificates
+Name Type Operational Environment Sample Entropy Conditioning
+Size per Component
+Sample
+Rocky Linux Userspace Non- Rocky Linux 8 on Intel Xeon E3- 256 256 bits SHA3-256
+CPU Time Jitter RNG Physical 1270 v6; Rocky Linux 9 on Intel bits
+Entropy Source Xeon E3-1270 v6
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 25 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Table 10: Entropy Sources
+The module employs a Deterministic Random Bit Generator (DRBG) implementation based on SP 800-90Ar1.
+This DRBG is used internally by the module (e.g. to generate symmetric keys, seeds for asymmetric key pairs,
+and random numbers for security functions). It can also be accessed using the specified API functions.
+The DRBG implemented is a SHA-256 Hash_DRBG, seeded by the entropy source described in the table above.
+It does not employ prediction resistance.
+The module complies with the Public Use Document for ESV certificate E210 by reading entropy data from the
+get_random() function with the GRND_RANDOM flag set, which corresponds to the GetEntropy() conceptual
+interface. This function outputs 256 bits of full entropy.
+The DRBG is instantiated with a 384-bit entropy input and reseeded with a 256-bits long entropy input.
+Outputs of multiple GetEntropy() calls are concatenated to receive the entropy input length greater than 256
+bits. The output is truncated to get the entropy input string which is not a multiple of 256.
+The operational environment on the ESV certificate is identical to the operating system described in this
+document, which implements the entropy source (outside the module’s cryptographic boundary). Thus, the
+module is compliant with scenario 1 (b) of IG 9.3.A. There are no maintenance requirements for the entropy
+source.
+2.9 Key Generation
+The module implements Cryptographic Key Generation (CKG, vendor affirmed), compliant with SP 800-133r2.
+When random values are required, they are obtained from the SP 800-90Ar1 approved DRBG, compliant with
+Section 4 of SP 800-133r2. The following methods are implemented:
+• Direct generation of symmetric keys: compliant with SP 800-133r2, Section 6.1.
+• Safe primes key pair generation: compliant with SP 800-133r2, Section 5.2, which maps to SP 800-
+56Ar3. The method described in Section 5.6.1.1.4 of SP 800-56Ar3 (“Testing Candidates”) is used.
+• RSA key pair generation: compliant with SP 800-133r2, Section 5.1, which maps to FIPS 186-5. The
+method described in Appendix A.1.3 of FIPS 186-5 (“Probable Primes”) is used.
+• ECC key pair generation: compliant with SP 800-133r2, Section 5.1, which maps to FIPS 186-5. The
+method described in Appendix A.2.2 of FIPS 186-5 (“Rejection Sampling”) is used. Note that this
+generation method is used to generate ECDSA and KAS-ECC-SSC key pairs.
+Additionally, the module implements the following key derivation methods:
+• KBKDF: compliant with SP 800-108r1. This implementation can be used to generate secret keys from a
+pre-existing key-derivation-key.
+• HKDF: compliant with SP 800-56Cr2. This implementation shall only be used to generate secret keys
+in the context of an SP 800-56Ar3 key agreement scheme.
+• TLS 1.2 KDF, IKEv2 PRF: compliant with SP 800-135r1. These implementations shall only be used to
+generate secret keys in the context of the TLS 1.2 and IKEv2 protocols, respectively.
+• PBKDF2: compliant with option 1a of SP 800-132. This implementation shall only be used to derive
+keys for use in storage applications.
+Intermediate key generation values are not output from the module and are explicitly zeroized after processing
+the service.
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 26 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+2.10 Key Establishment
+The module provides FFC and ECC shared secret computation (KAS-FFC-SSC and KAS-ECC-SSC) compliant
+with SP800-56Ar3, in accordance with scenario 2 (1) of FIPS 140-3 IG D.F.
+For KAS-FFC-SSC, the module supports the use of the safe primes defined in RFC 3526 (IKE) and RFC 7919
+(TLS). Note that the module only key pair generation and verification, and shared secret computation. No
+other part of the IKE or TLS protocols is implemented (with the exception of the TLS 1.2 KDF and IKEv2 PRF):
+IKE (RFC 3526):
+• MODP-2048 (ID = 14)
+• MODP-3072 (ID = 15)
+• MODP-4096 (ID = 16)
+• MODP-6144 (ID = 17)
+• MODP-8192 (ID = 18)
+TLS (RFC 7919):
+• ffdhe2048 (ID = 256)
+• ffdhe3072 (ID = 257)
+• ffdhe4096 (ID = 258)
+• ffdhe6144 (ID = 259)
+• ffdhe8192 (ID = 260)
+The module also provides the following key transport mechanisms:
+• Key wrapping using AES-KW and AES-KWP.
+• Key wrapping using AES-GCM.
+2.11 Industry Protocols
+For KAS-FFC-SSC, the module supports the use of the safe primes defined in RFC 3526 (IKE) and RFC 7919
+(TLS) as listed in Section 2.10. Note that the module only implements key pair generation and verification, and
+shared secret computation. No other part of the IKE or TLS protocols is implemented (with the exception of the
+TLS 1.2 KDF (RFC 7627) and IKEv2 KDF).
+TLS 1.2 KDF (RFC 7627) and IKEv2 implementations shall only be used to generate secret keys in the context
+of the TLS 1.2 and IKE protocols respectively.
+AES-GCM with internal IV generation is offered in the approved mode compliant with TLS 1.2 (RFC 5288) and
+TLS 1.3 (RFC 8446). This functionality shall only be used in conjunction with the TLS protocol.
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 27 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+Physical Logical Data That Passes
+Port Interface(s)
+N/A Data Input API input parameters
+N/A Data Output API output parameters
+N/A Control Input API function calls, API input parameters for control input
+N/A Status Output API return codes
+Table 11: Ports and Interfaces
+The logical interfaces are the APIs through which the applications request services. These logical interfaces are
+logically separated from each other by the API design. The module does not implement a control output
+interface.
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 28 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+4  Roles, Services, and Authentication
+4.1  Authentication Methods
+N/A for this module.
+The module does not support authentication for roles.
+4.2  Roles
+| Name            |     | Type  | Operator Type  | Authentication Methods  |     |     |
+| --------------- | --- | ----- | -------------- | ----------------------- | --- | --- |
+| Crypto Officer  |     | Role  | CO             | None                    |     |     |
+Table 12: Roles
+No support is provided for multiple concurrent operators or a maintenance role.
+4.3  Approved Services
+Name  Descriptio Indicator  Inputs  Outputs  Security  SSP Access
+|     | n   |     |     |     | Functions  |     |
+| --- | --- | --- | --- | --- | ---------- | --- |
+Encryption  Encrypt a  CKS_NSS_FIPS_O AES key,  Ciphertext  Encryption  Crypto
+|     | plaintext  | K (1)  | IV,        |     | with AES  | Officer     |
+| --- | ---------- | ------ | ---------- | --- | --------- | ----------- |
+|     |            |        | plaintext  |     |           | - AES Key:  |
+W,E
+Decryption  Decrypt a  CKS_NSS_FIPS_O AES key,  Plaintext  Decryption  Crypto
+|     | ciphertext  | K (1)  | IV,       |     | with AES  | Officer     |
+| --- | ----------- | ------ | --------- | --- | --------- | ----------- |
+|     |             |        | ciphertex |     |           | - AES Key:  |
+|     |             |        | t         |     |           | W,E         |
+Authenticated  Encrypt a  CKS_NSS_  AES key,  Ciphertext,  Authenticated  Crypto
+Encryption  plaintext  FIPS_OK (1)  IV,  MAC tag  Encryption  Officer
+|     |     |     | plaintext  |     | with AES  | - AES Key:  |
+| --- | --- | --- | ---------- | --- | --------- | ----------- |
+W,E
+Authenticated  Decrypt a  CKS_NSS_  AES key,  Plaintext  Authenticated  Crypto
+Decryption  ciphertext  FIPS_OK (1)  IV, MAC  or fail  Decryption  Officer
+|     |     |     | tag,      |     | with AES  | - AES Key:  |
+| --- | --- | --- | --------- | --- | --------- | ----------- |
+|     |     |     | ciphertex |     |           | W,E         |
+t
+| Key  | Derive a  | CKS_NSS_FIPS_O | Key- | Derived  | Key  | Crypto  |
+| ---- | --------- | -------------- | ---- | -------- | ---- | ------- |
+Derivation  key from a  K (1)  derivatio key  Derivation  Officer
+| from a KDK  | key- |     | n key,  |     | with KBKDF  | - Key- |
+| ----------- | ---- | --- | ------- | --- | ----------- | ------ |
+Derivation
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 29 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Name  Descriptio Indicator  Inputs  Outputs  Security  SSP Access
+|     | n           |     |         |     | Functions  |           |
+| --- | ----------- | --- | ------- | --- | ---------- | --------- |
+|     | derivation  |     | output  |     |            | Key: W,E  |
+|     | key         |     | length  |     |            | - KBKDF   |
+Derived
+Key: G
+| Key  | Derive a  | CKS_NSS_FIPS_O | Shared  | Derived  | Key  | Crypto  |
+| ---- | --------- | -------------- | ------- | -------- | ---- | ------- |
+Derivation  key from a  K (1)  secret,  key  Derivation  Officer
+| from a shared  | shared  |     | output  |     | with HKDF     | - Shared     |
+| -------------- | ------- | --- | ------- | --- | ------------- | ------------ |
+| secret         | secret  |     | length  |     | Key           | Secret: W,E  |
+|                |         |     |         |     | Derivation    | - HKDF       |
+|                |         |     |         |     | with TLS 1.2  | Derived      |
+|                |         |     |         |     | KDF           | Key: G       |
+|                |         |     |         |     | Key           | - TLS        |
+|                |         |     |         |     | Derivation    | Derived      |
+|                |         |     |         |     | with IKEv2    | Key: G       |
+|                |         |     |         |     | KDF           | - IKE        |
+Derived
+Key: G
+Password- Derive a  CKS_NSS_FIPS_O Password Derived  Key  Crypto
+Based Key  key from a  K (1)  , salt,  key  Derivation  Officer
+| Derivation  | password  |     | iteration  |     | with PBKDF2  | - Password:  |
+| ----------- | --------- | --- | ---------- | --- | ------------ | ------------ |
+|             |           |     | count,     |     |              | W,E          |
+|             |           |     | output     |     |              | - PBKDF2     |
+|             |           |     | length     |     |              | Derived      |
+Key: G
+| Key       | Wrap a  | CKS_NSS_FIPS_O | AES key,  | Wrapped  | Key       | Crypto      |
+| --------- | ------- | -------------- | --------- | -------- | --------- | ----------- |
+| Wrapping  | CSP     | K (1)          | any CSP   | CSP      | Wrapping  | Officer     |
+|           |         |                |           |          | with AES  | - AES Key:  |
+W,E
+Key  Unwrap a  CKS_NSS_FIPS_O AES key,  Any CSP  Key  Crypto
+| Unwrapping  | CSP  | K (1)  | Wrapped  |     | Unwrapping  | Officer     |
+| ----------- | ---- | ------ | -------- | --- | ----------- | ----------- |
+|             |      |        | CSP      |     | with AES    | - AES Key:  |
+W,E
+Message  Compute a  CKS_NSS_FIPS_O HMAC  MAC tag  Message  Crypto
+| Authenticatio | MAC tag  | K (1)  | key  |     | Authenticatio | Officer  |
+| ------------- | -------- | ------ | ---- | --- | ------------- | -------- |
+| n with HMAC   |          |        |      |     | n with HMAC   | - HMAC   |
+Key: W,E
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 30 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Name  Descriptio Indicator  Inputs  Outputs  Security  SSP Access
+|     | n   |     |     |     | Functions  |     |
+| --- | --- | --- | --- | --- | ---------- | --- |
+Message  Compute a  CKS_NSS_FIPS_O AES key  MAC tag  Message  Crypto
+| Authenticatio | MAC tag  | K (1)  |     |     | Authenticatio | Officer     |
+| ------------- | -------- | ------ | --- | --- | ------------- | ----------- |
+| n with CMAC   |          |        |     |     | n with CMAC   | - AES Key:  |
+W,E
+Message  Compute a  CKS_NSS_FIPS_O Message  Digest  Message  Crypto
+| Digest  | message   | K (1)  |         | value   | Digest with  | Officer  |
+| ------- | --------- | ------ | ------- | ------- | ------------ | -------- |
+|         | digest    |        |         |         | SHA          |          |
+| Random  | Generate  |        | Output  | Random  | Random       | Crypto   |
+CKR_OK
+| Number      | random  |     | length  | bytes  | Number      | Officer    |
+| ----------- | ------- | --- | ------- | ------ | ----------- | ---------- |
+| Generation  | bytes   |     |         |        | Generation  | - Entropy  |
+|             |         |     |         |        | with        | Input:     |
+|             |         |     |         |        | Hash_DRBG   | W,E,Z      |
+- DRBG
+Seed: G,E,Z
+- Internal
+State (V, C):
+G,W,E
+KAS-FFC-SSC  Compute a  CKS_NSS_FIPS_O FFC  Shared  Shared Secret  Crypto
+Shared Secret  shared  K (1)  private  secret  Computation  Officer
+| Computation  | secret  |     | key       |     | with KAS- | - FFC         |
+| ------------ | ------- | --- | --------- | --- | --------- | ------------- |
+|              |         |     | (owner),  |     | FFC-SSC   | Private Key:  |
+|              |         |     | FFC       |     |           | W,E           |
+- FFC
+public
+|     |     |     | key     |     |     | Public Key:  |
+| --- | --- | --- | ------- | --- | --- | ------------ |
+|     |     |     | (peer)  |     |     | W,E          |
+- Shared
+Secret: G
+KAS-ECC-SSC  Compute a  CKS_NSS_FIPS_O EC  Shared  Shared Secret  Crypto
+Shared Secret  shared  K (1)  private  secret  Computation  Officer
+| Computation  | secret  |     | key        |     | with KAS- | - EC Private  |
+| ------------ | ------- | --- | ---------- | --- | --------- | ------------- |
+|              |         |     | (owner),   |     | ECC-SSC   | Key: W,E      |
+|              |         |     | EC public  |     |           | - EC Public   |
+|              |         |     | key        |     |           | Key: W,E      |
+|              |         |     | (peer)     |     |           | - Shared      |
+Secret: G
+Signature  Generate a  CKS_NSS_FIPS_O RSA  Signature  Signature  Crypto
+| Generation  | signature  | K (1)  | private  |     | Generation  | Officer  |
+| ----------- | ---------- | ------ | -------- | --- | ----------- | -------- |
+| with RSA    |            |        | key,     |     | with RSA    | - RSA    |
+message
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 31 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Name  Descriptio Indicator  Inputs  Outputs  Security  SSP Access
+|     | n   |     |     |     | Functions  |     |
+| --- | --- | --- | --- | --- | ---------- | --- |
+Private Key:
+W,E
+Signature  Generate a  CKS_NSS_FIPS_O EC  Signature  Signature  Crypto
+| Generation  | signature  | K (1)  | private  |     | Generation  | Officer       |
+| ----------- | ---------- | ------ | -------- | --- | ----------- | ------------- |
+| with ECDSA  |            |        | key,     |     | with ECDSA  | - EC Private  |
+|             |            |        | message  |     |             | Key: W,E      |
+Signature  Verify a  CKS_NSS_FIPS_O RSA  Pass/fail  Signature  Crypto
+Verification  signature  K (1)  public  Verification  Officer
+| with RSA  |     |     | key,       |     | with RSA  | - RSA        |
+| --------- | --- | --- | ---------- | --- | --------- | ------------ |
+|           |     |     | message,   |     |           | Public Key:  |
+|           |     |     | signature  |     |           | W,E          |
+Signature  Verify a  CKS_NSS_FIPS_O EC public  Pass/fail  Signature  Crypto
+| Verification  | signature  | K (1)  | key,       |     | Verification  | Officer      |
+| ------------- | ---------- | ------ | ---------- | --- | ------------- | ------------ |
+| with ECDSA    |            |        | message,   |     | with ECDSA    | - EC Public  |
+|               |            |        | signature  |     |               | Key: W,E     |
+Key Pair  Generate a  CKS_NSS_FIPS_O Group  FFC public  Key Pair  Crypto
+| Generation  | key pair  | K (1)  |     | key, FFC     | Generation  | Officer       |
+| ----------- | --------- | ------ | --- | ------------ | ----------- | ------------- |
+| with Safe   |           |        |     | private key  | with Safe   | - FFC         |
+| Primes      |           |        |     |              | Primes      | Private Key:  |
+G
+- FFC
+Public Key:
+G
+-
+Intermediat
+e key
+generation
+value: G,E,Z
+Key Pair  Generate a  CKS_NSS_FIPS_O Modulus  RSA public  Key Pair  Crypto
+Generation  key pair  K (1)  size  key, RSA  Generation  Officer
+| with RSA  |     |     |     | private key  | with RSA  | - RSA  |
+| --------- | --- | --- | --- | ------------ | --------- | ------ |
+Private Key:
+G
+- RSA
+Public Key:
+G
+-
+Intermediat
+e key
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 32 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Name  Descriptio Indicator  Inputs  Outputs  Security  SSP Access
+|     | n   |     |     |     | Functions  |     |
+| --- | --- | --- | --- | --- | ---------- | --- |
+generation
+value: G,E,Z
+Key Pair  Generate a  CKS_NSS_FIPS_O Curve  EC public  Key Pair  Crypto
+| Generation  | key pair  | K (1)  |     | key, EC      | Generation  | Officer       |
+| ----------- | --------- | ------ | --- | ------------ | ----------- | ------------- |
+| with ECDSA  |           |        |     | private key  | with ECDSA  | - EC Private  |
+Key: G
+- EC Public
+Key: G
+-
+Intermediat
+e key
+generation
+value: G,E,Z
+Symmetric  Generate a  CKS_NSS_FIPS_O Key size  AES key,  Symmetric  Crypto
+| Key         | secret key  | K (1)  |     | HMAC key    | Key         | Officer     |
+| ----------- | ----------- | ------ | --- | ----------- | ----------- | ----------- |
+| Generation  |             |        |     | or key-     | Generation  | - AES Key:  |
+|             |             |        |     | derivation  | with        | G           |
+|             |             |        |     | key         | Hash_DRBG   | - HMAC      |
+Key: G
+- Key-
+Derivation
+Key: G
+| Show Version  | Return the  | None  | N/A  | Module     | None  | Crypto   |
+| ------------- | ----------- | ----- | ---- | ---------- | ----- | -------- |
+|               | module      |       |      | name and   |       | Officer  |
+|               | name and    |       |      | version    |       |          |
+|               | version     |       |      | informatio |       |          |
+|               | informatio  |       |      | n          |       |          |
+n
+| Show Status  | Return the  | None  | N/A  | Module  | None  | Crypto   |
+| ------------ | ----------- | ----- | ---- | ------- | ----- | -------- |
+|              | module      |       |      | status  |       | Officer  |
+status
+| Self-Test  | Perform    | None  | N/A  | Pass/fail  | Message       | Crypto   |
+| ---------- | ---------- | ----- | ---- | ---------- | ------------- | -------- |
+|            | the CASTs  |       |      |            | Digest with   | Officer  |
+|            | and        |       |      |            | SHA           |          |
+|            | integrity  |       |      |            | Message       |          |
+|            | tests      |       |      |            | Authenticatio |          |
+n with HMAC
+Encryption
+with AES
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 33 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Name Descriptio Indicator Inputs Outputs Security SSP Access
+n Functions
+Decryption
+with AES
+Authenticated
+Encryption
+with AES
+Authenticated
+Decryption
+with AES
+Message
+Authenticatio
+n with CMAC
+Key
+Derivation
+with KBKDF
+Key
+Derivation
+with HKDF
+Key
+Derivation
+with TLS 1.2
+KDF
+Key
+Derivation
+with IKEv2
+KDF
+Key
+Derivation
+with PBKDF2
+Shared Secret
+Computation
+with KAS-
+FFC-SSC
+Shared Secret
+Computation
+with KAS-
+ECC-SSC
+Signature
+Generation
+with RSA
+Signature
+Verification
+with RSA
+Signature
+Generation
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 34 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Name Descriptio Indicator Inputs Outputs Security SSP Access
+n Functions
+with ECDSA
+Signature
+Verification
+with ECDSA
+Zeroization Zeroize all N/A Any SSP None None Crypto
+SSPs Officer
+- AES Key:
+Z
+- HMAC
+Key: Z
+- Key-
+Derivation
+Key: Z
+- Shared
+Secret: Z
+- Password:
+Z
+- KBKDF
+Derived
+Key: Z
+- PBKDF2
+Derived
+Key: Z
+- HKDF
+Derived
+Key: Z
+- TLS
+Derived
+Key: Z
+- IKE
+Derived
+Key: Z
+- Entropy
+Input: Z
+- DRBG
+Seed: Z
+- Internal
+State (V, C):
+Z
+- FFC
+Private Key:
+Z
+- FFC
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 35 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Name Descriptio Indicator Inputs Outputs Security SSP Access
+n Functions
+Public Key:
+Z
+- EC Private
+Key: Z
+- EC Public
+Key: Z
+- RSA
+Private Key:
+Z
+- RSA
+Public Key:
+Z
+-
+Intermediat
+e key
+generation
+value: Z
+Table 13: Approved Services
+The module provides services to operators that assume the available role. All services are described in detail in
+the API documentation (manual pages). For the above table, the convention below applies when specifying the
+access permissions (types) that the service has for each SSP.
+• Generate (G): The module generates or derives the SSP.
+• Read (R): The SSP is read from the module (e.g. the SSP is output).
+• Write (W): The SSP is updated, imported, or written to the module.
+• Execute (E): The module uses the SSP in performing a cryptographic operation.
+• Zeroize (Z): The module zeroizes the SSP.
+• N/A: The module does not access any SSP or key during its operation.
+To interact with the module, a calling application must use the FIPS token APIs provided by libsoftokn3.so. The
+FIPS token API layer can be used to retrieve the approved service indicator for the module. This indicator
+consists of three independent service indicators:
+1. The session indicator, which must be used for all cryptographic services except the key (pair)
+generation and key derivation services. It can be accessed by invoking the NSC_NSSGetFIPSStatus
+function with the CKT_NSS_SESSION_LAST_CHECK parameter. If the output parameter is set to
+CKS_NSS_FIPS_OK (1), the service was approved.
+2. The object indicator, which must be used for the key (pair) generation and key derivation services. It
+can be accessed by invoking the NSC_NSSGetFIPSStatus function with the
+CKT_NSS_OBJECT_CHECK parameter and the output derived key. If the output parameter is set to
+CKS_NSS_FIPS_OK (1), the service was approved.
+3. The DRBG service indicator, which must be used for the DRBG service. It can be accessed by invoking
+the C_SeedRandom or C_GenerateRandom functions. If any of these functions returns CKR_OK, the
+service was approved.
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 36 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+The above-described behavior maps to example scenario 3 of FIPS 140-3 IG 2.4.C.
+4.4  Non-Approved Services
+| Name            | Description        | Algorithms       | Role  |
+| --------------- | ------------------ | ---------------- | ----- |
+| Message Digest  | Compute a message  | MD2, MD5, SHA-1  | CO    |
+digest
+Encryption  Encrypt a plaintext  RC2, RC4, DES, Triple-DES, CDMF, Camellia, SEED,  CO
+ChaCha20(-Poly1305)
+AES GCM (external IV)
+Decryption  Decrypt a ciphertext  RC2, RC4, DES, Triple-DES, CDMF, Camellia, SEED,  CO
+ChaCha20(-Poly1305)
+Message  Compute a MAC tag  CBC-MAC, AES XCBC-MAC, AES XCBC-MAC-96  CO
+| Authentication  |     | HMAC (MD2, MD5, SHA-1; < 112-bit keys)  |     |
+| --------------- | --- | --------------------------------------- | --- |
+HMAC/SSLv3 MAC (constant-time implementation)
+Key Derivation  Derive a key from a  MD2, MD5, SHA-1, SHA-224, SHA-256, SHA-384,  CO
+|     | key-derivation key  | SHA-512, DES, Triple-DES, AES, Camellia, SEED, ANS  |     |
+| --- | ------------------- | --------------------------------------------------- | --- |
+|     | or a shared secret  | X9.63 KDF, SSL 3 PRF, IKEv1 PRF,  TLS 1.0/1.1 KDF,  |     |
+TLS KDF without extended master secret
+KBKDF, HKDF, TLS 1.2 KDF, IKEv2 PRF (< 112-bit
+keys)
+KBKDF (MD2, MD5)
+IKEv2 PRF (MD2, MD5)
+Password-Based  Derive a key from a  PKCS#5 PBE, PKCS#12 PBE  CO
+Key Derivation  password  PBKDF2 (short password; short salt; insufficient
+iterations; < 112-bit keys)
+| Shared Secret  | Compute a shared  | J-PAKE                              | CO  |
+| -------------- | ----------------- | ----------------------------------- | --- |
+| Computation    | secret            | KAS-FFC-SSC (FIPS 186-type groups)  |     |
+X25519
+| Signature  | Generate a signature  | DSA  | CO  |
+| ---------- | --------------------- | ---- | --- |
+Generation  RSA (primitive; PKCS#1 v1.5 or PSS with MD2, MD5,
+SHA-1)
+RSA (< 2048-bit keys)
+ECDSA (component)
+| Signature     | Verify a signature  | DSA                    | CO  |
+| ------------- | ------------------- | ---------------------- | --- |
+| Verification  |                     | RSA (< 1024-bit keys)  |     |
+ECDSA (component)
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 37 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+| Name  | Description  | Algorithms  | Role  |
+| ----- | ------------ | ----------- | ----- |
+Asymmetric  Encrypt a plaintext  RSA (data encryption / decryption)  CO
+Encryption
+Asymmetric  Decrypt a plaintext  RSA (data encryption / decryption)  CO
+Decryption
+| Parameter     | Generate domain      | DSA                                    | CO  |
+| ------------- | -------------------- | -------------------------------------- | --- |
+| Generation    | parameters           |                                        |     |
+| Parameter     | Verify domain        | DSA                                    | CO  |
+| Verification  | parameters           |                                        |     |
+| Key Pair      |                      | DSA                                    |     |
+|               | Generate a key pair  |                                        | CO  |
+| Generation    |                      | Diffie-Hellman (FIPS 186-type groups)  |     |
+RSA (< 2048 bits; > 4096 bits)
+Ed25519, X25519
+Secret Key  Generate a secret key  Symmetric key generation (< 112 bits)  CO
+Generation
+Table 14: Non-Approved Services
+The table above lists the non-approved services in this module, the algorithms involved, the roles that can
+request the service, and the respective service indicator. In this table, CO specifies the Crypto Officer role.
+4.5  External Software/Firmware Loaded
+The module does not load external software or firmware.
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 38 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+5 Software/Firmware Security
+5.1 Integrity Techniques
+Each software component of the module has an associated HMAC-SHA2-256 integrity check value. The module
+makes use of an HMAC key hard-coded within the module to perform the integrity test. The integrity of the
+module is verified by comparing the HMAC-SHA2-256 values calculated at run time with the integrity values
+embedded in the check (.chk) files that were computed at build time. If the integrity test fails, the module
+enters the Power-On Error state.
+5.2 Initiate on Demand
+Integrity tests are performed as part of the pre-operational self-tests, which are executed when the module is
+initialized. The integrity tests may be invoked on-demand by unloading and subsequently re-initializing the
+module, which will perform (among others) the software integrity tests.
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 39 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Modifiable
+How Requirements are Satisfied:
+If properly installed, the operating system provides process isolation and memory protection mechanisms that
+ensure appropriate separation for memory access among the processes on the system. Each process has control
+over its own data and uncontrolled access to the data of other processes is prevented.
+6.2 Configuration Settings and Restrictions
+The module shall be installed as stated in Section 11.1.
+Instrumentation tools like the ptrace system call, gdb and strace, userspace live patching, as well as other
+tracing mechanisms offered by the Linux environment such as ftrace or systemtap, shall not be used in the
+operational environment. The use of any of these tools implies that the cryptographic module is running in a
+non-validated operational environment.
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 40 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+7  Physical Security
+The module is comprised of software only and therefore this Section is not applicable.
+7.1  Mechanisms and Actions Required
+N/A for this module.
+7.2  EFP/EFT Information
+| Temp/Voltage  | Temperature  | EFP  Result  |
+| ------------- | ------------ | ------------ |
+| Type          | or Voltage   | or           |
+EFT
+| LowTemperature   |     |     |
+| ---------------- | --- | --- |
+| HighTemperature  |     |     |
+| LowVoltage       |     |     |
+| HighVoltage      |     |     |
+Table 15: EFP/EFT Information
+7.3  Hardness Testing Temperature Ranges
+| Temperature  | Temperature  |     |
+| ------------ | ------------ | --- |
+Type
+| LowTemperature   |     |     |
+| ---------------- | --- | --- |
+| HighTemperature  |     |     |
+Table 16: Hardness Testing Temperatures
+
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 41 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+8 Non-Invasive Security
+This module does not implement any non-invasive security mechanism and therefore this Section is not
+applicable.
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 42 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+9  Sensitive Security Parameters Management
+9.1  Storage Areas
+| Storage  Description  |     |     |     |     |     | Persistence  |
+| --------------------- | --- | --- | --- | --- | --- | ------------ |
+| Area                  |     |     |     |     |     | Type         |
+Name
+RAM  Temporary storage for SSPs used by the module as part of service execution. The  Dynamic
+module does not perform persistent storage of SSPs
+Table 17: Storage Areas
+SSPs imported, generated, derived, or otherwise established by the module are stored in RAM while the module
+is operational. The operator application can use these SSPs to perform cryptographic operations, or export them
+as described in Section 9.2.
+The module maintains internal separation of the SSPs (including CSPs) in approved and non-approved modes of
+operation using an internal isFIPS flag for each SSP. This flag indicates whether the SSP can be used in
+approved or non-approved services.
+The module does not perform persistent storage of SSPs.
+9.2  SSP Input-Output Methods
+|       |       |     | Format  | Distribution  | Entry  | SFI or     |
+| ----- | ----- | --- | ------- | ------------- | ------ | ---------- |
+| Name  | From  | To  |         |               |        |            |
+|       |       |     | Type    | Type          | Type   | Algorithm  |
+API input  Calling  Cryptographic  Plaintext  Manual  Electronic
+| parameters   | application   | module  |     |     |     |     |
+| ------------ | ------------- | ------- | --- | --- | --- | --- |
+| (plaintext)  | within TOEPP  |         |     |     |     |     |
+API input  Calling  Cryptographic  Encrypted  Manual  Electronic  Key
+| parameters   | application   | module  |     |     |     | Unwrapping  |
+| ------------ | ------------- | ------- | --- | --- | --- | ----------- |
+| (encrypted)  | within TOEPP  |         |     |     |     | with AES    |
+API output  Cryptographic  Calling  Plaintext  Manual  Electronic
+| parameters   | module  | application   |     |     |     |     |
+| ------------ | ------- | ------------- | --- | --- | --- | --- |
+| (plaintext)  |         | within TOEPP  |     |     |     |     |
+API output  Cryptographic  Calling  Encrypted  Manual  Electronic  Key
+| parameters   | module  | application   |     |     |     | Wrapping  |
+| ------------ | ------- | ------------- | --- | --- | --- | --------- |
+| (encrypted)  |         | within TOEPP  |     |     |     | with AES  |
+Table 18: SSP Input-Output Methods
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 43 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+CSPs (with the exception of passwords) can only be imported to and exported from the module when they are
+wrapped using an approved security function (e.g. AES KW or KWP). PSPs can be imported and exported in
+plaintext. Import and export is performed using API input and output parameters.
+9.3  SSP Zeroization Methods
+| Zeroization  | Description  |     | Rationale  |     | Operator Initiation  |     |
+| ------------ | ------------ | --- | ---------- | --- | -------------------- | --- |
+Method
+Destroy Object  Destroys the SSP  Memory occupied by SSPs is overwritten  By calling the
+represented by the  with zeroes, which renders the SSP values  C_DestroyObject
+|     | object  |     | irretrievable. The completion of the  |     | function.  |     |
+| --- | ------- | --- | ------------------------------------- | --- | ---------- | --- |
+zeroization routine indicates that the
+zeroization procedure succeeded.
+Automatic  Automatically  Memory occupied by SSPs is overwritten  N/A
+|     | zeroized by the  |     | with zeroes, which renders the SSP values  |     |     |     |
+| --- | ---------------- | --- | ------------------------------------------ | --- | --- | --- |
+|     | module when no   |     | irretrievable.                             |     |     |     |
+longer needed
+Remove power  De-allocates the  Volatile memory used by the module is  By removing power
+from the  volatile memory used  overwritten within nanoseconds when
+| module  | to store SSPs  |     | power is removed. Module power off  |     |     |     |
+| ------- | -------------- | --- | ----------------------------------- | --- | --- | --- |
+indicates that the zeroization procedure
+succeeded.
+Table 19: SSP Zeroization Methods
+All data output is inhibited during zeroization.
+9.4  SSPs
+Name  Description  Size -  Type -  Generated  Established  Used By
+|     |     | Strength  | Category  | By  | By  |     |
+| --- | --- | --------- | --------- | --- | --- | --- |
+AES Key  AES key used  128, 192,  Symmetric  Symmetric    Encryption
+|     | for             | 256 bits -  | key - CSP  | Key         |     | with AES       |
+| --- | --------------- | ----------- | ---------- | ----------- | --- | -------------- |
+|     | encryption,     | 128, 192,   |            | Generation  |     | Decryption     |
+|     | decryption,     | 256 bits    |            | with        |     | with AES       |
+|     | and for         |             |            | Hash_DRBG   |     | Authenticated  |
+|     | message         |             |            |             |     | Encryption     |
+|     | authentication  |             |            |             |     | with AES       |
+Authenticated
+Decryption
+with AES
+Key Wrapping
+with AES
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 44 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Name  Description  Size -  Type -  Generated  Established  Used By
+|     |     | Strength  | Category  | By  | By  |     |
+| --- | --- | --------- | --------- | --- | --- | --- |
+Key
+Unwrapping
+with AES
+Message
+Authentication
+with CMAC
+HMAC Key  HMAC key  112-256  Symmetric  Symmetric    Message
+|     | used for        | bits - 112- | key - CSP  | Key         |     | Authentication  |
+| --- | --------------- | ----------- | ---------- | ----------- | --- | --------------- |
+|     | message         | 256 bits    |            | Generation  |     | with HMAC       |
+|     | authentication  |             |            | with        |     |                 |
+Hash_DRBG
+Key- Symmetric  112-4096  Symmetric  Symmetric    Key Derivation
+Derivation  key used to  bits - 112- key - CSP  Key  with KBKDF
+| Key  | derive     | 256 bits  |     | Generation  |     |     |
+| ---- | ---------- | --------- | --- | ----------- | --- | --- |
+|      | symmetric  |           |     | with        |     |     |
+|      | keys       |           |     | Hash_DRBG   |     |     |
+Shared  Shared secret  256-8192  Shared  Shared  Key Derivation
+
+Secret  generated by  bits - 112- secret - CSP  Secret  with HKDF
+|     | KAS-ECC-SSC  | 256 bits  |     |     | Computation  | Key Derivation  |
+| --- | ------------ | --------- | --- | --- | ------------ | --------------- |
+|     | or KAS-FFC-  |           |     |     | with KAS-    | with TLS 1.2    |
+|     | SSC          |           |     |     | ECC-SSC      | KDF             |
+|     |              |           |     |     | Shared       | Key Derivation  |
+|     |              |           |     |     | Secret       | with IKEv2      |
+|     |              |           |     |     | Computation  | KDF             |
+with KAS-
+FFC-SSC
+Password  Password used  8-128  Password -      Key Derivation
+|     | to derive  | characters  | CSP  |     |     | with PBKDF2  |
+| --- | ---------- | ----------- | ---- | --- | --- | ------------ |
+|     | symmetric  | - N/A       |      |     |     |              |
+keys
+| KBKDF        | Symmetric    | 112-4096    | Symmetric  | Key         |     |     |
+| ------------ | ------------ | ----------- | ---------- | ----------- | --- | --- |
+| Derived Key  | key derived  | bits - 112- | key - CSP  | Derivation  |     |     |
+|              | from a key-  | 256 bits    |            | with KBKDF  |     |     |
+derivation key
+| PBKDF2       | Symmetric    | 112-4096    | Symmetric  | Key         |     |     |
+| ------------ | ------------ | ----------- | ---------- | ----------- | --- | --- |
+| Derived Key  | key derived  | bits - 112- | key - CSP  | Derivation  |     |     |
+|              | from a       | 256 bits    |            | with        |     |     |
+|              | password     |             |            | PBKDF2      |     |     |
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 45 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Name  Description  Size -  Type -  Generated  Established  Used By
+|              |                | Strength    | Category   | By          | By  |     |
+| ------------ | -------------- | ----------- | ---------- | ----------- | --- | --- |
+| HKDF         | Symmetric      | 112-4096    | Symmetric  | Key         |     |     |
+| Derived Key  | key derived    | bits - 112- | key - CSP  | Derivation  |     |     |
+|              | from a shared  | 256 bits    |            | with HKDF   |     |     |
+secret using
+HKDF
+| TLS Derived  | Symmetric      | 112-4096    | Symmetric  | Key           |     |     |
+| ------------ | -------------- | ----------- | ---------- | ------------- | --- | --- |
+| Key          | key derived    | bits - 112- | key - CSP  | Derivation    |     |     |
+|              | from a shared  | 256 bits    |            | with TLS 1.2  |     |     |
+|              | secret using   |             |            | KDF           |     |     |
+TLS 1.2 KDF
+| IKE Derived  | Symmetric      | 112-4096    | Symmetric  | Key         |     |     |
+| ------------ | -------------- | ----------- | ---------- | ----------- | --- | --- |
+| Key          | key derived    | bits - 112- | key - CSP  | Derivation  |     |     |
+|              | from a shared  | 256 bits    |            | with IKEv2  |     |     |
+|              | secret using   |             |            | KDF         |     |     |
+IKEv2 KDF
+| Entropy  | Entropy input  | 128-384  | Entropy  | Random  |     | Random  |
+| -------- | -------------- | -------- | -------- | ------- | --- | ------- |
+Input  used to seed  bits - 128- input - CSP  Number  Number
+|     | the DRBG  | 384 bits  |     | Generation  |     | Generation  |
+| --- | --------- | --------- | --- | ----------- | --- | ----------- |
+|     |           |           |     | with        |     | with        |
+|     |           |           |     | Hash_DRBG   |     | Hash_DRBG   |
+DRBG Seed  DRBG seed  440 bits -  Seed - CSP  Random    Random
+|     | derived from   | 256 bits  |     | Number      |     | Number      |
+| --- | -------------- | --------- | --- | ----------- | --- | ----------- |
+|     | entropy input  |           |     | Generation  |     | Generation  |
+|     |                |           |     | with        |     | with        |
+|     |                |           |     | Hash_DRBG   |     | Hash_DRBG   |
+Internal  Internal state  880 bits -  Internal  Random    Random
+| State (V, C)  | of the     | 256 bits  | state - CSP  | Number      |     | Number      |
+| ------------- | ---------- | --------- | ------------ | ----------- | --- | ----------- |
+|               | Hash_DRBG  |           |              | Generation  |     | Generation  |
+|               |            |           |              | with        |     | with        |
+|               |            |           |              | Hash_DRBG   |     | Hash_DRBG   |
+FFC Private  Private key  2048-8192  Private key -  Key Pair    Shared Secret
+| Key  | used for KAS- | bits - 112- | CSP  | Generation  |     | Computation  |
+| ---- | ------------- | ----------- | ---- | ----------- | --- | ------------ |
+|      | FFC-SSC       | 200 bits    |      | with Safe   |     | with KAS-    |
+|      |               |             |      | Primes      |     | FFC-SSC      |
+FFC Public  Public key  2048-8192  Public key -  Key Pair    Shared Secret
+| Key  | used for KAS- | bits - 112- | PSP  | Generation  |     | Computation  |
+| ---- | ------------- | ----------- | ---- | ----------- | --- | ------------ |
+|      | FFC-SSC       | 200 bits    |      |             |     |              |
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 46 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Name  Description  Size -  Type -  Generated  Established  Used By
+|     |     | Strength  | Category  | By         | By  |           |
+| --- | --- | --------- | --------- | ---------- | --- | --------- |
+|     |     |           |           | with Safe  |     | with KAS- |
+|     |     |           |           | Primes     |     | FFC-SSC   |
+EC Private  Private key  P-256, P- Private key -  Key Pair    Shared Secret
+| Key  | used for KAS- | 384, P-521   | CSP  | Generation  |     | Computation  |
+| ---- | ------------- | ------------ | ---- | ----------- | --- | ------------ |
+|      | ECC-SSC and   | - 128, 192,  |      | with ECDSA  |     | with KAS-    |
+|      | ECDSA         | 256 bits     |      |             |     | ECC-SSC      |
+Signature
+Generation
+with ECDSA
+EC Public  Public key  P-256, P- Public key -  Key Pair    Shared Secret
+| Key  | used for KAS- | 384, P-521   | PSP  | Generation  |     | Computation  |
+| ---- | ------------- | ------------ | ---- | ----------- | --- | ------------ |
+|      | ECC-SSC and   | - 128, 192,  |      | with ECDSA  |     | with KAS-    |
+|      | ECDSA         | 256 bits     |      |             |     | ECC-SSC      |
+Signature
+Verification
+with ECDSA
+RSA Private  Private key  2048,  Private key -  Key Pair  Signature
+
+| Key  | used for RSA  | 3072, 4096  | CSP  | Generation  |     | Generation  |
+| ---- | ------------- | ----------- | ---- | ----------- | --- | ----------- |
+|      | signature     | bits - 112- |      | with RSA    |     | with RSA    |
+|      | generation    | 150 bits    |      |             |     |             |
+RSA Public  Public key  KeyGen:  Public key -  Key Pair    Signature
+| Key  | used for RSA  | 2048,       | PSP  | Generation  |     | Verification  |
+| ---- | ------------- | ----------- | ---- | ----------- | --- | ------------- |
+|      | signature     | 3072, 4096  |      | with RSA    |     | with RSA      |
+|      | verification  | bits;       |      |             |     |               |
+SigVer:
+1024,
+1280,
+1536,
+1792,
+2048,
+3072, 4096
+bits -
+KeyGen:
+112-150
+bits;
+SigVer:
+80-150
+bits
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 47 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Name  Description  Size -  Type -  Generated  Established  Used By
+|     |     | Strength  | Category  | By  | By  |     |
+| --- | --- | --------- | --------- | --- | --- | --- |
+Intermediate  Temporary  256-8192  Intermediate  Key Pair    Key Pair
+| key         | value       | bits - 112- | value - CSP  | Generation  |     | Generation  |
+| ----------- | ----------- | ----------- | ------------ | ----------- | --- | ----------- |
+| generation  | generated   | 256 bits    |              | with RSA    |     | with RSA    |
+| value       | during key  |             |              | Key Pair    |     | Key Pair    |
+|             | generation  |             |              | Generation  |     | Generation  |
+|             | services    |             |              | with ECDSA  |     | with ECDSA  |
+|             |             |             |              | Key Pair    |     | Key Pair    |
+|             |             |             |              | Generation  |     | Generation  |
+|             |             |             |              | with Safe   |     | with Safe   |
+|             |             |             |              | Primes      |     | Primes      |
+Table 20: SSP Table 1
+| Name  | Input -  | Storage  | Storage   | Zeroization  | Related SSPs  |     |
+| ----- | -------- | -------- | --------- | ------------ | ------------- | --- |
+|       | Output   |          | Duration  |              |               |     |
+AES Key  API input  RAM:Plaintext  Until explicitly  Destroy
+|     | parameters   |     | zeroized by  | Object      |     |     |
+| --- | ------------ | --- | ------------ | ----------- | --- | --- |
+|     | (encrypted)  |     | operator     | Remove      |     |     |
+|     | API output   |     |              | power from  |     |     |
+|     | parameters   |     |              | the module  |     |     |
+(encrypted)
+HMAC Key  API input  RAM:Plaintext  Until explicitly  Destroy
+|     | parameters   |     | zeroized by  | Object      |     |     |
+| --- | ------------ | --- | ------------ | ----------- | --- | --- |
+|     | (encrypted)  |     | operator     | Remove      |     |     |
+|     | API output   |     |              | power from  |     |     |
+|     | parameters   |     |              | the module  |     |     |
+(encrypted)
+Key- API input  RAM:Plaintext  Until explicitly  Destroy  KBKDF Derived
+Derivation Key  parameters  zeroized by  Object  Key:Derivation Of
+|     | (encrypted)  |     | operator  | Remove      |     |     |
+| --- | ------------ | --- | --------- | ----------- | --- | --- |
+|     | API output   |     |           | power from  |     |     |
+|     | parameters   |     |           | the module  |     |     |
+(encrypted)
+|                |              |                | Until explicitly  | Destroy     |                   |     |
+| -------------- | ------------ | -------------- | ----------------- | ----------- | ----------------- | --- |
+| Shared Secret  | API input    | RAM:Plaintext  |                   |             | FFC Private       |     |
+|                | parameters   |                | zeroized by       | Object      | Key:Derived From  |     |
+|                | (encrypted)  |                | operator          | Remove      | FFC Public        |     |
+|                | API output   |                |                   | power from  | Key:Derived From  |     |
+|                | parameters   |                |                   | the module  | EC Private        |     |
+|                | (encrypted)  |                |                   |             | Key:Derived From  |     |
+EC Public
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 48 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+| Name  | Input -  | Storage  | Storage   | Zeroization  | Related SSPs  |
+| ----- | -------- | -------- | --------- | ------------ | ------------- |
+|       | Output   |          | Duration  |              |               |
+Key:Derived From
+HKDF Derived
+Key:Derivation Of
+TLS Derived
+Key:Derivation Of
+IKE Derived
+Key:Derivation Of
+Password  API input  RAM:Plaintext  For the  Destroy  PBKDF2 Derived
+|     | parameters   |     | duration of the  | Object  | Key:Derivation Of  |
+| --- | ------------ | --- | ---------------- | ------- | ------------------ |
+|     | (plaintext)  |     | service          | Remove  |                    |
+power from
+the module
+KBKDF  API output  RAM:Plaintext  Until explicitly  Destroy  Key-Derivation
+Derived Key  parameters  zeroized by  Object  Key:Derived From
+|     | (encrypted)  |     | operator  | Remove  |     |
+| --- | ------------ | --- | --------- | ------- | --- |
+power from
+the module
+PBKDF2  API output  RAM:Plaintext  Until explicitly  Destroy  Password:Derived
+| Derived Key  | parameters   |     | zeroized by  | Object  | From  |
+| ------------ | ------------ | --- | ------------ | ------- | ----- |
+|              | (encrypted)  |     | operator     | Remove  |       |
+power from
+the module
+HKDF Derived  API output  RAM:Plaintext  Until explicitly  Destroy  Shared
+| Key  | parameters   |     | zeroized by  | Object  | Secret:Derived From  |
+| ---- | ------------ | --- | ------------ | ------- | -------------------- |
+|      | (encrypted)  |     | operator     | Remove  |                      |
+power from
+the module
+TLS Derived  API output  RAM:Plaintext  Until explicitly  Destroy  Shared
+| Key  | parameters   |     | zeroized by  | Object  | Secret:Derived From  |
+| ---- | ------------ | --- | ------------ | ------- | -------------------- |
+|      | (encrypted)  |     | operator     | Remove  |                      |
+power from
+the module
+IKE Derived  API output  RAM:Plaintext  Until explicitly  Destroy  Shared
+| Key  | parameters   |     | zeroized by  | Object  | Secret:Derived From  |
+| ---- | ------------ | --- | ------------ | ------- | -------------------- |
+|      | (encrypted)  |     | operator     | Remove  |                      |
+power from
+the module
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 49 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+| Name            | Input -  | Storage        | Storage          | Zeroization  | Related SSPs         |
+| --------------- | -------- | -------------- | ---------------- | ------------ | -------------------- |
+|                 | Output   |                | Duration         |              |                      |
+| Entropy Input   |          | RAM:Plaintext  | From             | Automatic    | DRBG                 |
+|                 |          |                | generation       | Remove       | Seed:Derivation Of   |
+|                 |          |                | until DRBG       | power from   |                      |
+|                 |          |                | Seed is created  | the module   |                      |
+| DRBG Seed       |          | RAM:Plaintext  | While the        | Automatic    | Entropy              |
+|                 |          |                | DRBG is          | Remove       | Input:Derived From   |
+|                 |          |                | instantiated     | power from   | Internal State (V,   |
+|                 |          |                |                  | the module   | C):Generation Of     |
+| Internal State  |          | RAM:Plaintext  | While the        | Remove       | DRBG                 |
+| (V, C)          |          |                | module is        | power from   | Seed:Generated From  |
+|                 |          |                | operational      | the module   |                      |
+FFC Private  API input  RAM:Plaintext  Until explicitly  Destroy  FFC Public
+| Key  | parameters   |     | zeroized by  | Object      | Key:Paired With   |
+| ---- | ------------ | --- | ------------ | ----------- | ----------------- |
+|      | (encrypted)  |     | operator     | Remove      | Intermediate key  |
+|      | API output   |     |              | power from  | generation        |
+|      | parameters   |     |              | the module  | value:Generated   |
+|      | (encrypted)  |     |              |             | From              |
+FFC Public  API input  RAM:Plaintext  Until explicitly  Destroy  FFC Private
+| Key  | parameters   |     | zeroized by  | Object      | Key:Paired With   |
+| ---- | ------------ | --- | ------------ | ----------- | ----------------- |
+|      | (plaintext)  |     | operator     | Remove      | Intermediate key  |
+|      | API output   |     |              | power from  | generation        |
+|      | parameters   |     |              | the module  | value:Generated   |
+|      | (plaintext)  |     |              |             | From              |
+EC Private Key  API input  RAM:Plaintext  Until explicitly  Destroy  EC Public Key:Paired
+|     | parameters   |     | zeroized by  | Object      | With              |
+| --- | ------------ | --- | ------------ | ----------- | ----------------- |
+|     | (encrypted)  |     | operator     | Remove      | Intermediate key  |
+|     | API output   |     |              | power from  | generation        |
+|     | parameters   |     |              | the module  | value:Generated   |
+|     | (encrypted)  |     |              |             | From              |
+EC Public Key  API input  RAM:Plaintext  Until explicitly  Destroy  EC Private
+|     | parameters   |     | zeroized by  | Object      | Key:Paired With   |
+| --- | ------------ | --- | ------------ | ----------- | ----------------- |
+|     | (plaintext)  |     | operator     | Remove      | Intermediate key  |
+|     | API output   |     |              | power from  | generation        |
+|     | parameters   |     |              | the module  | value:Generated   |
+|     | (plaintext)  |     |              |             | From              |
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 50 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+| Name  | Input -  | Storage  | Storage   | Zeroization  | Related SSPs  |
+| ----- | -------- | -------- | --------- | ------------ | ------------- |
+|       | Output   |          | Duration  |              |               |
+RSA Private  API input  RAM:Plaintext  Until explicitly  Destroy  RSA Public
+| Key  | parameters   |     | zeroized by  | Object      | Key:Paired With   |
+| ---- | ------------ | --- | ------------ | ----------- | ----------------- |
+|      | (encrypted)  |     | operator     | Remove      | Intermediate key  |
+|      | API output   |     |              | power from  | generation        |
+|      | parameters   |     |              | the module  | value:Generated   |
+|      | (encrypted)  |     |              |             | From              |
+RSA Public  API input  RAM:Plaintext  Until explicitly  Destroy  RSA Private
+| Key  | parameters   |     | zeroized by  | Object      | Key:Paired With   |
+| ---- | ------------ | --- | ------------ | ----------- | ----------------- |
+|      | (plaintext)  |     | operator     | Remove      | Intermediate key  |
+|      | API output   |     |              | power from  | generation        |
+|      | parameters   |     |              | the module  | value:Generated   |
+|      | (plaintext)  |     |              |             | From              |
+Intermediate    RAM:Plaintext  For the  Automatic  FFC Private
+| key generation  |     |     | duration of the  |     | Key:Generation Of  |
+| --------------- | --- | --- | ---------------- | --- | ------------------ |
+| value           |     |     | service          |     | FFC Public         |
+Key:Generation Of
+EC Private
+Key:Generation Of
+EC Public
+Key:Generation Of
+RSA Private
+Key:Generation Of
+RSA Public
+Key:Generation Of
+Table 21: SSP Table 2
+9.5  Transitions
+The SHA-1 algorithm as implemented by the module will be non-approved for all purposes, starting January 1,
+2031.
+
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 51 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 52 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+10 Self-Tests
+Upon initialization, the module immediately performs all libfreeblpriv3.so cryptographic algorithm self-tests
+(CASTs) as specified in the Conditional Self-Tests table. When all those self-tests pass successfully, the module
+automatically performs the pre-operational integrity test on the libfreeblpriv3.so file using its associated check
+value. Consequently, the HMAC-SHA2-256 algorithm goes through a CAST before the software integrity tests
+are performed.
+Then, the module performs the RSA CAST in the libsoftokn3.so library, followed by the pre-operational
+integrity test on the libsoftokn3.so file using its associated check value. The CAST for the algorithm used in the
+pre-operational self-test (i.e., HMAC-SHA2-256) was already performed by the libfreeblpriv3.so library, before
+the libsoftokn3.so library integrity test. Finally, all remaining CASTs for the algorithms implemented in
+libsoftokn3.so are executed (see the Conditional Self-Tests table).
+Only if all CASTs and pre-operational integrity tests passed successfully, the module transitions to the
+operational state. No operator intervention is required to reach this point.
+While the module is executing the self-tests, services are not available, and data output (via the data output
+interface) is inhibited until the tests are successfully completed. If any of the self-tests fails, an error message is
+returned, and the module transitions to an error state.
+10.1 Pre-Operational Self-Tests
+Algorithm or Test Test Method Test Type Indicator Details
+Test Properties
+HMAC- 256-bit Message SW/FW Module becomes Integrity test for
+SHA2-256 key authentication Integrity operational and libsoftokn3.so and
+(A5915) services are available libfreeblpriv3.so
+for use
+HMAC- 256-bit Message SW/FW Module becomes Integrity test for
+SHA2-256 key authentication Integrity operational and libsoftokn3.so and
+(A5919) services are available libfreeblpriv3.so
+for use
+HMAC- 256-bit Message SW/FW Module becomes Integrity test for
+SHA2-256 key authentication Integrity operational and libsoftokn3.so and
+(A5921) services are available libfreeblpriv3.so
+for use
+HMAC- 256-bit Message SW/FW Module becomes Integrity test for
+SHA2-256 key authentication Integrity operational and libsoftokn3.so and
+(A5925) services are available libfreeblpriv3.so
+for use
+Table 22: Pre-Operational Self-Tests
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 53 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+10.2 Conditional Self-Tests
+Algorithm or Test Test Test Indicator Details Conditions
+Test Properties Method Type
+SHA2-224 512-bit KAT CAST Module Message Digest Module
+(A5915) message becomes initialization
+operational
+and services
+are available
+for use
+SHA2-256 512-bit KAT CAST Module Message Digest Module
+(A5915) message becomes initialization
+operational
+and services
+are available
+for use
+SHA2-384 512-bit KAT CAST Module Message Digest Module
+(A5915) message becomes initialization
+operational
+and services
+are available
+for use
+SHA2-512 512-bit KAT CAST Module Message Digest Module
+(A5915) message becomes initialization
+operational
+and services
+are available
+for use
+SHA2-224 512-bit KAT CAST Module Message Digest Module
+(A5919) message becomes initialization
+operational
+and services
+are available
+for use
+SHA2-256 512-bit KAT CAST Module Message Digest Module
+(A5919) message becomes initialization
+operational
+and services
+are available
+for use
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 54 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or Test Test Test Indicator Details Conditions
+Test Properties Method Type
+SHA2-384 512-bit KAT CAST Module Message Digest Module
+(A5919) message becomes initialization
+operational
+and services
+are available
+for use
+SHA2-512 512-bit KAT CAST Module Message Digest Module
+(A5919) message becomes initialization
+operational
+and services
+are available
+for use
+SHA2-224 512-bit KAT CAST Module Message Digest Module
+(A5921) message becomes initialization
+operational
+and services
+are available
+for use
+SHA2-256 512-bit KAT CAST Module Message Digest Module
+(A5921) message becomes initialization
+operational
+and services
+are available
+for use
+SHA2-384 512-bit KAT CAST Module Message Digest Module
+(A5921) message becomes initialization
+operational
+and services
+are available
+for use
+SHA2-512 512-bit KAT CAST Module Message Digest Module
+(A5921) message becomes initialization
+operational
+and services
+are available
+for use
+SHA2-224 512-bit KAT CAST Module Message Digest Module
+(A5925) message becomes initialization
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 55 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Properties  | Method  Type  |     |     |     |
+| ----- | ----------- | ------------- | --- | --- | --- |
+operational
+and services
+are available
+for use
+SHA2-256  512-bit  KAT  CAST  Module  Message Digest  Module
+| (A5925)  | message  |     | becomes  |     | initialization  |
+| -------- | -------- | --- | -------- | --- | --------------- |
+operational
+and services
+are available
+for use
+SHA2-384  512-bit  KAT  CAST  Module  Message Digest  Module
+| (A5925)  | message  |     | becomes  |     | initialization  |
+| -------- | -------- | --- | -------- | --- | --------------- |
+operational
+and services
+are available
+for use
+| SHA2-512  | 512-bit  |            | Module   |                 | Module          |
+| --------- | -------- | ---------- | -------- | --------------- | --------------- |
+|           |          | KAT  CAST  |          | Message Digest  |                 |
+| (A5925)   | message  |            | becomes  |                 | initialization  |
+operational
+and services
+are available
+for use
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST  | Module   | Message         | Module          |
+| ------------ | ------------ | ---------- | -------- | --------------- | --------------- |
+| 224 (A5915)  |              |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST  | Module   | Message         | Module          |
+| ------------ | ------------ | ---------- | -------- | --------------- | --------------- |
+| 256 (A5915)  |              |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST  | Module   | Message         | Module          |
+| ------------ | ------------ | ---------- | -------- | --------------- | --------------- |
+| 384 (A5915)  |              |            | becomes  | Authentication  | initialization  |
+operational
+and services
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 56 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Properties  | Method  Type  |     |     |     |
+| ----- | ----------- | ------------- | --- | --- | --- |
+are available
+for use
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST  | Module   | Message         | Module          |
+| ------------ | ------------ | ---------- | -------- | --------------- | --------------- |
+| 512 (A5915)  |              |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST  | Module   | Message         | Module          |
+| ------------ | ------------ | ---------- | -------- | --------------- | --------------- |
+| 224 (A5919)  |              |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST  | Module   | Message         | Module          |
+| ------------ | ------------ | ---------- | -------- | --------------- | --------------- |
+| 256 (A5919)  |              |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST  | Module   | Message         | Module          |
+| ------------ | ------------ | ---------- | -------- | --------------- | --------------- |
+| 384 (A5919)  |              |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST  | Module   | Message         | Module          |
+| ------------ | ------------ | ---------- | -------- | --------------- | --------------- |
+| 512 (A5919)  |              |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST  | Module   | Message         | Module          |
+| ------------ | ------------ | ---------- | -------- | --------------- | --------------- |
+| 224 (A5921)  |              |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 57 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test         | Properties   | Method  Type  |          |                 |                 |
+| ------------ | ------------ | ------------- | -------- | --------------- | --------------- |
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST     | Module   | Message         | Module          |
+| 256 (A5921)  |              |               | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST  | Module   | Message         | Module          |
+| ------------ | ------------ | ---------- | -------- | --------------- | --------------- |
+| 384 (A5921)  |              |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST  | Module   | Message         | Module          |
+| ------------ | ------------ | ---------- | -------- | --------------- | --------------- |
+| 512 (A5921)  |              |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST  | Module   | Message         | Module          |
+| ------------ | ------------ | ---------- | -------- | --------------- | --------------- |
+| 224 (A5925)  |              |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST  | Module   | Message         | Module          |
+| ------------ | ------------ | ---------- | -------- | --------------- | --------------- |
+| 256 (A5925)  |              |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST  | Module   | Message         | Module          |
+| ------------ | ------------ | ---------- | -------- | --------------- | --------------- |
+| 384 (A5925)  |              |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| HMAC-SHA2-   | 288-bit key  | KAT  CAST  | Module   | Message         | Module          |
+| ------------ | ------------ | ---------- | -------- | --------------- | --------------- |
+| 512 (A5925)  |              |            | becomes  | Authentication  | initialization  |
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 58 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Properties  | Method  Type  |     |     |     |
+| ----- | ----------- | ------------- | --- | --- | --- |
+operational
+and services
+are available
+for use
+AES-ECB  128, 192, 256- KAT  CAST  Module  Encryption and  Module
+| (A5915)  | bit key  |     | becomes  | decryption  | initialization  |
+| -------- | -------- | --- | -------- | ----------- | --------------- |
+operational
+and services
+are available
+for use
+AES-ECB  128, 192, 256- KAT  CAST  Module  Encryption and  Module
+| (A5917)  | bit key  |     | becomes  | decryption  | initialization  |
+| -------- | -------- | --- | -------- | ----------- | --------------- |
+operational
+and services
+are available
+for use
+| AES-ECB  | 128, 192, 256- |            | Module   | Encryption and  | Module          |
+| -------- | -------------- | ---------- | -------- | --------------- | --------------- |
+|          |                | KAT  CAST  |          |                 |                 |
+| (A5921)  | bit key        |            | becomes  | decryption      | initialization  |
+operational
+and services
+are available
+for use
+AES-ECB  128, 192, 256- KAT  CAST  Module  Encryption and  Module
+| (A5923)  | bit key  |     | becomes  | decryption  | initialization  |
+| -------- | -------- | --- | -------- | ----------- | --------------- |
+operational
+and services
+are available
+for use
+AES-CBC  128, 192, 256- KAT  CAST  Module  Encryption and  Module
+| (A5915)  | bit key  |     | becomes  | decryption  | initialization  |
+| -------- | -------- | --- | -------- | ----------- | --------------- |
+operational
+and services
+are available
+for use
+AES-CBC  128, 192, 256- KAT  CAST  Module  Encryption and  Module
+| (A5917)  | bit key  |     | becomes  | decryption  | initialization  |
+| -------- | -------- | --- | -------- | ----------- | --------------- |
+operational
+and services
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 59 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or Test Test Test Indicator Details Conditions
+Test Properties Method Type
+are available
+for use
+AES-CBC 128, 192, 256- KAT CAST Module Encryption and Module
+(A5921) bit key becomes decryption initialization
+operational
+and services
+are available
+for use
+AES-CBC 128, 192, 256- KAT CAST Module Encryption and Module
+(A5923) bit key becomes decryption initialization
+operational
+and services
+are available
+for use
+AES-GCM 128, 192, 256- KAT CAST Module Encryption and Module
+(A5915) bit key becomes decryption initialization
+operational
+and services
+are available
+for use
+AES-GCM 128, 192, 256- KAT CAST Module Encryption and Module
+(A5917) bit key becomes decryption initialization
+operational
+and services
+are available
+for use
+AES-GCM 128, 192, 256- KAT CAST Module Encryption and Module
+(A5918) bit key becomes decryption initialization
+operational
+and services
+are available
+for use
+AES-GCM 128, 192, 256- KAT CAST Module Encryption and Module
+(A5921) bit key becomes decryption initialization
+operational
+and services
+are available
+for use
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 60 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Properties  | Method  Type  |     |     |     |
+| ----- | ----------- | ------------- | --- | --- | --- |
+AES-GCM  128, 192, 256- KAT  CAST  Module  Encryption and  Module
+| (A5923)  | bit key  |     | becomes  | decryption  | initialization  |
+| -------- | -------- | --- | -------- | ----------- | --------------- |
+operational
+and services
+are available
+for use
+AES-GCM  128, 192, 256- KAT  CAST  Module  Encryption and  Module
+| (A5924)  | bit key  |     | becomes  | decryption  | initialization  |
+| -------- | -------- | --- | -------- | ----------- | --------------- |
+operational
+and services
+are available
+for use
+| AES-CMAC  | 128, 192, 256- | KAT  CAST  | Module   | Message         | Module          |
+| --------- | -------------- | ---------- | -------- | --------------- | --------------- |
+| (A5915)   | bit key        |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| AES-CMAC  | 128, 192, 256- | KAT  CAST  | Module   | Message         | Module          |
+| --------- | -------------- | ---------- | -------- | --------------- | --------------- |
+| (A5917)   | bit key        |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| AES-CMAC  | 128, 192, 256- | KAT  CAST  | Module   | Message         | Module          |
+| --------- | -------------- | ---------- | -------- | --------------- | --------------- |
+| (A5921)   | bit key        |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+| AES-CMAC  | 128, 192, 256- | KAT  CAST  | Module   | Message         | Module          |
+| --------- | -------------- | ---------- | -------- | --------------- | --------------- |
+| (A5923)   | bit key        |            | becomes  | Authentication  | initialization  |
+operational
+and services
+are available
+for use
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 61 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Properties  | Method  Type  |     |     |
+| ----- | ----------- | ------------- | --- | --- |
+KDF SP800-108  HMAC- KAT  CAST  Module  Key Derivation  Module
+| (A5915)  | SHA2-256 in   |     | becomes      | initialization  |
+| -------- | ------------- | --- | ------------ | --------------- |
+|          | counter mode  |     | operational  |                 |
+and services
+are available
+for use
+KDF SP800-108  HMAC- KAT  CAST  Module  Key Derivation  Module
+| (A5921)  | SHA2-256 in   |     | becomes      | initialization  |
+| -------- | ------------- | --- | ------------ | --------------- |
+|          | counter mode  |     | operational  |                 |
+and services
+are available
+for use
+KDA HKDF  SHA2-256  KAT  CAST  Module  Key Derivation  Module
+| SP800-56Cr2  |     |     | becomes      | initialization  |
+| ------------ | --- | --- | ------------ | --------------- |
+| (A5914)      |     |     | operational  |                 |
+and services
+are available
+for use
+KDA HKDF  SHA2-256  KAT  CAST  Module  Key Derivation  Module
+| SP800-56Cr2  |     |     | becomes      | initialization  |
+| ------------ | --- | --- | ------------ | --------------- |
+| (A5920)      |     |     | operational  |                 |
+and services
+are available
+for use
+TLS v1.2 KDF  SHA2-256  KAT  CAST  Module  Key Derivation  Module
+| RFC7627  |     |     | becomes      | initialization  |
+| -------- | --- | --- | ------------ | --------------- |
+| (A5915)  |     |     | operational  |                 |
+and services
+are available
+for use
+TLS v1.2 KDF  SHA2-256  KAT  CAST  Module  Key Derivation  Module
+| RFC7627  |     |     | becomes      | initalization  |
+| -------- | --- | --- | ------------ | -------------- |
+| (A5921)  |     |     | operational  |                |
+and services
+are available
+for use
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 62 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Properties  | Method  Type  |     |     |     |
+| ----- | ----------- | ------------- | --- | --- | --- |
+KDF IKEv2  SHA-1, SHA- KAT  CAST  Module  Key Derivation  Module
+| (A5916)  | 256, SHA-384,  |     | becomes      |     | initialization  |
+| -------- | -------------- | --- | ------------ | --- | --------------- |
+|          | SHA-512        |     | operational  |     |                 |
+and services
+are available
+for use
+KDF IKEv2  SHA-1, SHA- KAT  CAST  Module  Key Derivation  Module
+| (A5922)  | 256, SHA-384,  |     | becomes      |     | initialization  |
+| -------- | -------------- | --- | ------------ | --- | --------------- |
+|          | SHA-512        |     | operational  |     |                 |
+and services
+are available
+for use
+PBKDF (A5915)  SHA2-256  KAT  CAST  Module  Key Derivation  Module
+|     | with 5        |     | becomes        |     | initialization  |
+| --- | ------------- | --- | -------------- | --- | --------------- |
+|     | iterations,   |     | operational    |     |                 |
+|     | 128-bit salt  |     | and services   |     |                 |
+|     | and 14        |     | are available  |     |                 |
+|     | characters    |     | for use        |     |                 |
+password
+PBKDF (A5921)  SHA2-256  KAT  CAST  Module  Key Derivation  Module
+|     | with 5        |     | becomes        |     | initialization  |
+| --- | ------------- | --- | -------------- | --- | --------------- |
+|     | iterations,   |     | operational    |     |                 |
+|     | 128-bit salt  |     | and services   |     |                 |
+|     | and 14        |     | are available  |     |                 |
+|     | characters    |     | for use        |     |                 |
+password
+| Hash DRBG  | SHA-256     | KAT  CAST  | Module         | Instantiate         | Module          |
+| ---------- | ----------- | ---------- | -------------- | ------------------- | --------------- |
+| (A5915)    | without     |            | becomes        | Generate; Reseed    | initialization  |
+|            | prediction  |            | operational    | Generate            |                 |
+|            | resistance  |            | and services   | (compliant to SP    |                 |
+|            |             |            | are available  | 800- 90Ar1 Section  |                 |
+|            |             |            | for use        | 11.3)               |                 |
+| Hash DRBG  | SHA-256     | KAT  CAST  | Module         | Instantiate         | Module          |
+| (A5921)    | without     |            | becomes        | Generate; Reseed    | initialization  |
+|            | prediction  |            | operational    | Generate            |                 |
+|            | resistance  |            | and services   | (compliant to SP    |                 |
+|            |             |            | are available  | 800- 90Ar1 Section  |                 |
+|            |             |            | for use        | 11.3)               |                 |
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 63 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Properties  | Method  Type  |     |     |     |
+| ----- | ----------- | ------------- | --- | --- | --- |
+KAS-FFC-SSC  ffdhe2048  KAT  CAST  Module  Shared Secret  Module
+| Sp800-56Ar3  |     |     | becomes      | Computation  | initialization  |
+| ------------ | --- | --- | ------------ | ------------ | --------------- |
+| (A5915)      |     |     | operational  |              |                 |
+and services
+are available
+for use
+KAS-FFC-SSC  ffdhe2048  KAT  CAST  Module  Shared Secret  Module
+| Sp800-56Ar3  |     |     | becomes      | Computation  | initialization  |
+| ------------ | --- | --- | ------------ | ------------ | --------------- |
+| (A5921)      |     |     | operational  |              |                 |
+and services
+are available
+for use
+KAS-ECC-SSC  P-256  KAT  CAST  Module  Shared Secret  Module
+| Sp800-56Ar3  |     |     | becomes      | Computation  | initialization  |
+| ------------ | --- | --- | ------------ | ------------ | --------------- |
+| (A5915)      |     |     | operational  |              |                 |
+and services
+are available
+for use
+KAS-ECC-SSC  P-256  KAT  CAST  Module  Shared Secret  Module
+| Sp800-56Ar3  |     |     | becomes      | Computation  | initialization  |
+| ------------ | --- | --- | ------------ | ------------ | --------------- |
+| (A5921)      |     |     | operational  |              |                 |
+and services
+are available
+for use
+RSA SigGen  PKCS#1 v1.5  KAT  CAST  Module  Signature  Module
+| (FIPS186-5)  | with SHA2-    |     | becomes        | Generation  | initialization  |
+| ------------ | ------------- | --- | -------------- | ----------- | --------------- |
+| (A5915)      | 256, SHA2-    |     | operational    |             |                 |
+|              | 384, SHA2-    |     | and services   |             |                 |
+|              | 512, and      |     | are available  |             |                 |
+|              | 2048-bit key  |     | for use        |             |                 |
+RSA SigGen  PKCS#1 v1.5  KAT  CAST  Module  Signature  Module
+| (FIPS186-5)  | with SHA2-    |     | becomes        | Generation  | initialization  |
+| ------------ | ------------- | --- | -------------- | ----------- | --------------- |
+| (A5921)      | 256, SHA2-    |     | operational    |             |                 |
+|              | 384, SHA2-    |     | and services   |             |                 |
+|              | 512, and      |     | are available  |             |                 |
+|              | 2048-bit key  |     | for use        |             |                 |
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 64 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Properties  | Method  Type  |     |     |     |
+| ----- | ----------- | ------------- | --- | --- | --- |
+RSA SigVer  PKCS#1 v1.5  KAT  CAST  Module  Signature  Module
+(FIPS186-5)  with SHA2- becomes  Verification  initialization
+| (A5915)  | 256, SHA2-    |     | operational    |     |     |
+| -------- | ------------- | --- | -------------- | --- | --- |
+|          | 384, SHA2-    |     | and services   |     |     |
+|          | 512, and      |     | are available  |     |     |
+|          | 2048-bit key  |     | for use        |     |     |
+RSA SigVer  PKCS#1 v1.5  KAT  CAST  Module  Signature  Module
+(FIPS186-5)  with SHA2- becomes  Verification  initialization
+| (A5921)  | 256, SHA2-    |     | operational    |     |     |
+| -------- | ------------- | --- | -------------- | --- | --- |
+|          | 384, SHA2-    |     | and services   |     |     |
+|          | 512, and      |     | are available  |     |     |
+|          | 2048-bit key  |     | for use        |     |     |
+ECDSA SigGen  SHA2-256  KAT  CAST  Module  Signature  Module
+| (FIPS186-5)  | and P-256  |     | becomes      | Generation  | initialization  |
+| ------------ | ---------- | --- | ------------ | ----------- | --------------- |
+| (A5915)      |            |     | operational  |             |                 |
+and services
+are available
+for use
+ECDSA SigGen  SHA2-256  KAT  CAST  Module  Signature  Module
+| (FIPS186-5)  | and P-256  |     | becomes      | Generation  | initialization  |
+| ------------ | ---------- | --- | ------------ | ----------- | --------------- |
+| (A5921)      |            |     | operational  |             |                 |
+and services
+are available
+for use
+ECDSA SigVer  SHA2-256  KAT  CAST  Module  Signature  Module
+(FIPS186-5)  and P-256  becomes  Verification  initialization
+| (A5915)  |     |     | operational  |     |     |
+| -------- | --- | --- | ------------ | --- | --- |
+and services
+are available
+for use
+ECDSA SigVer  SHA2-256  KAT  CAST  Module  Signature  Module
+(FIPS186-5)  and P-256  becomes  Verification  initialization
+| (A5921)  |     |     | operational  |     |     |
+| -------- | --- | --- | ------------ | --- | --- |
+and services
+are available
+for use
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 65 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Properties  | Method  Type  |     |     |     |
+| ----- | ----------- | ------------- | --- | --- | --- |
+RSA KeyGen  PKCS#1 v1.5  PCT  PCT  Successful key  Signature  Key Pair
+| (FIPS186-5)  | with SHA-256  |     | pair        | Generation and  | Generation  |
+| ------------ | ------------- | --- | ----------- | --------------- | ----------- |
+| (A5915)      |               |     | generation  | Signature       |             |
+Verification
+RSA KeyGen  PKCS#1 v1.5  PCT  PCT  Successful key  Signature  Key Pair
+| (FIPS186-5)  | with SHA-256  |     | pair        | Generation and  | Generation  |
+| ------------ | ------------- | --- | ----------- | --------------- | ----------- |
+| (A5921)      |               |     | generation  | Signature       |             |
+Verification
+ECDSA KeyGen  N/A  PCT  PCT  Successful key  PCT according to  Key Pair
+| (FIPS186-5)     |     |     | pair        | section 5.6.2.1.4 of  | Generation  |
+| --------------- | --- | --- | ----------- | --------------------- | ----------- |
+| (A5915) Public  |     |     | generation  | [SP800-56Ar3]         |             |
+Key
+Recalculation
+ECDSA KeyGen  N/A  PCT  PCT  Successful key  PCT according to  Key Pair
+| (FIPS186-5)     |     |     | pair        | section 5.6.2.1.4 of  | Generation  |
+| --------------- | --- | --- | ----------- | --------------------- | ----------- |
+| (A5921) Public  |     |     | generation  | [SP800-56Ar3]         |             |
+Key
+Recalculation
+ECDSA KeyGen  SHA-256  PCT  PCT  Successful key  Signature  Key Pair
+| (FIPS186-5)     |          |           | pair            | Generation and  | Generation  |
+| --------------- | -------- | --------- | --------------- | --------------- | ----------- |
+| (A5915) SigGen  |          |           | generation      | Signature       |             |
+| SigVer          |          |           |                 | Verification    |             |
+|                 |          |           |                 | Signature       | Key Pair    |
+| ECDSA KeyGen    | SHA-256  | PCT  PCT  | Successful key  |                 |             |
+| (FIPS186-5)     |          |           | pair            | Generation and  | Generation  |
+| (A5921) SigGen  |          |           | generation      | Signature       |             |
+| SigVer          |          |           |                 | Verification    |             |
+Safe Primes Key  N/A  PCT  PCT  Successful key  PCT according to  Key Pair
+| Generation  |     |     | pair        | section 5.6.2.1.4 of  | Generation  |
+| ----------- | --- | --- | ----------- | --------------------- | ----------- |
+| (A5915)     |     |     | generation  | [SP800-56Ar3]         |             |
+Safe Primes Key  N/A  PCT  PCT  Successful key  PCT according to  Key Pair
+| Generation  |     |     | pair        | section 5.6.2.1.4 of  | Generation  |
+| ----------- | --- | --- | ----------- | --------------------- | ----------- |
+| (A5921)     |     |     | generation  | [SP800-56Ar3]         |             |
+Table 23: Conditional Self-Tests
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 66 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+10.3 Periodic Self-Test Information
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+HMAC-SHA2-256  Message  SW/FW Integrity  On demand  Manually
+| (A5915)  | authentication  |     |     |     |
+| -------- | --------------- | --- | --- | --- |
+HMAC-SHA2-256  Message  SW/FW Integrity  On demand  Manually
+| (A5919)  | authentication  |     |     |     |
+| -------- | --------------- | --- | --- | --- |
+HMAC-SHA2-256  Message  SW/FW Integrity  On demand  Manually
+| (A5921)  | authentication  |     |     |     |
+| -------- | --------------- | --- | --- | --- |
+HMAC-SHA2-256  Message  SW/FW Integrity  On demand  Manually
+| (A5925)  | authentication  |     |     |     |
+| -------- | --------------- | --- | --- | --- |
+Table 24: Pre-Operational Periodic Information
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| SHA2-224 (A5915)  | KAT  | CAST  | On demand  | Manually  |
+| ----------------- | ---- | ----- | ---------- | --------- |
+| SHA2-256 (A5915)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-384 (A5915)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-512 (A5915)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-224 (A5919)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-256 (A5919)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-384 (A5919)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-512 (A5919)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-224 (A5921)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-256 (A5921)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-384 (A5921)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-512 (A5921)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-224 (A5925)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-256 (A5925)  | KAT  | CAST  | On demand  | Manually  |
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 67 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| SHA2-384 (A5925)  | KAT  | CAST  | On demand  | Manually  |
+| ----------------- | ---- | ----- | ---------- | --------- |
+| SHA2-512 (A5925)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-224     | KAT  | CAST  | On demand  | Manually  |
+(A5915)
+| HMAC-SHA2-256  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5915)
+| HMAC-SHA2-384  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5915)
+| HMAC-SHA2-512  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5915)
+| HMAC-SHA2-224  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5919)
+| HMAC-SHA2-256  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5919)
+| HMAC-SHA2-384  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5919)
+| HMAC-SHA2-512  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5919)
+| HMAC-SHA2-224  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5921)
+| HMAC-SHA2-256  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5921)
+| HMAC-SHA2-384  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5921)
+| HMAC-SHA2-512  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5921)
+| HMAC-SHA2-224  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5925)
+| HMAC-SHA2-256  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5925)
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 68 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| HMAC-SHA2-384  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5925)
+| HMAC-SHA2-512  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5925)
+| AES-ECB (A5915)  | KAT  | CAST  | On demand  | Manually  |
+| ---------------- | ---- | ----- | ---------- | --------- |
+| AES-ECB (A5917)  | KAT  | CAST  | On demand  | Manually  |
+| AES-ECB (A5921)  | KAT  | CAST  | On demand  | Manually  |
+| AES-ECB (A5923)  | KAT  | CAST  | On demand  | Manually  |
+| AES-CBC (A5915)  | KAT  | CAST  | On demand  | Manually  |
+| AES-CBC (A5917)  | KAT  | CAST  | On demand  | Manually  |
+| AES-CBC (A5921)  | KAT  | CAST  | On demand  | Manually  |
+| AES-CBC (A5923)  | KAT  | CAST  | On demand  | Manually  |
+| AES-GCM (A5915)  | KAT  | CAST  | On demand  | Manually  |
+| AES-GCM (A5917)  | KAT  | CAST  | On demand  | Manually  |
+| AES-GCM (A5918)  | KAT  | CAST  | On demand  | Manually  |
+| AES-GCM (A5921)  | KAT  | CAST  | On demand  | Manually  |
+| AES-GCM (A5923)  | KAT  | CAST  | On demand  | Manually  |
+| AES-GCM (A5924)  | KAT  | CAST  | On demand  | Manually  |
+| AES-CMAC         | KAT  | CAST  | On demand  | Manually  |
+(A5915)
+| AES-CMAC  | KAT  | CAST  | On demand  | Manually  |
+| --------- | ---- | ----- | ---------- | --------- |
+(A5917)
+| AES-CMAC  | KAT  | CAST  | On demand  | Manually  |
+| --------- | ---- | ----- | ---------- | --------- |
+(A5921)
+| AES-CMAC  | KAT  | CAST  | On demand  | Manually  |
+| --------- | ---- | ----- | ---------- | --------- |
+(A5923)
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 69 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| KDF SP800-108  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5915)
+| KDF SP800-108  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+(A5921)
+| KDA HKDF SP800- | KAT  | CAST  | On demand  | Manually  |
+| --------------- | ---- | ----- | ---------- | --------- |
+56Cr2 (A5914)
+| KDA HKDF SP800- | KAT  | CAST  | On demand  | Manually  |
+| --------------- | ---- | ----- | ---------- | --------- |
+56Cr2 (A5920)
+TLS v1.2 KDF
+|     | KAT  | CAST  | On demand  | Manually  |
+| --- | ---- | ----- | ---------- | --------- |
+RFC7627 (A5915)
+| TLS v1.2 KDF  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+RFC7627 (A5921)
+| KDF IKEv2  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A5916)
+| KDF IKEv2  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A5922)
+| PBKDF (A5915)  | KAT  | CAST  | On demand  | Manually  |
+| -------------- | ---- | ----- | ---------- | --------- |
+| PBKDF (A5921)  | KAT  | CAST  | On demand  | Manually  |
+| Hash DRBG      | KAT  | CAST  | On demand  | Manually  |
+(A5915)
+| Hash DRBG  | KAT  | CAST  | On demand  | Manually  |
+| ---------- | ---- | ----- | ---------- | --------- |
+(A5921)
+| KAS-FFC-SSC  | KAT  | CAST  | On demand  | Manually  |
+| ------------ | ---- | ----- | ---------- | --------- |
+Sp800-56Ar3
+(A5915)
+| KAS-FFC-SSC  | KAT  | CAST  | On demand  | Manually  |
+| ------------ | ---- | ----- | ---------- | --------- |
+Sp800-56Ar3
+(A5921)
+| KAS-ECC-SSC  | KAT  | CAST  | On demand  | Manually  |
+| ------------ | ---- | ----- | ---------- | --------- |
+Sp800-56Ar3
+(A5915)
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 70 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| KAS-ECC-SSC  | KAT  | CAST  | On demand  | Manually  |
+| ------------ | ---- | ----- | ---------- | --------- |
+Sp800-56Ar3
+(A5921)
+| RSA SigGen  | KAT  | CAST  | On demand  | Manually  |
+| ----------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5)
+(A5915)
+| RSA SigGen  | KAT  | CAST  | On demand  | Manually  |
+| ----------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5)
+(A5921)
+| RSA SigVer  | KAT  | CAST  | On demand  | Manually  |
+| ----------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5)
+(A5915)
+| RSA SigVer  | KAT  | CAST  | On demand  | Manually  |
+| ----------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5)
+(A5921)
+| ECDSA SigGen  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5)
+(A5915)
+| ECDSA SigGen  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5)
+(A5921)
+| ECDSA SigVer  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5)
+(A5915)
+| ECDSA SigVer  | KAT  | CAST  | On demand  | Manually  |
+| ------------- | ---- | ----- | ---------- | --------- |
+(FIPS186-5)
+(A5921)
+| RSA KeyGen  | PCT  | PCT  | On demand  | Manually  |
+| ----------- | ---- | ---- | ---------- | --------- |
+(FIPS186-5)
+(A5915)
+| RSA KeyGen  | PCT  | PCT  | On demand  | Manually  |
+| ----------- | ---- | ---- | ---------- | --------- |
+(FIPS186-5)
+(A5921)
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 71 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module    FIPS 140-3 Non-Proprietary Security Policy
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| ECDSA KeyGen  | PCT  | PCT  | On demand  | Manually  |
+| ------------- | ---- | ---- | ---------- | --------- |
+(FIPS186-5)
+(A5915) Public Key
+Recalculation
+| ECDSA KeyGen  | PCT  | PCT  | On demand  | Manually  |
+| ------------- | ---- | ---- | ---------- | --------- |
+(FIPS186-5)
+(A5921) Public Key
+Recalculation
+ECDSA KeyGen
+|     | PCT  | PCT  | On demand  | Manually  |
+| --- | ---- | ---- | ---------- | --------- |
+(FIPS186-5)
+(A5915) SigGen
+SigVer
+| ECDSA KeyGen  | PCT  | PCT  | On demand  | Manually  |
+| ------------- | ---- | ---- | ---------- | --------- |
+(FIPS186-5)
+(A5921) SigGen
+SigVer
+| Safe Primes Key  | PCT  | PCT  | On demand  | Manually  |
+| ---------------- | ---- | ---- | ---------- | --------- |
+Generation
+(A5915)
+| Safe Primes Key  | PCT  | PCT  | On demand  | Manually  |
+| ---------------- | ---- | ---- | ---------- | --------- |
+Generation
+(A5921)
+Table 25: Conditional Periodic Information
+10.4 Error States
+| Name  | Description  | Conditions  | Recovery  | Indicator  |
+| ----- | ------------ | ----------- | --------- | ---------- |
+Method
+Power- An error occurred during  Software  Restart of the  Module will not load
+| On Error  | the self-tests executed on  | integrity test  | module  |     |
+| --------- | --------------------------- | --------------- | ------- | --- |
+|           | power-on                    | failure         |         |     |
+or CAST failure
+PCT Error  An error occurred during a  PCT failure  Restart of the  Module stops functioning
+|     | PCT  |     | module  | (sftk_fatalError is set to  |
+| --- | ---- | --- | ------- | --------------------------- |
+TRUE)
+Table 26: Error States
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 72 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+In any error state, the output interface is inhibited, and the module accepts no more inputs or requests.
+10.5 Operator Initiation of Self-Tests
+The software integrity tests and CASTs can be invoked on demand by unloading and subsequently re-
+initializing the module. The PCTs can be invoked on demand by requesting the Key Pair Generation service.
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 73 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+The module is delivered as part of the following RPM packages:
+• Rocky Linux 8 system:
+nss-softokn-3.90.0-7.el8_6.ciqfips.0.3.x86_64
+o
+nss-softokn-freebl-3.90.0-7.el8_6.ciqfips.0.3.x86_64
+o
+• Rocky Linux 9 system:
+nss-softokn-3.90.0-7.el9_2.ciqfips.0.2.x86_64
+o
+nss-softokn-freebl-3.90.0-7.el9_2.ciqfips.0.2.x86_64
+o
+Before these packages are installed, the Rocky Linux 8 or Rocky Linux 9 system respectively must operate in
+the FIPS validated configuration. This can be achieved by:
+• Adding the fips=1 option to the kernel command line during the system installation. During the
+software selection stage, do not install any third-party software.
+• Switching the system into the FIPS validated configuration after the installation. Execute the fips-
+mode-setup --enable command. Restart the system.
+In both cases, once the system has rebooted, the Crypto Officer must verify the system operates in the FIPS
+validated configuration by executing the fips-mode-setup --check command, which should output “FIPS mode
+is enabled.”
+After the completion of the above-mentioned installation steps, the respective RPM packages can be installed
+on the Rocky Linux 8 or Rocky Linux 9 system using “dnf install” command.
+After the RPM packages are installed, the Crypto Officer must execute the “Show module name and version”
+service by accessing the CKA_NSS_VALIDATION_MODULE_ID attribute of the CKO_NSS_VALIDATION
+object in the default slot. The object attribute must contain the value:
+Rocky Linux 8 NSS Cryptographic Module rocky8.20240909 3.90.0-a7491da2812208d5 (for Rocky Linux 8)
+Rocky Linux 9 NSS Cryptographic Module %rocky9.20240909 3.90.0-1631d89a69603589 (for Rocky Linux 9)
+Alternatively, the /usr/lib64/nss/unsupported-tools/validation tool is provided as a convenience by either the
+nss-tools-3.90.0-7.el8_6.ciqfips.0.3.x86_64 package or the nss-tools-3.90.0-7.el9_2.ciqfips.0.2.x86_64 package.
+This tool performs the same steps, and also outputs the FIPS module identifier as above.
+11.2 Administrator Guidance
+The version of the RPMs containing the FIPS validated Module is stated in Section 11.1. The RPM packages
+forming the Module can be installed by standard tools recommended for the installation of RPM packages on a
+Rocky Linux system (for example, dnf and rpm). All RPM packages are signed with the CIQ build key, which is
+an RSA 4096-bit key using SHA-256 signatures. The signature is automatically verified upon installation of the
+RPM package. If the signature cannot be validated, the RPM tool rejects the installation of the package. In such
+a case, the Crypto Officer is requested to obtain a new copy of the module's RPMs from CIQ.
+11.3 Non-Administrator Guidance
+There is no non-administrator guidance.
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 74 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+11.4 End of Life
+As the module does not persistently store SSPs, secure sanitization of the module consists of unloading the
+module. This will zeroize all SSPs in volatile memory. Then, if desired, either both the nss-softokn-3.90.0-
+7.el8_6.ciqfips.0.3.x86_64 and nss-softokn-freebl-3.90.0-7.el8_6.ciqfips.0.3.x86_64 RPM packages can be
+uninstalled from the Rocky Linux 8 systems or both the nss-softokn-3.90.0-7.el9_2.ciqfips.0.2.x86_64 and nss-
+softokn-freebl-3.90.0-7.el9_2.ciqfips.0.2.x86_64 RPM packages can be uninstalled from the Rocky Linux 9
+systems.
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 75 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+12 Mitigation of Other Attacks
+12.1 Attack List
+Timing attacks on RSA
+• RSA blinding: timing attack on RSA was first demonstrated by Paul Kocher in 1996, who contributed
+the mitigation code to our module. Most recently Boneh and Brumley showed that RSA blinding is an
+effective defense against timing attacks on RSA.
+Specific Limit: None.
+o
+Cache-timing attacks on the modular exponentiation operation used in RSA
+• Cache invariant module exponentiation: this is a variant of a modular exponentiation implementation
+that Colin Percival showed to defend against cache-timing attacks
+Specific Limit: this mechanism requires intimate knowledge of the cache line sizes of the
+o
+processor. The mechanism may be ineffective when the module is running on a processor whose
+cache line sizes are unknown.
+Arithmetic errors in RSA signatures
+• Double-checking RSA signatures: arithmetic errors in RSA signatures might leak the private key.
+Ferguson and Schneier recommend that every RSA signature generation should verify the signature
+just generated.
+Specific Limit: None.
+o
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 76 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Appendix A Glossary and Abbreviations
+AES Advanced Encryption Standard
+API Application Programming Interface
+CAST Cryptographic Algorithm Self-Test
+CAVP Cryptographic Algorithm Validation Program
+CBC Cipher Block Chaining
+CKG Cryptographic Key Generation
+CMAC Cipher-based Message Authentication Code
+CMVP Cryptographic Module Validation Program
+CSP Critical Security Parameter
+CTR Counter
+CTS Ciphertext Stealing
+DRBG Deterministic Random Bit Generator
+ECB Electronic Code Book
+ECC Elliptic Curve Cryptography
+ECDSA Elliptic Curve Digital Signature Algorithm
+FFC Finite Field Cryptography
+FIPS Federal Information Processing Standards
+GCM Galois Counter Mode
+HKDF HMAC-based Key Derivation Function
+HMAC Keyed-Hash Message Authentication Code
+IKE Internet Key Exchange
+KAS Key Agreement Scheme
+KAT Known Answer Test
+KBKDF Key-based Key Derivation Function
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 77 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+KTS Key Transport Scheme
+KW Key Wrap
+KWP Key Wrap with Padding
+MAC Message Authentication Code
+NIST National Institute of Science and Technology
+PAA Processor Algorithm Acceleration
+PAI Processor Algorithm Implementation
+PCT Pair-wise Consistency Test
+PBKDF2 Password-based Key Derivation Function v2
+PKCS Public-Key Cryptography Standards
+PSS Probabilistic Signature Scheme
+RSA Rivest, Shamir, Addleman
+SHA Secure Hash Algorithm
+SSC Shared Secret Computation
+SSP Sensitive Security Parameter
+TLS Transport Layer Security
+XOF Extendable Output Function
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 78 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Appendix B References
+FIPS 140-3 FIPS PUB 140-3 - Security Requirements For Cryptographic Modules
+March 2019
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.140-3.pdf
+FIPS 140-3 IG Implementation Guidance for FIPS PUB 140-3 and the Cryptographic Module Validation
+Program
+23 October 2024
+https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-
+announcements
+FIPS 180-4 Secure Hash Standard (SHS)
+August 2015
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf
+FIPS 186-2 Digital Signature Standard (DSS)
+July 2013
+https://csrc.nist.gov/files/pubs/fips/186-2/final/docs/fips186-2.pdf
+FIPS 186-4 Digital Signature Standard (DSS)
+July 2013
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-4.pdf
+FIPS 186-5 Digital Signature Standard (DSS)
+February 2023
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf
+FIPS 197 Advanced Encryption Standard
+May 2023
+https://csrc.nist.gov/publications/fips/fips197/fips-197.pdf
+FIPS 198-1 The Keyed Hash Message Authentication Code (HMAC)
+July 2008
+https://csrc.nist.gov/publications/fips/fips198-1/FIPS-198-1_final.pdf
+FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions
+August 2015
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 79 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+PKCS#1 Public Key Cryptography Standards (PKCS) #1: RSA Cryptography Specifications Version
+2.2
+November 2016
+https://www.rfc-editor.org/rfc/rfc8017.txt
+RFC 3526 More Modular Exponential (MODP) Diffie-Hellman groups for Internet Key Exchange
+(IKE)
+May 2003
+https://www.ietf.org/rfc/rfc3526.txt
+RFC 5288 AES Galois Counter Mode (GCM) Cipher Suites for TLS
+August 2008
+https://www.ietf.org/rfc/rfc5288.txt
+RFC 7919 Negotiated Finite Field Diffie-Hellman Ephemeral Parameters for Transport Layer Security
+(TLS)
+August 2016
+https://www.ietf.org/rfc/rfc7919.txt
+RFC 8446 The Transport Layer Security (TLS) Protocol Version 1.3
+August 2018
+https://www.ietf.org/rfc/rfc8446.txt
+SP 800-38A Recommendation for Block Cipher Modes of Operation Methods and Techniques
+December 2001
+https://csrc.nist.gov/publications/nistpubs/800-38a/sp800-38a.pdf
+SP 800-38A Recommendation for Block Cipher Modes of Operation: Three Variants of Ciphertext
+Addendum Stealing for CBC Mode
+October 2010
+https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38a-add.pdf
+SP 800-38B Recommendation for Block Cipher Modes of Operation: The CMAC Mode for
+Authentication
+May 2005
+https://csrc.nist.gov/publications/nistpubs/800-38B/SP_800-38B.pdf
+SP 800-38D Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and
+GMAC
+November 2007
+https://csrc.nist.gov/publications/nistpubs/800-38D/SP-800-38D.pdf
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 80 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+SP 800-38F Recommendation for Block Cipher Modes of Operation: Methods for Key Wrapping
+December 2012
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38F.pdf
+SP 800-52r2 Guidelines for the Selection, Configuration, and Use of Transport Layer Security (TLS)
+Implementations
+August 2019
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-52r2.pdf
+SP 800-56Ar3 Recommendation for Pair-Wise Key Establishment Schemes Using Discrete Logarithm
+Cryptography
+April 2018
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-56Ar3.pdf
+SP 800-56Cr2 Recommendation for Key-Derivation Methods in Key-Establishment Schemes
+August 2020
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-56Cr2.pdf
+SP 800-90Ar1 Recommendation for Random Number Generation Using Deterministic Random Bit
+Generators
+June 2015
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90Ar1.pdf
+SP 800-90B Recommendation for the Entropy Sources Used for Random Bit Generation
+January 2018
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90B.pdf
+SP 800-108r1 NIST Special Publication 800-108 - Recommendation for Key Derivation Using
+Pseudorandom Functions
+August 2022
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-108r1-upd1.pdf
+SP 800-131Ar2 Transitioning the Use of Cryptographic Algorithms and Key Lengths
+March 2019
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-131Ar2.pdf
+SP 800-132 Recommendation for Password-Based Key Derivation - Part 1: Storage Applications
+December 2010
+https://csrc.nist.gov/publications/nistpubs/800-132/nist-sp800-132.pdf
+SP 800-133r2 Recommendation for Cryptographic Key Generation
+June 2020
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-133r2.pdf
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 81 of 82
+
+Rocky Linux 8 and 9 NSS Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+SP 800-135r1 Recommendation for Existing Application-Specific Key Derivation Functions
+December 2011
+https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-135r1.pdf
+© 2026 Ctrl IQ, Inc., atsec information security.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 82 of 82

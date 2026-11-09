@@ -1,0 +1,1461 @@
+PAN-OS 11.0 VM-Series
+FIPS140-3Non-ProprietarySecurityPolicy
+Version:1.1
+RevisionDate:June13,2024
+PaloAltoNetworks,Inc.
+www.paloaltonetworks.com
+©2024PaloAltoNetworks,Inc.PaloAltoNetworksisaregisteredtrademarkofPaloAltoNetworks.Alistofour
+trademarkscanbefoundat https://www.paloaltonetworks.com/company/trademarks.html.Allothermarks
+mentionedhereinmaybetrademarksoftheirrespectivecompanies.
+Thisdocumentmaybefreelyreproducedanddistributedwholeandintactincludingthiscopyrightnotice.
+
+Table of Contents
+1.General 3
+2.CryptographicModuleSpecification 3
+3.CryptographicModuleInterfaces 9
+4.Roles,Services,andAuthentication 10
+5.Software/FirmwareSecurity 17
+6.OperationalEnvironment 17
+7.PhysicalSecurity 18
+8.Non-InvasiveSecurity 18
+9.SensitiveSecurityParameters 18
+10.Self-Tests 21
+11.Life-CycleAssurance 23
+12.MitigationofOtherAttacks 24
+13.References 24
+14.DefinitionsandAcronyms 25
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 2
+
+1. General
+ThePAN-OS11.0VM-Seriesmoduleisavailableinmultiplecapacityoptions. Allmodelscanbedeployedasguestvirtual
+machinesonVMwareESXi,Hyper-V, andLinuxserverthatisrunningtheKVM(Kernel-basedVirtualMachine)usinga
+commonbaseimagedistributedinacompatiblehypervisorformat.
+ThePAN-OSVM-SeriesisthevirtualizedformfactorofthePaloAltoNetworksnext-generationfirewall. TheVM-Seriesis
+usedtoprotectapplications/datafromcyberthreatsusingPaloAltoNetworks’next-generationfirewallandadvancedthreat
+preventionfeatures.
+Forpurposesofthisvalidation,theexactsoftwareversionofthemoduletestedwas11.0.3-h12.Thecryptographicmodule
+meetstheoverallrequirementsapplicabletoLevel1securityofFIPS140-3.
+Table1-SecurityLevels
+| ISO/IEC24759Section6. |        |                                      | FIPS140-3SectionTitle |     |     | SecurityLevel |     |
+| --------------------- | ------ | ------------------------------------ | --------------------- | --- | --- | ------------- | --- |
+| 1                     |        | General                              |                       |     | 1   |               |     |
+| 2                     |        | CryptographicModuleSpecification     |                       |     | 1   |               |     |
+| 3                     |        | CryptographicModuleInterfaces        |                       |     | 1   |               |     |
+| 4                     |        | Roles,Services,andAuthentication     |                       |     | 3   |               |     |
+| 5                     |        | Software/FirmwareSecurity            |                       |     | 1   |               |     |
+| 6                     |        | OperationalEnvironment               |                       |     | 1   |               |     |
+| 7                     |        | PhysicalSecurity                     |                       |     | N/A |               |     |
+| 8                     |        | Non-InvasiveSecurity                 |                       |     | N/A |               |     |
+| 9                     |        | SensitiveSecurityParameterManagement |                       |     | 1   |               |     |
+| 10                    |        | Self-Tests                           |                       |     | 1   |               |     |
+| 11                    |        | Life-CycleAssurance                  |                       |     | 3   |               |     |
+| 12                    |        | MitigationofOtherAttacks             |                       |     | N/A |               |     |
+|                       |        | OverallLevel                         |                       |     | 1   |               |     |
+| 2. Cryptographic      | Module |                                      | Specification         |     |     |               |     |
+ThetestedoperationalenvironmentsarehighlightedinTable2.
+Table2-TestedOperationalEnvironments
+| OperatingSystem   |     | HardwarePlatform  |     | Processor         |     | PAA/Acceleration |     |
+| ----------------- | --- | ----------------- | --- | ----------------- | --- | ---------------- | --- |
+| VMwareESXiv7.0    |     | DellPowerEdgeR740 |     | IntelXeonGold6248 |     |                  | N/A |
+| KVM4onUbuntu20.04 |     | DellPowerEdgeR740 |     | IntelXeonGold6248 |     |                  | N/A |
+Hyper-V2019onMicrosoft DellPowerEdgeR740 IntelXeonGold6248 N/A
+Hyper-VServer2019
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 3
+
+Table3-VendorAffirmedOperationalEnvironments
+OperatingSystem HardwarePlatform
+AmazonWebServices(AWS) x86Architecture
+MicrosoftAzure (Note:Specificprocessor/hardwareisdependenton
+GoogleCloudPlatform(GCP) Instance/MachineTypeselectedforoperationsystem)
+OperatorPortingRules
+TheCMVPallowsuserportingofavalidatedsoftwaremoduletoanoperationalenvironmentwhichwasnotincludedaspart
+ofthevalidationtesting. AnoperatormayinstallandrunaVM-seriesfirewallonanygeneralpurposecomputer(GPC)or
+platformusingthespecifiedhypervisorandoperatingsystemonthevalidationcertificateorothercompatibleoperating
+and/orhypervisorsystemandaffirmthemodulescontinuedFIPS140-3validationcompliance.
+TheCMVPmakesnostatementastothecorrectoperationofthemoduleorthesecuritystrengthsofthegeneratedkeys
+whenportedandexecutedinanoperationalenvironmentnotlistedonthevalidationcertificate.
+ApprovedModeofOperation
+ThefollowingprocedurewillputthemoduleintotheApprovedmodeofoperation:
+● Duringinitialbootup,breakthebootsequenceviatheconsoleportconnection(byentering“maint”)toaccess
+themainmenu.
+● Select“Continue.”
+● Selectthe“SetFIPS-CCMode”optiontoentertheApprovedmode.
+● Select“EnableFIPS-CCMode”.
+● Whenprompted,select“Reboot”andthemodulewillre-initializeandcontinueinto“FIPS-CC”mode(Approved
+mode).
+● Themodulewillreboot.
+● In“FIPS-CC”mode,theconsoleportisavailableonlyasastatusoutputport.
+● Oncethemodulehasfinishedbooting,theCryptoOfficercanauthenticateusingthedefaultcredentialsthat
+comewiththemodule
+o Onceauthenticated,themodulewillautomaticallyrequiretheoperatortochangetheirpassword;and
+thedefaultcredentialisoverwritten
+ThemodulewillautomaticallyindicatetheApprovedmodeofoperationinthefollowingmanner:
+● Statusoutputinterfacewillindicate“****FIPS-CCMODEENABLED****”viatheCLIsession.
+● Statusoutputinterfacewillindicate“FIPS-CCmodeenabledsuccessfully”viatheconsoleport.
+● Themodulewilldisplay“FIPS-CC”atalltimesinthestatusbaratthebottomofthewebinterface.
+Shouldoneormorepower-upself-testsfail,theApprovedmodeofoperationwillnotbeachieved. Feedbackwillconsistof:
+● Themodulewillrebootandenterastateinwhichthereasonfortherebootcanbedetermined.
+● Themodulewilloutput“FIPS-CCfailure.”
+● Todeterminewhichself-testcausedthesystemtorebootintotheerrorstate,connecttheconsolecableand
+followtheon-screeninstructionstoviewtheself-testoutput.
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 4
+
+Note:Disabling“FIPS-CC”modecausesacompletefactoryreset,whichisdescribedintheZeroizationsectionbelow.
+Non-CompliantState
+FailuretofollowthedirectionsintheApprovedModeofOperationaboveorrulesnotedinSection11willresultinthe
+moduleoperatinginanon-compliantstate,whichisconsideredoutofscopeofthisvalidation.
+Zeroization
+Toperformthezeroizationservice,followtheprocedurebelow:
+● Accessthemodule’sCLIviaSSH,andcommandthemoduletoentermaintenancemode;themodulewill
+reboot
+o Note:Establishaserialconnectiontotheconsoleport
+● Afterreboot,select“Continue.”
+● Select“FactoryReset.”
+● Themodulewillperformazeroization,andprovidethefollowingmessageoncecomplete:
+o “FactoryResetStatus:Success”
+ApprovedandAllowedAlgorithms
+ThecryptographicmodulessupportthefollowingApprovedalgorithms. Onlythealgorithms,modes,andkeysizesspecified
+inthistableareusedbythemodule. TheCAVPcertificatemaycontainmoretestedoptionsthanlistedinthistable.
+Table4–ApprovedAlgorithms
+CAVPCert Algorithmand Mode/Method Description/Key Use/Function
+|     | Standard |     | Size(s)/Key |     |
+| --- | -------- | --- | ----------- | --- |
+Strength(s)
+Vettedconditioning
+A1791 ConditioningComponent AES-CBC-MAC 128bits componentforESVCert.
+AES-CBC-MACSP800-90B
+#E69
+Encryption
+| A3454 | AES-CBC[SP800-38A] | CBC | 128,192and256bits | Decryption |
+| ----- | ------------------ | --- | ----------------- | ---------- |
+Encryption
+| A3454 | AES-CFB128[SP800-38A] | CFB128 | 128bits | Decryption |
+| ----- | --------------------- | ------ | ------- | ---------- |
+Encryption
+| A3454 | AES-CTR[SP800-38A] | CTR | 128,192and256bits | Decryption |
+| ----- | ------------------ | --- | ----------------- | ---------- |
+128and256bits
+|       | AES-GCM     | GCM** |     | Encryption |
+| ----- | ----------- | ----- | --- | ---------- |
+| A3454 | [SP800-38D] |       |     | Decryption |
+AES256bitswith
+CounterDRBG
+| A3454 |     | CTRDRBG | DerivationFunction | RandomBitGenerator |
+| ----- | --- | ------- | ------------------ | ------------------ |
+[SP800-90Arev1]
+Enabled
+|       | ECDSAKeyGen |             |                   | KeyGeneration |
+| ----- | ----------- | ----------- | ----------------- | ------------- |
+| A3454 |             | ECDSAKeyGen | P-256,P-384,P-521 |               |
+(FIPS186-4)
+|       | ECDSAKeyVer(FIPS |             |                   | PublicKeyValidation |
+| ----- | ---------------- | ----------- | ----------------- | ------------------- |
+| A3454 |                  | ECDSAKeyVer | P-256,P-384,P-521 |                     |
+186-4)
+P-256,P-384,P-521with
+|       | ECDSASigGen(FIPS |             |                    | SignatureGeneration |
+| ----- | ---------------- | ----------- | ------------------ | ------------------- |
+| A3454 |                  | ECDSASigGen | SHA2-224,SHA2-256, |                     |
+186-4)
+SHA2-384,andSHA2-512
+P-256,P-384,P-521with
+A3454 ECDSASigVer(FIPS186-4) ECDSASigVer SignatureVerification
+SHA-1,SHA2-224,
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 5
+
+SHA2-256,SHA2-384,and
+SHA2-512
+| A3454 |                       |      | HMAC-SHA-1withλ=96, | Authenticationfor |
+| ----- | --------------------- | ---- | ------------------- | ----------------- |
+|       | HMAC-SHA-1[FIPS198-1] | HMAC |                     |                   |
+|       |                       |      | 160                 | protocols         |
+| A3454 |                       |      | HMAC-SHA2-224with   |                   |
+|       | HMAC-SHA2-224         |      |                     | Authenticationfor |
+|       |                       | HMAC | λ=224               |                   |
+|       | [FIPS198-1]           |      |                     | protocols         |
+| A3454 | HMAC-SHA2-256         |      | HMAC-SHA2-256with   | Authenticationfor |
+HMAC
+|       | [FIPS198-1]   |     | λ=256             | protocols         |
+| ----- | ------------- | --- | ----------------- | ----------------- |
+| A3454 | HMAC-SHA2-384 |     | HMAC-SHA2-384with | Authenticationfor |
+HMAC
+|       | [FIPS198-1]   |     | λ=384             | protocols         |
+| ----- | ------------- | --- | ----------------- | ----------------- |
+| A3454 | HMAC-SHA2-512 |     | HMAC-SHA2-512with | Authenticationfor |
+HMAC
+|       | [FIPS198-1] |     | λ=512             | protocols   |
+| ----- | ----------- | --- | ----------------- | ----------- |
+| A3454 | KAS-ECC-SSC | KAS | P-256/P-384/P-521 | KeyExchange |
+Sp800-56Ar3
+KAS-FFC-SSCSP
+| A3454 |     | KAS | MODP-2048/3072/4096 | KeyExchange |
+| ----- | --- | --- | ------------------- | ----------- |
+800-56Ar3
+|       | KDFIKEv2[SP       |          | SHA2-256,SHA2-384, |       |
+| ----- | ----------------- | -------- | ------------------ | ----- |
+| A3454 |                   | IKEv2KDF |                    | IKEv2 |
+|       | 800-135rev1](CVL) |          | SHA2-512           |       |
+EngineID:
+KDFSNMP[SP
+| A3454 |     | SNMPv3KDF | 80001F88043030303030 | SNMPv3 |
+| ----- | --- | --------- | -------------------- | ------ |
+800-135rev1](CVL)
+343935323630
+|       | KDFSSH[SP800-135rev1] |             | SHA-1,SHA2-256,       |                   |
+| ----- | --------------------- | ----------- | --------------------- | ----------------- |
+| A3454 |                       | SSHv2KDF    |                       | SSH               |
+|       | (CVL)                 |             | SHA2-512              |                   |
+|       | TLSv1.2KDFRFC7627     | TLS1.2KDF   | TLSv1.2HashAlgorithm: |                   |
+| A3454 |                       |             |                       | TLS               |
+|       | (CVL)                 |             | SHA2-256,SHA2-384     |                   |
+|       | RSA KeyGen            | RSA KeyGen  |                       | KeyPairGeneration |
+| A3454 |                       |             | 2048,3072,and4096bits |                   |
+|       | (FIPS186-4)           | (FIPS186-4) |                       |                   |
+RSA SigGen RSA SigGen 2048,3072,and4096-bit SignatureGeneration
+| A3454 | (FIPS186-4) | (FIPS186-4) | withhashes256/384/512 |     |
+| ----- | ----------- | ----------- | --------------------- | --- |
+2048,3072,4096-bit(per
+IGC.F)withhashes
+SHA-1/224+++/256/384/5
+|       | RSA SigVer  | RSA SigVer  | 12(SignatureVerification) |                       |
+| ----- | ----------- | ----------- | ------------------------- | --------------------- |
+| A3454 |             |             |                           | SignatureVerification |
+|       | (FIPS186-4) | (FIPS186-4) |                           |                       |
++++ThisHashalgorithmis
+notsupportedforANSI
+X9.31
+DigitalSignature
+Generation/Verification
+SHA-1
+| A3454 | SHA-1[FIPS180-4] | SHA |     |     |
+| ----- | ---------------- | --- | --- | --- |
+Non-DigitalSignature
+Applications(e.g.
+componentofHMAC)
+DigitalSignature
+Generation/Verification
+| A3454 | SHA2-224[FIPS180-4] | SHA2 | SHA-224 |     |
+| ----- | ------------------- | ---- | ------- | --- |
+Non-DigitalSignature
+Applications(e.g.
+componentofHMAC)
+DigitalSignature
+Generation/Verification
+| A3454 | SHA2-256[FIPS180-4] | SHA2 | SHA-256 |     |
+| ----- | ------------------- | ---- | ------- | --- |
+Non-DigitalSignature
+Applications(e.g.
+componentofHMAC)
+DigitalSignature
+| A3454 | SHA2-384[FIPS180-4] | SHA2 | SHA-384 |     |
+| ----- | ------------------- | ---- | ------- | --- |
+Generation/Verification
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 6
+
+Non-DigitalSignature
+Applications(e.g.
+componentofHMAC)
+DigitalSignature
+Generation/Verification
+| A3454 | SHA2-512[FIPS180-4] | SHA2 | SHA-512 |     |
+| ----- | ------------------- | ---- | ------- | --- |
+Non-DigitalSignature
+Applications(e.g.
+componentofHMAC)
+|     | SafePrimesKey | SafePrimesKey | MODP-2048, | SafePrimesKey |
+| --- | ------------- | ------------- | ---------- | ------------- |
+A3454
+Generation[RFC3526] Generation MODP-3072,MODP-4096 Generation
+|     | SafePrimesKey | SafePrimesKey | MODP-2048, | SafePrimesKey |
+| --- | ------------- | ------------- | ---------- | ------------- |
+A3454
+Verification[RFC3526] Verification MODP-3072,MODP-4096 Verification
+AES-CBCorAES-CTRplus
+SP800-38AandFIPS
+HMAC
+| AESCert.#A3454and | KTS         | 198-1.KTS(keywrapping |                        |             |
+| ----------------- | ----------- | --------------------- | ---------------------- | ----------- |
+|                   |             |                       | 128,192,and256-bitkeys | KeyWrapping |
+| HMACCert.#A3454   | [SP800-38F] | andunwrapping)perIG   |                        |             |
+providing128,192,or256
+D.G.
+bitsofencryptionstrength
+|                   |             | SP800-38DandSP         | AES-GCM               |             |
+| ----------------- | ----------- | ---------------------- | --------------------- | ----------- |
+|                   | KTS         | 800-38F.KTS(key        | 128and256-bitkeys     |             |
+| AES-GCMCert.A3454 |             |                        |                       | KeyWrapping |
+|                   | [SP800-38F] | wrappingandunwrapping) | providing128or256bits |             |
+|                   |             | perIGD.G.              | ofencryptionstrength  |             |
+PaloAltoNetworksDRNG
+| ESVCert.#E69 | SP800-90B | ESV |     | Entropy |
+| ------------ | --------- | --- | --- | ------- |
+EntropySource
+| KAS-ECC-SSCCert. |     | SP800-56Arev3.KAS-ECC | P-256andP-384curves |     |
+| ---------------- | --- | --------------------- | ------------------- | --- |
+KeyExchangewith
+#A3454,KDFIKEv2Cert. KAS[SP800-56Arev3] perIGD.FScenario2path providing128or192bits
+protocolKDF
+| #A3454           |     | (2). | ofencryptionstrength |     |
+| ---------------- | --- | ---- | -------------------- | --- |
+| KAS-ECC-SSCCert. |     |      | P-256,P-384,andP-521 |     |
+SP800-56Arev3.KAS-ECC
+| #A3454,KDFSSHCert. |                    |                       | curvesproviding128,192, | KeyExchangewith |
+| ------------------ | ------------------ | --------------------- | ----------------------- | --------------- |
+|                    | KAS[SP800-56Arev3] | perIGD.FScenario2path |                         |                 |
+| #A3454             |                    |                       | or256bitsofencryption   | protocolKDF     |
+(2).
+strength
+| KAS-ECC-SSCCert. |     |     | P-256,P-384,andP-521 |     |
+| ---------------- | --- | --- | -------------------- | --- |
+SP800-56Arev3.KAS-ECC
+| #A3454,TLSv1.2KDF  |                    |                       | curvesproviding128,192, | KeyExchangewith |
+| ------------------ | ------------------ | --------------------- | ----------------------- | --------------- |
+|                    | KAS[SP800-56Arev3] | perIGD.FScenario2path |                         |                 |
+| RFC7627Cert.#A3454 |                    |                       | or256bitsofencryption   | protocolKDF     |
+(2).
+strength
+| KAS-FFC-SSCCert. |     |     | 2048,3072,and4096-bit |     |
+| ---------------- | --- | --- | --------------------- | --- |
+SP800-56Arev3.KAS-FFC
+| #A3454,KDFIKEv2Cert. |                    |                       | keysproviding112,128,or | KeyExchangewith |
+| -------------------- | ------------------ | --------------------- | ----------------------- | --------------- |
+|                      | KAS[SP800-56Arev3] | perIGD.FScenario2path |                         |                 |
+| #A3454               |                    | (2).                  | 150 bitsofencryption    | protocolKDF     |
+strength
+KAS-FFC-SSCCert. SP800-56Arev3.KAS-FFC 2048-bitkeyproviding112
+KeyExchangewith
+#A3454,KDFSSHCert. KAS[SP800-56Arev3] perIGD.FScenario2path bitsofencryptionstrength
+protocolKDF
+| #A3454 |     | (2). |     |     |
+| ------ | --- | ---- | --- | --- |
+KAS-FFC-SSCCert. SP800-56Arev3.KAS-FFC 2048-bitkeyproviding112
+KeyExchangewith
+#A3454,TLSv1.2KDF KAS[SP800-56Arev3] perIGD.FScenario2path bitsofencryptionstrength protocolKDF
+| RFC7627Cert.#A3454 |     | (2). |     |     |
+| ------------------ | --- | ---- | --- | --- |
+KeyGeneration
+Note:Symmetrickeysand
+|          |                 |                       | CryptographicKey  | theseedsusedfor       |
+| -------- | --------------- | --------------------- | ----------------- | --------------------- |
+| Vendor   | CKG             |                       |                   |                       |
+|          |                 | Section5.1,Section5.2 | Generation;SP800- | asymmetrickeypair     |
+| Affirmed | (SP800-133rev2) |                       |                   |                       |
+|          |                 |                       | 133andIGD.H.      | generationareproduced |
+usingtheunmodified/direct
+outputoftheDRBG
+● ForTLS,TheGCMimplementationmeetsScenario1ofIGC.H:itisusedinamannercompliantwithSP800-52
+andinaccordancewithSection4ofRFC5288forTLSkeyestablishment,andensureswhenthenonce_explicit
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 7
+
+partoftheIVexhaustsallpossiblevaluesforagivensessionkey,thatanewTLShandshakeisinitiatedper
+sections7.4.1.1and7.4.1.2ofRFC5246.Duringoperationaltesting,themodulewastestedagainstan
+independentversionofTLSandfoundtobehavecorrectly.
+o FromthisRFC5288,theGCMciphersuitesinuseare
+TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
+TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
+TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,and
+TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+● ForIPsec/IKEv2,TheGCMimplementationmeetsScenario1ofIGC.H:itisusedinamannercompliantwith
+RFCs4106and7296(RFC5282isnotapplicable,asthemoduledoesnotuseGCMwithinIKEv2itself),and
+ensureswhenthemoduleexhaustsallpossiblevaluesforagivensessionkeythatthistriggersarekeycondition.
+Duringoperationaltesting,themodulewastestedagainstanindependentversionofIPsecwithIKEv2andfound
+tobehavecorrectly.
+● ForSSH,themodulemeetsScenario1ofIGC.H.ThemoduleconformstoRFCs4252,4253,and5647.Thefixed
+fieldis32bitsinlengthandisderivedusingtheSSHKDF;thisensuresthefixedfieldisuniqueforanygivenGCM
+session.Theinvocationfieldis64bitsinlengthandisincrementedforeachinvocationofGCM;thispreventsthe
+IVfromrepeatinguntiltheentireinvocationfieldspaceof264isexhausted,whichcantakehundredsofyears.(In
+FIPS-CCMode,SSHrekeyisautomaticallyconfiguredat1GBofdataor1hour,whichevercomesfirst.)
+Inalltheabovecases,thenonce_explicitisalwaysgenerateddeterministically.AESGCMkeysarezeroizedwhenthemodule
+ispower-cycled.ForeachnewTLSorSSHsession,anewAESGCMkeyisestablished.
+ThemoduleiscomplianttoIGC.F:
+ThemoduleutilizesApprovedmodulussizes2048,3072,and4096bitsforRSAsignatures.ThisfunctionalityhasbeenCAVP
+testedasnotedabove.TheminimumnumberofMillerRabintestsforeachmodulussizeisimplementedaccordingtoTable
+C.2ofFIPS186-4.Formodulussize4096,themoduleimplementsthelargestnumberofMiller-RabintestsshowninTable
+C.2.RSASigVerisCAVPtestedforallthreesupportedmodulussizesasnotedabove.ThemoduledoesnotperformFIPS
+186-2SigVer.AllsupportedmodulussizesareCAVPtestableandtestedasnotedabove.Themoduledoesnotimplement
+RSAkeytransportintheapprovedmode.
+Themoduledoesnothaveanyalgorithmsthatfallunder:
+- Non-ApprovedAlgorithmsAllowedintheApprovedModeofOperation
+- Non-ApprovedAlgorithmsAllowedintheApprovedModeofOperationwithNoSecurityClaimed
+- Non-ApprovedAlgorithmsNotAllowedintheApprovedModeofOperation
+Table5-SupportedProtocolsintheApprovedMode
+SupportedProtocols*
+TLS1.2
+SSHv2
+SNMPv3
+IPsecandIKEv2
+*Note:TheseprotocolshavenotbeentestedorreviewedbytheCMVPortheCAVP.
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 8
+
+CryptographicBoundary
+ThePAN-OS11.0VM-Seriesisasoftwarecryptographicmoduleandrequiresanunderlyinggeneralpurposecomputer
+(GPC)environment. ThemoduleconsistsofaGPC(multi-chipstandaloneembodiment)withthecryptographicboundary
+definedbelow. Thecryptographicboundary(CB)includesallofthesoftwarecomponentsofthemodule,whichisincludedin
+thefilenameinSection11(PanOS_vm-11.0.3-h12)andalsotheconfigurationfilethatresidesonthevirtualmachine’svirtual
+disk. Thephysicalperimeter(PP)isdefinedbytheenclosurearoundthehostGPConwhichitruns.Figure1depictsthe
+boundaryandillustratesthehardwarecomponentsofaGPC.
+Figure1-CryptographicBoundary
+3. Cryptographic Module Interfaces
+Themoduleisasoftwareonlymodulethatoperatesonageneralpurposecomputing(GPC)platform. Thephysicalportsand
+logicalinterfacesareconsistentwithaGPCoperatingenvironment. ThemodulesupportsthefollowingFIPS140-3logical
+interfaces:
+Table6-PortsandInterfaces
+PhysicalPort LogicalInterface Datathatpassesoverport/interface
+Power PowerIn Powersupplies
+Console,GPCI/O StatusOutput Self-teststatusoutput
+Ethernet Datainput,controlinput, HTTPS,TLS,SNMP,IPsec,andSSHtrafficdata.
+dataoutput,statusoutput
+ThemoduledoesnotsupportaControlOutputinterface.
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 9
+
+Themodule’sphysicalandelectricalcharacteristics,manualcontrols,andphysicalindicatorsareprovidedbythehostGPC;
+thehypervisorsprovidevirtualizedportsandinterfaceswhichmaptotheGPCs’physicalportsandinterfaces(i.e.,network
+interfacesandGPCinputs/outputs).
+4. Roles, Services, and Authentication
+RolesandServices
+WhileintheApprovedmodeofoperation,allCOandUserservicesareaccessedviaSSHorTLSsessions.Approvedand
+allowedalgorithms,relevantCSPsandpublickeysrelatedtotheseprotocolsareaccessedtosupportthefollowingservices.
+CSPaccessbyservicesisfurtherdescribedinthefollowingtables.
+Table7-Roles,ServiceCommands,InputandOutput
+Role Service Input Output
+CryptoOfficer ShowVersion Querymoduleforversion Moduleprovidesversion
+CryptoOfficer, SecurityConfiguration Configuringandmanaging Confirmationofservice
+User Management cryptographicparametersand viaConfigurationLogs
+setting/modifyingsecuritypolicy,
+includingcreatingUseraccounts
+andadditionalCOaccountsviaCLI
+orWebUI
+CryptoOfficer OtherConfiguration Networkingparameter Confirmationofservice
+configuration,loggingconfiguration, viaConfigurationLogs
+andothernon-securityrelevant
+configurationviaCLIorWebUI
+CryptoOfficer, ViewOther Querymoduleforcurrent Confirmationofservice
+User Configuration non-securityrelevantconfiguration viaConfigurationLogs
+viaWebUIorCLI
+CryptoOfficer, ShowStatus Querystatusandversionofthe Modulestatusinformation
+User,RAVPN, moduleviaWebUIorCLI viaCLIorSystemLogs
+S-SVPN
+RAVPN,S-SVPN VPN InitializeVPNconnection Confirmationofservice
+viaSystemLogs
+CryptoOfficer SoftwareUpdate Loadingnewimage Messageoutputnoting
+versionupdated
+successfully
+Unauthenticated Zeroize Initiatezeroizationcommand Thedevicewilloverwrite
+allCSPsandprovidestatus
+ofcompletion
+Unauthenticated Powercyclingthemodule Self-teststatusoutputvia
+Self-Tests
+systemlogs
+Unauthenticated ShowStatus Viewstatusofthemodulevia Modulestatusviathe
+(Hypervisor) hypervisor. hypervisor
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 10
+
+Thezeroizationprocedureisinvokedwhentheoperatorinitiatestheservice. Theoperatormustbeincontrolofthemodule
+duringtheentireproceduretoensurethatithassuccessfullycompleted. Duringthezeroizationprocedure,noother
+servicesareavailable.
+Note:Additionalinformationontheconfigurationoptionsthemoduleprovidescanbefoundat
+https://docs.paloaltonetworks.com/
+AssumptionofRoles
+Themodulessupportfourdistinctoperatorroles,UserandCryptographicOfficer(CO),RemoteAccessVPN,andSite-to-site
+VPN. Thecryptographicmodulesenforcetheseparationofrolesusinguniqueauthenticationcredentialsassociatedwith
+operatoraccounts.
+Themodulesdonotprovideamaintenanceroleorbypasscapability.
+Themodulesallsupporttheuseofapassword(i.e.MemorizedSecretasperSP800-140E). Uponfirstboot,themodule
+requiresthattheCryptographicOfficerchangethepasswordfromthedefaultonetoacustomone. Themodule
+automaticallyenforcesaminimumpasswordlengthofatleast8characters. In“FIPS-CC”mode,themoduleautomatically
+enforcesamaximumof10failedattempts. PasswordsstoredinthemodulearehashedusingSHA-256,andanypasswords
+thataretransportedinto/outofthemoduleareprotectedviaTLS1.2.
+Table8–RolesandAuthentication
+Role AuthenticationMethod AuthenticationStrength
+CryptographicOfficer MemorizedSecret(Unique Password-based
+Username/password)and/or Theminimumlengthiseight(8)characters1
+Single-FactorCryptographicSoftware (95possiblecharacters).Theprobabilitythat
+(certificatecommonname/public arandomattemptwillsucceedorafalse
+key-basedauthentication) acceptancewilloccuris1/(958)whichisless
+User MemorizedSecret(Unique than1/1,000,000. Theprobabilityof
+Username/password)and/or successfullyauthenticatingtothemodule
+Single-FactorCryptographicSoftware withinoneminuteis10/(958),whichisless
+(certificatecommonname/public than1/100,000. Thefirewall’sconfiguration
+key-basedauthentication supportsatmosttenfailedattemptsto
+RemoteAccessVPN(RAVPN) MemorizedSecret(Unique authenticateinaone-minuteperiod.
+Username/password)and/or
+Single-FactorCryptographicSoftware Certificate/Publickey-based
+(certificatecommonname/public Thesecuritymodulessupportpublic-key
+key-basedauthentication basedauthenticationusingRSA2048and
+certificate-basedauthenticationusingRSA
+2048,RSA3072,RSA4096,ECDSAP-256,
+P-384,orP-521.
+Theminimumequivalentstrengthsupported
+is112bits. Theprobabilitythatarandom
+attemptwillsucceedis1/(2112)whichisless
+than1/1,000,000. Theprobabilityof
+1InFIPS-CCMode,themodulechecksandenforcestheminimumpasswordlengthofeight(8)asspecifiedinSP800-63B.
+Passwordsaresecurelystoredhashedwithsaltvalue,withveryrestrictedaccesscontrol,andratelimitingmechanismfor
+authenticationattempts.
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 11
+
+successfullyauthenticatingtothemodule
+withinaoneminuteperiodis
+60,000,000/(2112),whichislessthan
+1/100,000. Thefirewallsupportsatmost
+60,000,000newsessionspersecondto
+authenticateinaone-minuteperiod.
+Site-to-SiteVPN(S-SVPN) IKE/IPSecPre-sharedkeys- Thepre-sharedkeyauthenticationmethod
+IdentificationwiththeIPAddressand hasaminimumsecuritystrength2of956. The
+authenticationwiththePre-Shared probabilityofsuccessfullyauthenticatingto
+Keyorcertificatebased themoduleis1/(956),whichislessthan
+authentication 1/1,000,000. Thenumberofauthentication
+attemptsislimitedbythenumberofnew
+connectionspersecondsupported(120,000)
+onthefastestplatformofthePaloAlto
+Networksfirewalls. Theprobabilityof
+successfullyauthenticatingtothemodule
+withinaoneminuteperiodis
+7,200,000/(956),whichislessthan
+1/100,000.
+Thesecuritymodulessupportpublic-key
+basedauthenticationusingRSA2048and
+certificate-basedauthenticationusingRSA
+2048,RSA3072,RSA4096,ECDSAP-256,
+P-384,orP-521.
+Theminimumequivalentstrengthsupported
+is112bits. Theprobabilitythatarandom
+attemptwillsucceedis1/(2112)whichisless
+than1/1,000,000. Theprobabilityof
+successfullyauthenticatingtothemodule
+withinaoneminuteperiodis
+60,000,000/(2112),whichislessthan
+1/100,000. Thefirewallsupportsatmost
+60,000,000newsessionspersecondto
+authenticateinaone-minuteperiod.
+DefinitionofCSPsModesofAccess
+ThefollowingtabledefinestherelationshipbetweenaccesstoCSPsandthedifferentmoduleservices. Themodesofaccess
+showninthetablearedefinedas:
+2Note:Thesecuritystrength(956)isbasedontheuseofASCIIcharactersthatareutilized,whichsurpassesthe6character
+randomnumberpasswordallowancethatsetsabaselineminimumacceptablestrengthof106.
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 12
+
+G=Generate:ThemodulegeneratesorderivestheSSP.
+R=Read:TheSSPisreadfromthemodule(e.g.theSSPisoutput).
+W=Write:TheSSPisupdated,imported,orwrittentothemodule.
+E=Execute:ThemoduleusestheSSPinperformingacryptographicoperation.
+Z=Zeroise:ThemodulezeroisestheSSP.
+Table9-ApprovedServices
+Service Description ApprovedSecurity Keysand/orSSPs Roles Accessrightsto Indicator
+Functions Keysand/orSSPs
+ShowVersion Querythemoduleto N/A N/A CO N/A VersiondisplayedviaSystem
+|     | displaytheversion |     |     |     | Logs/CLI/UI |
+| --- | ----------------- | --- | --- | --- | ----------- |
+Security Configuringand CKG RSAPrivateKeys CO G/W/E Configuration/SystemLogs
+| Configuration | managing      | RSAKeyGen(FIPS186-4) |     |     |     |
+| ------------- | ------------- | -------------------- | --- | --- | --- |
+| Management    | cryptographic | RSASigGen(FIPS186-4) |     |     |     |
+parametersand CKG ECDSAPrivateKeys CO G/W/E Configuration/SystemLogs
+ECDSAKeyGen
+setting/modifying
+(FIPS186-4)
+securitypolicy,
+ECDSASigGen
+|     | includingcreating | (FIPS186-4) |     |     |     |
+| --- | ----------------- | ----------- | --- | --- | --- |
+Useraccountsand KAS TLSv1.2KDF TLSPre-MasterSecret CO G/E/Z Configuration/SystemLogs
+|     | additionalCO | RFC7627 |     |     |     |
+| --- | ------------ | ------- | --- | --- | --- |
+accounts TLSv1.2KDF TLSMasterSecret CO G/E/Z Configuration/SystemLogs
+RFC7627
+|     |     | CKG,  | TLSDHE/ECDHEPrivate | G/E/Z |                          |
+| --- | --- | ----- | ------------------- | ----- | ------------------------ |
+|     |     | ECDSA | Components          | CO    | Configuration/SystemLogs |
+KeyGen(FIPS
+|     |     |         | TLSDHE/ECDHEPublic | G/E/R/W/Z |     |
+| --- | --- | ------- | ------------------ | --------- | --- |
+|     |     | 186-4), | Components         |           |     |
+ECDSA
+KeyVer(FIPS
+186-4),
+KAS-ECC-SSC,
+KAS-FFC-SSC,
+SafePrimes
+Key
+Generation,
+SafePrimes
+Key
+Verification
+|     |     | KTS HMAC-SHA2- | TLSHMACKeys | CO G/E/Z | Configuration/SystemLogs |
+| --- | --- | -------------- | ----------- | -------- | ------------------------ |
+256
+HMAC-SHA2-
+384
+|     |     | AES-CBC | TLSEncryptionKeys | CO G/E/Z | Configuration/SystemLogs |
+| --- | --- | ------- | ----------------- | -------- | ------------------------ |
+KTS AES-GCM
+|     |     | KTS HMAC-SHA-1 | SSHSession         | CO G/E/Z | Configuration/SystemLogs |
+| --- | --- | -------------- | ------------------ | -------- | ------------------------ |
+|     |     | HMAC-SHA2-     | AuthenticationKeys |          |                          |
+256
+HMAC-SHA2-
+512
+|     |     | AES-CBC, | SSHSessionEncryption | CO G/E/Z | Configuration/SystemLogs |
+| --- | --- | -------- | -------------------- | -------- | ------------------------ |
+|     |     | AES-CTR  | Keys                 |          |                          |
+KTS AES-GCM
+|     |     | KAS KDFSSH | SSHDHE/ECDHE | CO G/E/Z | Configuration/SystemLogs |
+| --- | --- | ---------- | ------------ | -------- | ------------------------ |
+PrivateComponents
+KAS-ECC-SSC
+|     |     | KAS-FFC-SSC | SSHDHE/ECDHEPublic | G/E/R/W/Z |     |
+| --- | --- | ----------- | ------------------ | --------- | --- |
+|     |     | SafePrimes  | Components         |           |     |
+Key
+Generation,
+SafePrimes
+Key
+Verification
+|     |     | N/A | CO,User,RAVPN | CO G/E/W | Configuration/SystemLogs |
+| --- | --- | --- | ------------- | -------- | ------------------------ |
+Password
+CounterDRBG,ESV EntropyInputString CO G/E Configuration/SystemLogs
+DRBGSeed
+DRBGV
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 13
+
+DRBGKey
+|     |     | KDFSNMP | SNMPv3Authentication | CO W/E | Configuration/SystemLogs |
+| --- | --- | ------- | -------------------- | ------ | ------------------------ |
+Secret
+|     |     | KDFSNMP | SNMPv3PrivacySecret | CO W/E | Configuration/SystemLogs |
+| --- | --- | ------- | ------------------- | ------ | ------------------------ |
+HMAC-SHA-1 AuthenticationKey CO G/E/Z Configuration/SystemLogs
+HMAC-SHA2-224
+HMAC-SHA2-256
+HMAC-SHA2-384
+HMAC-SHA2-512
+|     |     | AES-CFB128 | SessionKey      | CO G/E/Z | Configuration/SystemLogs |
+| --- | --- | ---------- | --------------- | -------- | ------------------------ |
+|     |     | N/A        | ProtocolSecrets | CO W/E   | Configuration/SystemLogs |
+RSASigVer(FIPS186-4) CACertificates CO G/R/E/W Configuration/SystemLogs
+ECDSASigVer
+(FIPS186-4)
+ECDSASigVer ECDSAPublicKeys CO G/R/E/W Configuration/SystemLogs
+(FIPS186-4)
+|     |     | RSASigVer | RSAPublicKeys | CO G/R/E/W | Configuration/SystemLogs |
+| --- | --- | --------- | ------------- | ---------- | ------------------------ |
+(FIPS186-4)
+RSASigVer(FIPS186-4) SSHHostPublicKey CO G/R/E/W Configuration/SystemLogs
+ECDSASigVer
+(FIPS186-4)
+RSASigVer(FIPS186-4) SSHClientPublicKey CO W/E Configuration/SystemLogs
+RSASigVer(FIPS186-4) Publickeyforsoftware CO W/E Configuration/SystemLogs
+loadtest
+Other Networking RSASigGen RSAPrivateKeys CO G/W/E Configuration/SystemLogs
+| Configuration | parameter | (FIPS186-4) |     |     |     |
+| ------------- | --------- | ----------- | --- | --- | --- |
+ECDSASigGen ECDSAPrivateKeys CO G/W/E Configuration/SystemLogs
+configuration,logging
+(FIPS186-4)
+configuration,and
+KAS TLSv1.2KDF TLSPre-MasterSecret CO G/E/Z Configuration/SystemLogs
+othernon-security
+|     | relevantconfiguration | RFC7627    |                 |          |                          |
+| --- | --------------------- | ---------- | --------------- | -------- | ------------------------ |
+|     |                       | TLSv1.2KDF | TLSMasterSecret | CO G/E/Z | Configuration/SystemLogs |
+RFC7627
+|     |     | CKG,        | TLSDHE/ECDHEPrivate | CO G/E/Z  | Configuration/SystemLogs |
+| --- | --- | ----------- | ------------------- | --------- | ------------------------ |
+|     |     | ECDSA       | Components          |           |                          |
+|     |     | KeyGen(FIPS | TLSDHE/ECDHEPublic  | G/E/R/W/Z |                          |
+|     |     | 186-4),     | Components          |           |                          |
+ECDSA
+KeyVer(FIPS
+186-4),
+KAS-ECC-SSC,
+KAS-FFC-SSC,
+SafePrimes
+Key
+Generation,
+SafePrimes
+Key
+Verification
+|     |     | HMAC-SHA2-256 | TLSHMACKeys | CO G/E/Z | Configuration/SystemLogs |
+| --- | --- | ------------- | ----------- | -------- | ------------------------ |
+HMAC-SHA2-384
+AES-CBCorAES-GCM TLSEncryptionKeys CO G/E/Z Configuration/SystemLogs
+G/Z
+|     |     | HMAC-SHA-1    | SSHSession         | CO  | Configuration/SystemLogs |
+| --- | --- | ------------- | ------------------ | --- | ------------------------ |
+|     |     | HMAC-SHA2-256 | AuthenticationKeys |     |                          |
+HMAC-SHA2-512
+AES-CBC,AES-CTR,or SSHSessionEncryption CO G/E/Z Configuration/SystemLogs
+|     |     | AES-GCM    | Keys         |          |                          |
+| --- | --- | ---------- | ------------ | -------- | ------------------------ |
+|     |     | KAS KDFSSH | SSHDHE/ECDHE | CO G/E/Z | Configuration/SystemLogs |
+PrivateComponents
+CKG,
+|     |     | ECDSA |     | G/E/R/W/Z |     |
+| --- | --- | ----- | --- | --------- | --- |
+SSHDHE/ECDHEPublic
+KeyGen(FIPS
+|     |     | 186-4), | Components |     |     |
+| --- | --- | ------- | ---------- | --- | --- |
+ECDSA
+KeyVer(FIPS
+186-4),
+KAS-ECC-SSC,
+KAS-FFC-SSC,
+SafePrimes
+Key
+Generation,
+SafePrimes
+Key
+Verification
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 14
+
+N/A CO,User,RAVPN CO G/E/W Configuration/SystemLogs
+Password
+RSASigVer(FIPS186-4) CACertificates CO G/R/E/W Configuration/SystemLogs
+ECDSASigVer
+(FIPS186-4)
+ECDSASigVer ECDSAPublicKeys CO G/R/E/W Configuration/SystemLogs
+(FIPS186-4)
+RSASigVer RSAPublicKeys CO G/R/E/W Configuration/SystemLogs
+(FIPS186-4)
+RSASigVer(FIPS186-4) SSHHostPublicKey CO G/R/E/W Configuration/SystemLogs
+ECDSASigVer
+(FIPS186-4)
+RSASigVer(FIPS186-4) SSHClientPublicKey CO W/E Configuration/SystemLogs
+CounterDRBG,ESV DRBGSeed CO G/E Configuration/SystemLogs
+DRBGV
+DRBGKey
+EntropyInputString
+ViewOther Read-onlyof N/A CO,User,RAVPN CO,User W/E Configuration/SystemLogs
+Configuration non-securityrelevant Password
+configuration
+Note:includesallitems
+in“OtherConfiguration”
+ShowStatus Providesstatus RSASigGen(FIPS186-4) RSAPrivateKeys CO,User E Configuration/SystemLogs
+informationofthe
+module ECDSASigGen ECDSAPrivateKeys CO,User E Configuration/SystemLogs
+(FIPS186-4)
+KAS TLSv1.2KDF TLSPre-MasterSecret CO,User G/E/Z Configuration/SystemLogs
+RFC7627
+TLSv1.2KDF TLSMasterSecret CO,User G/E/Z Configuration/SystemLogs
+RFC7627
+CKG, TLSDHE/ECDHEPrivate CO,User G/E/Z Configuration/SystemLogs
+ECDSA Components
+KeyGen(FIPS TLSDHE/ECDHEPublic G/E/R/W/Z
+186-4), Components
+ECDSA
+KeyVer(FIPS
+186-4),
+KAS-ECC-SSC,
+KAS-FFC-SSC,
+SafePrimes
+Key
+Generation,
+SafePrimes
+Key
+Verification
+HMAC-SHA2-256 TLSHMACKeys CO,User G/E/Z Configuration/SystemLogs
+HMAC-SHA2-384
+AES-CBCorAES-GCM TLSEncryptionKeys CO,User G/E/Z Configuration/SystemLogs
+HMAC-SHA-1 SSHSession CO,User G/E/Z Configuration/SystemLogs
+HMAC-SHA2-256 AuthenticationKeys
+HMAC-SHA2-512
+AES-CBC,AES-CTR,or SSHSessionEncryption CO,User G/E/Z Configuration/SystemLogs
+AES-GCM Keys
+KAS KDFSSH SSHDHEPublic/Private CO,User G/E/Z Configuration/SystemLogs
+CKG, Components
+ECDSA SSHECDHE G/E/R/W/Z
+KeyGen(FIPS Public/Private
+186-4), Components
+ECDSA
+KeyVer(FIPS
+186-4),
+KAS-ECC-SSC,
+KAS-FFC-SSC,
+SafePrimes
+Key
+Generation,
+SafePrimes
+Key
+Verification
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 15
+
+|     | CounterDRBG,ESV | DRBGSeed | CO G/E | Configuration/SystemLogs |
+| --- | --------------- | -------- | ------ | ------------------------ |
+DRBGV
+DRBGKey
+EntropyInputString
+VPN Providenetwork HMAC-SHA-1 S-SVPNIPSec/IKE S-SVPN G/E/Z Configuration/SystemLogs
+| accessforremote | KTS HMAC-SHA2- | AuthenticationKeys |     |     |
+| --------------- | -------------- | ------------------ | --- | --- |
+256
+usersorsite-to-site
+HMAC-SHA2-
+connection
+384
+HMAC-SHA2-
+512
+|     | AES-CBC     | S-SVPNIPSec/IKE | S-SVPN G/E/Z | Configuration/SystemLogs |
+| --- | ----------- | --------------- | ------------ | ------------------------ |
+|     | KTS AES-GCM | SessionKeys     |              |                          |
+KAS KDFIKEv2 S-SVPNIPSec/IKE S-SVPN G/E/Z Configuration/SystemLogs
+DHE/ECDHEPrivate
+Components
+CKG,
+ECDSA
+KeyGen(FIPS
+G/E/R/W/Z
+186-4),
+|     | ECDSA       | S-SVPNIPSec/IKE |     |     |
+| --- | ----------- | --------------- | --- | --- |
+|     | KeyVer(FIPS | DHE/ECDHEPublic |     |     |
+|     | 186-4),     | Components      |     |     |
+KAS-ECC-SSC,
+KAS-FFC-SSC,
+SafePrimes
+Key
+Generation,
+SafePrimes
+Key
+Verification
+|     | N/A | S-SVPNIPSec | S-SVPN W/E | Configuration/SystemLogs |
+| --- | --- | ----------- | ---------- | ------------------------ |
+Pre-SharedKeys
+ECDSASigVer ECDSAPublicKeys S-SVPN W/E Configuration/SystemLogs
+(FIPS186-4)
+|     | RSASigVer | RSAPublicKeys | S-SVPN W/E | Configuration/SystemLogs |
+| --- | --------- | ------------- | ---------- | ------------------------ |
+(FIPS186-4)
+|     | CounterDRBG,ESV | DRBGSeed | CO G/E | Configuration/SystemLogs |
+| --- | --------------- | -------- | ------ | ------------------------ |
+DRBGV
+DRBGKey
+EntropyInputString
+VPN Providenetwork RSASigGen RSAPrivateKeys RAVPN E Configuration/SystemLogs
+| accessforremote | (FIPS186-4) |     |     |     |
+| --------------- | ----------- | --- | --- | --- |
+ECDSASigGen ECDSAPrivateKeys RAVPN E Configuration/SystemLogs
+usersorsite-to-site
+(FIPS186-4)
+connection
+KAS TLSv1.2KDF TLSPre-MasterSecret RAVPN G/E/Z Configuration/SystemLogs
+RFC7627
+|     | TLSv1.2KDF | TLSMasterSecret | G/E/Z |     |
+| --- | ---------- | --------------- | ----- | --- |
+RFC7627
+|     | CKG,        | TLSDHE/ECDHEPublic  | RAVPN G/E/R/W/Z | Configuration/SystemLogs |
+| --- | ----------- | ------------------- | --------------- | ------------------------ |
+|     | ECDSA       | Components          |                 |                          |
+|     | KeyGen(FIPS | TLSDHE/ECDHEPrivate | RAVPN G/E/Z     | Configuration/SystemLogs |
+|     | 186-4),     | Components          |                 |                          |
+ECDSA
+KeyVer(FIPS
+186-4),
+KAS-ECC-SSC,
+KAS-FFC-SSC,
+SafePrimes
+Key
+Generation,
+SafePrimes
+Key
+Verification
+KTS HMAC-SHA2- TLSHMACKeys RAVPN G/E/Z Configuration/SystemLogs
+256
+HMAC-SHA2-
+384
+|     | AES-CBC | TLSEncryptionKeys | RAVPN G/E/Z | Configuration/SystemLogs |
+| --- | ------- | ----------------- | ----------- | ------------------------ |
+KTS AES-GCM
+|     | CKG,             | RAVPNIPSecSession | RAVPN G/E/Z | Configuration/SystemLogs |
+| --- | ---------------- | ----------------- | ----------- | ------------------------ |
+|     | AES-CBCorAES-GCM | Keys              |             |                          |
+|     | CKG,             | RAVPNIPSec        | RAVPN G/E/Z | Configuration/SystemLogs |
+|     | HMAC-SHA-1       | Authentication    |             |                          |
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 16
+
+CounterDRBG,ESV EntropyInputString RAVPN G/E Configuration/SystemLogs
+DRBGSeed
+DRBGV
+DRBGKey
+RSASigVer(FIPS186-4)) CACertificates RAVPN W/E Configuration/SystemLogs
+ECDSASigVer
+(FIPS186-4)
+ECDSASigVer ECDSAPublicKeys RAVPN W/E Configuration/SystemLogs
+(FIPS186-4)
+RSASigVer RSAPublicKeys RAVPN W/E Configuration/SystemLogs
+(FIPS186-4)
+Software Providesamethodto RSASigVer Publickeyforsoftware CO E Configuration/SystemLogs
+Update updatethesoftwareof (FIPS186-4) contentloadtest
+themodule
+Note:Includesallkeys
+fromOther
+Configuration
+Zeroize Destroysallkeysin N/A AllkeysandSSPs CO Z Zeroizationindicator
+themodule
+Self-Test Initiatesself-testsand HMAC-SHA2-256, Softwareintegrity CO E SystemLogs
+integritytest ECDSASigVer verificationkey
+(FIPS186-4)
+ShowStatus Providesstatusofthe N/A N/A All R LEDs
+(Hypervisor) module
+Note:Configuration/SystemLogsforApprovedservicesabovewillindicateFIPS-CCmodeisenabled,configurationrequirementsfromSection11are
+followed, andthattheservicesucceeded.
+5. Software/Firmware Security
+ThemoduleperformstheSoftwareIntegritytestbyusingHMAC-SHA-256(HMACCert.#A3454)duringthe
+Pre-OperationalSelf-Test. Inaddition,themodulealsoconductsasoftwareloadtestbyusingthePublicVerificationKey
+(RSA2048withSHA-256,Cert.#A3454)forthenewvalidatedsoftwaretobeuploadedintothemodule.
+Anysoftwareloadedintothismodulethatisnotshownonthemodulecertificateisoutofscopeofthisvalidation,and
+requiresaseparateFIPS140-3validation.
+6. Operational Environment
+ThemoduleisamodifiableoperationalenvironmentasperFIPS140-3Level1specifications. Thehypervisorenvironment
+providesanisolatedoperatingenvironmentandisthesingleoperatorofthevirtualmachine.
+Thetestedoperatingenvironmentsisolatevirtualsystemsintoseparateisolatedprocessspaces. Eachprocessspaceis
+logicallyseparatedfromallotherprocessesbytheoperatingenvironmentssoftwareandhardware. Themodulefunctions
+entirelywithintheprocessspaceoftheisolatedsystemasmanagedbythesingleoperationalenvironment. Thisimplicitly
+meetstheFIPS140-3requirementthatonlyone(1)entityatatimecanusethecryptographicmodule.
+7. Physical Security
+TherearenoapplicableFIPS140-3physicalsecurityrequirements.
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 17
+
+| 8. Non-Invasive | Security |     |     |     |     |     |     |
+| --------------- | -------- | --- | --- | --- | --- | --- | --- |
+NoApprovednon-invasiveattackmitigationtestmetricsaredefinedatthistime.
+| 9. Sensitive | Security | Parameters |     |     |     |     |     |
+| ------------ | -------- | ---------- | --- | --- | --- | --- | --- |
+Thefollowingtabledetailsallthesensitivesecurityparametersutilizedbythemodule.
+Table10-SSPs
+Key/SSP/Name/Ty Strength SecurityFunction Generation Import/Expo Establishment Storage Zeroization1 Use&RelatedKeys
+| pe  | andCert.Number |     | rt  |     |     |     |     |
+| --- | -------------- | --- | --- | --- | --- | --- | --- |
+ECDSA/RSAPublic
+|     | RSASigVer(FIPS |     |     |     |     |             | key-Usedtotrusta   |
+| --- | -------------- | --- | --- | --- | --- | ----------- | ------------------ |
+|     |                |     |     |     |     | HDD–Zeroize | rootCAintermediate |
+186-4)
+|     |                     |           | TLSorSSH |     |          | Service | CAandleaf/endentity |
+| --- | ------------------- | --------- | -------- | --- | -------- | ------- | ------------------- |
+|     | 112bits ECDSASigVer | DRBG,FIPS |          |     | HDD/RAM– |         |                     |
+CACertificates minimum (FIPS186-4) 186-4 SessionKey N/A plaintext RAM-Zeroizeat certificates
+|     |     |     | Encrypted |     |     | session     | (RSA2048,3072,and |
+| --- | --- | --- | --------- | --- | --- | ----------- | ----------------- |
+|     |     |     |           |     |     | termination | 4096bits)         |
+Cert.#A3454
+(ECDSAP-256,P-384,
+andP-521)
+RSApublickeys
+managedas
+certificatesforthe
+TLSorSSH
+verificationof
+SessionKey
+|     | RSASigVer |     |     |     |     |     | signatures, |
+| --- | --------- | --- | --- | --- | --- | --- | ----------- |
+RSAPublicKeys 112bits (FIPS186-4) DRBG,FIPS Encryptedor N/A HDD/RAM– ZeroizeService establishmentofTLS,
+|     | minimum     | 186-4 | Plaintext |     | plaintext |     |          |
+| --- | ----------- | ----- | --------- | --- | --------- | --- | -------- |
+|     | Cert.#A3454 |       |           |     |           |     | operator |
+TLS
+authenticationand
+handshake
+peerauthentication.
+(RSA2048,3072,or
+4096-bit)
+RSAPrivatekeysfor
+|     |           |           |          |     |          | HDD–Zeroize | generationof |
+| --- | --------- | --------- | -------- | --- | -------- | ----------- | ------------ |
+|     | RSASigGen |           | TLSorSSH |     |          | Service     | signatures,  |
+|     | 112bits   | DRBG,FIPS |          |     | HDD/RAM– |             |              |
+RSAPrivateKeys (FIPS186-4) SessionKey N/A RAM-Zeroizeat authenticationorkey
+minimum Cert.#A3454 186-4 Encrypted plaintext session establishment.
+|     |     |     |     |     |     | termination | (RSA2048,3072,or |
+| --- | --- | --- | --- | --- | --- | ----------- | ---------------- |
+4096-bit)
+ECDSApublickeys
+managedas
+certificatesforthe
+TLSorSSH
+verificationof
+|             | ECDSASigVer |           | SessionKey  |     |           |                | signatures,         |
+| ----------- | ----------- | --------- | ----------- | --- | --------- | -------------- | ------------------- |
+| ECDSAPublic | 128bits     | DRBG,FIPS | Encryptedor |     | HDD/RAM–  |                |                     |
+|             | (FIPS186-4) |           |             | N/A |           | ZeroizeService | establishmentofTLS, |
+| Keys        | minimum     | 186-4     | Plaintext   |     | plaintext |                |                     |
+|             | Cert.#A3454 |           |             |     |           |                | operator            |
+|             |             |           | TLS         |     |           |                | authenticationand   |
+handshake
+peerauthentication.
+(ECDSAP-256,P-384,
+orP-521)
+ECDSAPrivatekeyfor
+HDD–Zeroize
+generationof
+|     | ECDSASigGen |     | TLSorSSH |     |     | Service |     |
+| --- | ----------- | --- | -------- | --- | --- | ------- | --- |
+ECDSAPrivate 128bits (FIPS186-4) DRBG,FIPS SessionKey N/A HDD/RAM– RAM-Zeroizeat signaturesand
+| Keys | minimum     | 186-4 |           |     | plaintext |         | authentication |
+| ---- | ----------- | ----- | --------- | --- | --------- | ------- | -------------- |
+|      | Cert.#A3454 |       | Encrypted |     |           | session |                |
+(P-256,P-384,or
+termination
+P-521)
+Ephemeral
+Diffie-Hellmanprivate
+| TLSDHE/ECDHE | KAS-ECC-SSC | DRBG,SP |     |     |      | Zeroizeat |                  |
+| ------------ | ----------- | ------- | --- | --- | ---- | --------- | ---------------- |
+|              | 112bits     |         |     |     | RAM- |           | FFCorECcomponent |
+| Private      | KAS-FFC-SSC | 800-56A | N/A | N/A |      | session   |                  |
+Components minimum Cert.#A3454 Rev.3 plaintext termination usedinTLS
+(DHE2048,ECDHE
+P-256,P-384,P-521)
+Diffie_HellmanorEC
+TLSDHE/ECDHE 112bits KAS-ECC-SSC DRBG,SP Plaintext- Zeroizeat Diffie-Hellman
+| Public     | KAS-FFC-SSC | 800-56A | TLS       | N/A | N/A | session     |                     |
+| ---------- | ----------- | ------- | --------- | --- | --- | ----------- | ------------------- |
+|            | minimum     |         |           |     |     |             | Ephemeralvaluesused |
+| Components | Cert.#A3454 | Rev.3   | handshake |     |     | termination |                     |
+inkeyagreement
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 18
+
+(DHE2048,ECDHE
+P-256,P-384,P-521)
+Secretvalueusedto
+|               | TLSv1.2KDF | KASSP |     |      | Zeroizeat | derivetheTLSMaster |
+| ------------- | ---------- | ----- | --- | ---- | --------- | ------------------ |
+| TLSPre-Master |            |       |     | RAM– |           |                    |
+Secret N/A RFC7627 800-56A N/A N/A plaintext session Secretalongwith
+|     | Cert.#A3454 | Rev.3 |     |     | termination | clientandserver |
+| --- | ----------- | ----- | --- | --- | ----------- | --------------- |
+randomnonces
+|     | TLSv1.2KDF | TLSv1.2 |     |     | Zeroizeat | Secretvalueusedto |
+| --- | ---------- | ------- | --- | --- | --------- | ----------------- |
+TLSMasterSecret N/A RFC7627 KDF N/A N/A RAM– session derivetheTLSsession
+plaintext
+|     | Cert.#A3454 | RFC7627 |     |     | termination | keys |
+| --- | ----------- | ------- | --- | --- | ----------- | ---- |
+AES(128or256bit)
+|     | AES-CBCor | TLSv1.2 | TLS,KASSP |     | Zeroizeat |     |
+| --- | --------- | ------- | --------- | --- | --------- | --- |
+TLSEncryption 128bits AES-GCM KDF N/A 800-56ARev. RAM- session keysusedinTLS
+| Keys | minimum     |         |     | plaintext |             | connections(GCM; |
+| ---- | ----------- | ------- | --- | --------- | ----------- | ---------------- |
+|      | Cert.#A3454 | RFC7627 | 3   |           | termination |                  |
+CBC)
+HMACkeysusedin
+|     | HMAC-SHA2-256 | TLSv1.2 | TLS,KASSP |     | Zeroizeat |     |
+| --- | ------------- | ------- | --------- | --- | --------- | --- |
+TLSHMACKeys 256bits HMAC-SHA2-384 KDF N/A 800-56ARev. RAM- session TLSconnections
+|     | minimum     |         |     | plaintext |             | (SHA2-256/384) |
+| --- | ----------- | ------- | --- | --------- | ----------- | -------------- |
+|     | Cert.#A3454 | RFC7627 | 3   |           | termination |                |
+(256,384bits)
+DiffieHellmanorEC
+SSHDHE/ECDHE KAS-ECC-SSC DRBG,SP Zeroizeat Diffie-Hellmanprivate
+|            | 112bits     |             |     | RAM-      |             |                  |
+| ---------- | ----------- | ----------- | --- | --------- | ----------- | ---------------- |
+| Private    | KAS-FFC-SSC | 800-56A N/A | N/A |           | session     | (DHGroup14,ECDH  |
+|            | minimum     |             |     | plaintext |             |                  |
+| Components | Cert.#A3454 | Rev.3       |     |           | termination | P-256,ECDHP-384, |
+ECDHP-521)
+DiffieHellmanorEC
+Plaintext Diffie-Hellmanpublic
+| SSHDHE/ECDHE | KAS-ECC-SSC | DRBG,SP |     |     | Zeroizeat |     |
+| ------------ | ----------- | ------- | --- | --- | --------- | --- |
+Public 112bits KAS-FFC-SSC 800-56A SSH N/A RAM- session component(DHGroup
+|            | minimum     | handshake |     | plaintext |             | 14,ECDHP-256, |
+| ---------- | ----------- | --------- | --- | --------- | ----------- | ------------- |
+| Components | Cert.#A3454 | Rev.3     |     |           | termination |               |
+ECDHP-384,ECDH
+P-521)
+RSASigVer
+SSHHostPublicKey
+(FIPS186-4)
+(RSA2048,RSA3072,
+| SSHHostPublic | 112bits ECDSASigVer | DRBG,FIPS |     | HDD/RAM–  |                |                |
+| ------------- | ------------------- | --------- | --- | --------- | -------------- | -------------- |
+|               |                     | N/A       | N/A |           | ZeroizeService | RSA4096,ECDSA  |
+| Key           | minimum (FIPS186-4) | 186-4     |     | plaintext |                | P-256,P-384,or |
+P-521)
+Cert.#A3454
+PublicRSAkeyusedto
+SSHClientPublic 112bits RSASigVer Encrypted HDD/RAM– authenticateclient.
+|     | (FIPS186-4) | N/A viaSSHor | N/A |           | ZeroizeService |                   |
+| --- | ----------- | ------------ | --- | --------- | -------------- | ----------------- |
+| Key | minimum     |              |     | plaintext |                | (RSA2048,3072,and |
+Cert.#A3454 TLS
+4096bits)
+UsedinallSSH
+connectionstothe
+securitymodule’s
+AES-CBC,
+SSHSession 128bits AES-CTR,or SSH,KASSP RAM- Zeroizeat commandline
+|                |                 | KDFSSH N/A | 800-56ARev. |           | session     | interface.          |
+| -------------- | --------------- | ---------- | ----------- | --------- | ----------- | ------------------- |
+| EncryptionKeys | minimum AES-GCM |            |             | plaintext |             |                     |
+|                |                 |            | 3           |           | termination | (128,192,or256bits: |
+Cert.#A3454
+AESCBCorCTR)
+(128or256bits:AES
+GCM)
+Authenticationkeys
+usedinallSSH
+connectionstothe
+|            | HMAC-SHA-1 |     |           |     |           | securitymodule’s |
+| ---------- | ---------- | --- | --------- | --- | --------- | ---------------- |
+| SSHSession |            |     | SSH,KASSP |     | Zeroizeat |                  |
+Authentication 160bits HMAC-SHA2-256 KDFSSH N/A 800-56ARev. RAM- session commandline
+|      | minimum HMAC-SHA2-512 |     |     | plaintext |             | interface    |
+| ---- | --------------------- | --- | --- | --------- | ----------- | ------------ |
+| Keys |                       |     | 3   |           | termination |              |
+|      | Cert.#A3454           |     |     |           |             | (HMAC-SHA-1, |
+HMAC-SHA2-256,
+HMAC-SHA2-512)
+(160,256,512bits)
+Diffie-HellmanorEC
+Diffie-Hellmanprivate
+| S-SVPNIPSec/IKE |                     |             |     |           |            | componentusedinkey |
+| --------------- | ------------------- | ----------- | --- | --------- | ---------- | ------------------ |
+|                 | KAS-ECC-SSC         | DBRG,SP     |     |           |            |                    |
+| DHEorECDHE      | 112bits             |             |     | RAM-      |            | establishment      |
+|                 | KAS-FFC-SSC         | 800-56A N/A | N/A |           | Powercycle |                    |
+| Private         | minimum Cert.#A3454 | Rev.3       |     | plaintext |            | (DHE2048,DHE       |
+| Components      |                     |             |     |           |            | 3072,DHE4096,      |
+ECDHEP-256,P-384,
+P-521)
+Diffie-HellmanorEC
+Diffie-Hellmanpublic
+| S-SVPNIPSec/IKE |                     |             |     |           |            | componentusedinkey |
+| --------------- | ------------------- | ----------- | --- | --------- | ---------- | ------------------ |
+| DHEorECDHE      | 112bits KAS-ECC-SSC | DRBG,SP     |     | RAM-      |            | agreement          |
+|                 | KAS-FFC-SSC         | 800-56A N/A | N/A |           | Powercycle |                    |
+| Public          | minimum             |             |     | plaintext |            | (DHE2048,DHE       |
+|                 | Cert.#A3454         | Rev.3       |     |           |            |                    |
+| Components      |                     |             |     |           |            | 3072,DHE4096,      |
+ECDHEP-256,P-384,
+P-521)
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 19
+
+Usedtoencrypt
+IKE/IPSecdata.These
+IPSec/IKE,
+|                 | AES-CBC, |              |       |      | Zeroizeat | areAES(128,192,or |
+| --------------- | -------- | ------------ | ----- | ---- | --------- | ----------------- |
+| S-SVPNIPSec/IKE | 128bits  |              | KASSP | RAM- |           |                   |
+|                 | AES-GCM  | KDFIKEv2 N/A |       |      | session   | 256CBC)IKEkeys    |
+SessionKeys minimum Cert.#A3454 800-56ARev. plaintext termination and(128,192or256
+3
+CBC,128or256
+GCM)IPSeckeys
+(HMAC-SHA-1,
+|     | HMAC-SHA-1 |     |     |     |     | SHA-256,SHA-384or |
+| --- | ---------- | --- | --- | --- | --- | ----------------- |
+IPSec/IKE,
+| S-SVPNIPSec/IKE | HMAC-SHA2-256 |     |       |      | Zeroizeat | SHA-512)Usedto |
+| --------------- | ------------- | --- | ----- | ---- | --------- | -------------- |
+|                 | 160bits       |     | KASSP | RAM- |           |                |
+Authentication HMAC-SHA2-384 KDFIKEv2 N/A session authenticatethepeer
+Keys minimum HMAC-SHA2-512 800-56ARev. plaintext termination inanIKE/IPSectunnel
+3
+|     | Cert.#A3454 |     |     |     |     | connection.(160,256, |
+| --- | ----------- | --- | --- | --- | --- | -------------------- |
+384,512bits)
+PSKusedin
+conjunctionwith
+HMAClistedabovefor
+Encrypted
+S-SVPNIPSec N/A N/A N/A viaSSHor N/A HDD/RAM– ZeroizeService authentication.
+| Pre-SharedKeys |     |     |     | plaintext |     | Enteredintothe |
+| -------------- | --- | --- | --- | --------- | --- | -------------- |
+TLS
+modulebytheCrypto
+Officeronce
+authenticated
+Usedtoencrypt
+|     | AES-CBCor |     |     |     | Zeroizeat | remoteaccess |
+| --- | --------- | --- | --- | --- | --------- | ------------ |
+RAVPNIPSec 128bits AES-GCM CKG, N/A N/A RAM- session sessionsutilizing
+| SessionKeys | minimum     | DRBG |     | plaintext |             |                    |
+| ----------- | ----------- | ---- | --- | --------- | ----------- | ------------------ |
+|             | Cert.#A3454 |      |     |           | termination | IPSec.(AES128-CBC, |
+128/256-GCM)
+(HMAC-SHA-1,160
+|                |             |      |     |           | Zeroizeat   | bits)                |
+| -------------- | ----------- | ---- | --- | --------- | ----------- | -------------------- |
+| RAVPNIPSec     | HMAC-SHA-1  | CKG, |     | RAM-      |             |                      |
+|                | 160bits     | N/A  | N/A |           | session     | Usedinauthentication |
+| Authentication | Cert.#A3454 | DRBG |     | plaintext |             |                      |
+|                |             |      |     |           | termination | ofremoteaccessIPSec  |
+data.
+Usedtocheckthe
+integrityofall
+HMAC-SHA2-256,
+| Softwareintegrity | ECDSASigVer |         |     | HDD-      |     | softwarecode     |
+| ----------------- | ----------- | ------- | --- | --------- | --- | ---------------- |
+|                   | 128bits     | N/A N/A | N/A |           | N/A | (HMAC-SHA-256and |
+| verificationkey   | (FIPS186-4) |         |     | plaintext |     |                  |
+ECDSAP-256)
+Cert.#A3454
+(Note:Thisisnot
+consideredanSSP)
+Usedtoauthenticate
+software/firmware
+| Publickeyfor    | RSASigVer           |         |     | HDD-      |     | andcontenttobe |
+| --------------- | ------------------- | ------- | --- | --------- | --- | -------------- |
+| softwarecontent | 112bits (FIPS186-4) | N/A N/A | N/A |           | N/A |                |
+|                 |                     |         |     | plaintext |     | installedonthe |
+| loadtest        | Cert.#A3454         |         |     |           |     |                |
+firewall(RSA2048
+withSHA-256)
+|               |          | Encrypted |     | HDD-a |     | Authenticationstring |
+| ------------- | -------- | --------- | --- | ----- | --- | -------------------- |
+| CO,User,RAVPN | SHA2-256 |           |     |       |     |                      |
+N/A External viaSSHor N/A passwordhash ZeroizeService withaminimumlength
+| Password | Cert.#A3454 |     |     |            |     |                       |
+| -------- | ----------- | --- | --- | ---------- | --- | --------------------- |
+|          |             | TLS |     | (SHA2-256) |     | ofeight(8)characters. |
+Encrypted Secretsusedby
+|                 |         |               |     | HDD/RAM–  |                | RADIUSorTACACS+ |
+| --------------- | ------- | ------------- | --- | --------- | -------------- | --------------- |
+| ProtocolSecrets | N/A N/A | N/A viaIPsec, | N/A |           | ZeroizeService |                 |
+|                 |         |               |     | plaintext |                | (8characters    |
+SSHorTLS
+minimum)
+|     | CKG(vendor        |     |     |     |     | Entropyinputstring |
+| --- | ----------------- | --- | --- | --- | --- | ------------------ |
+|     | affirmed),Counter |     |     |     |     | comingfromthe      |
+Entropyas
+| EntropyInput | DRBG        |           |     | RAM-      |            | entropysource   |
+| ------------ | ----------- | --------- | --- | --------- | ---------- | --------------- |
+|              | 256bits     | per N/A   | N/A |           | Powercycle |                 |
+| String       |             |           |     | plaintext |            |                 |
+|              | Cert.#A3454 | SP800-90B |     |           |            | Inputlength=384 |
+bits
+CKG(vendor
+DRBGseedcoming
+affirmed),Counter
+|          |              | Entropyas |     |      |            | fromtheentropy |
+| -------- | ------------ | --------- | --- | ---- | ---------- | -------------- |
+| DRBGSeed | 256bits DRBG | per N/A   | N/A | RAM- | Powercycle | source         |
+Plaintext
+SP800-90B
+Cert.#A3454
+Seedlength=384bits
+CKG(vendor
+|     | affirmed),Counter |     |     |     |     | AES256CTRDRBG |
+| --- | ----------------- | --- | --- | --- | --- | ------------- |
+Entropyas
+|         | DRBG        |           |     | RAM-      |            | stateKeyusedinthe |
+| ------- | ----------- | --------- | --- | --------- | ---------- | ----------------- |
+| DRBGKey | 256bits     | per N/A   | N/A |           | Powercycle |                   |
+|         |             | SP800-90B |     | plaintext |            | generationofa     |
+|         | Cert.#A3454 |           |     |           |            | randomvalues      |
+CKG(vendor
+|       | affirmed),Counter | Entropyas |     | RAM-      |            | AES256CTRDRBG   |
+| ----- | ----------------- | --------- | --- | --------- | ---------- | --------------- |
+| DRBGV | 128bits           | per N/A   | N/A |           | Powercycle |                 |
+|       | DRBG              |           |     | plaintext |            | stateVusedinthe |
+SP800-90B
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 20
+
+|     | Cert.#A3454 |     |     |     |     | generationofa |
+| --- | ----------- | --- | --- | --- | --- | ------------- |
+randomvalues
+| SNMPv3 |     |     |     |     |     | Usedtosupport |
+| ------ | --- | --- | --- | --- | --- | ------------- |
+Authentication N/A KDFSNMP N/A Encrypted N/A HDD/RAM– ZeroizeService SNMPv3services
+| Secret | Cert.#A3454 | viaTLS/SSH |     | plaintext |     | (Minimum8 |
+| ------ | ----------- | ---------- | --- | --------- | --- | --------- |
+characters)
+Usedtosupport
+| SNMPv3Privacy | KDFSNMP     | Encrypted  |     | HDD/RAM–  |                | SNMPv3services |
+| ------------- | ----------- | ---------- | --- | --------- | -------------- | -------------- |
+|               | N/A         | N/A        | N/A |           | ZeroizeService |                |
+| Secret        | Cert.#A3454 | viaTLS/SSH |     | plaintext |                | (Minimum8      |
+characters)
+HMAC-SHA-1
+|                | HMAC-SHA2-224         |             |     |           |                | HMAC–SHA-1/224/2     |
+| -------------- | --------------------- | ----------- | --- | --------- | -------------- | -------------------- |
+| Authentication | 160bits HMAC-SHA2-256 |             |     | HDD/RAM-  |                | 56/384/512           |
+|                |                       | KDFSNMP N/A | N/A |           | ZeroizeService |                      |
+| Key            | minimum HMAC-SHA2-384 |             |     | Plaintext |                | Authentication       |
+|                | HMAC-SHA2-512         |             |     |           |                | protocolkey(160bits) |
+Cert.#A3454
+Privacyprotocol
+|            | 128bits AES-CFB     |             |     | HDD/RAM-  |                | encryptionkey   |
+| ---------- | ------------------- | ----------- | --- | --------- | -------------- | --------------- |
+| SessionKey |                     | KDFSNMP N/A | N/A |           | ZeroizeService |                 |
+|            | minimum Cert.#A3454 |             |     | Plaintext |                | (AES128/192/256 |
+CFB)
+Note:SSPsareimplicitlyzeroizedwhenpowerislost,orexplicitlyzeroizedbythezeroizeservice.Inthecaseofimplicitzeroization,theSSPsare
+implicitlyoverwrittenwithrandomvaluesduetotheirephemeralmemorybeingresetuponpowerloss.Forthezeroizationserviceandzeroizationat
+sessiontermination,theSSP'smemorylocationisoverwrittenwithrandomvalues.
+Table11-Non-DeterministicRandomNumberGenerationSpecification
+| EntropySource |     | Minimumnumberofbitsof |     |     | Details |     |
+| ------------- | --- | --------------------- | --- | --- | ------- | --- |
+entropy
+ESVCert.#E69
+| PaloAltoNetworksDRNGEntropy |     | 256bits |     |                                          |     |     |
+| --------------------------- | --- | ------- | --- | ---------------------------------------- | --- | --- |
+| Source                      |     |         |     | Entropysourceprovidesfullentropy,whichis |     |     |
+providedinthe384bitseed.
+10. Self-Tests
+Thecryptographicmoduleperformsthefollowingtestsbelow.Theoperatorcancommandthemoduletoperformthe
+pre-operationalandcryptographicalgorithmself-testsbycyclingpowerofthemodule;thesetestsdonotrequireany
+additionaloperatoraction.
+Pre-operationalSelf-Tests
+Pre-operationalSoftwareIntegrityTest
+● VerifiedwithHMAC-SHA-256andECDSAP-256
+Note:theECDSAandHMAC-SHA-256KATsareperformedpriortotheSoftwareintegritytest
+Conditionalself-tests
+Cryptographicalgorithmself-tests
+● AES128-bitECBEncryptKnownAnswerTest*
+● AES128-bitECBDecryptKnownAnswerTest*
+*Note:Supportedbythemodulecryptographicimplementation,butonlyutilizedforCAST
+● AES128-bitCMACKnownAnswerTest*
+*Note:Supportedbythemodulecryptographicimplementation,butonlyutilizedforCAST
+● AES256-bitGCMEncryptKnownAnswerTest
+● AES256-bitGCMDecryptKnownAnswerTest
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 21
+
+● AES192-bitCCMEncryptKnownAnswerTest*
+● AES192-bitCCMDecryptKnownAnswerTest*
+*Note:Supportedbythemodulecryptographicimplementation,butonlyutilizedforCAST
+● RSA2048-bitPKCS#1v1.5withSHA-256SignKnownAnswerTest
+● RSA2048-bitPKCS#1v1.5withSHA-256VerifyKnownAnswerTest
+● RSA2048-bitEncryptKnownAnswerTest
+● RSA2048-bitDecryptKnownAnswerTest
+Note:RSAEncrypt/Decryptareonlyusedforself-tests
+● ECDSAP-256withSHA-512SignKnownAnswerTest
+● ECDSAP-256withSHA-512VerifyKnownAnswerTest
+● HMAC-SHA-1KnownAnswerTest
+● HMAC-SHA-256KnownAnswerTest
+● HMAC-SHA-384KnownAnswerTest
+● HMAC-SHA-512KnownAnswerTest
+● SHA-1KnownAnswerTest
+● SHA-256KnownAnswerTest
+● SHA-384KnownAnswerTest
+● SHA-512KnownAnswerTest
+● DRBGSP800-90Arev1Instantiate/Generate/ReseedKnownAnswerTests
+● SP800-90Arev1Instantiate/Generate/ReseedSection11.3HealthTests
+● SP800-56Ar3KAS-FFC-SSC2048-bitKnownAnswerTest
+● SP800-56Ar3KAS-ECC-SSCP-256KnownAnswerTest
+● SP800-135rev1TLS1.2withSHA-256KDFKnownAnswerTest
+● SP800-135rev1SSHKDFwithSHA-256KnownAnswerTest
+● SP800-135rev1IKEv2KDFwithSHA-256KnownAnswerTest
+● SP800-90BRCT/APTHealthTestsonEntropySource
+Note:TheSP800-90BHealthTestsareimplementedbytheentropysource.
+ConditionalPairwiseConsistencySelf-Tests
+● RSAPairwiseConsistencyTest
+● ECDSA/KAS-ECCPairwiseConsistencyTest
+● KAS-FFCPairwiseConsistencyTest
+ConditionalSoftwareLoadtest
+● SoftwareLoadTest–VerifyRSA2048withSHA-256signatureonsoftwareattimeofload
+ConditionalCriticalFunctionsTests
+● SP800-56ARev.3AssuranceTests(BasedonSections5.5.2,5.6.2,and5.6.3)
+ErrorHandling
+Intheeventofaconditionaltestfailure,themodulewilloutputadescriptionoftheerror. Thesearesummarizedbelow.
+Table12-ErrorsandIndicators
+CauseofError ErrorStateIndicator
+ConditionalCryptographicAlgorithmSelf-Testor FIPS-CCmodefailure. <Algorithmtest>failed.
+SoftwareIntegrityTestFailure
+ConditionalPairwiseConsistencyorCriticalFunctions Systemlogprintsanerrormessage.
+TestFailure
+ConditionalSoftwareLoadTestFailure SystemprintsInvalidimagemessage.
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 22
+
+11. Life-Cycle Assurance
+Thevendorprovidedlife-cycleassurancedocumentationdescribesconfigurationmanagement,design,finitestatemodel,
+development,testing,delivery&operation,endoflifeprocedures,andguidance. Fordetailsregardingtheapprovedmodeof
+operation,see“ApprovedModeofOperation''. Fordetailsregardingsecureinstallation,initialization,startup,andoperation
+ofthemodule,seebelow.
+InstallationInstructions
+ThemodulecanberetrievedbydownloadingPanOS_vm-11.0.3-h12fromthesupportsite:
+https://support.paloaltonetworks.com/Support/Index,andachecksum(SHA-256)isavailabletoensurethemoduleis
+correct:
+PanOS_vm-11.0.3-h12:6c3522db244bdd200075038d4eb5fff580c1d49610fab75e7e9f28f65b451017
+Alternatively,theVM-SeriesversioncanbeobtainedbyrunningthefollowingcommandsviaCLI(asanauthorized
+administrator):
+1. requestsystemsoftwarecheck
+2. requestsystemsoftwaredownloadversion11.0.3-h12
+3. requestsystemsoftwareinstallversion11.0.3-h12
+4. requestrestartsystem
+PaloAltoNetworkprovidesanAdministratorGuideforadditionalinformationnotedinthe“ReferenceDocuments”section
+ofthisSecurityPolicy.
+Themoduledesigncorrespondstothemodulesecurityrulesnotedinthesectionbelow.
+ModuleEnforcedSecurityRules
+Thissectiondocumentsthesecurityrulesenforcedbythecryptographicmoduletoimplementthesecurityrequirementsof
+thisFIPS140-3Level1module.
+1. Thecryptographicmoduleprovidesfourdistinctoperatorroles. ThesearetheUserrole,RemoteAccessVPNrole,
+Site-to-siteVPNrole,andtheCryptographicOfficerrole.
+2. Thecryptographicmoduleprovidesidentity-basedauthentication.
+3. Thecryptographicmoduleclearspreviousauthenticationswhenapowercycleisperformed.
+4. Ifthecryptographicmoduleremainsinactiveinanyvalidrolefortheadministratorspecifiedtimeinterval,the
+modulewillautomaticallylogouttheoperator.TheCOwillconfiguretheperiodofinactivity.
+5. Whenthemodulehasnotbeenplacedinavalidrole,theoperatordoesnothaveaccesstoanycryptographic
+services.
+6. Theoperatorcancommandthemoduletoperformthepower-upself-testbycyclingpowerofthemodule.
+7. Power-upself-testsdonotrequireanyoperatoraction.
+8. Dataoutputisinhibitedduringpower-upself-tests,zeroization,anderrorstates.
+9. StatusinformationdoesnotcontainCSPsorsensitivedatathatifmisusedcouldleadtoacompromiseofthemodule.
+10. TherearenorestrictionsonwhichkeysorCSPsarezeroizedbythezeroizationservice.
+11. Themoduledoesnotsupportamaintenanceinterfaceorrole.
+12. Themoduledoesnothaveanyexternalinput/outputdevicesusedforentry/outputofdata.
+13. ThemoduledoesnotenteroroutputplaintextCSPs.
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 23
+
+14. Themoduledoesnotoutputintermediatekeygenerationvalues.
+15. Pre-sharedkeysusedforIKE/IPsecmustbeatleast6bytesinlength,butnomorethan255bytes.
+VendorImposedSecurityRules
+InFIPS-CCmode,thefollowingrulesshallapply:
+1. TheoperatorshouldnotenableTLSv1.0oruseRSAforkeywrapping;itisdisabledbydefault.
+a. CheckedviaCLIusing“showshared”command
+2. TheoperatorshouldnotenableTLSv1.3,itisdisabledbydefault.
+a. CheckedviaCLIusing“showprofiles”command
+3. IfusingRADIUS,itmustbeconfiguredusingTLS.
+a. CheckedviaCLIusing“showshared”command
+4. IfusingTACACS+,configuretheservicerouteviaanIPSectunnel,andensuretheTACACS+serverisconfiguredfor
+aminimumpasswordlengthofeight(8)charactersorgreater.
+a. CheckedviaCLIusing“showdeviceconfig”command
+FailuretofollowtheseSecurityRuleswillcausethemoduletooperateinanon-compliantstate.
+KeytoEntity
+Thecryptographicmoduleassociatesallkeys(secret,private,orpublic)storedwithin,enteredintooroutputfromthe
+modulewithauthenticatedoperatorsofthemodule. Keysstoredwithinthemoduleareonlymadeavailableto
+authenticatedoperatorsviaTLSorSSH.Keysareonlyinputoroutputfromthemodulebytheauthenticatedoperatorviaa
+SSH/TLS/IPsec protectedcommunication.Anyattempttointerveneinthekeytoentityrelationshipwouldrequiredefeating
+themoduleTLS/SSH/IPsecencryptionandauthentication/integritymechanism.
+12. Mitigation of Other Attacks
+ThemoduleisnotdesignedtomitigateanyspecificattacksoutsidethescopeofFIPS140-3. Theserequirementsarenot
+applicable.
+13. References
+[FIPS140-3]FIPSPublication140-3SecurityRequirementsforCryptographicModules
+PaloAltoNetworksAdministrator’sGuide:
+https://docs.paloaltonetworks.com/content/dam/techdocs/en_US/pdf/pan-os/11-0/pan-os-admin/pan-os-admin.pdf
+14. Definitions and Acronyms
+AES–AdvancedEncryptionStandard
+CA–CertificateAuthority
+CLI–CommandLineInterface
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 24
+
+CO–Crypto-Officer
+CSP–CriticalSecurityParameter
+CVL–ComponentValidationList
+DB9–D-subseries,Esize,9pins
+DES–DataEncryptionStandard
+DH–Diffie-Hellman
+DRBG–DeterministicRandomBitGenerator
+EDC–ErrorDetectionCode
+ECDH–EllipticalCurveDiffie-Hellman
+ECDSA–EllipticalCurveDigitalSignatureAlgorithm
+FIPS–FederalInformationProcessingStandard
+HMAC–(Keyed)HashedMessageAuthenticationCode
+KDF–KeyDerivationFunction
+LED–LightEmittingDiode
+RJ45–NetworkingConnector
+RNG–Randomnumbergenerator
+RSA–AlgorithmdevelopedbyRivest,ShamirandAdleman
+SHA–SecureHashAlgorithm
+SNMP–SimpleNetworkManagementProtocol
+SSH–SecureShell
+TLS–TransportLayerSecurity
+USB–UniversalSerialBus
+VGA–VideoGraphicsArray
+©2024PaloAltoNetworks,Inc. PAN-OS11.0VM-SeriesSecurityPolicy 25

@@ -1,0 +1,1353 @@
+Codan - DTC
+MESH SDR Cryptography Module
+FIPS 140-3 Non-Proprietary Security Policy
+Document Version 2.0
+August 28th, 2025
+Prepared by:
+www.lightshipsec.com
+Codan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 1 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Table of Contents
+1 General .................................................................................................................................... 5
+1.1 Overview ............................................................................................................................ 5
+1.2 Security Levels ..................................................................................................................... 5
+2 Cryptographic Module Specification............................................................................................ 6
+2.1 Description ......................................................................................................................... 6
+2.2 Tested and Vendor Affirmed Module Version and Identification ............................................... 8
+2.3 Excluded Components .........................................................................................................10
+2.4 Modes of Operation ............................................................................................................10
+2.5 Algorithms .........................................................................................................................10
+2.6 Security Function Implementations ......................................................................................11
+2.7 Algorithm Specific Information .............................................................................................12
+2.8 RBG and Entropy ................................................................................................................12
+2.9 Key Generation ..................................................................................................................12
+2.10 Key Establishment .............................................................................................................12
+2.11 Industry Protocols .............................................................................................................12
+3 Cryptographic Module Interfaces ...............................................................................................13
+3.1 Ports and Interfaces ............................................................................................................13
+4 Roles, Services, and Authentication ...........................................................................................14
+4.1 Authentication Methods ......................................................................................................14
+4.2 Roles .................................................................................................................................15
+4.3 Approved Services ..............................................................................................................15
+4.4 Non-Approved Services .......................................................................................................19
+4.5 External Software/Firmware Loaded .....................................................................................19
+5 Software/Firmware Security .....................................................................................................20
+5.1 Integrity Techniques ...........................................................................................................20
+5.2 Initiate on Demand .............................................................................................................20
+6 Operational Environment ..........................................................................................................21
+6.1 Operational Environment Type and Requirements .................................................................21
+7 Physical Security ......................................................................................................................22
+7.1 Mechanisms and Actions Required .......................................................................................22
+8 Non-Invasive Security ...............................................................................................................23
+9 Sensitive Security Parameters Management ...............................................................................24
+9.1 Storage Areas .....................................................................................................................24
+9.2 SSP Input-Output Methods ..................................................................................................24
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 2 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+9.3 SSP Zeroization Methods .....................................................................................................25
+9.4 SSPs ..................................................................................................................................26
+10 Self-Tests ...............................................................................................................................29
+10.1 Pre-Operational Self-Tests .................................................................................................29
+10.2 Conditional Self-Tests ........................................................................................................29
+10.3 Periodic Self-Test Information ............................................................................................31
+10.4 Error States ......................................................................................................................32
+11 Life-Cycle Assurance ...............................................................................................................33
+11.1 Installation, Initialization, and Startup Procedures ................................................................33
+11.2 Administrator Guidance .....................................................................................................33
+11.3 Non-Administrator Guidance..............................................................................................33
+11.4 End of Life ........................................................................................................................33
+12 Mitigation of Other Attacks .....................................................................................................34
+List of Tables
+Table 1: Security Levels ............................................................................................................. 5
+Table 2: SDR Product Line......................................................................................................... 6
+Table 3: Tested Module Identification – Hardware ..................................................................... 9
+Table 4: Modes List and Description .........................................................................................10
+Table 5: Approved Algorithms ...................................................................................................11
+Table 6: Non-Approved, Allowed Algorithms with No Security Claimed .....................................11
+Table 7: Security Function Implementations ..............................................................................12
+Table 8: Ports and Interfaces ....................................................................................................13
+Table 9: Authentication Methods ...............................................................................................15
+Table 10: Roles .........................................................................................................................15
+Table 11: Approved Services ....................................................................................................18
+Table 12: Mechanisms and Actions Required ...........................................................................22
+Table 13: Storage Areas ...........................................................................................................24
+Table 14: SSP Input-Output Methods ........................................................................................25
+Table 15: SSP Zeroization Methods ..........................................................................................26
+Table 16: SSP Table 1 ..............................................................................................................27
+Table 17: SSP Table 2 ..............................................................................................................28
+Table 18: Pre-Operational Self-Tests ........................................................................................29
+Table 19: Conditional Self-Tests ...............................................................................................30
+Table 20: Pre-Operational Periodic Information .........................................................................31
+Table 21: Conditional Periodic Information ................................................................................31
+Table 22: Error States ...............................................................................................................32
+List of Figures
+Figure 1: Block Diagram ............................................................................................................. 7
+Figure 2: Xilinx Zynq 7030 - 1SBG485 ....................................................................................... 8
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 3 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Figure 3: Xilinx Zynq 7030 - 1FBG484 ....................................................................................... 8
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 4 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+Codan DTC Communications MESH SDR Cryptographic Module
+1 General
+1.1 Overview
+This document is the non-proprietary FIPS 140-3 Security Policy for the Codan DTC Communications MESH SDR
+Cryptographic Module version 1.0.0 [SDR 8.5.0], hereafter referred to as, “the module”. It contains the security rules
+under which the module must operate and describes how the module meets the requirements as specified in FIPS
+PUB 140-3 for an overall Security Level 2 sub-chip firmware cryptographic module.
+
+1.2 Security Levels
+The table below describes the individual security areas of FIPS 140-3, as well as the Security Levels of those individual
+areas.
+| Section  | Title                                    | Security Level  |
+| -------- | ---------------------------------------- | --------------- |
+| 1        | General                                  | 2               |
+| 2        | Cryptographic module specification       | 2               |
+| 3        | Cryptographic module interfaces          | 2               |
+| 4        | Roles, services, and authentication      | 2               |
+| 5        | Software/Firmware security               | 2               |
+| 6        | Operational environment                  | 2               |
+| 7        | Physical security                        | 2               |
+| 8        | Non-invasive security                    | N/A             |
+| 9        | Sensitive security parameter management  | 2               |
+| 10       | Self-tests                               | 2               |
+| 11       | Life-cycle assurance                     | 2               |
+| 12       | Mitigation of other attacks              | N/A             |
+|          | Overall Level                            | 2               |
+Table 1: Security Levels
+The Module has an overall security level of 2.
+
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 5 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+2 Cryptographic Module Specification
+2.1 Description
+Purpose and Use:
+The MESH SDR Cryptography Module resides within the BluSDR-90-UL, SDR-C (SDR-H2), SDR-M BluSDR-6, SDR-U
+BluSDR-30, D1740 NETNode BluSDR-90+, IVAS and Sentry 6161 wireless MESH IP SDR (Software Defined Radio)
+product lines. The module provides FIPS140-3 compliant AES-128 and AES-256 encryption and decryption functions,
+in addition to SHA2-256 and HMAC-SHA2-256 functionalities.
+Module Type: Hardware
+Module Embodiment: Single Chip
+SubChip
+Cryptographic Boundary:
+The module resides within the Programmable Logic (PL) of the Xilinx Zynq 7030 Field Programmable Gate Array
+(FPGA). The physical boundary is defined as the silicon SBG485 and FBG484 packages of the Xilinx Zynq 7030. The
+cryptographic module is defined as a Sub-Chip module per FIPS 140-3 IG 2.3.B.
+The module is contained in a bitstream that is composed of the following parts:
+- Hardware AES-ECB and SHA2-256 blocks;
+- MicroBlaze FPGA soft-core processor containing HMAC-SHA256 and AES-CBC-CS2 cryptographic algorithm
+logic for the hardware AES-ECB and SHA2-256 implementations; and the functionality related to the
+authentication, execution of services, execution of self-tests and error handling.
+- The firmware component of the cryptographic module resides within the Programmable Logic (PL) of the
+Xilinx Zynq FPGA. The firmware contains the logic description of the BRAM register and the rest of
+components needed to communicate between the MicroBlaze FPGA soft-core processor the Hardware AES-
+ECB and SHA-256 blocks, and the BRAM register.
+The MicroBlaze (version 11.0 Rev. 4) is a 32-bit RISC-based softcore processor. There are 12 bitstreams associated
+with a different wireless radio waveform or physically different MESH SDR product line as shown in the Table
+below.
+Waveforms Products
+BluSDR-90- SDR-C SDR-M SDR-U D1740 IVAS Sentry
+UL (SDR-H2) BluSDR-6 BluSDR-30 NETNode (US DoD Mesh
+BluSDR-90+ Radio) 6161
+Ultra-M X X X X X X
+Ultra-X X X X X X X
+Table 2: SDR Product Line
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 6 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Figure 1: Block Diagram below illustrates the cryptographic boundary is entirely contained within Xilinx Zynq 7030
+Programmable Logic that includes the digital logic and an associated softcore ‘MicroBlaze’ FPGA processor. The
+FPGA MicroBlaze executes in a non-modifiable operational environment.
+The following picture shows the cryptographic boundary of the module:
+- The entire Programmable Logic (PL) portion of the Zynq 7030
+- The physical Zynq 7030 represents the physical perimeter
+- Non cryptographic functions such as the Dual ARM hardcore processors and other FPGA logic
+Figure 1: Block Diagram
+The Xilinx Zynq Bitstream image which contains the module is persistently stored in external Flash memory when
+powered off. At every power-up the bitstream image, the integrity test values, and the reference authentication
+keys are passed from external Flash and DDR memory to the Xilinx Zynq 7030 chip. The on-chip Zynq ARM CPU and
+the Processor System (PS) then instantiates the MicroBlaze softcore processor and Programmable Logic (PL) portion
+of the FPGA. The Zynq Processor Subsystem (PS) loads the MicroBlaze and module firmware from FLASH external
+memory into to the TOEPP via the AXI data bus to an address register in BRAM at power-up.
+Tested Operational Environment’s Physical Perimeter (TOEPP): The physical perimeter is represented by
+the most exterior black line in the block diagram Figure 1. A photograph of each hardware chip is shown below in
+Figure 2 and Figure 3.
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 7 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Figure 2: Xilinx Zynq 7030 - 1SBG485 Figure 3: Xilinx Zynq 7030 - 1FBG484
+The physical perimeter is represented by the silicon chip packages (SBG485 and FBG484) of the Xilinx Zynq 7030
+device containing the module.
+The following components are located in the TOEPP but are considered outside of the module’s sub-chip
+cryptographic boundary:
+• The Dual ARM A9 processors: These processors do not execute the MicroBlaze or module firmware. They
+work in conjunction with the Zynq Processor Subsystem (PS) and communicate with the module via the AXI
+data bus to request the execution of cryptographic services.
+• Non-Security Relevant PL components: Components in the Zynq PL logic outside of the cryptographic
+boundary and do not include cryptographic functionality. These include the Media Access Controller (MAC)
+functions that define when the radio can transmit and receive, the Forward Error Correction (FEC)
+functionality, digital modulation, digital demodulation and the interface functions to the RF transceiver chip
+residing outside of the physical TOEPP.
+No components outside of the TOEPP can directly access the cryptographic module. All requests for cryptographic
+services must enter via the AXI data bus to an address register in BRAM.
+2.2 Tested and Vendor Affirmed Module Version and Identification
+Tested Module Identification – Hardware:
+Model Hardware Firmware Processors Features
+and/or Part Version Version
+Number
+Xilinx Zynq 1SBG485 1.0.0 [SDR MicroBlaze 11.0 (Rev. Running MeshUltra-M
+XC7Z030 8.5.0] 4) softcore running on waveform bitstream on
+FPGA XC7Z030 FPGA BluSDR-90-UL device
+Xilinx Zynq 1SBG485 1.0.0 [SDR MicroBlaze 11.0 (Rev. Running MeshUltra-X
+XC7Z030 8.5.0] 4) softcore running on waveform bitstream on
+FPGA XC7Z030 FPGA BluSDR-90-UL device
+Xilinx Zynq 1SBG485 1.0.0 [SDR MicroBlaze 11.0 (Rev. Running MeshUltra-X
+XC7Z030 8.5.0] 4) softcore running on waveform bitstream on
+FPGA XC7Z030 FPGA BluSDR-90-UL device
+Xilinx Zynq 1SBG485 1.0.0 [SDR MicroBlaze 11.0 (Rev. Running MeshUltra-X
+XC7Z030 8.5.0] 4) softcore running on waveform bitstream on
+FPGA XC7Z030 FPGA SDR-C (SDR-H2) device
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 8 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Model Hardware Firmware Processors Features
+and/or Part Version Version
+Number
+Xilinx Zynq 1SBG485 1.0.0 [SDR MicroBlaze 11.0 (Rev. Running MeshUltra-M
+XC7Z030 8.5.0] 4) softcore running on waveform bitstream on
+FPGA XC7Z030 FPGA SDR-M BluSDR-6 device
+Xilinx Zynq 1SBG485 1.0.0 [SDR MicroBlaze 11.0 (Rev. Running MeshUltra-M
+XC7Z030 8.5.0] 4) softcore running on waveform bitstream on
+FPGA XC7Z030 FPGA SDR-U BluSDR-30
+Xilinx Zynq 1SBG485 1.0.0 [SDR MicroBlaze 11.0 (Rev. Running MeshUltra-X
+XC7Z030 8.5.0] 4) softcore running on waveform bitstream on
+FPGA XC7Z030 FPGA SDR-U BluSDR-30
+Xilinx Zynq 1SBG485 1.0.0 [SDR MicroBlaze 11.0 (Rev. Running MeshUltra-M
+XC7Z030 8.5.0] 4) softcore running on waveform bitstream on
+FPGA XC7Z030 FPGA Sentry Mesh 6161 device
+Xilinx Zynq 1SBG485 1.0.0 [SDR MicroBlaze 11.0 (Rev. Running MeshUltra-X
+XC7Z030 8.5.0] 4) softcore running on waveform bitstream on
+FPGA XC7Z030 FPGA Sentry Mesh 6161 device
+Xilinx Zynq 1FBG484 1.0.0 [SDR MicroBlaze 11.0 (Rev. Running MeshUltra-X
+XC7Z030 8.5.0] 4) softcore running on waveform bitstream on
+FPGA XC7Z030 FPGA D1740 NETNode
+BluSDR-90+ device
+Xilinx Zynq 1FBG484 1.0.0 [SDR MicroBlaze 11.0 (Rev. Running MeshUltra-X
+XC7Z030 8.5.0] 4) softcore running on waveform bitstream on
+FPGA XC7Z030 FPGA D1740 NETNode
+BluSDR-90+ device
+Xilinx Zynq 1SBG485 1.0.0 [SDR MicroBlaze 11.0 (Rev. Running MeshUltra-X
+XC7Z030 8.5.0] 4) softcore running on waveform bitstream on
+FPGA XC7Z030 FPGA IVAS (US DoD Radio)
+device
+Table 3: Tested Module Identification – Hardware
+Notes:
+1. Hardware version represents the physical FPGA package designation.
+2. Firmware version v1.0.0 represents the version of the cryptographic module encompassing the firmware
+version of the code running on the MicroBlaze together with the VHDL cryptographic hardware
+acceleration. As shown in the orange box in Figure 2.
+3. The processor column lists the MicroBlaze, which is a soft-core processor instantiated within the FPGA.
+4. The features column identifies which waveform and product is in use. This determines which bitstream
+contains the Cryptographic Module.
+Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets):
+N/A for this module.
+Tested Module Identification – Hybrid Disjoint Hardware:
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 9 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+N/A for this module.
+Tested Operational Environments - Software, Firmware, Hybrid:
+N/A for this module.
+Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid:
+N/A for this module.
+2.3 Excluded Components
+There are no components within the cryptographic boundary that are excluded from the FIPS 140-3 security
+requirements.
+2.4 Modes of Operation
+Modes List and Description:
+The table below details the Modes of Operation supported by the module.
+Mode Description Type Status Indicator
+Name
+Approved Approved mode of operation where the module Approved The module
+mode utilizes the services listed in the Approved always operates
+Algorithms table and Non-Approved, Allowed in the approved
+Algorithms with No Security Claimed table mode
+Table 4: Modes List and Description
+Once the module has been loaded and setup and initialized by the CO, it always operates in approved mode of
+operation.
+Degraded Mode Description:
+The module does not support a degraded mode of operation.
+2.5 Algorithms
+Approved Algorithms:
+The table below lists all the Approved Algorithms supported by the module.
+Algorithm CAVP Cert Properties Reference
+AES-CBC-CS2 A7334 Direction - decrypt, encrypt SP 800-38A
+Key Length - 128, 256
+AES-ECB A7335 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 256
+AES-ECB A7336 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 256
+HMAC-SHA2- A7334 Key Length - Key Length: 8-256 Increment 8 FIPS 198-1
+256
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 10 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Algorithm CAVP Cert Properties Reference
+SHA2-256 A7337 Message Length - Message Length: 8-2048 FIPS 180-4
+Increment 8
+Large Message Sizes - 1, 2, 4, 8
+SHA2-256 A7338 Message Length - Message Length: 8-2048 FIPS 180-4
+Increment 8
+Large Message Sizes - 1, 2, 4, 8
+Table 5: Approved Algorithms
+Vendor-Affirmed Algorithms:
+N/A for this module.
+Non-Approved, Allowed Algorithms:
+N/A for this module.
+Non-Approved, Allowed Algorithms with No Security Claimed:
+The table below lists all the Non-Approved, Allowed Algorithms with No Security Claimed supported by the module.
+Name Caveat Use and
+Function
+EDC- Error Detection Code (EDC) 64 bits in length utilized during the MESH SDR
+64 authentication process. When a pin is entered during the Cryptographic
+authentication process, the module calculates its associated Module
+value to compare it with the stored result. Reference: FIPS 140-
+3 IG 2.4.A
+Table 6: Non-Approved, Allowed Algorithms with No Security Claimed
+Non-Approved, Not Allowed Algorithms:
+N/A for this module.
+2.6 Security Function Implementations
+The table below lists the Security Function Implementations supported by the module.
+Name Type Description Properties Algorithms
+Data BC-UnAuth AES Publication:NIST AES-CBC-
+Encryption/Decryption Symmetric SP 800-38A CS2: (A7334)
+Encryption and Key Length:
+Decryption 128, 256 bits
+AES-ECB:
+(A7335,
+A7336)
+Key Length:
+128, 256 bits
+Message Digest SHA SHA Digest Publication:FIPS SHA2-256:
+180-4 (A7337)
+SHA2: SHA2-
+256 (s = 256).
+Large
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 11 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+Name Type Description Properties Algorithms
+Message
+Sizes: 1, 2, 4,
+8gigabytes
+SHA2-256:
+(A7338)
+SHA2: SHA2-
+256 (s = 256).
+Large
+Message
+Sizes: 1, 2, 4,
+8gigabytes
+Message MAC MAC Publication:FIPS HMAC-SHA2-
+Authentication Code generation and 198-1 256: (A7334)
+verification HMAC-SHA2
+[FIPS198-1:
+SHA2-256 (s
+= 256)
+Table 7: Security Function Implementations
+2.7 Algorithm Specific Information
+The supported algorithms do not require specific implementation considerations.
+2.8 RBG and Entropy
+2.9 Key Generation
+The module does not implement any approved key generation methods.
+2.10 Key Establishment
+The module does not implement any approved key establishment methods.
+2.11 Industry Protocols
+The module does not implement any industry protocols.
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 12 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+| Codan DTC Communications MESH SDR Cryptographic Module  |     |     |
+| ------------------------------------------------------- | --- | --- |
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+The table below details the module Ports and Interfaces.
+| Physical Port  | Logical  | Data That Passes  |
+| -------------- | -------- | ----------------- |
+Interface(s)
+Block Random Access Memory (BRAM)  Data Input  Data input, Data output, Control
+| Register  | Data Output  | input and status output via the  |
+| --------- | ------------ | -------------------------------- |
+|           | Control      | AXI data bus to an address       |
+|           | Input        | register in BRAM                 |
+Status
+Output
+| Fips-irq line  | Status  | Status output is provided by the   |
+| -------------- | ------- | ---------------------------------- |
+|                | Output  | module by activating the FIPS-irq  |
+line
+| VCCPINT, VCCPAUX, VCCPLL,  | Power  | Power  |
+| -------------------------- | ------ | ------ |
+VCCO_DDR, VCCO_MIO, VPREF, VPIN,
+VCCINT, VCCBRAM, VCCAUX, VCCO,
+VCCAUX_IO pins
+| GND pins  | Control  | Ground for power voltage  |
+| --------- | -------- | ------------------------- |
+|           | Input    | reference                 |
+Table 8: Ports and Interfaces
+
+All data communication between the module and the rest of components within the TOEPP occur via the AXI data
+bus to an address register in BRAM. The Dual ARM A9 processors and applications in the Processor Subsystem (PS)
+can request the execution of the cryptographic services using the available command structures via memory writes
+to a BRAM register via the AXI data bus. Data Output and Status Output to the Dual ARM A9 processors and
+applications in the Processor Subsystem (PS) within the TOEPP exit through the same interface. Status Output is also
+provided via a FIPS IRQ line.
+
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 13 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+| Codan DTC Communications MESH SDR Cryptographic Module  |     |     |     |     |
+| ------------------------------------------------------- | --- | --- | --- | --- |
+4 Roles, Services, and Authentication
+4.1 Authentication Methods
+The module supports the following authentication methods:
+Method  Description  Security  Strength Each  Strength per Minute
+| Name  |     | Mechanism  | Attempt  |     |
+| ----- | --- | ---------- | -------- | --- |
+Role  The module requires  EDC-64  The authentication  The module enforces
+Pin  entering a unique  value  mechanism uses a  an effective rate of
+|     | Role Pin to          |     | 64-bit PIN with 2⁶⁴  | zero retries per    |
+| --- | -------------------- | --- | -------------------- | ------------------- |
+|     | authenticate to the  |     | possible values.     | minute. The module  |
+Crypto Officer and  Since the input to the  transitions to an error
+|     | User roles. The     |     | module is run       | state and must be re- |
+| --- | ------------------- | --- | ------------------- | --------------------- |
+|     | module does not     |     | through an EDC and  | installed and re-     |
+|     | store the value of  |     | compared exactly    | instantiated (first   |
+|     | the Role Pin in     |     | against a stored    | authentication        |
+memory but stores  value. Upon a failed  process) in case of
+its associated 64-bit  authentication, the  entering an invalid
+|     | value after       |     | module transitions  | pin during             |
+| --- | ----------------- | --- | ------------------- | ---------------------- |
+|     | processing it an  |     | into a hard error   | authentication. There  |
+EDC. non-approved  state, disallowing any  is no retry window
+|     | but allowed  |     | further authentication  | and an entirely new  |
+| --- | ------------ | --- | ----------------------- | -------------------- |
+mechanism. During  attempts. Therefore,  operational session
+|     | authentication the     |     | the probability of a   | would need to be  |
+| --- | ---------------------- | --- | ---------------------- | ----------------- |
+|     | module checks the      |     | random guess           | initiated.        |
+|     | value of the role pin  |     | succeeding is 1/2⁶⁴ ,  |                   |
+|     | provided and           |     | and no retries are     |                   |
+|     | compares it with 64-   |     | possible               |                   |
+bit EDC value
+User  In addition to the  64-bit binary  The authentication  The module enforces
+Session  Role pin, to open a  value  mechanism uses a  an effective rate of
+Pin  session and request  64-bit PIN with 2⁶⁴  zero retries per
+|     | cryptographic      |     | possible values. The  | minute. The module       |
+| --- | ------------------ | --- | --------------------- | ------------------------ |
+|     | services the User  |     | module compares       | transitions to an error  |
+will be required to  the value to the Pin  state and must be re-
+|     | provide a User     |     | provided when the    | installed and re-    |
+| --- | ------------------ | --- | -------------------- | -------------------- |
+|     | Session Pin. Upon  |     | session was opened.  | instantiated (first  |
+|     | each request for   |     | If a valid User      | authentication       |
+|     | cryptographic      |     | Session Pin is not   | process) in case of  |
+services the module  supplied by a User  entering an invalid
+|     | will verify the User  |     | upon request of a  | pin during  |
+| --- | --------------------- | --- | ------------------ | ----------- |
+provided the correct  service, then an error  authentication. There
+64-bit binary value  code will be returned  is no retry window
+associated with the  by the Cryptographic  and an entirely new
+|     | session.  |     | Module. The module      | operational session  |
+| --- | --------- | --- | ----------------------- | -------------------- |
+|     |           |     | closes the session      | would need to be     |
+|     |           |     | and transitions into a  | initiated.           |
+hard error state,
+disallowing any
+further authentication
+attempts.
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 14 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+| Codan DTC Communications MESH SDR Cryptographic Module  |     |     |     |     |     |     |
+| ------------------------------------------------------- | --- | --- | --- | --- | --- | --- |
+Table 9: Authentication Methods
+
+The module supports explicit role-based authentication for the Crypto Officer and User. The module supports
+multiple concurrent User sessions at the same time, however, only one Crypto Officer is supported at a time.
+
+The module implements a default authentication pin for the first authentication process during module setup and
+initialization. The Crypto Officer is responsible for setting a new Pin for the Crypto Officer role and creating the User
+role pin for the User role. Then the user role is responsible for creating session pins for each new request to create
+a new user session. This session pin is utilized by the module to create a session handle associated with each user
+session in order to separate between concurrent user operators requesting services.
+
+4.2 Roles
+The table below lists the roles supported by the module.
+| Name            |     | Type  | Operator Type  |     | Authentication Methods  |     |
+| --------------- | --- | ----- | -------------- | --- | ----------------------- | --- |
+| Crypto Officer  |     | Role  | CO             |     | Role Pin                |     |
+| User            |     | Role  | User           |     | Role Pin                |     |
+User Session Pin
+Table 10: Roles
+
+4.3 Approved Services
+The table below lists all Approved Services supported by the module. The abbreviations of the access rights to SSPs
+have the following interpretation:
+G = Generate: The module generates or derives the SSP.
+R = Read: The SSP is read from the module (e.g., the SSP is output).
+W = Write: The SSP is updated, imported, or written to the module.
+E = Execute: The module uses the SSP in performing a cryptographic operation.
+Z = Zeroise: The module zeroises the SSP.
+| Name            | Descripti    | Indicator  | Inputs   | Outputs  | Security   | SSP          |
+| --------------- | ------------ | ---------- | -------- | -------- | ---------- | ------------ |
+|                 | on           |            |          |          | Functions  | Access       |
+| Initialization  | Power-up     | N/A        | CO Role  | None     | None       | Crypto       |
+|                 | of the       |            | Pin      |          |            | Officer      |
+|                 | module       |            |          |          |            | - Role Pin:  |
+|                 | and initial  |            |          |          |            | W,E          |
+configurat
+ion of the
+default
+authentic
+ation data
+| AES           | Execute     | FIPS_OK  | Plaintext  | Cipherte  | Data          | User      |
+| ------------- | ----------- | -------- | ---------- | --------- | ------------- | --------- |
+| Encryption/De | AES-        |          | data and   | xt        | Encryption/De | - AES     |
+| cryption      | ECB,        |          | key/Ciph   | data/Plai | cryption      | Key: W,E  |
+|               | AES-        |          | ertext     | ntext     |               |           |
+|               | CBC-CS2     |          | data and   | data      |               |           |
+|               | encrypt or  |          | key        |           |               |           |
+decrypt
+operation
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 15 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+| Codan DTC Communications MESH SDR Cryptographic Module  |            |            |         |          |            |         |
+| ------------------------------------------------------- | ---------- | ---------- | ------- | -------- | ---------- | ------- |
+| Name                                                    | Descripti  | Indicator  | Inputs  | Outputs  | Security   | SSP     |
+|                                                         | on         |            |         |          | Functions  | Access  |
+| Module Halt                                             | Decommi    | FIPS_MB_   | None    | None     | None       | User    |
+|                                                         | ssion or   | FAULT      |         |          |            | - AES   |
+|                                                         | return     |            |         |          |            | Key: Z  |
+|                                                         | module to  |            |         |          |            | - MAC   |
+|                                                         | factory    |            |         |          |            | Key: Z  |
+|                                                         | state      |            |         |          |            | - User  |
+Session
+Pin: Z
+- Role Pin:
+Z
+Crypto
+Officer
+- Role Pin:
+Z
+- Module
+MAC
+Reference
+Authentica
+tion Key:
+Z
+-
+Microblaz
+e FPGA
+MAC
+Reference
+Authentica
+tion Key:
+Z
+Message  Calculate  FIPS_OK  Input  Result of  Message  User
+| digest       | a SHA2-    |     | plaintext  | the       | Digest  |     |
+| ------------ | ---------- | --- | ---------- | --------- | ------- | --- |
+| calculation  | 256 the    |     |            | messag    |         |     |
+|              | message    |     |            | e digest  |         |     |
+|              | digest of  |     |            | calculati |         |     |
+|              | a given    |     |            | on        |         |     |
+input
+plaintext
+| MAC  | Generate/ | FIPS_OK  | Plaintext  | Result of  | Message  | User  |
+| ---- | --------- | -------- | ---------- | ---------- | -------- | ----- |
+Generation/Ve Verify a  data and  the MAC  Authentication  - MAC
+| rification  | HMAC-    |     | key  | generati   | Code  | Key: W,E  |
+| ----------- | -------- | --- | ---- | ---------- | ----- | --------- |
+|             | SHA2-    |     |      | on or      |       |           |
+|             | 256      |     |      | verificati |       |           |
+|             | Message  |     |      | on         |       |           |
+Authentic
+ation
+Code
+| Show Module  | Return  | FIPS_OK  | None  | Module  | None  | Unauthent |
+| ------------ | ------- | -------- | ----- | ------- | ----- | --------- |
+| and Version  | the     |          |       | name    |       | icated    |
+| Information  | module  |          |       |         |       |           |
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 16 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+| Codan DTC Communications MESH SDR Cryptographic Module  |           |            |         |          |            |         |
+| ------------------------------------------------------- | --------- | ---------- | ------- | -------- | ---------- | ------- |
+| Name                                                    | Descripti | Indicator  | Inputs  | Outputs  | Security   | SSP     |
+|                                                         | on        |            |         |          | Functions  | Access  |
+|                                                         | name and  |            |         | and      |            |         |
+|                                                         | version   |            |         | version  |            |         |
+number
+| Show status  | Return  | N/A  | None  | Module  | None  | Unauthent |
+| ------------ | ------- | ---- | ----- | ------- | ----- | --------- |
+|              | the     |      |       | status  |       | icated    |
+module
+status
+| On-Demand    | Execute     | FIPS_OK      | None  | None  | Data            | Unauthent    |
+| ------------ | ----------- | ------------ | ----- | ----- | --------------- | ------------ |
+| Self-Test    | the self-   |              |       |       | Encryption/De   | icated       |
+|              | tests       |              |       |       | cryption        |              |
+|              | automatic   |              |       |       | Message         |              |
+|              | ally at     |              |       |       | Digest          |              |
+|              | power-up    |              |       |       | Message         |              |
+|              | of the      |              |       |       | Authentication  |              |
+|              | module      |              |       |       | Code            |              |
+| Zeroization  | • Zeroize   | • N/A -The   | None  | None  | None            | User         |
+|              | all SSPs    | module       |       |       |                 | - MAC        |
+|              | upon        | cannot       |       |       |                 | Key: Z       |
+|              | module      | output any   |       |       |                 | - AES        |
+|              | reboot. •   | indicator    |       |       |                 | Key: Z       |
+|              | Zeroize     | when it is   |       |       |                 | - User       |
+|              | AES and     | rebooted. •  |       |       |                 | Session      |
+|              | MAC         | FIPS_OK      |       |       |                 | Pin: Z       |
+|              | SSPs and    | for the      |       |       |                 | - Role Pin:  |
+|              | User        | zeroization  |       |       |                 | Z            |
+|              | Session     | related to   |       |       |                 | Crypto       |
+|              | Pin with    | the close    |       |       |                 | Officer      |
+|              | close       | session      |       |       |                 | - Role Pin:  |
+|              | session     | commands     |       |       |                 | Z            |
+|              | command     | • FIPS_OK    |       |       |                 | - Module     |
+|              | s  •        | for the      |       |       |                 | MAC          |
+|              | Execute     | zeroization  |       |       |                 | Reference    |
+|              | the         | related to   |       |       |                 | Authentica   |
+|              | change      | the change   |       |       |                 | tion Key:    |
+|              | role pin •  | role pin     |       |       |                 | Z            |
+|              | Execute     | command •    |       |       |                 | -            |
+|              | the         | FIPS_MB_     |       |       |                 | Microblaz    |
+|              | module      | FAULT        |       |       |                 | e FPGA       |
+|              | halt        |              |       |       |                 | MAC          |
+|              | command     |              |       |       |                 | Reference    |
+Authentica
+tion Key:
+Z
+| Change role  | Set a new    | FIPS_OK  | New       | None  | None  | Crypto       |
+| ------------ | ------------ | -------- | --------- | ----- | ----- | ------------ |
+| pin          | Crypto       |          | Crypto    |       |       | Officer      |
+|              | Officer      |          | Officer   |       |       | - Role Pin:  |
+|              | role pin or  |          | role pin  |       |       | W,Z          |
+a new
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 17 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+| Codan DTC Communications MESH SDR Cryptographic Module  |            |            |           |          |            |         |
+| ------------------------------------------------------- | ---------- | ---------- | --------- | -------- | ---------- | ------- |
+| Name                                                    | Descripti  | Indicator  | Inputs    | Outputs  | Security   | SSP     |
+|                                                         | on         |            |           |          | Functions  | Access  |
+|                                                         | User Role  |            | or User   |          |            |         |
+|                                                         | Pin        |            | Role Pin  |          |            |         |
+(When a
+new User
+role pin is
+created
+the
+Officer
+role pin is
+zeroized)
+Firmware  Executed  FIPS_OK  Bitstrea None  Message  Unauthent
+| loading  | automatic |     | m image   |     | Authentication  | icated     |
+| -------- | --------- | --- | --------- | --- | --------------- | ---------- |
+|          | ally at   |     | of the    |     | Code            | - Module   |
+|          | power-up  |     | Microblz  |     |                 | MAC        |
+|          | of the    |     | e and     |     |                 | Reference  |
+|          | module    |     | firmware  |     |                 | Authentica |
+|          |           |     | of        |     |                 | tion Key:  |
+|          |           |     | module;   |     |                 | W,E        |
+|          |           |     | Module    |     |                 | -          |
+|          |           |     | MAC       |     |                 | Microblaz  |
+|          |           |     | Referenc  |     |                 | e FPGA     |
+|          |           |     | e         |     |                 | MAC        |
+|          |           |     | authentic |     |                 | Reference  |
+|          |           |     | ation     |     |                 | Authentica |
+|          |           |     | key;      |     |                 | tion Key:  |
+|          |           |     | Microbla  |     |                 | W,E        |
+ze FPGA
+MAC
+Referenc
+e
+authentic
+ation key
+Firmware  Considere FIPS_OK  Module  None  Message  Unauthent
+| Load test  | d as        |     | MAC        |     | Authentication  | icated     |
+| ---------- | ----------- | --- | ---------- | --- | --------------- | ---------- |
+|            | successfu   |     | Referenc   |     | Code            | - Module   |
+|            | l executed  |     | e          |     |                 | MAC        |
+|            | upon        |     | authentic  |     |                 | Reference  |
+|            | completio   |     | ation      |     |                 | Authentica |
+|            | n of the    |     | key;       |     |                 | tion Key:  |
+|            | Firmware    |     | Microbla   |     |                 | W,E        |
+|            | loading     |     | ze FPGA    |     |                 | -          |
+|            | test        |     | MAC        |     |                 | Microblaz  |
+|            |             |     | Referenc   |     |                 | e FPGA     |
+|            |             |     | e          |     |                 | MAC        |
+|            |             |     | authentic  |     |                 | Reference  |
+|            |             |     | ation key  |     |                 | Authentica |
+tion Key:
+W,E
+Table 11: Approved Services
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 18 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+4.4 Non-Approved Services
+N/A for this module.
+4.5 External Software/Firmware Loaded
+The bitstream of the module is considered firmware as indicated in FIPS 140-3 IG 10.3.F - Additional Comment 6.
+The MicroBlaze FPGA and module firmware are loaded from an external source to the TOEEP automatically at every
+power-up of the module as indicated in FIPS 140-3 IG 10.3.F - Additional Comment 3.a. The module performs the
+software/firmware load test during module setup and initialisation prior to entering the operational state
+(FIPS_OPERATIONAL) as an exception to FIPS 140-3 IG 10.3.F - Additional Comment 9.
+When powered off Xilinx Zynq bitstream image containing the module is persistently stored in external Flash
+memory. On power-up the bitstream image the integrity test values and the reference authentication keys are
+passed from external Flash and DDR memory to the Xilinx Zynq 7030 chip. The on-chip Zynq ARM CPU and the ARM
+Processor System then instantiate the MicroBlaze softcore processor and Zynq Programmable Logic (PL) portion of
+the FPGA. The bitstream image, the MicroBlaze image, the pre-computed integrity test values and reference
+authentication keys1 are passed to the PL and the MESH SDR Cryptographic Module is loaded after module CASTs
+and load tests on the FPGA image and the Cryptographic Module pass.
+Upon verifying the authenticity of the MicroBlaze FPGA and module firmware, the CO replaces the default
+authentication pin with a new CO role pin. This command triggers the execution of the CASTs again. The CO
+authenticates using their new CO role pin and then User Session Pins are set by the CO. Only then will the module
+enter the operational state (FIPS_OPERATIONAL).
+All data output on the data output interfaces are inhibited and no cryptographic output is possible until the module
+transitions to operational state.
+1 The Refence Authentication Keys and images are independently loaded into the FPGA Programmable Logic via
+separate API calls by the Zynq ARM Processor System (PS).
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 19 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+5 Software/Firmware Security
+5.1 Integrity Techniques
+A HMAC-SHA2-256 Firmware Load Test has been implemented to separately verify the authenticity and integrity of
+the module and Microblaze firmware images. The Refence Authentication Keys and images are independently
+loaded into the FPGA Programmable Logic via separate API calls by the Zynq ARM Processor System. Once both
+images are loaded into the FPGA Programable Logic, they are authenticated and integrity checked independently by
+executing the HMAC-SHA2-256 Firmware Load Test over the Microblaze Firmware image first and after that over the
+module firmware image.
+In case of failure during the execution of the HMAC-SHA2-256 Firmware Load Test, the module outputs the
+“FIPS_MB_FAULT” error and enters in Halt state.
+5.2 Initiate on Demand
+The HMAC-SHA2-256 Firmware Load Test executes at power on. It can be invoked on demand by power-cycling the
+module.
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 20 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Non-Modifiable
+How Requirements are Satisfied:
+The module implements a non-modifiable operational environment since it is designed to prevent the loading of any
+additional firmware while the module is in operational state as it does not implement any service to perform the
+loading of new firmware. The MicroBlaze FPGA and module firmware are loaded from an external source to the
+TOEEP automatically at every power-up of the module as indicated in FIPS 140-3 IG 10.3.F - Additional Comment
+3.a.”
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 21 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+7 Physical Security
+7.1 Mechanisms and Actions Required
+The following physical security mechanisms are implemented in the cryptographic module:
+- All components are manufactured to production-grade with standard passivation;
+- The module is encapsulated in an opaque package within the visible spectrum; and
+- Strong removal-resistant and penetration resistant IC packaging techniques have been applied.
+The following table summarizes the actions required by the Crypto Officer Role to ensure that physical security is
+maintained.
+Mechanism Inspection Inspection Guidance
+Frequency
+Opaque As often as Inspect perimeter and determine whether gathering of
+covering feasible internal components are visible. If tampering is suspected,
+issue the halt command or power down the module
+immediately.
+Tamper evident As often as Inspect the damage such as removing epoxy overfill,
+IC packaging feasible separation from the PCB of the silicon die, solder ball
+deterioration (diameter, pitch). If tampering is suspected,
+the halt command or power down the module immediately.
+Table 12: Mechanisms and Actions Required
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 22 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+8 Non-Invasive Security
+Currently, the ISO/IEC 19790:2012 non-invasive security area is not required by FIPS 140-3 (see NIST SP 800-140F).
+The requirements of this area are not applicable to the module.
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 23 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+| Codan DTC Communications MESH SDR Cryptographic Module  |     |     |     |     |     |
+| ------------------------------------------------------- | --- | --- | --- | --- | --- |
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+The table below lists Sensitive Security Parameters (SSPs) storage areas for the module. Section 9.4 below selects
+from the storage areas listed and specifies the appropriate parameter in the “Storage” column if applicable to a
+specific SSP.
+| Storage    | Description  |     |     |     | Persistence  |
+| ---------- | ------------ | --- | --- | --- | ------------ |
+| Area Name  |              |     |     |     | Type         |
+BRAM  The Block Random Access Memory (BRAM) register through  Dynamic
+which the information flows into and out of the module.
+Microblaze  Microblaze Random Access Memory where SSPs are stored  Dynamic
+| RAM  | into the module  |     |     |     |     |
+| ---- | ---------------- | --- | --- | --- | --- |
+Table 13: Storage Areas
+
+9.2 SSP Input-Output Methods
+The table below lists SSP input and output methods for the module. Section 9.4 below selects from the input and
+output methods listed and specifies the appropriate parameter in the “Inputs/Outputs” column if applicable to a
+specific SSP.
+| Name  | From  | To  | Format  Distributio | Entr SFI or Algorithm  |     |
+| ----- | ----- | --- | ------------------- | ---------------------- | --- |
+|       |       |     | Type  n Type        | y                      |     |
+Type
+| AES Key  | Zynq       | BRAM;     | Plainte N/A  | N/A  Data           |     |
+| -------- | ---------- | --------- | ------------ | ------------------- | --- |
+| input    | Processor  | Microblaz | xt           | Encryption/Decrypti |     |
+|          | System     | e RAM     |              | on                  |     |
+located into
+the TOEPP
+but outside
+of the
+cryptograph
+ic boundary
+| MAC Key  | Zynq       | BRAM;     | Plainte N/A  | N/A  Message    |     |
+| -------- | ---------- | --------- | ------------ | --------------- | --- |
+| input    | Processor  | Microblaz | xt           | Authentication  |     |
+|          | System     | e RAM     |              | Code            |     |
+located into
+the TOEPP
+but outside
+of the
+cryptograph
+ic boundary
+| User         | Zynq       | BRAM;     | Plainte N/A  | N/A    |     |
+| ------------ | ---------- | --------- | ------------ | ------ | --- |
+| Session Pin  | Processor  | Microblaz | xt           |        |     |
+| input        | System     | e RAM     |              |        |     |
+located into
+the TOEPP
+but outside
+of the
+cryptograph
+ic boundary
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 24 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+| Codan DTC Communications MESH SDR Cryptographic Module  |       |     |                     |                        |     |
+| ------------------------------------------------------- | ----- | --- | ------------------- | ---------------------- | --- |
+| Name                                                    | From  | To  | Format  Distributio | Entr SFI or Algorithm  |     |
+|                                                         |       |     | Type  n Type        | y                      |     |
+Type
+| MAC           | Zynq          | BRAM,     | Plainte N/A  | N/A  Message    |     |
+| ------------- | ------------- | --------- | ------------ | --------------- | --- |
+| Reference     | Processor     | Microblaz | xt           | Authentication  |     |
+| Authenticatio | System        | e RAM     |              | Code            |     |
+| n Key input   | located into  |           |              |                 |     |
+the TOEPP
+but outside
+of the
+cryptograph
+ic boundary
+| Role pin  | Zynq       | BRAM,     | Plainte N/A  | N/A    |     |
+| --------- | ---------- | --------- | ------------ | ------ | --- |
+| input     | Processor  | Microblaz | xt           |        |     |
+|           | System     | e RAM     |              |        |     |
+located into
+the TOEPP
+but outside
+of the
+cryptograph
+ic boundary
+Table 14: SSP Input-Output Methods
+
+9.3 SSP Zeroization Methods
+The table below lists SSP zeroisation methods for this module. Section 9.4 below selects from the zeroisation
+methods listed and specifies the appropriate parameter in the “Zeroization” column if applicable to a specific SSP.
+| Zeroization  | Description  |     | Rationale  |     | Operator    |
+| ------------ | ------------ | --- | ---------- | --- | ----------- |
+| Method       |              |     |            |     | Initiation  |
+Close  Zeroization of AES and  Upon completion of AES  User by
+session  MAC keys, and User  encryption/decryption or MAC  sending
+Session Pin by closing  Generation/Verification  close session
+sessions related to AES  operations, the module receives  commands
+|     | Encryption/Decryption and  |     | a command to close the session  |     |     |
+| --- | -------------------------- | --- | ------------------------------- | --- | --- |
+|     | MAC generation services    |     | associated with those services  |     |     |
+and their associated keys are
+zeroized
+Reboot  Zeroization of all SSPs  SSPs are procedurally zeroized  Crypto
+|     | when the module is  |     | by rebooting the module  |     | Officer or  |
+| --- | ------------------- | --- | ------------------------ | --- | ----------- |
+|     | rebooted            |     |                          |     | User by     |
+rebooting the
+module
+Change  Zeroization of Role pin  Changing from Crypto Officer to  Crypto
+Role  (When it is related to the  User role causes the zeroization  Officer by
+|     | CO)  |     | of the Crypto Officer role  |     | executing the  |
+| --- | ---- | --- | --------------------------- | --- | -------------- |
+change role
+pin service to
+set
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 25 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+| Codan DTC Communications MESH SDR Cryptographic Module  |              |     |            |     |             |
+| ------------------------------------------------------- | ------------ | --- | ---------- | --- | ----------- |
+| Zeroization                                             | Description  |     | Rationale  |     | Operator    |
+| Method                                                  |              |     |            |     | Initiation  |
+Module  eroization of all SSPs  All the SSPs are zeroized when  Crypto
+halting  including the Role pin and  the module is halted in the case  Officer or
+|     | User Session Pins  |     | of error or by executing the  |     | User by        |
+| --- | ------------------ | --- | ----------------------------- | --- | -------------- |
+|     |                    |     | module halt command           |     | executing the  |
+module halt
+command
+Table 15: SSP Zeroization Methods
+
+The module provides an status indicator when the zeroization is complete according to the indicated in table 12.
+
+9.4 SSPs
+The following table summarizes the keys and Sensitive Security Parameters (SSPs) that are used by the cryptographic
+services implemented in the module:
+| Name  | Description  | Size -  | Type -  Genera    | Establis | Used By  |
+| ----- | ------------ | ------- | ----------------- | -------- | -------- |
+|       |              | Stren   | Category  ted By  | hed By   |          |
+gth
+| AES Key  | AES Key utilized  | 128,    | Symmetric    |     | Data            |
+| -------- | ----------------- | ------- | ------------ | --- | --------------- |
+|          | to perform        | 256 -   | key - CSP    |     | Encryption/Decr |
+|          | encryption/decry  | 128,    |              |     | yption          |
+|          | ption operations  | 256     |              |     |                 |
+| MAC Key  | MAC Key           | 8, 256  | Symmetric    |     | Message         |
+|          | utilized to       | - 8,    | key - CSP    |     | Authentication  |
+|          | perform MAC       | 256     |              |     | Code            |
+generation/verifi
+cation
+operations
+| Role Pin  | Role pin is  | 64 - 64  | Authentica   |     | EDC-64  |
+| --------- | ------------ | -------- | ------------ | --- | ------- |
+|           | utilized to  |          | tion - CSP   |     |         |
+authenticate
+either the CO or
+user roles
+| User       | MAC Reference    | 64 - 64  | Authentica   |     |                 |
+| ---------- | ---------------- | -------- | ------------ | --- | --------------- |
+| Session    | Authentication   |          | tion - CSP   |     |                 |
+| Pin        | Key input        |          |              |     |                 |
+| Module     | Module MAC       | 256 -    | Symmetric    |     | Message         |
+| MAC        | reference        | 256      | key - CSP    |     | Authentication  |
+| Reference  | authentication   |          |              |     | Code            |
+| Authentica | key utilized to  |          |              |     |                 |
+| tion Key   | verify the       |          |              |     |                 |
+integrity and
+authenticity of
+the module
+firmware loaded
+into the module
+at power-up
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 26 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+| Codan DTC Communications MESH SDR Cryptographic Module  |              |                 |         |          |          |
+| ------------------------------------------------------- | ------------ | --------------- | ------- | -------- | -------- |
+| Name                                                    | Description  | Size -  Type -  | Genera  | Establis | Used By  |
+|                                                         |              | Stren Category  | ted By  | hed By   |          |
+gth
+| Microblaz  | Microblaze       | 256- Symmetric    |     |     | Message         |
+| ---------- | ---------------- | ----------------- | --- | --- | --------------- |
+| e FPGA     | FPGA MAC         | 256 -  key - CSP  |     |     | Authentication  |
+| MAC        | reference        | 256-              |     |     | Code            |
+| Reference  | authentication   | 256               |     |     |                 |
+| Authentica | key utilized to  |                   |     |     |                 |
+| tion Key   | verify the       |                   |     |     |                 |
+integrity and
+authenticity of
+the microblaze
+FPGA image
+firmware loaded
+into the module
+at power-up
+Table 16: SSP Table 1
+
+Name  Input - Output  Storage  Storage  Zeroization  Related
+Duration  SSPs
+AES Key  AES Key input  BRAM:Plaintext  Until module  Close
+|     |     | Microblaze     | reboot,       | session  |     |
+| --- | --- | -------------- | ------------- | -------- | --- |
+|     |     | RAM:Plaintext  | execution of  | Reboot   |     |
+|     |     |                | AES close     | Module   |     |
+|     |     |                | session or    | halting  |     |
+module
+halting
+commands
+MAC Key  MAC Key input  BRAM:Plaintext  Until module  Close
+|     |     | Microblaze     | reboot,       | session  |     |
+| --- | --- | -------------- | ------------- | -------- | --- |
+|     |     | RAM:Plaintext  | execution of  | Reboot   |     |
+|     |     |                | MAC close     | Module   |     |
+|     |     |                | session or    | halting  |     |
+module
+halting
+commands
+Role Pin  Role pin input  BRAM:Plaintext  Until module  Reboot
+|     |     | Microblaze     | reboot,       | Change   |     |
+| --- | --- | -------------- | ------------- | -------- | --- |
+|     |     | RAM:Plaintext  | execution of  | Role     |     |
+|     |     |                | the change    | Module   |     |
+|     |     |                | role pin or   | halting  |     |
+module
+halting
+commands
+User Session  User Session  BRAM:Plaintext  Until module  Reboot
+| Pin  | Pin input  | Microblaze     | reboot or TBD  | Close    |     |
+| ---- | ---------- | -------------- | -------------- | -------- | --- |
+|      |            | RAM:Plaintext  |                | session  |     |
+Module
+halting
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 27 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+| Codan DTC Communications MESH SDR Cryptographic Module  |     |     |     |     |     |
+| ------------------------------------------------------- | --- | --- | --- | --- | --- |
+Name  Input - Output  Storage  Storage  Zeroization  Related
+|             |            |                 | Duration      |          | SSPs  |
+| ----------- | ---------- | --------------- | ------------- | -------- | ----- |
+| Module MAC  | MAC        | BRAM:Plaintext  | Until module  | Close    |       |
+| Reference   | Reference  | Microblaze      | reboot,       | session  |       |
+Authentication  Authentication  RAM:Plaintext  execution of  Reboot
+| Key  | Key input  |     | the MAC        | Module   |     |
+| ---- | ---------- | --- | -------------- | -------- | --- |
+|      |            |     | close session  | halting  |     |
+or module
+halting
+command
+| Microblaze  | MAC        | BRAM:Plaintext  | Until module  | Reboot  |     |
+| ----------- | ---------- | --------------- | ------------- | ------- | --- |
+| FPGA MAC    | Reference  | Microblaze      | reboot,       | Close   |     |
+Reference  Authentication  RAM:Plaintext  execution of  session
+| Authentication  | Key input  |     | the MAC        | Module   |     |
+| --------------- | ---------- | --- | -------------- | -------- | --- |
+| Key             |            |     | close session  | halting  |     |
+or module
+halting
+command
+Table 17: SSP Table 2
+
+|     |     |     |     |     |     |
+| --- | --- | --- | --- | --- | --- |
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 28 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+| Codan DTC Communications MESH SDR Cryptographic Module  |     |     |     |     |     |     |
+| ------------------------------------------------------- | --- | --- | --- | --- | --- | --- |
+10 Self-Tests
+This section specifies the pre-operational and conditional self-tests performed by the module. The pre-operational
+and conditional self-tests ensure that the module is not corrupted and that the cryptographic algorithms work as
+expected.
+The module transitions to the operational state once the User role is authenticated after the pre-
+operational and conditional self-tests are passed successfully.
+10.1 Pre-Operational Self-Tests
+The Pre-Operational Self-Tests are detailed in the table below.
+| Algorithm  | Test        | Test    | Test  | Indicator  | Details  |     |
+| ---------- | ----------- | ------- | ----- | ---------- | -------- | --- |
+| or Test    | Properties  | Method  | Type  |            |          |     |
+HMAC- 256 – bit  KAT  SW/FW  FIPS_OK  Module and Microblaze FPGA
+| SHA2-256  | key  |     | Integrity  |     | firmware images verified on   |     |
+| --------- | ---- | --- | ---------- | --- | ----------------------------- | --- |
+| (A7334)   |      |     |            |     | every power-up by performing  |     |
+separate HMAC-SHA2-256
+Load Tests
+Table 18: Pre-Operational Self-Tests
+
+10.2 Conditional Self-Tests
+The Conditional Self-Tests are detailed on the table below.
+| Algorithm  | Test        | Test    | Test  | Indicator  | Details  | Conditions  |
+| ---------- | ----------- | ------- | ----- | ---------- | -------- | ----------- |
+| or Test    | Properties  | Method  | Type  |            |          |             |
+AES-ECB  128 and 256- KAT  CAST  FIPS_OK  Encryption  During Setup
+|     | bit key,  |     |     |     |     | and             |
+| --- | --------- | --- | --- | --- | --- | --------------- |
+|     | encrypt   |     |     |     |     | initialization  |
+and after
+successful
+first
+successful
+User role
+authentication
+AES-ECB  128 and 256- KAT  CAST  FIPS_OK  Decryption  During Setup
+|     | bit key,  |     |     |     |     | and             |
+| --- | --------- | --- | --- | --- | --- | --------------- |
+|     | decryp    |     |     |     |     | initialization  |
+and after
+successful
+first
+successful
+User role
+authentication
+AES-CBC- 128 and 256- KAT  CAST  FIPS_OK  Encryption  During Setup
+| CS2  | bit key,  |     |     |     |     | and             |
+| ---- | --------- | --- | --- | --- | --- | --------------- |
+|      | encrypt   |     |     |     |     | initialization  |
+and after
+successful
+first
+successful
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 29 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+| Codan DTC Communications MESH SDR Cryptographic Module  |             |         |       |            |          |             |
+| ------------------------------------------------------- | ----------- | ------- | ----- | ---------- | -------- | ----------- |
+| Algorithm                                               | Test        | Test    | Test  | Indicator  | Details  | Conditions  |
+| or Test                                                 | Properties  | Method  | Type  |            |          |             |
+User role
+authentication
+AES-CBC- 128 and 256- KAT  CAST  FIPS_OK  Decryption  During Setup
+| CS2  | bit key,  |     |     |     |     | and             |
+| ---- | --------- | --- | --- | --- | --- | --------------- |
+|      | decrypt   |     |     |     |     | initialization  |
+and after
+successful
+first
+successful
+User role
+authentication
+SHA2-256  256-bit hash  KAT  CAST  FIPS_OK  Hash  During Setup
+and
+initialization
+and after first
+successful
+User role
+authentication
+| HMAC-     | 256-bit key  | KAT  | CAST  | FIPS_OK  | MAC           | During Setup     |
+| --------- | ------------ | ---- | ----- | -------- | ------------- | ---------------- |
+| SHA2-256  |              |      |       |          | Generation    | and              |
+| (A7334)   |              |      |       |          | and           | initialization   |
+|           |              |      |       |          | Verification  | and after first  |
+successful
+User role
+authentication
+EDC-64  64-bit value  KAT  Critical  FIPS_OK  EDC  During Setup
+|     |     |     | Function  |     | Generation    | and              |
+| --- | --- | --- | --------- | --- | ------------- | ---------------- |
+|     |     |     |           |     | and           | initialization   |
+|     |     |     |           |     | verification  | and after first  |
+successful
+User role
+authentication
+Module  HMAC-SHA2- MAC  SW/FW  FIPS_OK  Verification  At module
+| Firmware   | 256 with        | Verification  | Load  |     | of Module    | power-up        |
+| ---------- | --------------- | ------------- | ----- | --- | ------------ | --------------- |
+| Load Test  | Module MAC      |               |       |     | firmware at  | after Setup     |
+|            | Reference       |               |       |     | Load Test    | and             |
+|            | authentication  |               |       |     |              | initialization  |
+key
+Microblaze  HMAC-SHA2- MAC  SW/FW  FIPS_OK  Verification  At module
+| FPGA       | 256 with        | Verification  | Load  |     | of           | power-up        |
+| ---------- | --------------- | ------------- | ----- | --- | ------------ | --------------- |
+| Firmware   | Microblaze      |               |       |     | Microblaze   | after Setup     |
+| Load Test  | FPGA MAC        |               |       |     | FPGA         | and             |
+|            | Reference       |               |       |     | firmware at  | initialization  |
+|            | authentication  |               |       |     | Load Test    |                 |
+key
+Table 19: Conditional Self-Tests
+
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 30 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+Codan DTC Communications MESH SDR Cryptographic Module
+On power-up the bitstream image, pre-computed integrity test values and the reference authentication keys are
+passed from external Flash and DDR memory to the Xilinx Zynq 7030 chip. The on-chip Zynq ARM CPU and the
+Processor System (PS) then instantiate the MicroBlaze softcore processor and Zynq Programmable Logic (PL) portion
+of the FPGA. The bitstream image, pre-computed integrity test values and reference authentication keys are passed
+to the FPGA’s PL. Immediately after the firmware is loaded the module’s CAST’s are executed. The firmware load
+tests on the MicroBlaze FPGA firmware and the module portion of the firmware immediately follow. Upon verifying
+the authenticity of the MicroBlaze FPGA and module firmware, the CO replaces the default authentication pin with
+a new CO role pin. This command triggers the execution of the CASTs a second time. The CO then authenticates
+using their new CO role pin and sets the User role pin. The user role authentication triggers the execution of the
+CASTs a third time. If the CASTs successfully complete the module enters the operational state (FIPS_OPERATIONAL).
+User Session Pins are set by the User role when new User sessions are requested.
+
+By design, module services are not available until the successful completion of the firmware load test and the
+conditional self-tests, therefore, the data output interface is inhibited during the execution of the self-tests and in
+case of error.
+
+10.3 Periodic Self-Test Information
+Pre-operational self-tests can be run on-demand, for periodic testing, by rebooting the module.
+| Algorithm or  | Test Method  | Test Type  | Period  | Periodic  |
+| ------------- | ------------ | ---------- | ------- | --------- |
+| Test          |              |            |         | Method    |
+HMAC-SHA2- KAT  SW/FW Integrity  On Demand  Reboot, reset or
+| 256 (A7334)  |     |     |     | power cycle  |
+| ------------ | --- | --- | --- | ------------ |
+Table 20: Pre-Operational Periodic Information
+
+| Algorithm or  | Test Method  | Test Type  | Period     | Periodic          |
+| ------------- | ------------ | ---------- | ---------- | ----------------- |
+| Test          |              |            |            | Method            |
+| AES-ECB       | KAT          | CAST       | On Demand  | Reboot, reset or  |
+power cycle
+| AES-ECB  | KAT  | CAST  | On Demand  | Reboot, reset or  |
+| -------- | ---- | ----- | ---------- | ----------------- |
+power cycle
+| AES-CBC-CS2  | KAT  | CAST  | On Demand  | Reboot, reset or  |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+power cycle
+| AES-CBC-CS2  | KAT  | CAST  | On Demand  | Reboot, reset or  |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+power cycle
+| SHA2-256  | KAT  | CAST  | On Demand  | Reboot, reset or  |
+| --------- | ---- | ----- | ---------- | ----------------- |
+power cycle
+| HMAC-SHA2-   | KAT  | CAST               | On Demand  | Reboot, reset or  |
+| ------------ | ---- | ------------------ | ---------- | ----------------- |
+| 256 (A7334)  |      |                    |            | power cycle       |
+| EDC-64       | KAT  | Critical Function  | On Demand  | Reboot, reset or  |
+power cycle
+Module  MAC Verification  SW/FW Load  On Demand  Reboot, reset or
+| Firmware Load  |     |     |     | power cycle  |
+| -------------- | --- | --- | --- | ------------ |
+Test
+Microblaze  MAC Verification  SW/FW Load  On Demand  Reboot, reset or
+| FPGA Firmware  |     |     |     | power cycle  |
+| -------------- | --- | --- | --- | ------------ |
+Load Test
+Table 21: Conditional Periodic Information
+
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 31 of 34
+
+FIPS 140-3 Non-Proprietary Security Policy
+| Codan DTC Communications MESH SDR Cryptographic Module  |     |     |     |
+| ------------------------------------------------------- | --- | --- | --- |
+10.4 Error States
+The table below shows the different causes that lead to the Error States and the status indicators reported.
+| Name  Description  | Conditions  | Recovery  | Indicator  |
+| ------------------ | ----------- | --------- | ---------- |
+Method
+Halt  The module  (1) Failure in  The  (1) Status is set to “halt”, the module
+state  is halted in  SW/FW Load  module  is halted and the module outputs the
+case of error  Test, second  can only  FIPS_MB_FAULT error. (2) Status is
+|     | execution of        | recover the  | set to “halt”, the module is halted,  |
+| --- | ------------------- | ------------ | ------------------------------------- |
+|     | Cryptographic       | normal       | and the module outputs the following  |
+|     | algorithm KATs,     | operation    | error codes: •                        |
+|     | EDC-64 KAT          | after a      | FIPS_KAT_HASH64_FAIL in case          |
+|     | and CO/User         | module       | of error in the EDC-64 KAT •          |
+|     | authentication or   | reset or     | FIPS_KAT_SHA2_FAIL in case of         |
+|     | normal              | reboot       | error in the SHA2-256 KAT •           |
+|     | operation. (2)      |              | FIPS_KAT_SHA2_HMAC_FAIL in            |
+|     | First execution of  |              | case of error in the HMAC-SHA256      |
+|     | Cryptographic       |              | KAT • FIPS_KAT_AES_FAIL in case       |
+|     | algorithm KATs      |              | of error in the ECB and CBC-CS2       |
+encryption/decryption KATs
+Table 22: Error States
+
+The module enters this state in case of error during the execution of the pre-operational self-tests, conditional self-
+tests, invalid authentication attempt or in case of failure during normal operation.
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 32 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+When the module is powered on and after loading the firmware and executing the cryptographic algorithm KATs
+without any operator intervention, the module requires the CO authentication using the default CO Role Pin pre-
+configured during the manufacturing process. Once the CO is authenticated, a new CO Role Pin is required to replace
+the default authentication data.
+The CO authenticates using the new CO role pin and then User Role Pin is set by the CO. Once the User Role is
+authenticated, then the module enters the operational state (FIPS_OPERATIONAL).
+A User can authenticate to the module using their User Role pin and request new sessions utilizing User Session Pin
+and verify that the module name and version match with the versioning information on the module certificate by
+executing the “Show Module and Version Information” service.
+11.2 Administrator Guidance
+No additional guidance for the administrator other than the indicated in the previous paragraph is required to
+perform the secure initialization of the module.
+11.3 Non-Administrator Guidance
+Once the module is initialized by the CO as indicated above, a User operator can request the Approved services
+supported by the module without requiring special instructions.
+11.4 End of Life
+All SSPs and sensitive information are removed from the module when it is powered off, or when the CO or User
+executes the “module halt” command. This will transition the module back to its factory state.
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 33 of 34
+
+Codan DTC Communications MESH SDR Cryptographic Module FIPS 140-3 Non-Proprietary Security Policy
+12 Mitigation of Other Attacks
+The module does not offer mitigation of other attacks and therefore this section is not applicable.
+Conan DTC Communications 2025
+This document may be reproduced and distributed only in its original entirety without revision
+Page 34 of 34

@@ -1,0 +1,1072 @@
+Hitachi Vantara, Ltd.
+Hitachi Storage Hardware Encryption Module
+FIPS 140-3 Non-Proprietary Security Policy
+Page 1 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+Table of Contents
+1 General ................................................................................................................................... 5
+1.1 Overview .......................................................................................................................... 5
+1.2 Security Levels ................................................................................................................. 5
+2 Cryptographic Module Specification ........................................................................................ 5
+2.1 Description ....................................................................................................................... 5
+2.2 Tested and Vendor Affirmed Module Version and Identification ........................................ 7
+2.3 Excluded Components ...................................................................................................... 7
+2.4 Modes of Operation .......................................................................................................... 7
+2.5 Algorithms ........................................................................................................................ 8
+2.6 Security Function Implementations ................................................................................... 9
+2.7 Algorithm Specific Information .......................................................................................... 9
+2.8 RBG and Entropy ............................................................................................................10
+2.9 Key Generation................................................................................................................10
+2.10 Key Establishment .........................................................................................................10
+2.11 Industry Protocols ..........................................................................................................10
+3 Cryptographic Module Interfaces............................................................................................10
+3.1 Ports and Interfaces ........................................................................................................10
+4 Roles, Services, and Authentication .......................................................................................11
+4.1 Authentication Methods ...................................................................................................11
+4.2 Roles ...............................................................................................................................11
+4.3 Approved Services ..........................................................................................................12
+4.4 Non-Approved Services ...................................................................................................16
+4.5 External Software/Firmware Loaded ................................................................................16
+5 Software/Firmware Security ...................................................................................................16
+5.1 Integrity Techniques ........................................................................................................16
+5.2 Initiate on Demand ..........................................................................................................16
+6 Operational Environment........................................................................................................16
+6.1 Operational Environment Type and Requirements ..........................................................16
+7 Physical Security ....................................................................................................................16
+7.1 Mechanisms and Actions Required..................................................................................16
+8 Non-Invasive Security ............................................................................................................20
+9 Sensitive Security Parameters Management ..........................................................................20
+9.1 Storage Areas .................................................................................................................20
+9.2 SSP Input-Output Methods ..............................................................................................21
+9.3 SSP Zeroization Methods ................................................................................................21
+Page 2 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+9.4 SSPs ...............................................................................................................................21
+10 Self-Tests .............................................................................................................................23
+10.1 Pre-Operational Self-Tests ............................................................................................23
+10.2 Conditional Self-Tests ....................................................................................................23
+10.3 Periodic Self-Test Information ........................................................................................24
+10.4 Error States ...................................................................................................................25
+11 Life-Cycle Assurance ...........................................................................................................25
+11.1 Installation, Initialization, and Startup Procedures ..........................................................25
+11.2 Administrator Guidance .................................................................................................26
+11.3 Non-Administrator Guidance ..........................................................................................26
+11.4 Design and Rules ..........................................................................................................26
+11.6 End of Life .....................................................................................................................27
+12 Mitigation of Other Attacks ...................................................................................................27
+Page 3 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+List of Tables
+Table 1: Security Levels ............................................................................................................. 5
+Table 2: Tested Module Identification – Hardware ..................................................................... 7
+Table 3: Modes List and Description .......................................................................................... 8
+Table 4: Approved Algorithms .................................................................................................... 8
+Table 5: Security Function Implementations ............................................................................... 9
+Table 6: Ports and Interfaces ....................................................................................................11
+Table 7: Authentication Methods ...............................................................................................11
+Table 8: Roles ...........................................................................................................................11
+Table 9: Approved Services ......................................................................................................15
+Table 10: Mechanisms and Actions Required ...........................................................................17
+Table 11: Storage Areas ...........................................................................................................21
+Table 12: SSP Input-Output Methods ........................................................................................21
+Table 13: SSP Zeroization Methods ..........................................................................................21
+Table 14: SSP Table 1 ..............................................................................................................22
+Table 15: SSP Table 2 ..............................................................................................................22
+Table 16: Pre-Operational Self-Tests ........................................................................................23
+Table 17: Conditional Self-Tests ...............................................................................................24
+Table 18: Pre-Operational Periodic Information .........................................................................24
+Table 19: Conditional Periodic Information ................................................................................24
+Table 20: Error States ...............................................................................................................25
+List of Figures
+Figure 1-1: Hitachi Storage Hardware Encryption Module .......................................................... 6
+Figure 2-2: Block Diagram.......................................................................................................... 7
+Page 4 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+1 General
+1.1 Overview
+
+This document is the non-proprietary FIPS 140-3 Security Policy of the Hitachi Storage Hardware
+Encryption Module. It contains the security rules under which the module must operate and
+describes how this module meets the requirements as specified in FIPS PUB 140-3 (Federal
+Information Processing Standards Publication 140-3) for an overall Security Level 2 module.
+
+1.2 Security Levels
+
+| Section  | Title                                    | Security Level  |
+| -------- | ---------------------------------------- | --------------- |
+| 1        | General                                  | 2               |
+| 2        | Cryptographic module specification       | 2               |
+| 3        | Cryptographic module interfaces          | 2               |
+| 4        | Roles, services, and authentication      | 2               |
+| 5        | Software/Firmware security               | 2               |
+| 6        | Operational environment                  | N/A             |
+| 7        | Physical security                        | 2               |
+| 8        | Non-invasive security                    | N/A             |
+| 9        | Sensitive security parameter management  | 2               |
+| 10       | Self-tests                               | 2               |
+| 11       | Life-cycle assurance                     | 2               |
+| 12       | Mitigation of other attacks              | N/A             |
+|          | Overall Level                            | 2               |
+Table 1: Security Levels
+
+2 Cryptographic Module Specification
+2.1 Description
+
+Purpose and Use:
+
+The Hitachi Storage Hardware Encryption Module (hereafter denoted the module) provides
+data-at-rest encryption for Hitachi storage systems. In other words, the module encrypts data
+written to the DRAM and decrypts data read from the DRAM using XTS-AES. The XTS-AES
+mode has been approved by CMVP for protecting the confidentiality of data on storage devices.
+
+Module Type: Hardware
+
+Module Embodiment: Multi-Chip Embedded
+
+Cryptographic Boundary:
+
+The black bold-bordered line in Figure 1-2 indicates the cryptographic boundary. As shown in
+the photos in the Cryptographic Module section (Figure 1-1), the cryptographic boundary
+  Page 5 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+corresponds to the entire physical perimeter of the chassis unit. The four major components
+included within the cryptographic boundary in Figure 1-2 are the fan, power circuit, FPGA, and
+SPI ROM. The cryptographic functions are implemented by the FPGA.
+The following cryptographic algorithms are implemented in the FPGA:
+Hitachi Storage Hardware Encryption Module implementing
+HMAC (A7561) / KW (A7562) / AES-XTS0 (A7563) / AES-XTS1 (A7564),
+as well as ECDSA (A4875) and SHA3-384 (A4875).
+The ECDSA and SHA3-384 algorithms are implemented in Versal ACAP SW (A4875).
+Figure 1-1: Hitachi Storage Hardware Encryption Module
+Page 6 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+Figure 2-2: Block Diagram
+2.2 Tested and Vendor Affirmed Module Version and Identification
+Tested Module Identification – Hardware:
+Model Hardware Version Firmware Processors Features
+and/or Part Version
+Number
+x0000_0000 e2000003_25101000_00000000 ED020009 MicroBlazes
+Table 2: Tested Module Identification – Hardware
+The model and/or part number indicate the package version. The hardware version refers to the
+version of the FPGA configuration data, Boot FW, BootROM, PLM FW and PSM FW. The
+firmware version represents the version of the Main FW. The package version, hardware
+version, and firmware version can all be read from the registers.
+2.3 Excluded Components
+N/A.
+2.4 Modes of Operation
+Modes List and Description:
+Page 7 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+| Mode  | Description  |     |     | Type  | Status Indicator  |     |
+| ----- | ------------ | --- | --- | ----- | ----------------- | --- |
+Name
+Approved  All services are available in this  Approved  The successful completion of
+mode of operation (when configured  a service is an implicit
+as per the instructions in Section 11  indicator for the use of an
+|     | of this document).  |     |     |     | approved service.  |     |
+| --- | ------------------- | --- | --- | --- | ------------------ | --- |
+Table 3: Modes List and Description
+
+The module only supports approved mode of operation, and therefore, only supports approved
+security functions. No other modes of operation and no other security functions are
+implemented.
+
+2.5 Algorithms
+
+Approved Algorithms:
+
+| Algorithm  |     | CAVP Cert  | Properties           |     |     | Reference   |
+| ---------- | --- | ---------- | -------------------- | --- | --- | ----------- |
+| AES-ECB    |     | A7562      | Direction - Decrypt  |     |     | SP 800-38A  |
+Key Length - 256
+| AES-ECB  |     | A7563,  | Direction - Decrypt, Encrypt  |     |     | SP 800-38A  |
+| -------- | --- | ------- | ----------------------------- | --- | --- | ----------- |
+|          |     | A7564   | Key Length - 256              |     |     |             |
+| AES-KW   |     | A7562   | Direction - Decrypt           |     |     | SP 800-38F  |
+Key Length - 256
+AES-XTS Testing  A7563,  Direction - Decrypt, Encrypt  SP 800-38E
+| Revision 2.0  |     | A7564  | Key Length - 256           |     |     |             |
+| ------------- | --- | ------ | -------------------------- | --- | --- | ----------- |
+| ECDSA SigVer  |     | A4875  | Curve - P-384              |     |     | FIPS 186-4  |
+| (FIPS186-4)   |     |        | Hash Algorithm - SHA3-384  |     |     |             |
+HMAC-SHA2-256  A7561  Key Length - Key Length: 256  FIPS 198-1
+SHA2-256  A7561  Message Length - Message Length: 8- FIPS 180-4
+4096 Increment 8
+SHA3-384  A4875  Message Length - Message Length: 0- FIPS 202
+64864 Increment 8
+Table 4: Approved Algorithms
+
+Vendor-Affirmed Algorithms:
+
+N/A for this module.
+
+Non-Approved, Allowed Algorithms:
+
+N/A for this module.
+
+Non-Approved, Allowed Algorithms with No Security Claimed:
+
+N/A for this module.
+|     |     |     | Page 8 of 27  |     |     |     |
+| --- | --- | --- | ------------- | --- | --- | --- |
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+Non-Approved, Not Allowed Algorithms:
+
+N/A for this module.
+
+2.6 Security Function Implementations
+
+| Name        | Type       | Description       | Properties  | Algorithms        |
+| ----------- | ---------- | ----------------- | ----------- | ----------------- |
+| Encryption  | BC-UnAuth  | Encryption using  |             | AES-XTS           |
+|             |            | AES-XTS.          |             | Testing Revision  |
+2.0: (A7563,
+A7564)
+AES-ECB:
+(A7563, A7564)
+| Decryption  | BC-UnAuth  | Decryption using   |     | AES-XTS           |
+| ----------- | ---------- | ------------------ | --- | ----------------- |
+|             |            | AES-XTS.           |     | Testing Revision  |
+2.0: (A7563,
+A7564)
+AES-ECB:
+(A7563, A7564)
+KTS-Unwrap  KTS-Unwrap  Key unwrapping  Standard:SP  AES-KW:
+|     |     | using AES-KW  | 800-38F  | (A7562)  |
+| --- | --- | ------------- | -------- | -------- |
+AES-ECB:
+(A7562)
+| SHA  | SHA  | Compute         |     | SHA2-256:  |
+| ---- | ---- | --------------- | --- | ---------- |
+|      |      | message digest  |     | (A7561)    |
+using SHA2-256
+| Message         | MAC  | Compute MAC  |     | HMAC-SHA2-    |
+| --------------- | ---- | ------------ | --- | ------------- |
+| Authentication  |      | tags using   |     | 256: (A7561)  |
+| Code            |      | HMAC         |     |               |
+ECDSA SigVer  DigSig-SigVer  Digital Signature    ECDSA SigVer
+|     |     | Verification  |     | (FIPS186-4):  |
+| --- | --- | ------------- | --- | ------------- |
+|     |     | using ECDSA   |     | (A4875)       |
+SHA3-384:
+(A4875)
+Table 5: Security Function Implementations
+
+2.7 Algorithm Specific Information
+
+AES XTS:
+In the AES algorithm's XTS mode, data exceeding 2^20 blocks (16MB) is not processed.
+Additionally, the module strictly checks that the Data Encryption Key (DEK) and the Tweak Key
+(IV_Key) are not identical during key registration (performing the register key service). During the
+Register key service, the module explicitly checks that Key_1 and Key_2 are not identical. If
+Key_1 equals Key_2, the key registration is rejected.
+|     |     | Page 9 of 27  |     |     |
+| --- | --- | ------------- | --- | --- |
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+Per IG C.I, AES-XTS keys (i.e., Key_1 and Key_2) entered into the module shall be generated
+and/or established independently according to NIST SP 800-133rev2, Section 6.3. for an
+approved use of AES-XTS.
+ECDSA:
+The module implements ECDSA signature verification function that was CAVP-tested against
+FIPS PUB 186-4 prior to the Feb 5, 2024. This test is mathematically identical to the FIPS PUB
+186-5 tests. Thus, as allowed per Additional Comment #3 under FIPS 140-3 IG C.K, compliance
+with the FIPS PUB 186-5 tests is claimed.
+2.8 RBG and Entropy
+N/A for this module.
+2.9 Key Generation
+N/A for this module.
+2.10 Key Establishment
+The Key Transport Schemes(KTS) as specified in SP 800-38F implemented by the module are
+listed in Section 2.5 Algorithms and Section 2.6 Security Function Implementations.
+2.11 Industry Protocols
+N/A for this module.
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+Physical Port Logical Data That Passes
+Interface(s)
+PCI-express(Main Data Input module control data (command) input, module status
+Edge Connector) Data Output data(command response) output, plaintext data
+Control input/output, cipher text data input/output
+Input
+Status
+Output
+Power(Main Edge Power 12V power input
+Connector)
+Hotline(Main Edge Control module control data input, module status data output,
+Connector) Input reset
+Status
+Output
+I2C (Main Edge Control power circuit log information
+Connector) Input
+Status
+Output
+Page 10 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+| Physical Port  | Logical  |     | Data That Passes  |     |     |
+| -------------- | -------- | --- | ----------------- | --- | --- |
+Interface(s)
+| LED  | Status  |     | power supply status  |     |     |
+| ---- | ------- | --- | -------------------- | --- | --- |
+Output
+Table 6: Ports and Interfaces
+
+4 Roles, Services, and Authentication
+
+4.1 Authentication Methods
+
+| Method  | Description  |     | Security   | Strength Each  | Strength per  |
+| ------- | ------------ | --- | ---------- | -------------- | ------------- |
+| Name    |              |     | Mechanism  | Attempt        | Minute        |
+Authentication  The module  Password  1/2^256, The  200/2^256, Since
+Data  enforces role  Based  probability that a  authentication
+|     | separation by         |     |     | random attempt      | requires more than   |
+| --- | --------------------- | --- | --- | ------------------- | -------------------- |
+|     | requiring 256-bit     |     |     | will succeed or a   | 300ms in a worst     |
+|     | Authentication        |     |     | false acceptance    | case scenario, the   |
+|     | Data for the two      |     |     | will succeed or a   | module can           |
+|     | roles: USR and        |     |     | false acceptance    | perform at most      |
+|     | COR. The              |     |     | will occur depends  | 200 times            |
+|     | Authentication        |     |     | on 256-bit          | Authentication Data  |
+|     | Data for each role    |     |     | Authentication      | per minute.          |
+|     | is inputted in        |     |     | Data. Therefore,    | Therefore, the       |
+|     | plaintext to          |     |     | the probability is  | probability that     |
+|     | authenticate the      |     |     | 1/2^256, which is   | multiple attacks     |
+|     | operator when it      |     |     | less than           | within a given       |
+|     | logs in as the role.  |     |     | 1/1,000,000.        | minute will be       |
+The module can be  successful is
+logged in from the  200/2^256, which
+COR to the USR.  is less than
+1/100,000.
+Table 7: Authentication Methods
+
+4.2 Roles
+
+| Name  |     | Type  | Operator Type  |     | Authentication Methods  |
+| ----- | --- | ----- | -------------- | --- | ----------------------- |
+| COR   |     | Role  | CO             |     | Authentication Data     |
+| USR   |     | Role  | CO             |     | Authentication Data     |
+Table 8: Roles
+
+The roles(COR and USR) support the services listed in the table.
+Both COR and USR are defined as Crypto Officer(Operator Type) in the context of FIPS
+definitions.
+
+|     |     |     | Page 11 of 27  |     |     |
+| --- | --- | --- | -------------- | --- | --- |
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+4.3 Approved Services
+
+| Name  | Description  | Indicator  | Inputs  | Outp Securit | SSP     |
+| ----- | ------------ | ---------- | ------- | ------------ | ------- |
+|       |              |            |         | uts  y       | Access  |
+Functio
+ns
+| Operato | Set             | The        | Command to  | Status  SHA  | COR  |
+| ------- | --------------- | ---------- | ----------- | ------------ | ---- |
+| r       | Authentication  | ADMIN_STS  | Operator    | of the       | -    |
+Manage Data for each  field of the  Management compl Authentic
+| ment  | operator(COR     | ACQ(command      | ,             | etion  | ation    |
+| ----- | ---------------- | ---------------- | ------------- | ------ | -------- |
+|       | and USR) to log  | response) : 0x0  | Authenticatio |        | Data: W  |
+|       | in               |                  | n Data        |        | USR      |
+-
+Authentic
+ation
+Data: W
+Decrypt  Decrypts data  The IO_STS  Command to  Plaint Decrypti USR
+|     | using XTS-AES  | field of the  | Decrypt and  | ext  on  | - DEK: E  |
+| --- | -------------- | ------------- | ------------ | -------- | --------- |
+|     |                | IOCQ(comman   | Ciphertext   |          |           |
+d response for
+the data
+encryption/decr
+yption/copy)
+:0x0
+Encrypt  Encrypts data  The IO_STS  Command to  Ciphe Encrypti USR
+using XTS-AES  field of the  Encrypt and  rtext  on  - DEK: E
+|     |     | IOCQ(comman | Plaintext  |     |     |
+| --- | --- | ----------- | ---------- | --- | --- |
+d response for
+the data
+encryption/decr
+yption/copy)
+:0x0
+| Logout  | Operator logout  | The        | Command to  | None  None  | COR  |
+| ------- | ---------------- | ---------- | ----------- | ----------- | ---- |
+|         | of the module    | ADMIN_STS  | Logout FW   |             | USR  |
+field of the
+ACQ(command
+response) : 0x0
+| Register  | Register   | The              | Command to    | None  KTS- | COR       |
+| --------- | ---------- | ---------------- | ------------- | ---------- | --------- |
+| key       | keys(DEK,  | ADMIN_STS        | Register key  | Unwrap     | - KEK:    |
+|           | KEK,HMAC)  | field of the     | and the       |            | W,E       |
+|           |            | ACQ(command      | keys(DEK/K    |            | - DEK: W  |
+|           |            | response) : 0x0  | EK/HMAC)      |            | -         |
+HMAC_K
+ey: W
+USR
+- KEK:
+W,E
+- DEK: W
+-
+|     |     | Page 12 of 27  |     |     |     |
+| --- | --- | -------------- | --- | --- | --- |
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+| Name  | Description  | Indicator  | Inputs  | Outp Securit | SSP     |
+| ----- | ------------ | ---------- | ------- | ------------ | ------- |
+|       |              |            |         | uts  y       | Access  |
+Functio
+ns
+HMAC_K
+ey: W
+| Delete  | zeroizes the  | The              | Command to  | None  None  | COR       |
+| ------- | ------------- | ---------------- | ----------- | ----------- | --------- |
+| key     | Keys(KEK/DEK/ | ADMIN_STS        | Delete key  |             | - KEK: Z  |
+|         | HMAC_KEY)     | field of the     |             |             | -         |
+|         |               | ACQ(command      |             |             | HMAC_K    |
+|         |               | response) : 0x0  |             |             | ey: Z     |
+- DEK: Z
+USR
+- KEK: Z
+-
+HMAC_K
+ey: Z
+- DEK: Z
+| Firmwar  | Updates the        | The              | Command to    | None  Messag | COR       |
+| -------- | ------------------ | ---------------- | ------------- | ------------ | --------- |
+| e        | firmware           | ADMIN_STS        | Firmware      | e            | -         |
+| Update   |                    | field of the     | Update and    | Authenti     | HMAC_K    |
+|          |                    | ACQ(command      | Firmware      | cation       | ey: E     |
+|          |                    | response) : 0x0  | Image         | Code         |           |
+| Module   | Resets the         | None             | Power off/on  | None  ECDSA  | Unauthe   |
+| Reset(P  | module by power    |                  |               | SigVer       | nticated  |
+| eriodic  | off/on.  Zeroizes  |                  |               |              | - KEK: Z  |
+| self-    | SSPs, and          |                  |               |              | -         |
+| tests)   | perform the Self-  |                  |               |              | HMAC_K    |
+|          | Tests (Pre-        |                  |               |              | ey: Z     |
+|          | operational self-  |                  |               |              | - DEK: Z  |
+tests and
+CASTs)
+Partial  perform the Self- None  Recovery  None  None  Unauthe
+| Reset  | Tests(the CASTs  |     | Reset  |     | nticated  |
+| ------ | ---------------- | --- | ------ | --- | --------- |
+|        | excluding the    |     |        |     | COR       |
+|        | ECDSA SigVer     |     |        |     | USR       |
+(FIPS 186-4)
+(A4875) CAST)
+from any role or
+from error#2
+state
+| Login  | Login by        | The              | Command to  | None  SHA  | Unauthe   |
+| ------ | --------------- | ---------------- | ----------- | ---------- | --------- |
+|        | operator        | ADMIN_STS        | Login       |            | nticated  |
+|        | authentication  | field of the     |             |            | -         |
+|        |                 | ACQ(command      |             |            | Authentic |
+|        |                 | response) : 0x0  |             |            | ation     |
+Data: E
+COR
+-
+Authentic
+|     |     | Page 13 of 27  |     |     |     |
+| --- | --- | -------------- | --- | --- | --- |
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+| Name  | Description  | Indicator  | Inputs  | Outp Securit | SSP     |
+| ----- | ------------ | ---------- | ------- | ------------ | ------- |
+|       |              |            |         | uts  y       | Access  |
+Functio
+ns
+ation
+Data: E
+| Revert  | Zeroizes SSPs,   | The              | Command to  | None  None  | Unauthe   |
+| ------- | ---------------- | ---------------- | ----------- | ----------- | --------- |
+|         | and reset        | ADMIN_STS        | Revert      |             | nticated  |
+|         | authentication   | field of the     |             |             | -         |
+|         | data to factory  | ACQ(command      |             |             | Authentic |
+|         | default          | response) : 0x0  |             |             | ation     |
+Data: Z
+- KEK: Z
+-
+HMAC_K
+ey: Z
+- DEK: Z
+COR
+-
+Authentic
+ation
+Data: Z
+- KEK: Z
+-
+HMAC_K
+ey: Z
+- DEK: Z
+| Show    | Output the        | None  | Register      | Modul None  | Unauthe   |
+| ------- | ----------------- | ----- | ------------- | ----------- | --------- |
+| Status  | module status     |       | Access(read)  | e           | nticated  |
+|         | information such  |       |               | status      | COR       |
+|         | as the firmware-  |       |               | inform      | USR       |
+|         | related           |       |               | ation       |           |
+information. The
+following
+information can
+be displayed:
+Login Status,
+HSTATUS(Statu
+s of error
+conditions and
+operational state
+within the
+cryptographic
+module), KEK
+bitmap/DEK
+bitmap(KEK or
+DEK registration
+information), FW
+Bootloader
+Status(Result of
+|     |     | Page 14 of 27  |     |     |     |
+| --- | --- | -------------- | --- | --- | --- |
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+| Name  | Description  | Indicator  | Inputs  | Outp Securit | SSP     |
+| ----- | ------------ | ---------- | ------- | ------------ | ------- |
+|       |              |            |         | uts  y       | Access  |
+Functio
+ns
+the Integrity Test
+performed by
+Boot FW on
+Main FW),
+POST/KAT
+Status(result of
+CAST for Main
+FW)
+| Show     | Get power circuit  | None  | Service  | Power  None  | Unauthe   |
+| -------- | ------------------ | ----- | -------- | ------------ | --------- |
+| power    | log information    |       | request  | circuit      | nticated  |
+| circuit  |                    |       |          | log          | COR       |
+| log      |                    |       |          | inform       | USR       |
+ation
+Copy  Copy data from  The IO_STS  Command to  None  None  USR
+|     | the input buffer  | field of the    | copy, Data to  |     |     |
+| --- | ----------------- | --------------- | -------------- | --- | --- |
+|     | to the output     | IOCQ(comman     | be copied      |     |     |
+|     | buffer            | d response for  |                |     |     |
+the data
+encryption/decr
+yption/copy)
+:0x0
+| Show     | Outputting the      | None  | Register      | Packa None  | Unauthe   |
+| -------- | ------------------- | ----- | ------------- | ----------- | --------- |
+| Version  | module              |       | Access(read)  | ge          | nticated  |
+|          | identification and  |       |               | versio      | COR       |
+|          | the version         |       |               | n,          | USR       |
+|          | information.        |       |               | Hardw       |           |
+are
+versio
+n, and
+Firmw
+are
+versio
+n
+Table 9: Approved Services
+
+The approved services implemented by the module are listed in the tables above. Each service
+description also details how the service uses SSPs. The "Roles SSP Access" column defines
+the relationship between access to SSPs and the various module services. The access modes
+shown in the table are as follows:
+
+• E = Execute: The module executes using SSP.
+• W = Write: The module writes to SSP. This typically occurs after SSP is imported into the
+module, when the module generates SSP, or when it overwrites an existing SSP.
+• Z = Zeroize: The module zeroizes (erases) SSP.
+
+|     |     | Page 15 of 27  |     |     |     |
+| --- | --- | -------------- | --- | --- | --- |
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+4.4 Non-Approved Services
+N/A.
+4.5 External Software/Firmware Loaded
+The module supports firmware load testing using HMAC-SHA2-256 when uploading newly
+validated firmware. The HMAC_Key used for the firmware load test, referred to as the HMAC_Key,
+is registered via Register key service and utilized during the firmware load process. To load new
+firmware, the COR(Crypto Officer role) must authenticate to the module, preventing unauthorized
+access and misuse of the module. After successfully loading the update, the module transitions
+to an Idle state. If verification fails, the update attempt is rejected, an error response is returned
+by the module, and the Firmware Update is disallowed.
+Any firmware loaded into this module that is not shown on the module certificate, is out of the
+scope of this validation and requires a separate FIPS 140-3 validation.
+5 Software/Firmware Security
+5.1 Integrity Techniques
+The module contains six firmware (FPGA configuration data, Boot FW, BootROM, PLM FW,
+PSM FW, and Main FW).
+The module includes the following firmware components that include separate firmware integrity
+tests:
+− FPGA configuration data, Boot FW, PLM FW, and PSM FW: Signature Verification (ECDSA
+P-384),
+− Main FW: CRC16
+The BootROM firmware is implemented in non-reconfigurable memory as defined in IG 5.A.
+Therefore, the requirements of this area are not applicable to this firmware.
+5.2 Initiate on Demand
+Integrity tests are performed as part of the pre-operational self-tests. Thus, the integrity test can
+be initiated on demand by issuing the Module Reset.
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Limited
+7 Physical Security
+7.1 Mechanisms and Actions Required
+Page 16 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+Mechanism Inspection Inspection Guidance
+Frequency
+Tamper See the right Shown on Figures 7-3 and 7-5 with dashed arrows. Upon
+Evident Seal column receipt of the new module from Hitachi or whenever the
+existing module in the storage system is removed and re-
+installed, the Crypto Officer should visually inspect the
+module, and the tamper evident seals found on the module. It
+is recommended that the Crypto Officer inspects the tamper
+evident seal, each time the module can be disconnected from
+the storage system (when the storage system is powered off,
+in the case of the system maintenance, etc.). If evidence of
+tampering (including scratches or scrapes, signs of peeling
+off, tearing or damage) is detected, the Crypto Officer shall
+immediately refuse the module installation and notify the
+management. Crypto Officer shall also request a new
+replacement module with tamper evident seals by contacting
+Hitachi Customer Support. If no evidence of tampering is
+detected, the Crypto Officer may proceed with the installation
+of the module into the storage system.
+Metal frame See the right Shown on Figures 7-3 and 7-5 with dashed arrows. Upon
+with screw column receipt of the new module from Hitachi or whenever the
+existing module in the storage system is removed and re-
+installed, the Crypto Officer should visually inspect the module
+and the screws that secure the FAN found on the module. It is
+recommended that the Crypto Officer inspects the screws,
+each time the module can be disconnected from the storage
+system (when the storage system is powered off, in the case
+of the system maintenance, etc.). If evidence of tampering
+(including loose screws) is detected, the Crypto Officer shall
+immediately refuse the module installation and notify the
+management. The Crypto Officer shall also request a new
+replacement module with screws that secure the FAN by
+contacting Hitachi Customer Support.
+Table 10: Mechanisms and Actions Required
+The physical form of the module is depicted in Figure 7-1 to 7-6; the physical boundary of the
+cryptographic module is the enclosure of metal frame shown in the Figures. The module board is
+covered with the metal frame, and the tamper seal is on the screw. In addition, the black sheet is
+implemented to the circuit board to disturb access from the opening of the top, bottom and back
+side of the module as shown in Figure 7-2. The black sheet and the metal frame are opaque within
+the visible spectrum.
+Page 17 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+Figure 7-1: Front side of the module
+Figure 7-2: Back side of the module
+Page 18 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+Figure 7-3: Top side of the module
+Figure 7-4: Left side of the module
+Page 19 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+Figure 7-5: Right side of the module
+Figure 7-6: Bottom side of the module
+8 Non-Invasive Security
+The module does not implement non-invasive security techniques.
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+Page 20 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+| Storage  | Description  | Persistence  |     |     |     |
+| -------- | ------------ | ------------ | --- | --- | --- |
+| Area     |              | Type         |     |     |     |
+Name
+| RAM      | A volatile memory    | Dynamic  |     |     |     |
+| -------- | -------------------- | -------- | --- | --- | --- |
+| SPI ROM  | Non-Volatile memory  | Static   |     |     |     |
+Table 11: Storage Areas
+
+9.2 SSP Input-Output Methods
+
+| Name  | From  | To  Format  | Distribution  | Entry  | SFI or     |
+| ----- | ----- | ----------- | ------------- | ------ | ---------- |
+|       |       | Type        | Type          | Type   | Algorithm  |
+Edit auth  External (Outside of  SPI  Plaintext  Automated  Electronic  SHA
+|     | the cryptographic  | ROM  |     |     |     |
+| --- | ------------------ | ---- | --- | --- | --- |
+boundary)
+Register  External (Outside of  RAM  Encrypted  Automated  Electronic  KTS-
+| Key  | the cryptographic  |     |     |     | Unwrap  |
+| ---- | ------------------ | --- | --- | --- | ------- |
+boundary)
+Table 12: SSP Input-Output Methods
+
+The module does not support manual SSP input or intermediate SSP generation output.
+
+9.3 SSP Zeroization Methods
+
+| Zeroization  | Description  | Rationale  |     | Operator    |     |
+| ------------ | ------------ | ---------- | --- | ----------- | --- |
+| Method       |              |            |     | Initiation  |     |
+Delete key  The command to  The deleted cryptographic key is  Perform the Delete
+delete the  overwritten with all 0x0 or all 0xF,  key service
+|     | registered keys.  | resulting in an invalid state.  |     |     |     |
+| --- | ----------------- | ------------------------------- | --- | --- | --- |
+Revert  The command  The Authentication Data resets to  Perform the Revert
+|     | used to initialize  | the factory default value. All DEK,   |     | service.  |     |
+| --- | ------------------- | ------------------------------------- | --- | --------- | --- |
+|     | SSPs(factory        | KEK, and HMAC_Key are deleted         |     |           |     |
+|     | default).           | and overwritten with invalid values.  |     |           |     |
+The factory-default KEK is set as the
+initial value.
+Module  The operation to  By turning off the power, the  Perform the
+Reset  initialize SSP.  HMAC_Key, KEK, and DEK stored  Module
+|     |     | in RAM are volatilized. The factory- |     | Reset(Power off by  |     |
+| --- | --- | ------------------------------------ | --- | ------------------- | --- |
+|     |     | default KEK is set as the initial    |     | removing the        |     |
+|     |     | value.                               |     | module).            |     |
+Table 13: SSP Zeroization Methods
+
+9.4 SSPs
+
+|     |     | Page 21 of 27  |     |     |     |
+| --- | --- | -------------- | --- | --- | --- |
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+Name  Description  Size -  Type -  Generate Establishe Used By
+|     |     | Strengt | Category  | d By  | d By  |     |
+| --- | --- | ------- | --------- | ----- | ----- | --- |
+h
+| Authenticati | Pass         | 256 bits  | Authenticati |     |     | SHA  |
+| ------------ | ------------ | --------- | ------------ | --- | --- | ---- |
+| on Data      | phrase used  | - 256     | on Data -    |     |     |      |
+|              | for role     | bits      | CSP          |     |     |      |
+authenticati
+on
+| KEK       | Key         | 256 bits  | Symmetric  |     | KTS-    | KTS-         |
+| --------- | ----------- | --------- | ---------- | --- | ------- | ------------ |
+|           | encryption  | - 256     | Key - CSP  |     | Unwrap  | Unwrap       |
+|           | keys        | bits      |            |     |         |              |
+| HMAC_Key  | The key     | 256 bits  | Symmetric  |     | KTS-    | Message      |
+|           | used to     | - 256     | Key - CSP  |     | Unwrap  | Authenticati |
+|           | detect      | bits      |            |     |         | on Code      |
+tampering
+of the
+firmware
+during a
+Firmware
+Update
+| DEK  | Data        | 256 bits  | Symmetric  |     | KTS-    | Encryption  |
+| ---- | ----------- | --------- | ---------- | --- | ------- | ----------- |
+|      | encryption  | - 256     | Key - CSP  |     | Unwrap  | Decryption  |
+|      | keys        | bits      |            |     |         |             |
+Table 14: SSP Table 1
+
+| Name            | Input -  | Storage         | Storage   |     | Zeroization  | Related SSPs  |
+| --------------- | -------- | --------------- | --------- | --- | ------------ | ------------- |
+|                 | Output   |                 | Duration  |     |              |               |
+| Authentication  | Edit     | SPI             |           |     | Revert       |               |
+| Data            | auth     | ROM:Obfuscated  |           |     |              |               |
+KEK  Register  RAM:Plaintext  From input to  Delete key  KEK:Wrapped
+|     | Key  |     | zeroization or  |     | Revert  | by  |
+| --- | ---- | --- | --------------- | --- | ------- | --- |
+|     |      |     | module power    |     | Module  |     |
+|     |      |     | off.            |     | Reset   |     |
+HMAC_Key  Register  RAM:Plaintext  From input to  Delete key  KEK:Wrapped
+|     | Key  |     | zeroization or  |     | Revert  | by  |
+| --- | ---- | --- | --------------- | --- | ------- | --- |
+|     |      |     | module power    |     | Module  |     |
+|     |      |     | off.            |     | Reset   |     |
+DEK  Register  RAM:Plaintext  From input to  Delete key  KEK:Wrapped
+|     | Key  |     | zeroization or  |     | Revert  | by  |
+| --- | ---- | --- | --------------- | --- | ------- | --- |
+|     |      |     | module power    |     | Module  |     |
+|     |      |     | off.            |     | Reset   |     |
+Table 15: SSP Table 2
+
+*The KEKs are stored in volatile memory. After executing the Module Reset or Revert service,
+register the KEKs using the factory-default KEK following the procedure described in SP 11.2.
+|     |     |     | Page 22 of 27  |     |     |     |
+| --- | --- | --- | -------------- | --- | --- | --- |
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+10 Self-Tests
+10.1 Pre-Operational Self-Tests
+
+| Algorithm or  | Test        | Test    | Test  | Indicator  | Details  |     |
+| ------------- | ----------- | ------- | ----- | ---------- | -------- | --- |
+| Test          | Properties  | Method  | Type  |            |          |     |
+ECDSA  P-384 with  KAT  SW/FW  Module  Integrity test for Boot
+| SigVer       | SHA3-384  |      | Integrity  | becomes      | FW, PLM FW, PSM          |     |
+| ------------ | --------- | ---- | ---------- | ------------ | ------------------------ | --- |
+| (FIPS186-4)  |           |      |            | operational  | FW and FPGA              |     |
+| (A4875)      |           |      |            |              | configuration data       |     |
+| CRC16        | CRC16     | KAT  | SW/FW      | Module       | Integrity test for Main  |     |
+|              |           |      | Integrity  | becomes      | FW                       |     |
+operational
+Table 16: Pre-Operational Self-Tests
+
+If the firmware integrity tests fail, the module enters the error state.
+
+10.2 Conditional Self-Tests
+
+| Algorithm  | Test      | Test    | Test  Indicator  |     | Details  | Condition |
+| ---------- | --------- | ------- | ---------------- | --- | -------- | --------- |
+| or Test    | Propertie | Method  | Type             |     |          | s         |
+s
+| AES-       | Key sizes:  | KAT  | CAST  Module  |     | Encrypt  | Power on  |
+| ---------- | ----------- | ---- | ------------- | --- | -------- | --------- |
+| XTS(A7563) | 256 bits    |      | becomes       |     |          |           |
+| -Encrypt   |             |      | operational   |     |          |           |
+| AES-       | Key sizes:  | KAT  | CAST  Module  |     | Decrypt  | Power on  |
+| XTS(A7563) | 256 bits    |      | becomes       |     |          |           |
+| -Decrypt   |             |      | operational   |     |          |           |
+| AES-       | Key sizes:  | KAT  | CAST  Module  |     | Encrypt  | Power on  |
+| XTS(A7564) | 256 bits    |      | becomes       |     |          |           |
+| -Encrypt   |             |      | operational   |     |          |           |
+| AES-       | Key sizes:  | KAT  | CAST  Module  |     | Decrypt  | Power on  |
+| XTS(A7564) | 256 bits    |      | becomes       |     |          |           |
+| -Decrypt   |             |      | operational   |     |          |           |
+| AES-KW     | Key sizes:  | KAT  | CAST  Module  |     | Unwrap   | Power on  |
+| (A7562)    | 256 bits    |      | becomes       |     |          |           |
+operational
+| HMAC-        | Key sizes:  | KAT  | CAST  Module  |     | Message       | Power on  |
+| ------------ | ----------- | ---- | ------------- | --- | ------------- | --------- |
+| SHA2-256     | 256 bits    |      | becomes       |     | authenticatio |           |
+| (A7561)      |             |      | operational   |     | n             |           |
+| ECDSA        | P-384 with  | KAT  | CAST  Module  |     | Verify        | Power on  |
+| SigVer       | SHA3-384    |      | becomes       |     |               |           |
+| (FIPS186-4)  |             |      | operational   |     |               |           |
+(A4875)
+| Firmware   | HMAC-     | Firmwar | SW/F Success: the   |     | Hash  | Firmware  |
+| ---------- | --------- | ------- | ------------------- | --- | ----- | --------- |
+| load test  | SHA2-256  | e Load  | W  ADMIN_STS        |     |       | Update    |
+|            |           | Test    | Load  field of the  |     |       | Request   |
+ACQ(comman
+|     |     |     | Page 23 of 27  |     |     |     |
+| --- | --- | --- | -------------- | --- | --- | --- |
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+| Algorithm  | Test      | Test    | Test  Indicator  | Details  | Condition |
+| ---------- | --------- | ------- | ---------------- | -------- | --------- |
+| or Test    | Propertie | Method  | Type             |          | s         |
+s
+d
+response)=0x0
+, Failure:  the
+ADMIN_STS
+field of the
+ACQ=0x1
+Table 17: Conditional Self-Tests
+
+10.3 Periodic Self-Test Information
+
+| Algorithm or  | Test Method  |     | Test Type        | Period     | Periodic  |
+| ------------- | ------------ | --- | ---------------- | ---------- | --------- |
+| Test          |              |     |                  |            | Method    |
+| ECDSA SigVer  | KAT          |     | SW/FW Integrity  | On demand  | Manually  |
+(FIPS186-4)
+(A4875)
+| CRC16  | KAT  |     | SW/FW Integrity  | On demand  | Manually  |
+| ------ | ---- | --- | ---------------- | ---------- | --------- |
+Table 18: Pre-Operational Periodic Information
+
+| Algorithm or  | Test Method  |     | Test Type  | Period     | Periodic  |
+| ------------- | ------------ | --- | ---------- | ---------- | --------- |
+| Test          |              |     |            |            | Method    |
+| AES-          | KAT          |     | CAST       | On demand  | Manually  |
+XTS(A7563)-
+Encrypt
+| AES- | KAT  |     | CAST  | On demand  | Manually  |
+| ---- | ---- | --- | ----- | ---------- | --------- |
+XTS(A7563)-
+Decrypt
+| AES- | KAT  |     | CAST  | On demand  | Manually  |
+| ---- | ---- | --- | ----- | ---------- | --------- |
+XTS(A7564)-
+Encrypt
+| AES- | KAT  |     | CAST  | On demand  | Manually  |
+| ---- | ---- | --- | ----- | ---------- | --------- |
+XTS(A7564)-
+Decrypt
+| AES-KW  | KAT  |     | CAST  | On demand  | Manually  |
+| ------- | ---- | --- | ----- | ---------- | --------- |
+(A7562)
+| HMAC-SHA2- | KAT  |     | CAST  | On demand  | Manually  |
+| ---------- | ---- | --- | ----- | ---------- | --------- |
+256 (A7561)
+| ECDSA SigVer  | KAT  |     | CAST  | On demand  | Manually  |
+| ------------- | ---- | --- | ----- | ---------- | --------- |
+(FIPS186-4)
+(A4875)
+| Firmware load  | Firmware Load  |     | SW/FW Load  | N/A  | N/A  |
+| -------------- | -------------- | --- | ----------- | ---- | ---- |
+| test           | Test           |     |             |      |      |
+Table 19: Conditional Periodic Information
+
+The above conditions allow integrity tests and CAST to be conducted within the cryptographic
+boundary.
+
+|     |     |     | Page 24 of 27  |     |     |
+| --- | --- | --- | -------------- | --- | --- |
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+10.4 Error States
+
+| Name  Description  | Conditions  | Recovery  | Indicator  |
+| ------------------ | ----------- | --------- | ---------- |
+Method
+Error#1  A state when  Failed the Pre- Recovery  The module is aborted and
+the module has  operational self- can be  is not available for use.
+| encountered an    | tests(Integrity test for  | achieved    |     |
+| ----------------- | ------------------------- | ----------- | --- |
+| error condition.  | Boot FW, PLM FW,          | by issuing  |     |
+|                   | PSM FW and FPGA           | the Module  |     |
+|                   | configuration data) or    | Reset.      |     |
+the Cryptographic
+Known Answer self-
+tests of  ECDSA
+SigVer (FIPS186-4)
+(A4875).
+Error#2  Failed the  Failed the Pre- Recovery  Show status service
+| Cryptographic  | operational self- | can be  | outputs. The pre- |
+| -------------- | ----------------- | ------- | ----------------- |
+Known Answer  test(Main FW) or the  achieved  operational self-test:  FW
+self-tests.  Cryptographic  by issuing  Bootloader Status (Pass:
+|     | Known Answer self-   | the Module  | 0x80000003/ Failed:     |
+| --- | -------------------- | ----------- | ----------------------- |
+|     | tests excluding the  | Reset.      | 0x8000f070) The CASTs:  |
+|     | ECDSA SigVer         |             | KAT Status(Pass:        |
+|     | (FIPS 186-4)         |             | 0xED000000/Failed:      |
+|     | (A4875) CAST.        |             | 0xEDEEEEEE)             |
+FW  A state where  Failed the FW load  None  The ADMIN_STS field of
+| load  the FW load       | test.  |     | the ACQ(command         |
+| ----------------------- | ------ | --- | ----------------------- |
+| Test  test has failed.  |        |     | response) : 0x1(error)  |
+failed
+Table 20: Error States
+
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+
+Upon receiving of the new module from Hitachi, the Crypto Officer (COR or USR) should
+visually inspect the module, and the tamper evident seal found on the module, as described in
+Section 7.1 of this document.
+
+The module meets all the Level 2 requirements for FIPS 140-3. Follow the secure operations
+provided below to place the module in compliant state. Operating this module without
+maintaining the following settings would put module operated in a non-compliance state.
+
+Startup Procedures
+Confirm by executing the show status that the following versions match the Module
+Identification specified in Section 2.2.
+- Model/Part Number: PK_REV (package version)
+- Hardware Version: LSI_VER (hardware version)
+- Firmware Version: CCA_FW VERSION (firmware version)
+  Page 25 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+The default authentication data of the COR and USR must be changed upon first use as
+following procedure.
+1. Log in as the COR role using the factory default COR password and change the
+COR Authentication Data.
+2. Change the USR Authentication Data.
+The COR must register the KEKs and DEKs used during the operation. The procedure is as
+follows:
+1. Wrap the KEKs with the factory-default KEK and register them to the module.
+2. Zeroise the factory-default KEK using the Delete Key Service.
+Note that this procedure must also be performed after powering off the module and after
+executing the Revert service.
+The USR must configure and enforce the initialization procedures.
+1. Enable encryption and then create the parity group.
+2. Format the volumes at the parity group level.
+The initialization procedures are performed automatically when the module is inserted into
+the main controller.
+For other settings, please refer to Encryption License Key Users Guide Chapter 3.
+11.2 Administrator Guidance
+The COR must register the KEKs and DEKs used during the operation after powering off the
+module(Module Reset service) and after executing the Revert service. The procedure is as
+follows:
+1. Wrap the KEKs with the factory-default KEK and register them to the module.
+2. Zeroise the factory-default KEK using the Delete Key Service.
+All ports and logical interfaces described in this document are available to the Crypto Officer
+role(COR and USR). For services available with COR and USR, refer to the Approved Services
+Table in this document.
+11.3 Non-Administrator Guidance
+N/A
+11.4 Design and Rules
+The module design corresponds to the module security rules. This subsection documents the
+security rules enforced by the module to implement the security requirements of this FIPS 140-3
+Level 2 module.
+1. The module shall provide the COR role and the USR role.
+2. The operator shall be capable of commanding the module to perform the pre-operational self-
+tests and the cryptographic algorithm self-tests by issuing the Module Reset.
+Page 26 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).
+
+3. Pre-operational self-tests do not require any operator action.
+4. Data output shall be inhibited during self-tests, zeroization, and error states.
+5. Status information does not contain SSPs or sensitive data that if misused could lead to a
+compromise of the module.
+6. The module does not support degraded operation.
+7. The module does not support concurrent operators.
+8. The module does not support a maintenance interface or role.
+9. The module does not support manual key entry.
+10. The module does not have any external input/output devices used for entry/output of data.
+11.6 End of Life
+The SSPs, such as KEK, HMAC_Key, and DEK, are stored in volatile memory (RAM), meaning
+they are lost when the power is turned off. In contrast, Authentication Data is stored in SPI
+ROM, so it remains intact even when the power is off. Therefore, the Crypto Officers(COR and
+USR roles) must perform the operational procedure to initialize the authentication data (the
+Revert service) when the cryptographic module is removed.
+Based on the product life of internal components, the process for performing "End of Life" must
+occur at the point of maximum 20 years, starting from the manufacturing date of the module.
+12 Mitigation of Other Attacks
+The module does not provide mitigation of other attacks.
+Page 27 of 27
+© Hitachi Vantara, Ltd. 2025
+This document may be reproduced and distributed only in its original entirety (without revision).

@@ -1,0 +1,3527 @@
+KAYTUS SYSTEMS PTE. LTD.
+Linux OpenSSL FIPS Provider
+FIPS 140-3 Non-Proprietary Security Policy
+Page 1 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Table of Contents
+1 General ....................................................................................................................................................... 5
+1.1 Overview ............................................................................................................................................. 5
+1.2 Security Levels ..................................................................................................................................... 5
+2 Cryptographic Module Specification .......................................................................................................... 6
+2.1 Description .......................................................................................................................................... 6
+2.2 Tested and Vendor Affirmed Module Version and Identification ...................................................... 7
+2.3 Excluded Components ........................................................................................................................ 8
+2.4 Modes of Operation ............................................................................................................................ 8
+2.5 Algorithms ........................................................................................................................................... 9
+2.6 Security Function Implementations .................................................................................................. 18
+2.7 Algorithm Specific Information ......................................................................................................... 37
+2.7.1 AES GCM Usage .............................................................................................................................. 37
+2.7.2 AES-XTS .......................................................................................................................................... 37
+2.7.3 SHA-3 Family .................................................................................................................................. 37
+2.7.4 RSA Digital Signature ...................................................................................................................... 37
+2.7.5 SHA-1 Usage ................................................................................................................................... 38
+2.8 RBG and Entropy ............................................................................................................................... 38
+2.9 Key Generation ................................................................................................................................. 38
+2.10 Key Establishment ........................................................................................................................... 39
+2.10.1 Key Agreement ............................................................................................................................. 39
+2.10.2 Key Derivation .............................................................................................................................. 39
+2.10.3 Key Transport ............................................................................................................................... 40
+2.11 Industry Protocols ........................................................................................................................... 40
+3 Cryptographic Module Interfaces ............................................................................................................ 42
+3.1 Ports and Interfaces .......................................................................................................................... 42
+4 Roles, Services, and Authentication ......................................................................................................... 43
+4.1 Authentication Methods ................................................................................................................... 43
+4.2 Roles .................................................................................................................................................. 43
+4.3 Approved Services ............................................................................................................................. 43
+4.4 Non-Approved Services ..................................................................................................................... 52
+4.5 External Software/Firmware Loaded ................................................................................................ 52
+5 Software/Firmware Security .................................................................................................................... 53
+5.1 Integrity Techniques ......................................................................................................................... 53
+Page 2 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+5.2 Initiate on Demand ........................................................................................................................... 53
+6 Operational Environment ........................................................................................................................ 54
+6.1 Operational Environment Type and Requirements .......................................................................... 54
+7 Physical Security ....................................................................................................................................... 55
+8 Non-Invasive Security............................................................................................................................... 56
+9 Sensitive Security Parameters Management ........................................................................................... 57
+9.1 Storage Areas .................................................................................................................................... 57
+9.2 SSP Input-Output Methods ............................................................................................................... 57
+9.3 SSP Zeroization Methods .................................................................................................................. 58
+9.4 SSPs ................................................................................................................................................... 59
+10 Self-Tests ................................................................................................................................................ 69
+10.1 Pre-Operational Self-Tests .............................................................................................................. 69
+10.2 Conditional Self-Tests ..................................................................................................................... 69
+10.3 Periodic Self-Test Information ........................................................................................................ 75
+10.4 Error States ..................................................................................................................................... 77
+10.5 Operator Initiation of Self-Tests ..................................................................................................... 78
+11 Life-Cycle Assurance .............................................................................................................................. 79
+11.1 Installation, Initialization, and Startup Procedures ........................................................................ 79
+11.2 Administrator Guidance .................................................................................................................. 79
+11.3 Non-Administrator Guidance .......................................................................................................... 79
+12 Mitigation of Other Attacks ................................................................................................................... 80
+12.1 Attack List ........................................................................................................................................ 80
+Page 3 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+List of Tables
+Table 1: Security Levels ................................................................................................................................. 5
+Table 2 - Cryptographic Module Components .............................................................................................. 6
+Table 3: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets) .................... 8
+Table 4: Tested Operational Environments - Software, Firmware, Hybrid ................................................... 8
+Table 5: Modes List and Description ............................................................................................................. 8
+Table 6: Approved Algorithms .................................................................................................................... 16
+Table 7: Vendor-Affirmed Algorithms ......................................................................................................... 16
+Table 8: Security Function Implementations .............................................................................................. 36
+Table 9: Ports and Interfaces ...................................................................................................................... 42
+Table 10: Roles ............................................................................................................................................ 43
+Table 11: Approved Services ....................................................................................................................... 51
+Table 12: Storage Areas .............................................................................................................................. 57
+Table 13: SSP Input-Output Methods ......................................................................................................... 57
+Table 14: SSP Zeroization Methods ............................................................................................................ 58
+Table 15: SSP Table 1 .................................................................................................................................. 64
+Table 16: SSP Table 2 .................................................................................................................................. 68
+Table 17: Pre-Operational Self-Tests .......................................................................................................... 69
+Table 18: Conditional Self-Tests .................................................................................................................. 74
+Table 19: Pre-Operational Periodic Information ........................................................................................ 75
+Table 20: Conditional Periodic Information ................................................................................................ 77
+Table 21: Error States .................................................................................................................................. 77
+List of Figures
+Figure 1: Cryptographic Boundary ................................................................................................................ 6
+Figure 2: Cryptographic Module Physical Perimeter .................................................................................... 7
+Page 4 of 80
+
+Linux OpenSSL FIPS Provider v3.1                      KAYTUS SYSTEMS PTE. LTD.
+1 General
+1.1 Overview
+
+This document is the non-proprietary FIPS 140-3 Security Policy of the Linux OpenSSL FIPS Provider
+cryptographic  module.  For  the  purpose  of  the  FIPS  140-3  validation,  the  module  is  a  software
+cryptographic module validated at overall security level 1. The following table shows the claimed security
+level for each of the twelve sections that comprise the FIPS 140-3 standard.
+
+1.2 Security Levels
+| Section  | Title                                    | Security Level  |
+| -------- | ---------------------------------------- | --------------- |
+| 1        | General                                  | 1               |
+| 2        | Cryptographic module specification       | 1               |
+| 3        | Cryptographic module interfaces          | 1               |
+| 4        | Roles, services, and authentication      | 1               |
+| 5        | Software/Firmware security               | 1               |
+| 6        | Operational environment                  | 1               |
+| 7        | Physical security                        | N/A             |
+| 8        | Non-invasive security                    | N/A             |
+| 9        | Sensitive security parameter management  | 1               |
+| 10       | Self-tests                               | 1               |
+| 11       | Life-cycle assurance                     | 1               |
+| 12       | Mitigation of other attacks              | 1               |
+|          | Overall Level                            | 1               |
+Table 1: Security Levels
+Page 5 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+2 Cryptographic Module Specification
+2.1 Description
+Purpose and Use:
+Linux OpenSSL FIPS Provider is a software library that provides a C-language Application Program Interface
+(API) for use by application that require cryptographic functionality.
+In the OpenSSL, providers are containers for algorithm implementations. Whenever a cryptographic
+algorithm is used via the OpenSSL high level APIs a provider is selected. It is that provider implementation
+that actually does the required work. Based on the OpenSSL new approach, the Linux OpenSSL FIPS
+Provider is a provider that can be used with any OpenSSL version from 3.0.4.
+The cryptographic boundary of the Module is the provider itself, a dynamically loadable library. The
+module performs no communication other than with the calling application via APIs that are invoked by
+the module.
+Module Type: Software
+Module Embodiment: Multi-Chip Standalone
+Module Characteristics:
+Cryptographic Boundary:
+The cryptographic boundary consists of the following shared library and the integrity check file used for
+the integrity test. The following table enumerates the files that comprise the module (surrounded with
+red lines in Figure 1: Cryptographic Boundary).
+Component Description
+fips.so Shared library for the provider implementation v3.1
+fipsmodule.cnf File with HMAC authentication code for integrity
+Table 2 - Cryptographic Module Components
+The image below illustrates the high-level software architecture of the module. The block diagram below
+shows the module and the delimitation of the cryptographic module boundary (dotted red line).
+Figure 1: Cryptographic Boundary
+Page 6 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+The module is aimed to run on a general-purpose computer (GPC); the physical perimeter of the module
+is the tested platforms. Figure 2 shows the major components of a GPC.
+Figure 2: Cryptographic Module Physical Perimeter
+2.2 Tested and Vendor Affirmed Module Version and Identification
+Tested Module Identification – Hardware:
+N/A for this module.
+Page 7 of 80
+
+Linux OpenSSL FIPS Provider v3.1                      KAYTUS SYSTEMS PTE. LTD.
+
+Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets):
+
+Software/ Firmware
+| Package or File Name  |     |     |     | Features  |     | Integrity Test  |     |
+| --------------------- | --- | --- | --- | --------- | --- | --------------- | --- |
+Version
+Message
+| fips.so  |     | v3.1  |     | None  |     | authentication with  |     |
+| -------- | --- | ----- | --- | ----- | --- | -------------------- | --- |
+HMAC-SHA2-256
+Table 3: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets)
+
+Tested Module Identification – Hybrid Disjoint Hardware:
+
+N/A for this module.
+
+Tested Operational Environments - Software, Firmware, Hybrid:
+
+| Operating     |                    |     |                      |     |          | Hypervisor  |             |
+| ------------- | ------------------ | --- | -------------------- | --- | -------- | ----------- | ----------- |
+|               | Hardware Platform  |     | Processors           |     | PAA/PAI  |             | Version(s)  |
+| System        |                    |     |                      |     |          | or Host OS  |             |
+|               | KR2280V2 Rack      |     | AST2600 (ARM Cortex  |     |          |             |             |
+| Linux 5.4.85  |                    |     |                      |     | No       | None        | v3.1        |
+|               | Server             |     | A7)                  |     |          |             |             |
+| Linux         | KR2280V2 Rack      |     | AST2600 (ARM Cortex  |     |          |             |             |
+|               |                    |     |                      |     | No       | None        | v3.1        |
+| 5.15.50       | Server             |     | A7)                  |     |          |             |             |
+Table 4: Tested Operational Environments - Software, Firmware, Hybrid
+
+Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid:
+
+N/A for this module.
+
+CMVP makes no statement as to the correct operation of the module or the security strengths of the
+generated keys when so ported if the specific operational environment is not listed on the validation
+certificate.
+
+2.3 Excluded Components
+
+N/A. The module does not have excluded components
+
+2.4 Modes of Operation
+
+Modes List and Description:
+
+Mode
+|     | Description  |     |     | Type  | Status Indicator  |     |     |
+| --- | ------------ | --- | --- | ----- | ----------------- | --- | --- |
+Name
+The module will be in Approved mode when
+Pre-operational self-test
+all pre-operational self-tests have been
+| Approved  |     |     |     | Approved  | successfully passed  |     |     |
+| --------- | --- | --- | --- | --------- | -------------------- | --- | --- |
+completed successfully, and only Approved an
+(SELF_TEST_post() = 1)
+allowed security functions can be invoked.
+Table 5: Modes List and Description
+Page 8 of 80
+
+Linux OpenSSL FIPS Provider v3.1                      KAYTUS SYSTEMS PTE. LTD.
+
+The module supports only one mode of operation: Approved. The module will be in Approved mode when
+all pre-operational self-tests have been completed successfully, and only Approved security functions can
+be invoked.
+The module does not support degraded operation.
+2.5 Algorithms
+
+Approved Algorithms:
+
+CAVP
+| Algorithm  | Properties  | Reference  |
+| ---------- | ----------- | ---------- |
+Cert
+|     | Direction - Decrypt, Encrypt  | SP 800- |
+| --- | ----------------------------- | ------- |
+AES-CBC  A4198
+|     | Key Length - 128, 192, 256  | 38A  |
+| --- | --------------------------- | ---- |
+Direction - decrypt, encrypt
+SP 800-
+| AES-CBC-CS1  A4198  | Key Length - 128, 192, 256  |     |
+| ------------------- | --------------------------- | --- |
+38A
+Payload Length - Payload Length: 128-512 Increment 8
+Direction - decrypt, encrypt
+SP 800-
+| AES-CBC-CS2  A4198  | Key Length - 128, 192, 256  |     |
+| ------------------- | --------------------------- | --- |
+38A
+Payload Length - Payload Length: 128-512 Increment 8
+Direction - decrypt, encrypt
+SP 800-
+| AES-CBC-CS3  A4198  | Key Length - 128, 192, 256  |     |
+| ------------------- | --------------------------- | --- |
+38A
+Payload Length - Payload Length: 136-512 Increment 8
+Key Length - 128, 192, 256
+Tag Length - 112, 128, 32, 48, 64, 80, 96
+SP 800-
+AES-CCM  A4198  IV Length - IV Length: 56, 64, 72, 80, 88, 96, 104
+38C
+Payload Length - Payload Length: 0-256 Increment 8
+AAD Length - AAD Length: 0-524288 Increment 8
+|     | Direction - Decrypt, Encrypt  | SP 800- |
+| --- | ----------------------------- | ------- |
+AES-CFB1  A4198
+|     | Key Length - 128, 192, 256    | 38A     |
+| --- | ----------------------------- | ------- |
+|     | Direction - Decrypt, Encrypt  | SP 800- |
+AES-CFB128  A4198
+|     | Key Length - 128, 192, 256    | 38A     |
+| --- | ----------------------------- | ------- |
+|     | Direction - Decrypt, Encrypt  | SP 800- |
+AES-CFB8  A4198
+|     | Key Length - 128, 192, 256  | 38A  |
+| --- | --------------------------- | ---- |
+Direction - Generation, Verification
+|     | Key Length - 128, 192, 256  | SP 800- |
+| --- | --------------------------- | ------- |
+AES-CMAC  A4198
+|     | MAC Length - MAC Length: 128  | 38B  |
+| --- | ----------------------------- | ---- |
+Message Length - Message Length: 0-524288 Increment 8
+Direction - Decrypt, Encrypt
+Key Length - 128, 192, 256
+|     | Payload Length - Payload Length: 8-128 Increment 8  | SP 800- |
+| --- | --------------------------------------------------- | ------- |
+AES-CTR  A4198
+|     | Supports Counter larger than maximum value - Yes  | 38A  |
+| --- | ------------------------------------------------- | ---- |
+Incremental Counter - Yes
+Counter Tests Performed - Yes
+|     | Direction - Decrypt, Encrypt  | SP 800- |
+| --- | ----------------------------- | ------- |
+AES-ECB  A4198
+|     | Key Length - 128, 192, 256  | 38A  |
+| --- | --------------------------- | ---- |
+Page 9 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+CAVP
+Algorithm Properties Reference
+Cert
+Direction - Decrypt, Encrypt
+IV Generation - Internal
+IV Generation Mode - 8.2.1
+Key Length - 128, 192, 256 SP 800-
+AES-GCM A4198
+Tag Length - 104, 112, 120, 128, 32, 64, 96 38D
+IV Length - IV Length: 96-1024 Increment 8
+Payload Length - Payload Length: 8-65536 Increment 8
+AAD Length - AAD Length: 0-65536 Increment 8
+Direction - Decrypt, Encrypt
+IV Generation - Internal
+IV Generation Mode - 8.2.1
+SP 800-
+AES-GMAC A4198 Key Length - 128, 192, 256
+38D
+Tag Length - 104, 112, 120, 128, 32, 64, 96
+IV Length - IV Length: 96
+AAD Length - AAD Length: 0-65536 Increment 8
+Direction - Decrypt, Encrypt
+Cipher - Cipher, Inverse
+AES-KW A4198 SP 800-38F
+Key Length - 128, 192, 256
+Payload Length - Payload Length: 128-4096 Increment 128
+Direction - Decrypt, Encrypt
+Cipher - Cipher, Inverse
+AES-KWP A4198 SP 800-38F
+Key Length - 128, 192
+Payload Length - Payload Length: 8-4096 Increment 8
+Direction - Decrypt, Encrypt SP 800-
+AES-OFB A4198
+Key Length - 128, 192, 256 38A
+Direction - Decrypt, Encrypt
+AES-XTS Key Length - 128, 256
+Testing A4198 Payload Length - Payload Length: 128-65536 Increment 128 SP 800-38E
+Revision 2.0 Tweak Mode - Hex
+Data Unit Length Matches Payload Length - Yes
+Prediction Resistance - Yes
+Supports Reseed - Yes
+Mode - AES-128, AES-192, AES-256
+Derivation Function Enabled - No, Yes
+Additional Input - Additional Input: 0-256 Increment 256,
+Additional Input: 256, Additional Input: 320, Additional
+Input: 384 SP 800-
+Counter DRBG A4198
+Entropy Input - Entropy Input: 128-256 Increment 128, 90A Rev. 1
+Entropy Input: 256, Entropy Input: 256-512 Increment 128,
+Entropy Input: 320, Entropy Input: 384
+Nonce - Nonce: 0, Nonce: 128
+Personalization String Length - Personalization String
+Length: 0-256 Increment 256, Personalization String Length:
+256, Personalization String Length: 320, Personalization
+Page 10 of 80
+
+Linux OpenSSL FIPS Provider v3.1                      KAYTUS SYSTEMS PTE. LTD.
+CAVP
+| Algorithm  | Properties  | Reference  |
+| ---------- | ----------- | ---------- |
+Cert
+String Length: 384
+Returned Bits - 256
+| DSA KeyGen  | L - 2048, 3072  |     |
+| ----------- | --------------- | --- |
+A4198  FIPS 186-4
+| (FIPS186-4)  | N - 224, 256  |     |
+| ------------ | ------------- | --- |
+P/Q Generation Methods - Probable
+G Generation Methods - Canonical, Unverifiable
+| DSA PQGGen  | L - 2048, 3072  |     |
+| ----------- | --------------- | --- |
+A4198  FIPS 186-4
+| (FIPS186-4)  | N - 224, 256  |     |
+| ------------ | ------------- | --- |
+Hash Algorithm - SHA2-224, SHA2-256, SHA2-384, SHA2-
+512, SHA2-512/224, SHA2-512/256
+P/Q Generation Methods - Probable
+G Generation Methods - Canonical, Unverifiable
+| DSA PQGVer  | L - 1024, 2048, 3072  |     |
+| ----------- | --------------------- | --- |
+A4198  FIPS 186-4
+| (FIPS186-4)  | N - 160, 224, 256  |     |
+| ------------ | ------------------ | --- |
+Hash Algorithm - SHA-1, SHA2-224, SHA2-256, SHA2-384,
+SHA2-512, SHA2-512/224, SHA2-512/256
+L - 2048, 3072
+| DSA SigGen  | N - 224, 256  |     |
+| ----------- | ------------- | --- |
+A4198  FIPS 186-4
+(FIPS186-4)  Hash Algorithm - SHA2-224, SHA2-256, SHA2-384, SHA2-
+512, SHA2-512/224, SHA2-512/256
+L - 1024, 2048, 3072
+| DSA SigVer  | N - 160, 224, 256  |     |
+| ----------- | ------------------ | --- |
+A4198  FIPS 186-4
+(FIPS186-4)  Hash Algorithm - SHA-1, SHA2-224, SHA2-256, SHA2-384,
+SHA2-512, SHA2-512/224, SHA2-512/256
+Curve - B-233, B-283, B-409, B-571, K-233, K-283, K-409, K-
+ECDSA KeyGen
+| A4198  | 571, P-224, P-256, P-384, P-521  | FIPS 186-4  |
+| ------ | -------------------------------- | ----------- |
+(FIPS186-4)
+Secret Generation Mode - Testing Candidates
+ECDSA KeyVer  Curve - B-163, B-233, B-283, B-409, B-571, K-163, K-233, K-
+A4198  FIPS 186-4
+(FIPS186-4)  283, K-409, K-571, P-192, P-224, P-256, P-384, P-521
+Component - No
+Curve - B-233, B-283, B-409, B-571, K-233, K-283, K-409, K-
+ECDSA SigGen
+| A4198  | 571, P-224, P-256, P-384, P-521  | FIPS 186-4  |
+| ------ | -------------------------------- | ----------- |
+(FIPS186-4)
+Hash Algorithm - SHA2-224, SHA2-256, SHA2-384, SHA2-
+512, SHA2-512/224, SHA2-512/256
+Component - No, Yes
+Curve - B-163, B-233, B-283, B-409, B-571, K-163, K-233, K-
+ECDSA SigVer
+A4198  283, K-409, K-571, P-192, P-224, P-256, P-384, P-521  FIPS 186-4
+(FIPS186-4)
+Hash Algorithm - SHA-1, SHA2-224, SHA2-256, SHA2-384,
+SHA2-512, SHA2-512/224, SHA2-512/256
+Prediction Resistance - Yes
+Supports Reseed - Yes
+|     | Mode - SHA-1, SHA2-224, SHA2-256, SHA2-384, SHA2-512,  | SP 800- |
+| --- | ------------------------------------------------------ | ------- |
+Hash DRBG  A4198
+|     | SHA2-512/224, SHA2-512/256  | 90A Rev. 1  |
+| --- | --------------------------- | ----------- |
+Entropy Input - Entropy Input: 128-256 Increment 64,
+Entropy Input: 192-256 Increment 64, Entropy Input: 256-
+Page 11 of 80
+
+Linux OpenSSL FIPS Provider v3.1                      KAYTUS SYSTEMS PTE. LTD.
+CAVP
+| Algorithm  | Properties  | Reference  |
+| ---------- | ----------- | ---------- |
+Cert
+320 Increment 64
+Nonce - Nonce: 128-160 Increment 32, Nonce: 96-128
+Increment 32
+Personalization String Length - Personalization String
+Length: 0-256 Increment 128
+Additional Input - Additional Input: 0-256 Increment 128
+Returned Bits - 160, 224, 256, 384, 512
+Prediction Resistance - Yes
+Supports Reseed - Yes
+Mode - SHA-1, SHA2-224, SHA2-256, SHA2-384, SHA2-512,
+SHA2-512/224, SHA2-512/256
+Entropy Input - Entropy Input: 160-256 Increment 32,
+Entropy Input: 192-256 Increment 64, Entropy Input: 256-
+512 Increment 64, Entropy Input: 384-512 Increment 64,
+SP 800-
+| HMAC DRBG  | A4198  Entropy Input: 512-1024 Increment 64  |     |
+| ---------- | -------------------------------------------- | --- |
+90A Rev. 1
+Nonce - Nonce: 128, Nonce: 64, Nonce: 96
+Personalization String Length - Personalization String
+Length: 0-192 Increment 64, Personalization String Length:
+0-256 Increment 128
+Additional Input - Additional Input: 0-256 Increment 128,
+Additional Input: 192
+Returned Bits - 160, 224, 256, 384, 512
+MAC - MAC: 32-160 Increment 8
+| HMAC-SHA-1  | A4198  | FIPS 198-1  |
+| ----------- | ------ | ----------- |
+Key Length - Key Length: 8-524288 Increment 8
+HMAC-SHA2- MAC - MAC: 32-224 Increment 8
+|     | A4198  | FIPS 198-1  |
+| --- | ------ | ----------- |
+224  Key Length - Key Length: 8-524288 Increment 8
+HMAC-SHA2- MAC - MAC: 32-256 Increment 8
+|     | A4198  | FIPS 198-1  |
+| --- | ------ | ----------- |
+256  Key Length - Key Length: 8-524288 Increment 8
+HMAC-SHA2- MAC - MAC: 32-384 Increment 8
+|     | A4198  | FIPS 198-1  |
+| --- | ------ | ----------- |
+384  Key Length - Key Length: 8-524288 Increment 8
+HMAC-SHA2- MAC - MAC: 32-256 Increment 8
+|     | A4198  | FIPS 198-1  |
+| --- | ------ | ----------- |
+512  Key Length - Key Length: 8-524288 Increment 8
+HMAC-SHA2- MAC - MAC: 32-224 Increment 8
+|     | A4198  | FIPS 198-1  |
+| --- | ------ | ----------- |
+512/224  Key Length - Key Length: 8-524288 Increment 8
+HMAC-SHA2- MAC - MAC: 32-256 Increment 8
+|     | A4198  | FIPS 198-1  |
+| --- | ------ | ----------- |
+512/256  Key Length - Key Length: 8-524288 Increment 8
+HMAC-SHA3- MAC - MAC: 32-224 Increment 8
+|     | A4198  | FIPS 198-1  |
+| --- | ------ | ----------- |
+224  Key Length - Key Length: 8-524288 Increment 8
+HMAC-SHA3- MAC - MAC: 32-256 Increment 8
+|     | A4198  | FIPS 198-1  |
+| --- | ------ | ----------- |
+256  Key Length - Key Length: 8-524288 Increment 8
+HMAC-SHA3- MAC - MAC: 32-384 Increment 8
+|     | A4198  | FIPS 198-1  |
+| --- | ------ | ----------- |
+384  Key Length - Key Length: 8-524288 Increment 8
+HMAC-SHA3- MAC - MAC: 32-512 Increment 8
+|     | A4198  | FIPS 198-1  |
+| --- | ------ | ----------- |
+512  Key Length - Key Length: 8-524288 Increment 8
+Page 12 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+CAVP
+Algorithm Properties Reference
+Cert
+KAS-ECC CDH-
+Function - Full Public Key Validation, Key Pair Generation
+Component SP 800-
+A4198 Curve - B-233, B-283, B-409, B-571, K-233, K-283, K-409, K-
+SP800-56Ar3 56A Rev. 3
+571, P-224, P-256, P-384, P-521
+(CVL)
+Domain Parameter Generation Methods - B-233, B-283, B-
+409, B-571, K-233, K-283, K-409, K-571, P-224, P-256, P-384,
+KAS-ECC-SSC P-521 SP 800-
+A4198
+Sp800-56Ar3 Scheme - 56A Rev. 3
+ephemeralUnified -
+KAS Role - initiator, responder
+Domain Parameter Generation Methods - FB, FC, ffdhe2048,
+ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192
+KAS-FFC-SSC SP 800-
+A4198 Scheme -
+Sp800-56Ar3 56A Rev. 3
+dhEphem -
+KAS Role - initiator, responder
+Modulo - 2048, 3072, 4096, 6144, 8192
+Key Generation Methods - rsakpg1-basic, rsakpg1-crt,
+rsakpg1-prime-factor, rsakpg2-basic, rsakpg2-crt, rsakpg2-
+prime-factor
+Scheme - SP 800-
+KAS-IFC-SSC A4198
+KAS1 - 56A Rev. 3
+KAS Role - initiator, responder
+KAS2 -
+KAS Role - initiator, responder
+Fixed Public Exponent - 010001
+Fixed Info Pattern - algorithmId||l||uPartyInfo||vPartyInfo
+Fixed Info Encoding - concatenation
+Derived Key Length - 2048
+Shared Secret Length - Shared Secret Length: 224-8192
+KDA HKDF Increment 8 SP 800-
+A4198
+SP800-56Cr2 HMAC Algorithm - SHA-1, SHA2-224, SHA2-256, SHA2-384, 56C Rev. 2
+SHA2-512, SHA2-512/224, SHA2-512/256, SHA3-224, SHA3-
+256, SHA3-384, SHA3-512
+Perform Multiple Expansion Tests - No
+Uses Hybrid Shared Secret - No
+Auxiliary Function Methods -
+Auxiliary Function Name - HMAC-SHA2-224
+MAC Salting Methods - default, random
+KDA OneStep Fixed Info Pattern - algorithmId||l||uPartyInfo||vPartyInfo SP 800-
+A4198
+SP800-56Cr2 Fixed Info Encoding - concatenation 56C Rev. 2
+Derived Key Length - 2048
+Shared Secret Length - Shared Secret Length: 224-8192
+Increment 8
+KDA TwoStep MAC Salting Methods - default, random SP 800-
+A4198
+SP800-56Cr2 Fixed Info Pattern - algorithmId||l||uPartyInfo||vPartyInfo 56C Rev. 2
+Page 13 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+CAVP
+Algorithm Properties Reference
+Cert
+Fixed Info Encoding - concatenation
+KDF Mode - feedback
+MAC Modes - HMAC-SHA-1, HMAC-SHA2-224, HMAC-SHA2-
+256, HMAC-SHA2-384, HMAC-SHA2-512, HMAC-SHA2-
+512/224, HMAC-SHA2-512/256, HMAC-SHA3-224, HMAC-
+SHA3-256, HMAC-SHA3-384, HMAC-SHA3-512
+Fixed Data Order - after fixed data
+Counter Lengths - 8
+The KDF supports an empty IV - Yes
+The KDF requires an empty IV - Yes
+Supported Lengths - Supported Lengths: 2048
+Derived Key Length - 2048
+Shared Secret Length - Shared Secret Length: 224-8192
+Increment 8
+Perform Multiple Expansion Tests - No
+Uses Hybrid Shared Secret - No
+KDF Type - DER
+Hash Algorithm - SHA-1, SHA2-224, SHA2-256, SHA2-384,
+SHA2-512, SHA2-512/224, SHA2-512/256, SHA3-224, SHA3-
+256, SHA3-384, SHA3-512
+KDF ANS 9.42 Other Info Length - Other Info Length: 0-4096 Increment 8 SP 800-135
+A4198
+(CVL) zz Length - zz Length: 8-4096 Increment 8 Rev. 1
+Key Data Length - Key Data Length: 8-4096 Increment 8
+Supplemental Information Length - Supplemental
+Information Length: 8-120 Increment 8
+OID - AES-128-KW, AES-192-KW, AES-256-KW
+Hash Algorithm - SHA2-224, SHA2-256, SHA2-384, SHA2-512
+KDF ANS 9.63 Field Size - 224, 571 SP 800-135
+A4198
+(CVL) Shared Info Length - Shared Info Length: 0, 1024 Rev. 1
+Key Data Length - Key Data Length: 128, 4096
+KDF Mode - Counter, Feedback
+MAC Mode - CMAC-AES128, CMAC-AES192, CMAC-AES256,
+HMAC-SHA-1, HMAC-SHA2-224, HMAC-SHA2-256, HMAC-
+SHA2-384, HMAC-SHA2-512
+Supported Lengths - Supported Lengths: 8, 72, 128, 776,
+SP 800-108
+KDF SP800-108 A4198 3456, 4096
+Rev. 1
+Fixed Data Order - Before Fixed Data
+Counter Length - 32
+Supports Empty IV - No
+Requires Empty IV - No
+Custom Key In Length - 0
+Cipher - AES-128, AES-192, AES-256
+SP 800-135
+KDF SSH (CVL) A4198 Hash Algorithm - SHA-1, SHA2-224, SHA2-256, SHA2-384,
+Rev. 1
+SHA2-512
+Page 14 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+CAVP
+Algorithm Properties Reference
+Cert
+Message Length - Message Length: 0-65536 Increment 8
+MAC Length - MAC Length: 32-65536 Increment 8
+KMAC-128 A4198 Key Data Length - Key Data Length: 128-1024 Increment 8 SP 800-185
+Hex Customization - No
+Supports eXtendable-Output Functions - No, Yes
+Message Length - Message Length: 0-65536 Increment 8
+MAC Length - MAC Length: 32-65536 Increment 8
+KMAC-256 A4198 Key Data Length - Key Data Length: 128-1024 Increment 8 SP 800-185
+Hex Customization - No
+Supports eXtendable-Output Functions - No, Yes
+Function - keyPairGen
+IUT ID - abcd1234
+Modulo - 2048, 3072, 4096, 6144
+Key Generation Methods - rsakpg1-basic, rsakpg1-crt,
+rsakpg1-prime-factor, rsakpg2-basic, rsakpg2-crt, rsakpg2-
+prime-factor
+Fixed Public Exponent - 010001
+Scheme -
+SP 800-
+KTS-IFC A4198 KTS-OAEP-basic -
+56B Rev. 2
+KAS Role - initiator, responder
+Key Transport Method -
+Hash Algorithms - SHA2-224, SHA2-256, SHA2-384, SHA2-
+512, SHA2-512/224, SHA2-512/256, SHA3-224, SHA3-256,
+SHA3-384, SHA3-512
+Supports Null Associated Data - Yes
+Associated Data Encoding - concatenation
+Key Length - 1024
+Iteration Count - Iteration Count: 1-100000 Increment 1
+PBKDF A4198 SP 800-132
+Password Length - Password Length: 8-128 Increment 8
+Key Generation Mode - B.3.6
+RSA KeyGen Modulo - 2048, 3072, 4096
+A4198 FIPS 186-4
+(FIPS186-4) Primality Tests - Table C.2
+Private Key Format - Standard
+RSA SigGen Signature Type - ANSI X9.31, PKCS 1.5, PKCSPSS
+A4198 FIPS 186-4
+(FIPS186-4) Modulo - 2048, 3072, 4096
+Private Key Format - crt
+RSA Signature
+A4198 Public Exponent Mode - fixed FIPS 186-4
+Primitive (CVL)
+Fixed Public Exponent - 010001
+Signature Type - ANSI X9.31, PKCS 1.5, PKCSPSS
+Modulo - 1024, 2048, 3072, 4096
+RSA SigVer
+A4198 Hash Pair - FIPS 186-4
+(FIPS186-4)
+Hash Algorithm - SHA-1
+Public Exponent Mode - Random
+Safe Primes Safe Prime Groups - ffdhe2048, ffdhe3072, ffdhe4096, SP 800-
+A4198
+Key Generation ffdhe6144, ffdhe8192 56A Rev. 3
+Page 15 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+CAVP
+Algorithm Properties Reference
+Cert
+Safe Primes
+Safe Prime Groups - ffdhe2048, ffdhe3072, ffdhe4096, SP 800-
+Key A4198
+ffdhe6144, ffdhe8192 56A Rev. 3
+Verification
+SHA-1 A4198 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+SHA2-224 A4198 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+SHA2-256 A4198 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+SHA2-384 A4198 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+SHA2-512 A4198 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+SHA2-512/224 A4198 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+SHA2-512/256 A4198 Message Length - Message Length: 0-65536 Increment 8 FIPS 180-4
+SHA3-224 A4198 Message Length - Message Length: 0-65536 Increment 8 FIPS 202
+SHA3-256 A4198 Message Length - Message Length: 0-65536 Increment 8 FIPS 202
+SHA3-384 A4198 Message Length - Message Length: 0-65536 Increment 8 FIPS 202
+SHA3-512 A4198 Message Length - Message Length: 0-65536 Increment 8 FIPS 202
+Supports Bit-Oriented Messages - No
+Supports Empty Message - Yes
+SHAKE-128 A4198 FIPS 202
+Supports Bit-Oriented Output - No
+Output Length - Output Length: 16-65536 Increment 8
+Supports Bit-Oriented Messages - No
+Supports Empty Message - Yes
+SHAKE-256 A4198 FIPS 202
+Supports Bit-Oriented Output - No
+Output Length - Output Length: 16-65536 Increment 8
+TLS v1.2 KDF Hash Algorithm - SHA2-256, SHA2-384, SHA2-512 SP 800-135
+A4198
+RFC7627 (CVL) Key Block Length - Key Block Length: 1024 Rev. 1
+TLS v1.3 KDF HMAC Algorithm - SHA2-256, SHA2-384 SP 800-135
+A4198
+(CVL) KDF Running Modes - DHE, PSK, PSK-DHE Rev. 1
+Table 6: Approved Algorithms
+Note: Per [IG] 9.3.A, scenario 2b, no assurances of minimum strength of generated SSP are declared. The
+minimum entropy strength expected is 112 bits.
+Note: The PBKDF2 algorithm is only used for internal pins and keys storage according FIPS SP 800-132.
+The module implements PBKDF2 based on SP 800-132 option 1a.
+Vendor-Affirmed Algorithms:
+The module includes the following vendor-affirmed security method in the next table:
+Name Properties Implementation Reference
+Key Type: Symmetric and SP 800-133r2 and IG D.H: Per Section 4,
+CKG N/A
+Asymmetric example 1
+Table 7: Vendor-Affirmed Algorithms
+Non-Approved, Allowed Algorithms:
+Page 16 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+N/A for this module.
+Non-Approved, Allowed Algorithms with No Security Claimed:
+N/A for this module.
+Non-Approved, Not Allowed Algorithms:
+N/A for this module.
+The module does not implement either non-approved allowed algorithms with no security claimed or
+non-approved and not allowed algorithms in the Approved mode of operation.
+Page 17 of 80
+
+Linux OpenSSL FIPS Provider v3.1                                  KAYTUS SYSTEMS PTE. LTD.
+2.6 Security Function Implementations
+
+The table below lists the Security Function Implementations supported by the module.
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+KAS-ECC-SSC Sp800-
+56Ar3: (A4198)
+Curves: P-224, P-256, P-
+384, P-521, K-233, K-283,
+K-409, K-571, B- 233, B-
+283, B-409, B-571
+TLS v1.2 KDF RFC7627:
+(A4198)
+Hash Algorithm: SHA2-
+Uses the KAS_ECC_SSC
+256, SHA2-384, SHA2-512
+|     |     | shared secret  | IG:IG D.F scenario 2, path  |     |
+| --- | --- | -------------- | --------------------------- | --- |
+Key Block Length: 1024
+|     |     | computation which is  | (2), split  |     |
+| --- | --- | --------------------- | ----------- | --- |
+KDF SSH: (A4198)
+|     |     | then fed into one of the  | Key confirmation:No  |     |
+| --- | --- | ------------------------- | -------------------- | --- |
+Cipher:  AES-128, AES-
+|     |     | module's SP 800-135  | Key derivation:IG 2.4.B SP  |     |
+| --- | --- | -------------------- | --------------------------- | --- |
+192, AES-256
+|          |              | compliant KDFs (TLS 1.2  | 800-135rev1 CVL and KDA  |                         |
+| -------- | ------------ | ------------------------ | ------------------------ | ----------------------- |
+| KAS-ECC  | KAS-SSC/KDF  |                          |                          | Hash Algorithm: SHA-1,  |
+|          |              | and 1.3, SSHv2, ANSI     | (separately tested)      |                         |
+SHA2-224, SHA2-256,
+|     |     | X9.63-2001 and ANSI  | Caveat:Key establishment  |     |
+| --- | --- | -------------------- | ------------------------- | --- |
+SHA2-384, SHA2-512
+|     |     | X9.42-2001) to derive  | methodology provides  |     |
+| --- | --- | ---------------------- | --------------------- | --- |
+KDF ANS 9.63: (A4198)
+|     |     | keys for their respective  | between 112 and 256 bits  |     |
+| --- | --- | -------------------------- | ------------------------- | --- |
+Hash Algorithm: SHA2-
+|     |     | industry standard  | of encryption strength  |     |
+| --- | --- | ------------------ | ----------------------- | --- |
+224, SHA2-256, SHA2-384,
+protocols
+SHA2-512
+Key Data Length: 128,
+4096
+KDF ANS 9.42: (A4198)
+Hash Algorithm: HA-1,
+SHA2-224, SHA2-256,
+SHA2-384, SHA2-512,
+SHA2-512/224, SHA2-
+512/256, SHA3-224,
+Page 18 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Name Type Description Properties Algorithms
+SHA3-256, SHA3-384,
+SHA3-512
+Key Data Length: 8-4096
+Increment 8
+TLS v1.3 KDF: (A4198)
+HMAC Algorithm: SHA2-
+256, SHA2-384
+KDF Running Modes: DHE,
+PSK, PSK-DHE
+KDA HKDF SP800-56Cr2:
+(A4198)
+HMAC Algorithm : SHA-1,
+SHA2-224, SHA2-256,
+SHA2-384, SHA2-512,
+SHA2-512/224, SHA2-
+512/256, SHA3-224,
+SHA3-256, SHA3-384,
+SHA3-512
+KDA OneStep SP800-
+56Cr2: (A4198)
+Auxiliary Function :
+HMAC-SHA2-224, KMAC-
+128, SHA2-512
+KDA TwoStep SP800-
+56Cr2: (A4198)
+MAC Modes: HMAC-SHA-
+1, HMAC-SHA2-224,
+HMAC-SHA2-256, HMAC-
+SHA2-384, HMAC-SHA2-
+512, HMAC-SHA2-
+512/224, HMAC-SHA2-
+512/256, HMAC-SHA3-
+224, HMAC-SHA3-256,
+Page 19 of 80
+
+Linux OpenSSL FIPS Provider v3.1                                  KAYTUS SYSTEMS PTE. LTD.
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+HMAC-SHA3-384, HMAC-
+SHA3-512
+KAS-FFC-SSC Sp800-
+56Ar3: (A4198)
+Domain Parameter
+Generation Methods: FB,
+FC, ffdhe2048, ffdhe3072,
+ffdhe4096, ffdhe6144,
+ffdhe8192
+TLS v1.2 KDF RFC7627:
+(A4198)
+Hash Algorithm: SHA2-
+Uses the KAS_FFC_SSC
+256, SHA2-384, SHA2-512
+|     |     | shared secret  | IG:IG D.F Scenario 2, path  |     |
+| --- | --- | -------------- | --------------------------- | --- |
+Key Block Length: 1024
+|     |     | computation which is  | (2), split  |     |
+| --- | --- | --------------------- | ----------- | --- |
+KDF SSH: (A4198)
+|     |     | then fed into one of the  | Key confirmation:No  |     |
+| --- | --- | ------------------------- | -------------------- | --- |
+Cipher:  AES-128, AES-
+|     |     | module's SP 800-135  | Key derivation:IG 2.4.B SP  |     |
+| --- | --- | -------------------- | --------------------------- | --- |
+192, AES-256
+|          |              | compliant KDFs (TLS 1.2  | 800-135rev1 CVL and KDA  |                         |
+| -------- | ------------ | ------------------------ | ------------------------ | ----------------------- |
+| KAS-FFC  | KAS-SSC/KDF  |                          |                          | Hash Algorithm: SHA-1,  |
+|          |              | and 1.3, SSHv2, ANSI     | (separately tested)      |                         |
+SHA2-224, SHA2-256,
+|     |     | X9.63-2001 and ANSI  | Caveat:Key establishment  |     |
+| --- | --- | -------------------- | ------------------------- | --- |
+SHA2-384, SHA2-512
+|     |     | X9.42-2001) to derive  | methodology provides  |     |
+| --- | --- | ---------------------- | --------------------- | --- |
+KDF ANS 9.63: (A4198)
+|     |     | keys for their respective  | between 112 and 200 bits  |     |
+| --- | --- | -------------------------- | ------------------------- | --- |
+Hash Algorithm: SHA2-
+|     |     | industry standard  | of encryption strength  |     |
+| --- | --- | ------------------ | ----------------------- | --- |
+224, SHA2-256, SHA2-384,
+protocols
+SHA2-512
+Key Data Length: 128,
+4096
+KDF ANS 9.42: (A4198)
+Hash Algorithm: HA-1,
+SHA2-224, SHA2-256,
+SHA2-384, SHA2-512,
+SHA2-512/224, SHA2-
+512/256, SHA3-224,
+SHA3-256, SHA3-384,
+Page 20 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Name Type Description Properties Algorithms
+SHA3-512
+Key Data Length: 8-4096
+Increment 8
+TLS v1.3 KDF: (A4198)
+HMAC Algorithm: SHA2-
+256, SHA2-384
+KDF Running Modes: DHE,
+PSK, PSK-DHE
+KDA HKDF SP800-56Cr2:
+(A4198)
+HMAC Algorithms: SHA-1,
+SHA2-224, SHA2-256,
+SHA2-384, SHA2-512,
+SHA2-512/224, SHA2-
+512/256, SHA3-224,
+SHA3-256, SHA3-384,
+SHA3-512
+KDA OneStep SP800-
+56Cr2: (A4198)
+Auxiliary Function: HMAC-
+SHA2-224, KMAC-128,
+SHA2-512
+KDA TwoStep SP800-
+56Cr2: (A4198)
+MAC Modes: HMAC-SHA-
+1, HMAC-SHA2-224,
+HMAC-SHA2-256, HMAC-
+SHA2-384, HMAC-SHA2-
+512, HMAC-SHA2-
+512/224, HMAC-SHA2-
+512/256, HMAC-SHA3-
+224, HMAC-SHA3-256,
+Page 21 of 80
+
+Linux OpenSSL FIPS Provider v3.1                                  KAYTUS SYSTEMS PTE. LTD.
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+HMAC-SHA3-384, HMAC-
+SHA3-512
+KAS-IFC-SSC: (A4198)
+Moduli: 2048, 3072, 4096,
+6144, 8192
+TLS v1.2 KDF RFC7627:
+(A4198)
+Hash Algorithm: SHA2-
+256, SHA2-384, SHA2-512
+Key Block Length: 1024
+KDF SSH: (A4198)
+Cipher:  AES-128, AES-
+Uses the KAS_RSA_SSC
+192, AES-256
+|     |     | shared secret  | IG:IG D.F Scenario 1, path  |     |
+| --- | --- | -------------- | --------------------------- | --- |
+Hash Algorithm: SHA-1,
+|     |     | computation which is  | (2), split  |     |
+| --- | --- | --------------------- | ----------- | --- |
+SHA2-224, SHA2-256,
+|     |     | then fed into one of the  | Key confirmation:No  |     |
+| --- | --- | ------------------------- | -------------------- | --- |
+SHA2-384, SHA2-512
+|     |     | module's SP 800-135  | Key derivation:IG 2.4.B SP  |     |
+| --- | --- | -------------------- | --------------------------- | --- |
+KDF ANS 9.63: (A4198)
+|          |              | compliant KDFs (TLS 1.2  | 800-135rev1 CVL and KDA  |                       |
+| -------- | ------------ | ------------------------ | ------------------------ | --------------------- |
+| KAS-RSA  | KAS-SSC/KDF  |                          |                          | Hash Algorithm: SHA2- |
+|          |              | and 1.3, SSHv2, ANSI     | (separately tested)      |                       |
+224, SHA2-256, SHA2-384,
+|     |     | X9.63-2001 and ANSI  | Caveat:Key establishment  |     |
+| --- | --- | -------------------- | ------------------------- | --- |
+SHA2-512
+|     |     | X9.42-2001) to derive  | methodology provides  |     |
+| --- | --- | ---------------------- | --------------------- | --- |
+Key Data Length: 128,
+|     |     | keys for their respective  | between 112 and 200 bits  |     |
+| --- | --- | -------------------------- | ------------------------- | --- |
+4096
+|     |     | industry standard  | of encryption strength  |     |
+| --- | --- | ------------------ | ----------------------- | --- |
+KDF ANS 9.42: (A4198)
+protocols
+Hash Algorithm: HA-1,
+SHA2-224, SHA2-256,
+SHA2-384, SHA2-512,
+SHA2-512/224, SHA2-
+512/256, SHA3-224,
+SHA3-256, SHA3-384,
+SHA3-512
+Key Data Length: 8-4096
+Increment 8
+TLS v1.3 KDF: (A4198)
+Page 22 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Name Type Description Properties Algorithms
+HMAC Algorithm: SHA2-
+256, SHA2-384
+KDF Running Modes: DHE,
+PSK, PSK-DHE
+KDA HKDF SP800-56Cr2:
+(A4198)
+HMAC Algorithms: SHA-1,
+SHA2-224, SHA2-256,
+SHA2-384, SHA2-512,
+SHA2-512/224, SHA2-
+512/256, SHA3-224,
+SHA3-256, SHA3-384,
+SHA3-512
+KDA OneStep SP800-
+56Cr2: (A4198)
+Auxiliary Function: HMAC-
+SHA2-224, KMAC-128,
+SHA2-512
+KDA TwoStep SP800-
+56Cr2: (A4198)
+MAC Modes: HMAC-SHA-
+1, HMAC-SHA2-224,
+HMAC-SHA2-256, HMAC-
+SHA2-384, HMAC-SHA2-
+512, HMAC-SHA2-
+512/224, HMAC-SHA2-
+512/256, HMAC-SHA3-
+224, HMAC-SHA3-256,
+HMAC-SHA3-384, HMAC-
+SHA3-512
+BC-AuthDecrypt Key wrapping using AES AES-KW: (A4198)
+Key Wrapping
+BC-AuthEncrypt KW or AES KWP. Key Length: 128, 192, 256
+Page 23 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Name Type Description Properties Algorithms
+AES-KWP: (A4198)
+Key Length: 128, 256
+KTS-IFC: (A4198)
+AsymKeyPair-Decap Key encapsulation using
+Key Encapsulation Moduli: 2048, 3072, 4096,
+AsymKeyPair-Encap RSA
+6144
+DSA KeyGen (FIPS186-4):
+(A4198)
+(L,N) value: (2048, 224),
+(2048, 256), (3072, 256)
+ECDSA KeyGen (FIPS186-
+4): (A4198)
+Curve: B-233, B-283, B-
+409, B-571, K-233, K-283,
+K-409, K-571, P-224, P-
+256, P-384, P-521
+RSA KeyGen (FIPS186-4):
+(A4198)
+Asymmetric Key Moduli: 2048, 3072, 4096
+AsymKeyPair-DomPar
+Asymmetric Key Pair/Domain Parameter Counter DRBG: (A4198)
+AsymKeyPair-KeyGen
+Generation Generation performed by Mode: AES-128, AES-192,
+CKG
+DH, DSA, ECDSA or RSA AES-256
+Hash DRBG: (A4198)
+Mode: SHA-1, SHA2-224,
+SHA2-256, SHA2-384,
+SHA2-512, SHA2-512/224,
+SHA2-512/256
+HMAC DRBG: (A4198)
+Mode: SHA-1, SHA2-224,
+SHA2-256, SHA2-384,
+SHA2-512, SHA2-512/224,
+SHA2-512/256
+DSA PQGGen (FIPS186-4):
+(A4198)
+Page 24 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Name Type Description Properties Algorithms
+(L, N) value: (2048, 224),
+(2048, 256), (3072, 256)
+Safe Primes Key
+Generation: (A4198)
+Safe Primes Group:
+ffdhe2048, ffdhe3072,
+ffdhe4096, ffdhe6144,
+ffdhe8192
+CKG: ()
+DSA PQGVer (FIPS186-4):
+(A4198)
+(L, N) value: (1024, 160),
+(2048, 224), (2048, 256),
+(3072, 256)
+ECDSA KeyVer (FIPS186-
+4): (A4198)
+Curve: B-163, B-233, B-
+Asymmetric Key
+Asymmetric Key 283, B-409, B-571, K-163,
+AsymKeyPair-KeyVer Verification by DH, DSA or
+Verification K-233, K-283, K-409, K-
+ECDSA
+571, P-192, P-224, P-256,
+P-384, P-521
+Safe Primes Key
+Verification: (A4198)
+Safe Prime Groups:
+ffdhe2048, ffdhe3072,
+ffdhe4096, ffdhe6144,
+ffdhe8192
+DSA SigGen (FIPS186-4):
+(A4198)
+Digital Signature
+Digital Signature (L, N) value: (2048, 224),
+DigSig-SigGen Generation using DSA,
+Generation (2048, 256), (3072, 256)
+ECDSA or RSA
+Hash Algorithm: SHA2-
+224, SHA2-256, SHA2-384,
+Page 25 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Name Type Description Properties Algorithms
+SHA2-512, SHA2-512/224,
+SHA2-512/256
+ECDSA SigGen (FIPS186-
+4): (A4198)
+Curve: B-233, B-283, B-
+409, B-571, K-233, K-283,
+K-409, K-571, P-224, P-
+256, P-384, P-521
+Hash Algorithm: SHA2-
+224, SHA2-256, SHA2-384,
+SHA2-512, SHA2-512/224,
+SHA2-512/256
+RSA SigGen (FIPS186-4):
+(A4198)
+Signature Type: ANSI
+X9.31, PKCS 1.5 and
+PKCSPSS
+Moduli: 2048, 3072, 4096
+Hash Pair for ANSI X9.31:
+SHA2-256, SHA2-384,
+SHA2-512
+Hash Pair for PKCS 1.5:
+SHA2-224, SHA2-256,
+SHA2-384, SHA2-512
+Hash Pair for PKCSPSS:
+SHA2-224, SHA2-256,
+SHA2-384, SHA2-512,
+SHA2-512/224, SHA2-
+512/256
+SHA2-224: (A4198)
+SHA2-256: (A4198)
+SHA2-384: (A4198)
+SHA2-512: (A4198)
+Page 26 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Name Type Description Properties Algorithms
+SHA2-512/224: (A4198)
+SHA2-512/256: (A4198)
+DSA SigVer (FIPS186-4):
+(A4198)
+(L,N) value: (1024, 160),
+(2048, 224), (2048, 256),
+(3072, 256)
+Hash Algorithm: SHA-1,
+SHA2-224, SHA2-256,
+SHA2-384, SHA2-512,
+SHA2-512/224, SHA2-
+512/256
+ECDSA SigVer (FIPS186-4):
+(A4198)
+Curve: B-163, B-233, B-
+283, B-409, B-571, K-163,
+Digital Signature K-233, K-283, K-409, K-
+Digital Signature
+DigSig-SigVer Verification using DSA, 571, P-192, P-224, P-256,
+Verification
+ECDSA or RSA P-384, P-521
+Hash Algorithm: SHA-1,
+SHA2-224, SHA2-256,
+SHA2-384, SHA2-512,
+SHA2-512/224, SHA2-
+512/256
+RSA SigVer (FIPS186-4):
+(A4198)
+Signature Type: ANSI
+X9.31, PKCS 1.5 and
+PKCSPSS
+Moduli: 1024, 2048, 3072,
+4096
+Hash Pair for ANSI X9.31:
+SHA-1, SHA2-256, SHA2-
+Page 27 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Name Type Description Properties Algorithms
+384, SHA2-512
+Hash Pair for PKCS1.5 and
+PKCSPSS: SHA-1, SHA2-
+224, SHA2-256, SHA2-384,
+SHA2-512, SHA2-512/224,
+SHA2-512/256
+SHA-1: (A4198)
+SHA2-224: (A4198)
+SHA2-256: (A4198)
+SHA2-384: (A4198)
+SHA2-512: (A4198)
+SHA2-512/224: (A4198)
+SHA2-512/256: (A4198)
+AES-CBC: (A4198)
+Key Length: 128, 192, 256
+AES-CBC-CS1: (A4198)
+Key Length: 128, 192, 256
+AES-CBC-CS2: (A4198)
+Key Length: 128, 192, 256
+AES-CBC-CS3: (A4198)
+Key Length: 128, 192, 256
+AES-CFB1: (A4198)
+Block Cipher Symmetric
+Key Length: 128, 192, 256
+Encryption BC-UnAuth Encryption Non-
+AES-CFB128: (A4198)
+Authenticated
+Key Length: 128, 192, 256
+AES-CFB8: (A4198)
+Key Length: 128, 192, 256
+AES-CTR: (A4198)
+Key Length: 128, 192, 256
+AES-ECB: (A4198)
+Key Length: 128, 192, 256
+AES-OFB: (A4198)
+Key Length: 128, 192, 256
+Page 28 of 80
+
+Linux OpenSSL FIPS Provider v3.1                                  KAYTUS SYSTEMS PTE. LTD.
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+AES-XTS Testing Revision
+2.0: (A4198)
+Key Length: 128, 256
+AES-CBC: (A4198)
+Key Length: 128, 192, 256
+AES-CBC-CS1: (A4198)
+Key Length: 128, 192, 256
+AES-CBC-CS2: (A4198)
+Key Length: 128, 192, 256
+AES-CBC-CS3: (A4198)
+Key Length: 128, 192, 256
+AES-CFB1: (A4198)
+Key Length: 128, 192, 256
+AES-CFB128: (A4198)
+Block Cipher Symmetric
+| Decryption  | BC-UnAuth  |     |     | Key Length: 128, 192, 256  |
+| ----------- | ---------- | --- | --- | -------------------------- |
+Decryption
+AES-CFB8: (A4198)
+Key Length: 128, 192, 256
+AES-CTR: (A4198)
+Key Length: 128, 192, 256
+AES-ECB: (A4198)
+Key Length: 128, 192, 256
+AES-OFB: (A4198)
+Key Length: 128, 192, 256
+AES-XTS Testing Revision
+2.0: (A4198)
+Key Length: 128, 192, 256
+AES-CCM: (A4198)
+|                           |          | Block Cipher Symmetric    |     | Key Length: 128, 192, 256  |
+| ------------------------- | -------- | ------------------------- | --- | -------------------------- |
+| Authenticated Encryption  | BC-Auth  |                           |     |                            |
+|                           |          | Authenticated Encryption  |     | AES-GCM: (A4198)           |
+Key Length: 128, 192, 256
+|                           |          | Block Cipher Symmetric    |     | AES-CCM: (A4198)           |
+| ------------------------- | -------- | ------------------------- | --- | -------------------------- |
+| Authenticated Decryption  | BC-Auth  |                           |     |                            |
+|                           |          | Authenticated Decryption  |     | Key Length: 128, 192, 256  |
+Page 29 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Name Type Description Properties Algorithms
+AES-GCM: (A4198)
+Key Length: 128, 192, 256
+AES-CMAC: (A4198)
+Message Authentication MAC Length: 128
+MAC1 MAC Computation with AES Key Length: 128, 192, 256
+CMAC or AES GMAC AES-GMAC: (A4198)
+Key Length: 128, 192, 256
+HMAC-SHA-1: (A4198)
+MAC Length: 32-160
+Increment 8
+Key Length: 8-524288
+Increment 8
+HMAC-SHA2-224: (A4198)
+MAC Length: 32-224
+Increment 8
+Key Length: 8-524288
+Increment 8
+HMAC-SHA2-256: (A4198)
+MAC Length: 32-256
+Generate or verify data
+Increment 8
+MAC2 MAC integrity with HMAC or
+Key Length: 8-524288
+KMAC
+Increment 8
+HMAC-SHA2-512: (A4198)
+MAC Length: 32-256
+Increment 8
+Key Length: 8-524288
+Increment 8
+HMAC-SHA2-512/224:
+(A4198)
+MAC Length: 32-224
+Increment 8
+Key Length: 8-524288
+Increment 8
+Page 30 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Name Type Description Properties Algorithms
+HMAC-SHA2-512/256:
+(A4198)
+MAC Length: 32-256
+Increment 8
+Key Length: 8-524288
+Increment 8
+HMAC-SHA3-224: (A4198)
+MAC Length: 32-224
+Increment 8
+Key Length: 8-524288
+Increment 8
+HMAC-SHA3-256: (A4198)
+MAC Length: 32-256
+Increment 8
+Key Length: 8-524288
+Increment 8
+HMAC-SHA3-384: (A4198)
+MAC Length: 32-384
+Increment 8
+Key Length: 8-524288
+Increment 8
+HMAC-SHA3-512: (A4198)
+MAC Length: 32-512
+Increment 8
+Key Length: 8-524288
+Increment 8
+KMAC-128: (A4198)
+MAC Length: 32-65536
+Increment 8
+Key Data Length: 128-
+1024 Increment 8
+KMAC-256: (A4198)
+MAC Length: 32-65536
+Page 31 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Name Type Description Properties Algorithms
+Increment 8
+Key Data Length: 128-
+1024 Increment 8
+HMAC-SHA2-384: (A4198)
+MAC Length: 32-384
+Increment 8
+Key Length: 8-524288
+Increment 8
+SHA2-224: (A4198)
+SHA2-256: (A4198)
+SHA2-384: (A4198)
+SHA2-512: (A4198)
+SHA2-512/224: (A4198)
+SHA2-512/256: (A4198)
+Message Digest SHA Message Digest SHA3-224: (A4198)
+SHA3-256: (A4198)
+SHA3-384: (A4198)
+SHA3-512: (A4198)
+SHAKE-128: (A4198)
+SHAKE-256: (A4198)
+SHA-1: (A4198)
+KDF ANS 9.42: (A4198)
+OID: AES-128-KW, AES-
+192-KW, AES-256-KW
+Hash Algorithm: SHA-1,
+SHA2-224, SHA2-256,
+SHA2-384, SHA2-512,
+Key Derivation SP 800-135 KAS-135KDF SP 800-135 Key derivation
+SHA2-512/224, SHA2-
+512/256, SHA3-224,
+SHA3-256, SHA3-384,
+SHA3-512
+KDF ANS 9.63: (A4198)
+Hash Algorithm: SHA2-
+Page 32 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Name Type Description Properties Algorithms
+224, SHA2-256, SHA2-384,
+SHA2-512
+KDF SSH: (A4198)
+Cipher: AES-128, AES-
+192, AES-256
+KDF-SSH KAS-135KDF Key derivation for SSH
+Hash Algorithm: SHA-1,
+SHA2-224, SHA2-256,
+SHA2-384, SHA2-512
+KDA HKDF SP800-56Cr2:
+(A4198)
+HMAC Algorithm: SHA-1,
+SHA2-224, SHA2-256,
+SHA2-384, SHA2-512,
+SHA2-512/224, SHA2-
+512/256, SHA3-224,
+SHA3-256, SHA3-384,
+SHA3-512
+KDA OneStep SP800-
+56Cr2: (A4198)
+Key derivation using SP
+Auxiliary Function: HMAC-
+Key Derivation 56Crev2 KAS-56CKDF 800-56Crev2
+SHA2-224, KMAC-128,
+implementation
+SHA2-512
+KDA TwoStep SP800-
+56Cr2: (A4198)
+MAC Modes: HMAC-SHA-
+1, HMAC-SHA2-224,
+HMAC-SHA2-256, HMAC-
+SHA2-384, HMAC-SHA2-
+512, HMAC-SHA2-
+512/224, HMAC-SHA2-
+512/256, HMAC-SHA3-
+224, HMAC-SHA3-256,
+Page 33 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Name Type Description Properties Algorithms
+HMAC-SHA3-384, HMAC-
+SHA3-512
+PBKDF: (A4198)
+Option: 1a
+HMAC Algorithm: SHA-1,
+SHA2-224, SHA2-256,
+SHA2-384, SHA2-512,
+PBKDF2 PBKDF PBKDF2 Key derivation SHA2-512/224, SHA2-
+512/256
+Iteration Count: 1-100000
+Increment 1
+Salt Length: 128-4096
+Increment 8
+KDF SP800-108: (A4198)
+KDF Mode: Counter,
+Feedback
+MAC Mode: CMAC-
+AES128, CMAC-AES192,
+KBKDF KBKDF KBKDF
+CMAC-AES256, HMAC-
+SHA-1, HMAC-SHA2-224,
+HMAC-SHA2-256, HMAC-
+SHA2-384, HMAC-SHA2-
+512
+TLS v1.2 KDF RFC7627:
+(A4198)
+Hash Algorithm: SHA2-
+256, SHA2-384, SHA2-512
+KDF-TLS KAS-135KDF Key Derivation for TLS TLS v1.3 KDF: (A4198)
+HMAC Algorithm: SHA2-
+256, SHA2-384
+KDF Running Modes: DHE,
+PSK, PSK-DHE
+Page 34 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Name Type Description Properties Algorithms
+Counter DRBG: (A4198)
+Mode: AES-128, AES-192,
+AES-256
+Hash DRBG: (A4198)
+Mode: SHA-1, SHA2-224,
+SHA2-256, SHA2-384,
+Random Number Random number
+DRBG SHA2-512, SHA2-512/224,
+Generation generation
+SHA2-512/256
+HMAC DRBG: (A4198)
+Mode: SHA-1, SHA2-224,
+SHA2-256, SHA2-384,
+SHA2-512, SHA2-512/224,
+SHA2-512/256
+RSA Signature Primitive:
+Digital Signature RSA Digital Signature
+DigSig-SigGen (A4198)
+Generation Primitive Generation Primitive
+Moduli: 2048
+KAS-ECC CDH-Component
+SP800-56Ar3: (A4198)
+ECC CDH Primitive in
+Curve: P-224, P-256, P-
+ECC CDH Primitive KAS-SSC Shared Secret
+384, P-521 , K- K-233, K-
+Computation
+283, K-409, K-571, B- 233,
+B-283, B-409, B-571
+CKG: ()
+Counter DRBG: (A4198)
+Mode: AES-128, AES-192,
+AES-256
+Direct output of DRBGs
+HMAC DRBG: (A4198)
+may be used for
+CKG CKG Mode: SHA-1, SHA2-224,
+symmetric key generation
+SHA2-256, SHA2-384,
+per SP 800-133r2.
+SHA2-512, SHA2-512/224,
+SHA2-512/256
+Hash DRBG: (A4198)
+Mode: SHA-1, SHA2-224,
+Page 35 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Name Type Description Properties Algorithms
+SHA2-256, SHA2-384,
+SHA2-512, SHA2-512/224,
+SHA2-512/256
+Table 8: Security Function Implementations
+Page 36 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+2.7 Algorithm Specific Information
+2.7.1 AES GCM Usage
+The module does not implement the TLS protocol itself, however, it provides the cryptographic functions
+required for implementing the protocol. AES GCM encryption is used in the context of the TLS protocol
+versions 1.2 and 1.3 (per Scenario 1 and Scenario 5 in [IG] C.H, respectively). For TLS v1.2, the mechanism
+for IV generation is compliant with RFC 5288. The counter portion of the IV is strictly increasing. When the
+IV exhausts the maximum number of possible values for a given session key, this results in a failure in
+encryption and a handshake to establish a new encryption key will be required. It is the responsibility of
+the user of the module i.e., the first party, client, or server, to encounter this condition, to trigger this
+handshake in accordance with RFC 5246. For TLS v1.3, the mechanism for IV generation is compliant with
+RFC 8446.
+The module also supports internal IV generation using the module’s Approved DRBG. The IV is at least 96-
+bits in length per NIST SP 800-38D, Section 8.2.1. Per [IG] C.H Scenario 2 and NIST SP 800-38D, the
+approved DRBG generates outputs such that the (key, IV) pair collision probability is less than 2-32.
+In the event that the module power is lost and restored, the user must ensure that the AES-GCM
+encryption/decryption keys are re-distributed.
+2.7.2 AES-XTS
+The AES algorithm in XTS mode can be used for the cryptographic protection of data on storage devices,
+as specified in [SP800-38E]. The length of a single data unit encrypted with the AES-XTS shall not exceed
+220 AES blocks that is 16 MB of data.
+The module implements a check to ensure that the two AES keys used in AES-XTS algorithm are not
+identical.
+AES-XTS keys (i.e., Key_1 and Key_2) entered into the module shall be generated and/or established
+independently according to NIST SP 800-133rev2, Section 6.3. for an approved use of AES-XTS.
+Based on the previous information, the module AES XTS implementation is compliant with FIPS 140-3 IG
+C.I.
+2.7.3 SHA-3 Family
+The module is compliant to the FIPS 140-3 IG C.C regarding the SHA-3 family algorithms.
+All the SHA-3 and SHAKE functions have been tested and validated with the CAVP tool (#A4198), as it is
+indicated in Table 6. In addition, every higher-level algorithm that uses a SHA-3 family algorithm, are also
+validated with the CAVP, together in the same CAVP certificate (#A4198).
+2.7.4 RSA Digital Signature
+The module provides different algorithms for digital signature. Among them is the RSA FIPS 186-4, which
+is compliant with FIPS 140-3 IG C.F.
+Page 37 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+RSA digital signature generation can be performed with 2048-, 3072- or 4096-bits modulus length. As it is
+indicated in Table 6, all the RSA signature algorithm implementations are tested with the CAVP (#A4198).
+In the CAVP Certificate, it is indicated that the modulus used by the RSA signature generation are 2048,
+3072 and 4096. Therefore, all different modulus length used by the RSA signature generation are tested
+by the CAVP.
+Regarding the Miller-Rabin tests round, the module performs 128 rounds when the modulus is higher
+than 2048 bits.
+For the signature verification, the module has tested and validated all the different RSA modulus length
+implemented by the module: 1024, 2048, 3072 and 4096. This is also indicated in CAVP Cert. #A4198.
+2.7.5 SHA-1 Usage
+SHA-1 is non-approved for digital signature generation and deprecated through December 31, 2030, for
+non-digital signature applications.
+2.8 RBG and Entropy
+N/A for this module.
+N/A for this module.
+The module employs a Deterministic Random Bit Generator (DRBG) for the creation cryptographic key
+material. The module contains the following Deterministic Random Bit Generator (DRBG) compliant with
+the [SP 800-90Arev1]:
+• HMAC-DRBG
+• HASH-DRBG
+• CTR-DRBG (with and without Derivation Function)
+The module does not implement Non-Determinist Random Bit Generator or entropy source.
+A minimum of 112-bits of entropy must be supplied. This entropy is supplied by means of callback
+functions. Those functions must return an error if the minimum entropy strength cannot be met.
+2.9 Key Generation
+For generation of RSA, DSA and ECDSA key pairs, the module implements approved key generation
+services compliant with [FIPS 186-4] where the key material is directly obtained from approved [SP 800-
+90Arev1] DRBGs according to the [SP 800-133rev2].
+The public and private key pairs used in the Diffie-Hellman and EC Diffie-Hellman KAS are generated
+internally. They are compliant with NIST [SP 800-56Arev3].
+Page 38 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Cryptographic Key Generation: the module uses an Approved Hash, CTR or/and HMAC DRBG specified in
+NIST SP 800-90Arev1 to generate random cryptographic material. The resulting generated material are
+unmodified outputs from the DRBG.
+According to FIPS 140-3 Implementation Guidance D.H. a component key generation (CKG) using the
+unmodified output of an approved DRBG can be used to generate cryptographic material for:
+• Direct Generation of symmetric keys per section 6.1 of the SP 800-133rev2.
+• Derivation of symmetric keys per section 6.2 of the SP 800-133rev2.
+During the SSP generation, services are not available, and input and output are inhibited.
+2.10 Key Establishment
+The module does not establish SSPs using an approved key agreement scheme (KAS). However, it does
+offer some or all of the underlying KAS cryptographic functionality to be used by an external
+operator/application as part of an approved KAS.
+2.10.1 Key Agreement
+The module provides Diffie-Hellman, EC Diffie-Hellman and RSA key agreement shared secret
+computation to obtain “shared secret” values.
+The security strength of the preceding algorithms is as follows:
+• Diffie-Hellman key agreement provides between 112 and 200 bits of encryption strength.
+• EC Diffie-Hellman key agreement provides between 112 and 256 bits of encryption strength.
+• RSA key agreement provides between 112 bits and 200 bits of encryption strength.
+The Diffie-Hellman and EC Diffie-Hellman are under scenario 2 of [IG] D.F, and the RSA key agreement
+method is under scenario 1 of the same [IG].
+Moreover, the module provides SSP derivation and SSP transport methods which are described in the
+following sections.
+2.10.2 Key Derivation
+The module provides the following SSP Derivation methods:
+• Key-Based Key Derivation (KBKDF algorithm)
+• Password-Based Key Derivation (PBKDF2 algorithm)
+• Protocol-Suite Key Derivation: TLS 1.2 KDF, TLS 1.3 KDF, ANSI X9.42, ANSI X9.63 and SSHv2 KDF as
+key derivation functions.
+• Key Derivation based on SP 800-56Crev2: HKDF and KDA.
+Regarding PBKDF2, in line with the requirements for SP 800-132, keys generated using the approved
+PBKDF2 must only be used for storage applications. Any other use of the approved PBKDF2 is non-
+conformant.
+Page 39 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+As the module is a general-purpose software module, it is not possible to anticipate all the levels of use
+for the PBKDF2, however a user of the module should also note that a password should at least contain
+enough security strength to be unguessable and also contain enough strength to reflect the security
+strength required for the key being generated. The password length should be between 8 and 128 bytes
+with an increment of 8 bytes.
+For the iteration count, as the functionality of the module relies on the usage that a user performs with
+the module, it is recommended a minimum of 1.000 bits.
+In addition, users are referred to Appendix A, “Security Considerations” in SP 800-132 for further
+information on password, salt, and iteration count selection.
+2.10.3 Key Transport
+The module does not establish SSPs using an approved key transport scheme (KTS). However, it does offer
+approved authenticated algorithms that can be used by an external operator/application as part of an
+approved KTS. The key transport methods are provided either by:
+1. Key wrapping. The module implements three different options:
+a. Using an approved key wrapping algorithm (e.g., AES in KW/KWP mode).
+b. An approved authenticated symmetric encryption mode (for example, AES GCM, AES
+CCM).
+c. An approved symmetric encryption mode (e.g., AES ECB/CBC ...) together with an
+approved authentication method (e.g., HMAC or AES CMAC).
+2. Key Encapsulation: For this method, the module implements an approved RSA-based key
+encapsulation based on SP 800-56Brev2.
+According to Table 2: Comparable strengths in [SP 800-57 Part 1 Rev5], the key sizes of AES and RSA
+provides the following security strength:
+- AES key wrapping provides between 128 and 256 bits of encryption strength.
+- Approved authenticated encryption mode (AES-GCM, AES-CCM) provides between 128 and 256
+bits of encryption strength.
+- Combination of any approved AES encryption mode with HMAC/AES CMAC authentication
+provides between 128 and 256 bits of encryption strength.
+- RSA key encapsulation provides between 112 and 176 bits of encryption strength.
+2.11 Industry Protocols
+The module implements TLS versions 1.2 and 1.3. The AES GCM supported ciphersuites for each version
+are listed below:
+Supported AES GCM ciphersuites for TLS v1.2:
+• TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+• TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+• TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+• TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+Page 40 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+• TLS_DHE_RSA_WITH_AES_128_GCM_SHA256
+• TLS_DHE_RSA_WITH_AES_256_GCM_SHA384
+• TLS_DHE_DSS_WITH_AES_128_GCM_SHA256
+• TLS_DHE_DSS_WITH_AES_256_GCM_SHA384
+Supported AES GCM ciphersuites for TLS v1.3:
+• TLS_AES_128_GCM_SHA256
+• TLS_AES_256_GCM_SHA384
+No parts of the TLS v1.2/v1.3 protocol, other than the approved cryptographic algorithms and the KDFs,
+have been tested by the CAVP or CMVP.
+Page 41 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+Physical Logical
+Data That Passes
+Port Interface(s)
+N/A Control Input API function calls, API input parameters for control.
+N/A Data Input API input parameters, kernel I/O files on file system.
+N/A Data Output API output parameters, kernel I/O files on file system.
+N/A Status Output API return codes
+Table 9: Ports and Interfaces
+As a software module, the provider does not have physical ports. For the purpose of the FIPS 140-3
+validation, the module interfaces are defined as Software or Firmware Module Interfaces (SMFI), and the
+physical ports are interpreted to be the physical ports of the hardware platform on which the module
+runs.
+The logical interface is a C language Application Program Interface (API) through which calling application
+request services.
+In addition, all data and control output interfaces are inhibited when the module is performing pre-
+operational and conditional tests, zeroisation or when the module is in the error state.
+The module does not implement either control output interface or power interface (it is not required since
+the cryptographic module is a software module).
+Page 42 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+4 Roles, Services, and Authentication
+4.1 Authentication Methods
+N/A for this module.
+The module does not support authentication mechanisms.
+4.2 Roles
+The module supports the following roles: Crypto Officer role, which performs the module installation and
+configuration; and User role, which performs all services with the exception of module installation and
+configuration.
+Name Type Operator Type Authentication Methods
+User Role Other None
+Crypto Officer Role CO None
+Table 10: Roles
+The operator implicitly assumes the set of roles consisting of the CO and User when accessing the module
+services. The module does not support concurrent operators.
+4.3 Approved Services
+All services implemented by the module are listed in tables below. The approved services are shown in
+Table 11. Please note that the Sensitive Security Parameters (SSPs) listed below indicate the type of access
+required using the following notation:
+• G – Generate: The SSP is generated or derived.
+• R – Read: The SSP is read from the module.
+• W – Write: The SSP is updated, imported, or written to the module.
+• E – Execute: The SSP is used within an Approved security function.
+• Z – Zeroize: The SSP is zeroized.
+Page 43 of 80
+
+Linux OpenSSL FIPS Provider v3.1                                  KAYTUS SYSTEMS PTE. LTD.
+Security
+| Name  | Description  | Indicator  | Inputs  | Outputs  |     | SSP Access  |
+| ----- | ------------ | ---------- | ------- | -------- | --- | ----------- |
+Functions
+|                 | Perform initialization  |       | Module Default  |       |       |                 |
+| --------------- | ----------------------- | ----- | --------------- | ----- | ----- | --------------- |
+| Initialization  |                         | None  |                 | None  | None  | Crypto Officer  |
+|                 | of the module           |       | Entry Point     |       |       |                 |
+Return the status of
+Show Status  None  API call parameters  Module Status  None  User
+the module
+| Show version  | Display the module  |       |                      | Module Name and  |       |       |
+| ------------- | ------------------- | ----- | -------------------- | ---------------- | ----- | ----- |
+|               |                     | None  | API call parameters  |                  | None  | User  |
+| information   | name and version    |       |                      | Version          |       |       |
+KAS-ECC
+KAS-FFC
+KAS-RSA
+Digital
+Signature
+Generation
+Digital
+Signature
+Verification
+Encryption
+Decryption
+Return
+Authenticated
+|                       | Perform pre-            | code      |                      |         |                |       |
+| --------------------- | ----------------------- | --------- | -------------------- | ------- | -------------- | ----- |
+|                       |                         |           | Power cycle and/or   |         | Encryption     |       |
+| On-Demand Self-Tests  | operational and         | from      |                      | Status  |                | User  |
+|                       |                         |           | API call parameters  |         | Authenticated  |       |
+|                       | conditional self-tests  | function  |                      |         |                |       |
+Decryption
+call
+MAC1
+MAC2
+Message
+Digest
+Key Derivation
+SP 800-135
+KDF-SSH
+Key Derivation
+56Crev2
+PBKDF2
+KBKDF
+Page 44 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Security
+Name Description Indicator Inputs Outputs SSP Access
+Functions
+KDF-TLS
+Random
+Number
+Generation
+User
+- AES ECB,
+CBC, CBC-CS1,
+CBC-CS2, CBC-
+CS3, CFB1,
+CFB8, CFB128,
+OFB, CTR Keys
+: Z
+- AES CBC,
+CBC-CS1, CBC-
+CS2, CBC-CS3,
+CFB1, CFB8,
+CFB128, OFB,
+Zeroize and deallocate
+Power cycle or using CTR IVs: Z
+Zeroization memory containing None Status None
+provided "free" APIs - AES XTS Key:
+sensitive data
+Z
+- AES XTS IV: Z
+- AES KW/KWP
+Key: Z
+- AES
+CCM/GCM
+Key: Z
+- AES CCM IV:
+Z
+- AES GCM IV:
+Z
+- AES
+CMAC/GMAC
+Page 45 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Security
+Name Description Indicator Inputs Outputs SSP Access
+Functions
+Key: Z
+- HMAC Key: Z
+- KMAC Key: Z
+- DSA Public
+Key: Z
+- DSA Private
+Key: Z
+- ECDSA Public
+Key: Z
+- ECDSA
+Private Key: Z
+- RSA Private
+Key: Z
+- RSA Public
+Key: Z
+- Diffie-
+Hellman Public
+Key: Z
+- Diffie-
+Hellman
+Private Key: Z
+- ECDH Public
+Key: Z
+- ECDH Private
+Key: Z
+- Shared
+Secret: Z
+- HKDF salt: Z
+- Keying
+material: Z
+- PBKDF2
+password: Z
+Page 46 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Security
+Name Description Indicator Inputs Outputs SSP Access
+Functions
+- PBKDF2 salt:
+Z
+- Entropy
+input string: Z
+- DRBG seed: Z
+- DRBG 'C'
+value: Z
+- DRBG 'V'
+value: Z
+- DRBG 'Key'
+value: Z
+User
+- AES ECB,
+CBC, CBC-CS1,
+CBC-CS2, CBC-
+CS3, CFB1,
+CFB8, CFB128,
+OFB, CTR Keys
+: W,E
+Encryption
+Return - AES CBC,
+Decryption
+Encrypt/Decrypt code API call parameters: CBC-CS1, CBC-
+Symmetric Status, Authenticated
+plaintext/ciphertext from key, IV, CS2, CBC-CS3,
+Encryption/Decryption ciphertext/plaintext Encryption
+using supplied key function plaintext/ciphertext CFB1, CFB8,
+Authenticated
+call CFB128, OFB,
+Decryption
+CTR IVs: W,E
+- AES XTS Key:
+W,E
+- AES XTS IV:
+W,E
+- AES
+CCM/GCM
+Key: W,E
+Page 47 of 80
+
+Linux OpenSSL FIPS Provider v3.1                                  KAYTUS SYSTEMS PTE. LTD.
+Security
+| Name  | Description  | Indicator  | Inputs  | Outputs  |     | SSP Access  |
+| ----- | ------------ | ---------- | ------- | -------- | --- | ----------- |
+Functions
+- AES CCM IV:
+W,E
+- AES GCM IV:
+W,E
+|     |     | Return  | API call parameters:  |     |     |     |
+| --- | --- | ------- | --------------------- | --- | --- | --- |
+User
+|                      | Generate or verify   | code      | key, data,         | Status,         |       |            |
+| -------------------- | -------------------- | --------- | ------------------ | --------------- | ----- | ---------- |
+| Message              |                      |           |                    |                 |       | - AES      |
+|                      | data integrity with  | from      | authenticated      | authenticated   | MAC1  |            |
+| Authentication Code  |                      |           |                    |                 |       | CMAC/GMAC  |
+|                      | CMAC and GMAC.       | function  | message digest to  | message digest  |       |            |
+Key: R,E
+|     |     | call  | verify.  |     |     |     |
+| --- | --- | ----- | -------- | --- | --- | --- |
+User
+- DSA Public
+Key: G,R,E
+- DSA Private
+Key: G,R,E
+- ECDSA Public
+Key: G,R,E
+- ECDSA
+Private Key:
+Asymmetric
+|     |     | Return  | API call parameters:  |     |     | G,R,E  |
+| --- | --- | ------- | --------------------- | --- | --- | ------ |
+Key
+|                 |                        | code      | Curve, modulus,        | Status, Generated   |             | - RSA Private  |
+| --------------- | ---------------------- | --------- | ---------------------- | ------------------- | ----------- | -------------- |
+| Asymmetric Key  | Generate RSA, DSA,     |           |                        |                     | Generation  |                |
+|                 |                        | from      | group, key length (N,  | private and public  |             | Key: G,R,E     |
+| Generation      | ECDSA, ECDH, DH keys.  |           |                        |                     | Asymmetric  |                |
+|                 |                        | function  | L). Key pair to be     | key pair            |             | - RSA Public   |
+Key
+|     |     | call  | verified  |     |     | Key: G,R,E  |
+| --- | --- | ----- | --------- | --- | --- | ----------- |
+Verification
+- Diffie-
+Hellman Public
+Key: G,R,E
+- Diffie-
+Hellman
+Private Key:
+G,R,E
+- ECDH Public
+Key: G,R,E
+Page 48 of 80
+
+Linux OpenSSL FIPS Provider v3.1                                  KAYTUS SYSTEMS PTE. LTD.
+Security
+| Name  | Description  | Indicator  | Inputs  | Outputs  |     | SSP Access  |
+| ----- | ------------ | ---------- | ------- | -------- | --- | ----------- |
+Functions
+- ECDH Private
+Key: G,R,E
+User
+- DSA Public
+|     |     |     |     |     | Digital     | Key: R,E       |
+| --- | --- | --- | --- | --- | ----------- | -------------- |
+|     |     |     |     |     | Signature   | - DSA Private  |
+|     |     |     |     |     | Generation  | Key: R,E       |
+Return
+|                    |                      |           | API call parameters:  |                    | Digital       | - ECDSA Public  |
+| ------------------ | -------------------- | --------- | --------------------- | ------------------ | ------------- | --------------- |
+|                    | Generate or verify   | code      |                       |                    |               |                 |
+|                    |                      |           | private key,          |                    | Signature     | Key: R,E        |
+| Digital Signature  | RSA, DSA, ECDSA      | from      |                       | Status, signature  |               |                 |
+|                    |                      |           | message, signature    |                    | Verification  | - ECDSA         |
+|                    | digital signatures.  | function  |                       |                    |               |                 |
+|                    |                      |           | (for verification)    |                    | Digital       | Private Key:    |
+call
+|     |     |     |     |     | Signature   | R,E            |
+| --- | --- | --- | --- | --- | ----------- | -------------- |
+|     |     |     |     |     | Generation  | - RSA Private  |
+|     |     |     |     |     | Primitive   | Key: R,E       |
+- RSA Public
+Key: R,E
+User
+- ECDH Public
+Key: R,E
+- ECDH Private
+Key: R,E
+|                | Perform key               |           |                       |                  |            | - Diffie-       |
+| -------------- | ------------------------- | --------- | --------------------- | ---------------- | ---------- | --------------- |
+|                |                           | Return    |                       |                  | KAS-ECC    |                 |
+|                | agreement primitives      |           |                       |                  |            | Hellman Public  |
+|                |                           | code      | API call parameters:  |                  | KAS-FFC    |                 |
+|                | on behalf of the calling  |           |                       | Status, key      |            | Key: R,E        |
+| Key Agreement  |                           | from      | private key, counter  |                  | KAS-RSA    |                 |
+|                | application (does not     |           |                       | components, key  |            | - Diffie-       |
+|                |                           | function  | public key            |                  | ECC CDH    |                 |
+|                | establish keys into the   |           |                       |                  |            | Hellman         |
+|                |                           | call      |                       |                  | Primitive  |                 |
+|                | module)                   |           |                       |                  |            | Private Key:    |
+R,E
+- RSA Private
+Key: R,E
+- RSA Public
+Key: R,E
+Page 49 of 80
+
+Linux OpenSSL FIPS Provider v3.1                                  KAYTUS SYSTEMS PTE. LTD.
+Security
+| Name  | Description  | Indicator  | Inputs  | Outputs  |     | SSP Access  |
+| ----- | ------------ | ---------- | ------- | -------- | --- | ----------- |
+Functions
+- Shared
+Secret: G
+Return
+Compute and return a
+code
+|                 | message digest using  |       | API call parameters:  |               | Message  |       |
+| --------------- | --------------------- | ----- | --------------------- | ------------- | -------- | ----- |
+| Message digest  |                       | from  |                       | Status, hash  |          | User  |
+|                 | SHS and SHA-3         |       | message               |               | Digest   |       |
+function
+algorithms
+call
+|     |     | Return  | API call parameters:  |     |     | User  |
+| --- | --- | ------- | --------------------- | --- | --- | ----- |
+Status, Keyed Hash
+|     | Generate or verify  | code  | HMAC/KMAC key,  |     |     | - HMAC Key:  |
+| --- | ------------------- | ----- | --------------- | --- | --- | ------------ |
+value (Generation),
+Keyed Hash  data integrity with  from  message, keyed hash  MAC2  R,E
+True or false
+|     | HMAC or KMAC.  | function  | value (for  |     |     | - KMAC Key:  |
+| --- | -------------- | --------- | ----------- | --- | --- | ------------ |
+(Verification)
+|     |     | call  | verification)  |     |     | R,E  |
+| --- | --- | ----- | -------------- | --- | --- | ---- |
+User
+- Shared
+|     | Derive keying material  |     |     |     | Key Derivation  |     |
+| --- | ----------------------- | --- | --- | --- | --------------- | --- |
+Secret: R,E
+|                 | using KBKDF, PBKDF,    |           |                       |                     | SP 800-135      |               |
+| --------------- | ---------------------- | --------- | --------------------- | ------------------- | --------------- | ------------- |
+|                 |                        | Return    | API call parameters:  |                     |                 | - Keying      |
+|                 | HKDF, SP 800-56Crev2   |           |                       |                     | KDF-SSH         |               |
+|                 |                        | code      | Shared Secret, salt,  |                     |                 | material: G   |
+|                 | One-Step KDF (KDA),    |           |                       | Status and derived  | Key Derivation  |               |
+| Key Derivation  |                        | from      | additional info       |                     |                 | - HKDF salt:  |
+|                 | SP 800-135rev1 TLS     |           |                       | keying material     | 56Crev2         |               |
+|                 |                        | function  | depending on the      |                     |                 | R,E           |
+|                 | 1.2, SSHv2, ANSI X9.6- |           |                       |                     | PBKDF2          |               |
+|                 |                        | call      | algorithm used.       |                     |                 | - PBKDF2      |
+|                 | 2001, ANSI X9.42-2001  |           |                       |                     | KBKDF           |               |
+password: R,E
+|     | KDFs and TLS 1.3 KDF.  |     |     |     | KDF-TLS  |     |
+| --- | ---------------------- | --- | --- | --- | -------- | --- |
+- PBKDF2 salt:
+R,E
+|     | Encrypt or Decrypt a  | Return  |     |     |     | User  |
+| --- | --------------------- | ------- | --- | --- | --- | ----- |
+API call parameters:
+|                    | key value on behalf of   | code      |                      |                   |                | - RSA Private  |
+| ------------------ | ------------------------ | --------- | -------------------- | ----------------- | -------------- | -------------- |
+|                    |                          |           | Key-encryption key,  | Status and        | Key            |                |
+| Key Encapsulation  | the calling application  | from      |                      |                   |                | Key: R,E       |
+|                    |                          |           | Key to be            | Encapsulated key  | Encapsulation  |                |
+|                    | (does not establish      | function  |                      |                   |                | - RSA Public   |
+encapsulated
+|     | keys into the module)  | call    |                       |     |     | Key: R,E  |
+| --- | ---------------------- | ------- | --------------------- | --- | --- | --------- |
+|     | Encrypt or Decrypt a   | Return  | API call parameters:  |     |     | User      |
+Status and Wrapped
+Key Wrapping  key value on behalf of  code  Key-encryption key,  Key Wrapping  - AES KW/KWP
+key
+|     | the calling application  | from  | Key to be wrapped  |     |     | Key: R,E  |
+| --- | ------------------------ | ----- | ------------------ | --- | --- | --------- |
+Page 50 of 80
+
+Linux OpenSSL FIPS Provider v3.1                                  KAYTUS SYSTEMS PTE. LTD.
+Security
+| Name  | Description  | Indicator  | Inputs  | Outputs  |     | SSP Access  |
+| ----- | ------------ | ---------- | ------- | -------- | --- | ----------- |
+Functions
+|     | (does not establish    | function  |     |     |     |     |
+| --- | ---------------------- | --------- | --- | --- | --- | --- |
+|     | keys into the module)  | call      |     |     |     |     |
+User
+- Entropy
+input string:
+|     | Used for random  |     |     |     |     | R,E  |
+| --- | ---------------- | --- | --- | --- | --- | ---- |
+Return
+|     | number and  |       |                       |     | Random  | - DRBG seed:  |
+| --- | ----------- | ----- | --------------------- | --- | ------- | ------------- |
+|     |             | code  | API call parameters:  |     |         |               |
+Random Number  symmetric key  Status and random  Number  W,E
+|     |     | from  | number of bits to be  |     |     |     |
+| --- | --- | ----- | --------------------- | --- | --- | --- |
+Generation  generation using  bitstring  Generation  - DRBG 'C'
+|     |                    | function  | generated  |     |      |             |
+| --- | ------------------ | --------- | ---------- | --- | ---- | ----------- |
+|     | HMAC, HASH or CTR  |           |            |     | CKG  | value: W,E  |
+call
+|     | DRBG  |     |     |     |     | - DRBG 'V'  |
+| --- | ----- | --- | --- | --- | --- | ----------- |
+value: W,E
+- DRBG 'Key'
+value: W,E
+Table 11: Approved Services
+
+Page 51 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+4.4 Non-Approved Services
+N/A for this module.
+4.5 External Software/Firmware Loaded
+The module does not implement the capability of software/firmware loading.
+Page 52 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+5 Software/Firmware Security
+5.1 Integrity Techniques
+The cryptographic module is composed of a software shared library as well as file where a pre-computed
+HMAC-SHA-256 signature is stored.
+The integrity of the software module is achieved by comparing the pre-computed HMAC value to the one
+calculated at run time.
+5.2 Initiate on Demand
+The module also provides on-demand integrity test. The integrity test is performed by the Self-Test On
+demand service by invoking the SELF_TEST_post() function or rebooting the cryptographic module. This
+test is performed as part of the pre-operational self-tests as well.
+Page 53 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Modifiable
+The module operates in a modifiable operational environment per FIPS 140-3 level 1 specifications. The
+module runs on a commercially available general-purpose operating system.
+The operating system is restricted to a single operator. Concurrent operators are explicitly excluded.
+The application that requests cryptographic services is the single user of the module. All SSPs are under
+the control of the OS, which protects its CSPs against unauthorized disclosure, modification, and
+substitution and PSPs against unauthorized modification and substitution. Additionally, the OS provides
+dedicated process space to each executing process, and the module operates entirely within the calling
+application’s process space. The module only allows access to SSPs through its well-defined API. The
+module does not have the ability of spawning new processes.
+Page 54 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+7 Physical Security
+The module is a software module; therefore, this section does not apply.
+Page 55 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+8 Non-Invasive Security
+The module does not implement any non-invasive attack mitigation technique to protect itself and the
+module’s unprotected SSPs from non-invasive attacks.
+Page 56 of 80
+
+Linux OpenSSL FIPS Provider v3.1                      KAYTUS SYSTEMS PTE. LTD.
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+
+Storage
+Persistence
+| Area  | Description  |     |     |     |     |     |
+| ----- | ------------ | --- | --- | --- | --- | --- |
+Type
+Name
+| RAM  | System Memory  | Dynamic  |     |     |     |     |
+| ---- | -------------- | -------- | --- | --- | --- | --- |
+Table 12: Storage Areas
+
+Symmetric keys, HMAC keys, public and private keys are provided to the module by the calling application
+via API input parameters and are destroyed by the module when invoking the appropriate API function
+calls.
+No physical storage is offered within the cryptographic boundary, and therefore the module does not
+store any SSPs persistently beyond the lifetime of the API call. Any persistent key storage occurs outside
+the module’s cryptographic boundary but within the physical perimeter and the management of these
+keys is responsibility of the calling application.
+9.2 SSP Input-Output Methods
+
+|       |       |     | Format  | Distribution  | Entry  | SFI or     |
+| ----- | ----- | --- | ------- | ------------- | ------ | ---------- |
+| Name  | From  | To  |         |               |        |            |
+|       |       |     | Type    | Type          | Type   | Algorithm  |
+App via TOEPP
+| SSP Input  |     | RAM  | Plaintext  | Automated  | Electronic  |     |
+| ---------- | --- | ---- | ---------- | ---------- | ----------- | --- |
+Path
+| SSP     |      | App via TOEPP  |            |            |             |     |
+| ------- | ---- | -------------- | ---------- | ---------- | ----------- | --- |
+|         | RAM  |                | Plaintext  | Automated  | Electronic  |     |
+| Output  |      | Path           |            |            |             |     |
+Table 13: SSP Input-Output Methods
+
+The keys and SSPs to be entered or exited are provided to the module via API input/output parameters in
+plaintext form and output via API output parameters in plaintext form.
+This is allowed per section 7.9.5 of the ISO/IEC 19790:2012 since all CSPs or key components are
+maintained within the environment and the requirements from section 7.6.3 are met.
+The module does not support either manual key entry or intermediate key generation values.
+The module does not output intermediate key generation values.
+Additionally,  the  module  implements  two  independent  internal  actions  in  order  to  prevent  the
+inadvertent output of any plaintext SSPs. The mechanism implemented by the module is described below:
+1.  Memory allocation of the necessary context to request the service.
+2.  Process the service request which outputs CSPs using the created context.
+When these two actions are completed without errors, the Key/SSP exits the module in plaintext.
+Page 57 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+9.3 SSP Zeroization Methods
+Zeroization Operator
+Description Rationale
+Method Initiation
+The zeroization of the SSPs
+starts just after the invocation
+The zeroization functions overwrite the of the zeroization command.
+By
+memory occupied by SSP with 'zeros' Once invoked, these
+invocation
+API call and deallocate the memory with the techniques take effect
+through API
+regular memory deallocation operating immediately and do not allow
+call
+system call. sufficient time to compromise
+any plaintext secret, private
+keys and CSPs.
+The zeroisation is performed by erasing
+the memory location occupied by the
+SSP and further deallocating that area. The keys in physical memory
+In case of abnormal termination, or are overwritten by the Linux
+Power Restart the
+swap in/out of a physical memory page kernel before the physical
+Cycle module
+of a process, the keys in physical memory is allocated to another
+memory are overwritten by the Linux process.
+kernel before the physical memory is
+allocated to another process.
+Table 14: SSP Zeroization Methods
+SSP zeroisation functions are implemented in the fips.so library, and they depend on the SSP to be
+zeroized.
+The zeroization functions overwrite the memory occupied by SSP with ‘zeros’ and deallocate the memory
+with the regular memory deallocation operating system call. In case of abnormal termination, or swap
+in/out of a memory page of a process, the keys in memory are overwritten by the Linux kernel before the
+memory is allocated to another process.
+The zeroization of the SSPs starts just after the invocation of the zeroization command. Once invoked,
+these techniques take effect immediately and do not allow sufficient time to compromise any plaintext
+secret, private keys and CSPs.
+During the zeroization process, services are not available, and input and output are inhibited.
+Page 58 of 80
+
+Linux OpenSSL FIPS Provider v3.1                                  KAYTUS SYSTEMS PTE. LTD.
+9.4 SSPs
+The following section includes all the information related to the Sensitive Security Parameters (SSPs) and its management. Tables 17 and 18 below
+identify all the SSPs handled by the cryptographic module as well as its purpose, generation method, input and output method, where they are
+stored and how they are zeroized.
+|       |              |                  | Type -    | Generated  | Established  |          |
+| ----- | ------------ | ---------------- | --------- | ---------- | ------------ | -------- |
+| Name  | Description  | Size - Strength  |           |            |              | Used By  |
+|       |              |                  | Category  | By         | By           |          |
+AES ECB, CBC,
+CBC-CS1, CBC-
+AES Keys for
+| CS2, CBC-CS3,  |                       |                                | Symmetric   |           |     | Encryption  |
+| -------------- | --------------------- | ------------------------------ | ----------- | --------- | --- | ----------- |
+|                | Symmetric Encryption  | 128, 192, 256 - 128, 192, 256  |             | External  |     |             |
+| CFB1, CFB8,    |                       |                                | Keys - CSP  |           |     | Decryption  |
+and Decryption
+CFB128, OFB,
+CTR Keys
+AES CBC, CBC-
+AES Initialization
+CS1, CBC-CS2,
+|                 | Vectors for Symmetric  |            | Initialization  |           |     | Encryption  |
+| --------------- | ---------------------- | ---------- | --------------- | --------- | --- | ----------- |
+| CBC-CS3, CFB1,  |                        | 128 - 128  |                 | External  |     |             |
+|                 | Encryption and         |            | Vectors - CSP   |           |     | Decryption  |
+CFB8, CFB128,
+Decryption
+OFB, CTR IVs
+AES XTS Key for
+|     |     |     | Symmetric  |     |     | Encryption  |
+| --- | --- | --- | ---------- | --- | --- | ----------- |
+AES XTS Key  Symmetric Encryption  128, 256 - 128, 256  External
+|     |     |     | Keys - CSP  |     |     | Decryption  |
+| --- | --- | --- | ----------- | --- | --- | ----------- |
+and Decryption
+|             | AES XTS Initialization  |            | Initialization  |           |     | Encryption  |
+| ----------- | ----------------------- | ---------- | --------------- | --------- | --- | ----------- |
+| AES XTS IV  |                         | 128 - 128  |                 | External  |     |             |
+|             | Vector                  |            | Vector - CSP    |           |     | Decryption  |
+Symmetric
+AES KW/KWP Key  Key Wrapping  128, 192, 256 - 128, 192, 256  External    Key Wrapping
+Keys - CSP
+AES Keys for
+|              | Symmetric           |                                |             |           |     | Authenticated  |
+| ------------ | ------------------- | ------------------------------ | ----------- | --------- | --- | -------------- |
+| AES CCM/GCM  | Authenticated       |                                | Symmetric   |           |     | Encryption     |
+|              |                     | 128, 192, 256 - 128, 192, 256  |             | External  |     |                |
+| Key          | Encryption and      |                                | Keys - CSP  |           |     | Authenticated  |
+|              | Decryption and Key  |                                |             |           |     | Decryption     |
+Transport
+AES Initialization  56, 64, 72, 80, 88, 96, 104  - 56,  Initialization  Authenticated
+| AES CCM IV  |     |     |     | External  |     |     |
+| ----------- | --- | --- | --- | --------- | --- | --- |
+Vector for Symmetric  64, 72, 80, 88, 96, 104  Vector - CSP  Encryption
+Page 59 of 80
+
+Linux OpenSSL FIPS Provider v3.1                                  KAYTUS SYSTEMS PTE. LTD.
+|       |                 |                  | Type -    | Generated  | Established  |                |
+| ----- | --------------- | ---------------- | --------- | ---------- | ------------ | -------------- |
+| Name  | Description     | Size - Strength  |           |            |              | Used By        |
+|       |                 |                  | Category  | By         | By           |                |
+|       | Authenticated   |                  |           |            |              | Authenticated  |
+|       | Encryption and  |                  |           |            |              | Decryption     |
+Decryption and Key
+Transport
+AES Initialization
+|             | Vector for Symmetric  |          |                 |           |     | Authenticated  |
+| ----------- | --------------------- | -------- | --------------- | --------- | --- | -------------- |
+|             | Authenticated         |          | Initialization  |           |     | Encryption     |
+| AES GCM IV  |                       | 96 - 96  |                 | External  |     |                |
+|             | Encryption and        |          | Vector - CSP    |           |     | Authenticated  |
+|             | Decryption and Key    |          |                 |           |     | Decryption     |
+Transport
+| AES            | AES Key for Message  |                                | Symmetric   |           |     |       |
+| -------------- | -------------------- | ------------------------------ | ----------- | --------- | --- | ----- |
+|                |                      | 128, 192, 256 - 128, 192, 256  |             | External  |     | MAC1  |
+| CMAC/GMAC Key  | Authentication       |                                | Keys - CSP  |           |     |       |
+HMAC Key used for
+|           |          | 112-bits or greater - 112-bits or  | HMAC Key -  |           |     |       |
+| --------- | -------- | ---------------------------------- | ----------- | --------- | --- | ----- |
+| HMAC Key  | message  |                                    |             | External  |     | MAC2  |
+|           |          | greater                            | CSP         |           |     |       |
+authentication
+KMAC Key used for
+|           |          | 128-bits or greater - 128-bits or  | KMAC Key -  |           |     |       |
+| --------- | -------- | ---------------------------------- | ----------- | --------- | --- | ----- |
+| KMAC Key  | message  |                                    |             | External  |     | MAC2  |
+|           |          | greater                            | CSP         |           |     |       |
+authentication
+Asymmetric
+|                 |                 |                                  |             | Asymmetric  |     | Key           |
+| --------------- | --------------- | -------------------------------- | ----------- | ----------- | --- | ------------- |
+|                 |                 | 1024, 2048, 3072-bit key - 112,  | Asymmetric  | Key         |     | Verification  |
+| DSA Public Key  | DSA Public Key  |                                  |             |             |     |               |
+|                 |                 | 128, 192                         | key - PSP   | Generation  |     | Digital       |
+|                 |                 |                                  |             | External    |     | Signature     |
+Verification
+Asymmetric
+Digital
+|                  |                  | 224 and 256-bit key - 224 and  | Asymmetric  | Key         |     |            |
+| ---------------- | ---------------- | ------------------------------ | ----------- | ----------- | --- | ---------- |
+| DSA Private Key  | DSA Private Key  |                                |             |             |     | Signature  |
+|                  |                  | 256-bit key                    | key - CSP   | Generation  |     |            |
+Generation
+External
+|                   |                   |                               |             | Asymmetric  |     | Asymmetric    |
+| ----------------- | ----------------- | ----------------------------- | ----------- | ----------- | --- | ------------- |
+|                   |                   | From 192-576 bits - From 192- | Asymmetric  | Key         |     | Key           |
+| ECDSA Public Key  | ECDSA Public Key  |                               |             |             |     |               |
+|                   |                   | 576 bits                      | key - PSP   | Generation  |     | Verification  |
+|                   |                   |                               |             | External    |     | Digital       |
+Page 60 of 80
+
+Linux OpenSSL FIPS Provider v3.1                                  KAYTUS SYSTEMS PTE. LTD.
+|       |              |                  | Type -    | Generated  | Established  |          |
+| ----- | ------------ | ---------------- | --------- | ---------- | ------------ | -------- |
+| Name  | Description  | Size - Strength  |           |            |              | Used By  |
+|       |              |                  | Category  | By         | By           |          |
+Signature
+Verification
+Asymmetric
+Digital
+ECDSA Private  From 224-576 bits - From 224- Asymmetric  Key
+|      | ECDSA Private Key  |           |            |             |     | Signature  |
+| ---- | ------------------ | --------- | ---------- | ----------- | --- | ---------- |
+| Key  |                    | 576 bits  | key - CSP  | Generation  |     |            |
+Generation
+External
+KAS-RSA
+|                  |                  |                                   |             | Asymmetric  |     | Key            |
+| ---------------- | ---------------- | --------------------------------- | ----------- | ----------- | --- | -------------- |
+|                  |                  | 2048, 3072, 4096, 6144-bit key -  | Asymmetric  | Key         |     | Encapsulation  |
+| RSA Private Key  | RSA Private Key  |                                   |             |             |     |                |
+|                  |                  | 112, 128, 152, 176 bits           | key - CSP   | Generation  |     | Digital        |
+|                  |                  |                                   |             | External    |     | Signature      |
+Generation
+KAS-RSA
+|                 |                 |                                    |             | Asymmetric  |     | Key            |
+| --------------- | --------------- | ---------------------------------- | ----------- | ----------- | --- | -------------- |
+|                 |                 | 1024, 2048, 3072, 4096, 6144-bit   | Asymmetric  | Key         |     | Encapsulation  |
+| RSA Public Key  | RSA Public Key  |                                    |             |             |     |                |
+|                 |                 | key - 80, 112, 128, 152, 176 bits  | key - PSP   | Generation  |     | Digital        |
+|                 |                 |                                    |             | External    |     | Signature      |
+Verification
+Asymmetric
+Diffie-Hellman  Diffie-Hellman Public  From 2048-bit to 8192-bit key -  Asymmetric  Key
+|     |     |     |     |     |     | KAS-FFC  |
+| --- | --- | --- | --- | --- | --- | -------- |
+Public Key  Key  112, 128, 152, 200 bits  key - PSP  Generation
+External
+Asymmetric
+Diffie-Hellman  Diffie-Hellman Private  From 2048-bit to 8192-bit key -  Asymmetric  Key
+|     |     |     |     |     |     | KAS-FFC  |
+| --- | --- | --- | --- | --- | --- | -------- |
+Private Key  Key  112, 128, 152, 200 bits  key - CSP  Generation
+External
+Asymmetric
+|     |     |     | Asymmetric  | Key  |     |     |
+| --- | --- | --- | ----------- | ---- | --- | --- |
+ECDH Public Key  ECDH Public Key  From 224-576 bits - 112-256 bits    KAS-ECC
+|     |     |     | key - PSP  | Generation  |     |     |
+| --- | --- | --- | ---------- | ----------- | --- | --- |
+External
+|     |     |     | Asymmetric  | Asymmetric  |     |     |
+| --- | --- | --- | ----------- | ----------- | --- | --- |
+ECDH Private Key  ECDH Private Key  From 224-576 bits - 112-256 bits    KAS-ECC
+|     |     |     | key - CSP  | Key  |     |     |
+| --- | --- | --- | ---------- | ---- | --- | --- |
+Page 61 of 80
+
+Linux OpenSSL FIPS Provider v3.1                                  KAYTUS SYSTEMS PTE. LTD.
+|       |              |                  | Type -    | Generated  | Established  |          |
+| ----- | ------------ | ---------------- | --------- | ---------- | ------------ | -------- |
+| Name  | Description  | Size - Strength  |           |            |              | Used By  |
+|       |              |                  | Category  | By         | By           |          |
+Generation
+External
+KAS-ECC
+Bitstring -
+Shared Secret  Shared Secret  112  or greater - 112 or greater    KAS-FFC
+CSP
+KAS-RSA
+|     |     |     | Bitstring -  |     |     | Key Derivation  |
+| --- | --- | --- | ------------ | --- | --- | --------------- |
+HKDF salt  HKDF salt  Salt bitstring - Salt bitstring  External
+|     |     |     | CSP  |     |     | 56Crev2  |
+| --- | --- | --- | ---- | --- | --- | -------- |
+Key
+|     |     |     |     | Derivation  |     | Key Derivation  |
+| --- | --- | --- | --- | ----------- | --- | --------------- |
+Keying material
+|     |     |     |     | SP 800-135  |     | SP 800-135  |
+| --- | --- | --- | --- | ----------- | --- | ----------- |
+derived from key
+|     |     |     |     | KDF-SSH  |     | KDF-SSH  |
+| --- | --- | --- | --- | -------- | --- | -------- |
+derivation function (SP
+|                  |                        | Keying material bitstring - Keying  | Bitstring -  | Key         |     | Key Derivation  |
+| ---------------- | ---------------------- | ----------------------------------- | ------------ | ----------- | --- | --------------- |
+| Keying material  | 800-108rev1 KBKDF, SP  |                                     |              |             |     |                 |
+|                  |                        | material bitstring                  | CSP          | Derivation  |     | 56Crev2         |
+800-132 PBKDF, HKDF,
+|     |     |     |     | 56Crev2  |     | PBKDF2  |
+| --- | --- | --- | --- | -------- | --- | ------- |
+KDA, SP 800-135rev1
+|     |     |     |     | PBKDF2  |     | KBKDF  |
+| --- | --- | --- | --- | ------- | --- | ------ |
+KDFs, TLS 1.3 KDF)
+|     |     |     |     | KBKDF  |     | KDF-TLS  |
+| --- | --- | --- | --- | ------ | --- | -------- |
+KDF-TLS
+From 8 to 128 characters (bytes)
+| PBKDF2    |                  | with increment of 8 characters. -  | Password -  |           |     |         |
+| --------- | ---------------- | ---------------------------------- | ----------- | --------- | --- | ------- |
+|           | PBKDF2 password  |                                    |             | External  |     | PBKDF2  |
+| password  |                  | From 8 to 128 characters (bytes)   | CSP         |           |     |         |
+with increment of 8 characters.
+From 128 to 4096-bit salt
+|              |              | bitstring with increment of 8-bits  | Bitstring -  |           |     |         |
+| ------------ | ------------ | ----------------------------------- | ------------ | --------- | --- | ------- |
+| PBKDF2 salt  | PBKDF2 salt  |                                     |              | External  |     | PBKDF2  |
+|              |              | - From 128 to 4096-bit salt         | CSP          |           |     |         |
+bitstring with increment of 8-bits
+For CTR_DRBG:  128, 256-bits for
+AES-128 DF 256, 384, 512-bits for
+|                |                       | AES-192/256 DF 256-bits for AES- | DRBG        |           |     | Random      |
+| -------------- | --------------------- | -------------------------------- | ----------- | --------- | --- | ----------- |
+| Entropy input  | Entropy material for  |                                  |             |           |     |             |
+|                |                       | 128 NODF 320-bits for AES-192    | material -  | External  |     | Number      |
+| string         | DRBG                  |                                  |             |           |     |             |
+|                |                       | NODF 384-bits for AES-256 NODF   | CSP         |           |     | Generation  |
+For HASH DRBG: 128, 192, 256-
+bits for SHA-1 192, 256-bits for
+Page 62 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Type - Generated Established
+Name Description Size - Strength Used By
+Category By By
+SHA-224 256, 320-bits for SHA-
+256, SHA-384, SHA-512, SHA-
+512/224, SHA-512/256 For
+HMAC DRBG: 160-256 bits in
+increment of 32 bits for HMAC-
+SHA-1 192, 256-bits for HMAC-
+SHA-224 256, 384, 448, 512-bits
+for HMAC-SHA-256 384, 448,
+512-bits for HMAC-SHA-384 512-
+1024-bits in increment of 64 bits
+for HMAC-SHA-512 - For
+CTR_DRBG: 128, 256-bits for
+AES-128 DF 256, 384, 512-bits for
+AES-192/256 DF 256-bits for AES-
+128 NODF 320-bits for AES-192
+NODF 384-bits for AES-256 NODF
+For HASH DRBG: 128, 192, 256-
+bits for SHA-1 192, 256-bits for
+SHA-224 256, 320-bits for SHA-
+256, SHA-384, SHA-512, SHA-
+512/224, SHA-512/256 For
+HMAC DRBG: 160-256 bits in
+increment of 32 bits for HMAC-
+SHA-1 192, 256-bits for HMAC-
+SHA-224 256, 384, 448, 512-bits
+for HMAC-SHA-256 384, 448,
+512-bits for HMAC-SHA-384 512-
+1024-bits in increment of 64 bits
+for HMAC-SHA-512
+For HASH DRBG and HMAC DRBG Random
+DRBG seed DRBG seed DRBG: 440-bits random data for material - External Number
+SHA-1, SHA-224 and SHA-256; CSP Generation
+Page 63 of 80
+
+Linux OpenSSL FIPS Provider v3.1                                  KAYTUS SYSTEMS PTE. LTD.
+|       |              |                  | Type -    | Generated  | Established  |          |
+| ----- | ------------ | ---------------- | --------- | ---------- | ------------ | -------- |
+| Name  | Description  | Size - Strength  |           |            |              | Used By  |
+|       |              |                  | Category  | By         | By           |          |
+888-bits random data for SHA-
+384, SHA-512.  For CTR DRBG:
+256-bits random data for CTR-
+128-DF/CTR-128-NODF  320-bits
+random data for CTR-192-DF/
+CTR-192-NODF  384-bits random
+data for CTR-256-DF/ CTR-256-
+NODF  - For HASH DRBG and
+HMAC DRBG:  440-bits random
+data for SHA-1, SHA-224 and
+SHA-256;  888-bits random data
+for SHA-384, SHA-512.  For CTR
+DRBG:  256-bits random data for
+CTR-128-DF/CTR-128-NODF  320-
+bits random data for CTR-192-
+DF/ CTR-192-NODF  384-bits
+random data for CTR-256-DF/
+CTR-256-NODF
+|                 |                |                                  | DRBG        |            |     | Random      |
+| --------------- | -------------- | -------------------------------- | ----------- | ---------- | --- | ----------- |
+|                 |                | Internal state value - Internal  |             | Hash DRBG  |     |             |
+| DRBG 'C' value  | Used for DRBG  |                                  | material -  |            |     | Number      |
+|                 |                | state value                      |             | (A4198)    |     |             |
+|                 |                |                                  | CSP         |            |     | Generation  |
+|                 |                |                                  | DRBG        | Random     |     | Random      |
+Internal state value - Internal
+| DRBG 'V' value  | Used for DRBG  |     | material -  | Number  |     | Number  |
+| --------------- | -------------- | --- | ----------- | ------- | --- | ------- |
+state value
+|     |     |                                | CSP   | Generation  |     | Generation  |
+| --- | --- | ------------------------------ | ----- | ----------- | --- | ----------- |
+|     |     | 128, 192, 256-bit key for CTR- |       | Counter     |     |             |
+|     |     | DRBG  160, 224, 256, 384, 512  | DRBG  | DRBG        |     | Random      |
+DRBG 'Key' value  Used for DRBG  for HMAC-DRBG - 128, 192, 256- material -  (A4198)    Number
+|     |     | bit key for CTR-DRBG  160, 224,  | CSP  | HMAC DRBG  |     | Generation  |
+| --- | --- | -------------------------------- | ---- | ---------- | --- | ----------- |
+|     |     | 256, 384, 512 for HMAC-DRBG      |      | (A4198)    |     |             |
+Table 15: SSP Table 1
+Page 64 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Input - Storage
+Name Storage Zeroization Related SSPs
+Output Duration
+AES ECB, CBC, CBC-CS1, CBC-CS2, CBC- API call
+SSP AES CBC, CBC-CS1, CBC-CS2, CBC-CS3, CFB1,
+CS3, CFB1, CFB8, CFB128, OFB, CTR RAM:Plaintext Ephemeral Power
+Input CFB8, CFB128, OFB, CTR IVs:Used With
+Keys Cycle
+API call AES ECB, CBC, CBC-CS1, CBC-CS2, CBC-CS3,
+AES CBC, CBC-CS1, CBC-CS2, CBC-CS3, SSP
+RAM:Plaintext Ephemeral Power CFB1, CFB8, CFB128, OFB, CTR Keys :Used
+CFB1, CFB8, CFB128, OFB, CTR IVs Input
+Cycle With
+API call
+SSP
+AES XTS Key RAM:Plaintext Ephemeral Power AES XTS IV:Used With
+Input
+Cycle
+API call
+SSP
+AES XTS IV RAM:Plaintext Ephemeral Power AES XTS Key:Used With
+Input
+Cycle
+API call
+SSP
+AES KW/KWP Key RAM:Plaintext Ephemeral Power
+Input
+Cycle
+API call
+SSP AES CCM IV:Used With
+AES CCM/GCM Key RAM:Plaintext Ephemeral Power
+Input AES GCM IV:Used With
+Cycle
+API call
+SSP
+AES CCM IV RAM:Plaintext Ephemeral Power AES CCM/GCM Key:Used With
+Input
+Cycle
+API call
+SSP
+AES GCM IV RAM:Plaintext Ephemeral Power AES CCM/GCM Key:Used With
+Input
+Cycle
+API call
+SSP
+AES CMAC/GMAC Key RAM:Plaintext Ephemeral Power
+Input
+Cycle
+API call
+SSP
+HMAC Key RAM:Plaintext Ephemeral Power
+Input
+Cycle
+Page 65 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Input - Storage
+Name Storage Zeroization Related SSPs
+Output Duration
+API call
+SSP
+KMAC Key RAM:Plaintext Ephemeral Power
+Input
+Cycle
+SSP
+API call
+Input
+DSA Public Key RAM:Plaintext Ephemeral Power DSA Private Key:Paired With
+SSP
+Cycle
+Output
+SSP
+API call
+Input
+DSA Private Key RAM:Plaintext Ephemeral Power DSA Public Key:Paired With
+SSP
+Cycle
+Output
+SSP
+API call
+Input
+ECDSA Public Key RAM:Plaintext Ephemeral Power ECDSA Private Key:Paired With
+SSP
+Cycle
+Output
+SSP
+API call
+Input
+ECDSA Private Key RAM:Plaintext Ephemeral Power ECDSA Public Key:Paired With
+SSP
+Cycle
+Output
+SSP
+API call
+Input
+RSA Private Key RAM:Plaintext Ephemeral Power RSA Public Key:Paired With
+SSP
+Cycle
+Output
+SSP
+API call
+Input
+RSA Public Key RAM:Plaintext Ephemeral Power RSA Private Key:Paired With
+SSP
+Cycle
+Output
+SSP
+API call
+Input
+Diffie-Hellman Public Key RAM:Plaintext Ephemeral Power Diffie-Hellman Private Key:Paired With
+SSP
+Cycle
+Output
+Page 66 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Input - Storage
+Name Storage Zeroization Related SSPs
+Output Duration
+SSP
+API call
+Input
+Diffie-Hellman Private Key RAM:Plaintext Ephemeral Power Diffie-Hellman Public Key:Paired With
+SSP
+Cycle
+Output
+SSP
+API call
+Input
+ECDH Public Key RAM:Plaintext Ephemeral Power ECDH Private Key:Paired With
+SSP
+Cycle
+Output
+SSP
+API call
+Input
+ECDH Private Key RAM:Plaintext Ephemeral Power ECDH Public Key:Paired With
+SSP
+Cycle
+Output
+RSA Private Key:Used With
+RSA Public Key:Used With
+API call
+SSP Diffie-Hellman Public Key:Used With
+Shared Secret RAM:Plaintext Ephemeral Power
+Output Diffie-Hellman Private Key:Used With
+Cycle
+ECDH Public Key:Used With
+ECDH Private Key:Used With
+API call
+SSP
+HKDF salt RAM:Plaintext Ephemeral Power
+Input
+Cycle
+API call
+SSP
+Keying material RAM:Plaintext Ephemeral Power
+Output
+Cycle
+API call
+SSP Keying material:Used With
+PBKDF2 password RAM:Plaintext Ephemeral Power
+Input PBKDF2 salt:Used With
+Cycle
+API call
+SSP Keying material:Used With
+PBKDF2 salt RAM:Plaintext Ephemeral Power
+Input PBKDF2 password:Used With
+Cycle
+Page 67 of 80
+
+Linux OpenSSL FIPS Provider v3.1                                  KAYTUS SYSTEMS PTE. LTD.
+|       | Input -  |          | Storage   |              |               |
+| ----- | -------- | -------- | --------- | ------------ | ------------- |
+| Name  |          | Storage  |           | Zeroization  | Related SSPs  |
+|       | Output   |          | Duration  |              |               |
+DRBG seed:Used With
+API call
+|                       | SSP    |                |            |        | DRBG 'C' value:Used With  |
+| --------------------- | ------ | -------------- | ---------- | ------ | ------------------------- |
+| Entropy input string  |        | RAM:Plaintext  | Ephemeral  | Power  |                           |
+|                       | Input  |                |            |        | DRBG 'V' value:Used With  |
+Cycle
+DRBG 'Key' value:Used With
+Entropy input string:Used With
+API call
+|            | SSP    |                |            |        | DRBG 'C' value:Used With  |
+| ---------- | ------ | -------------- | ---------- | ------ | ------------------------- |
+| DRBG seed  |        | RAM:Plaintext  | Ephemeral  | Power  |                           |
+|            | Input  |                |            |        | DRBG 'V' value:Used With  |
+Cycle
+DRBG 'Key' value:Used With
+|     |     |     |     | API call  | Entropy input string:Used With  |
+| --- | --- | --- | --- | --------- | ------------------------------- |
+DRBG 'C' value    RAM:Plaintext  Ephemeral  Power  DRBG seed:Used With
+|     |     |     |     | Cycle  | DRBG 'V' value:Used With  |
+| --- | --- | --- | --- | ------ | ------------------------- |
+Entropy input string:Used With
+API call
+DRBG seed:Used With
+| DRBG 'V' value  |     | RAM:Plaintext  | Ephemeral  | Power  |     |
+| --------------- | --- | -------------- | ---------- | ------ | --- |
+DRBG 'C' value:Used With
+Cycle
+DRBG 'Key' value:Used With
+|     |     |     |     | API call  | DRBG 'V' value:Used With  |
+| --- | --- | --- | --- | --------- | ------------------------- |
+DRBG 'Key' value    RAM:Plaintext  Ephemeral  Power  DRBG seed:Used With
+|     |     |     |     | Cycle  | Entropy input string:Used With  |
+| --- | --- | --- | --- | ------ | ------------------------------- |
+Table 16: SSP Table 2
+Page 68 of 80
+
+Linux OpenSSL FIPS Provider v3.1                      KAYTUS SYSTEMS PTE. LTD.
+10 Self-Tests
+10.1 Pre-Operational Self-Tests
+
+| Algorithm or  | Test        | Test    |            |            |                                     |     |
+| ------------- | ----------- | ------- | ---------- | ---------- | ----------------------------------- | --- |
+|               |             |         | Test Type  | Indicator  | Details                             |     |
+| Test          | Properties  | Method  |            |            |                                     |     |
+|               | 256-bit     |         |            |            | Integrity self-test perform at the  |     |
+| HMAC-SHA2-    |             |         | SW/FW      |            |                                     |     |
+|               | hardcoded   | KAT     |            | None       | initialization of the module in     |     |
+| 256 (A4198)   |             |         | Integrity  |            |                                     |     |
+|               | key         |         |            |            | order to verify its integrity.      |     |
+Table 17: Pre-Operational Self-Tests
+
+The module executes the following pre-operational self-tests when it is loaded into memory, without
+operator intervention.
+During  compilation,  the  module  compiles  the  HMAC  key  into  fips.so.  Once  compiled,  during  the
+installation, the module calculates the HMAC-SHA2-256 for fips.so and stores in fipsmodule.cnf file.
+At runtime and prior to using HMAC-SHA-256, a Conditional Cryptographic Algorithm Self-Test (CAST) is
+performed. If the CAST of the HMAC-SHA-256 is successful, the module computes the HMAC of fips.so.
+This value is compared with the one stored in fipsmodule.cnf file, and if they are the same value, the test
+is passed. Otherwise, the test fails, and the module enters in Critical Error state. In this state, an internal
+flag is set to prevent subsequent invocation of any cryptographic calls.
+While the module is executing the pre-operational self-tests, services are not available, and input and
+output are inhibited. The module is not available for use by the calling application until the pre-operational
+tests are completed successfully.
+The verify_integrity() API function is in charge of performing the pre-operational self-tests. This API
+function is called from the SELF_TEST_post() API function, which also performs the KAT tests for each
+algorithm. The API function returns a ‘1’ if all pre-operational and KAT self-tests succeed, and a ‘0’
+otherwise.
+10.2 Conditional Self-Tests
+
+Conditional self-tests are performed by the cryptographic module when conditions specified for the
+following tests occur: Cryptographic Algorithm Self-Test, Pair-Wise Consistency Test and Critical Function
+Tests.
+Test
+| Algorithm  | Test        | Test  |            |     |          | Condition |
+| ---------- | ----------- | ----- | ---------- | --- | -------- | --------- |
+|            |             | Metho | Indicator  |     | Details  |           |
+| or Test    | Properties  | Type  |            |     |          | s         |
+d
+Used for
+| HMAC- | 128-bit  |     |     |     |     | Power-up  |
+| ----- | -------- | --- | --- | --- | --- | --------- |
+module
+SHA2-256  hardcoded  KAT  CAST  verify_integrity() = 1  and On-
+integrity
+| (A4198)  | key  |     |     |     |     | demand  |
+| -------- | ---- | --- | --- | --- | --- | ------- |
+test
+Page 69 of 80
+
+Linux OpenSSL FIPS Provider v3.1                      KAYTUS SYSTEMS PTE. LTD.
+Test
+| Algorithm  | Test        | Test  |            |          | Condition |
+| ---------- | ----------- | ----- | ---------- | -------- | --------- |
+|            |             | Metho | Indicator  | Details  |           |
+| or Test    | Properties  | Type  |            |          | s         |
+d
+|           |           |            |                       | Message     | Power-up  |
+| --------- | --------- | ---------- | --------------------- | ----------- | --------- |
+| SHA-1     | Generatio |            |                       |             |           |
+|           |           | KAT  CAST  | SELF_TEST_kats() = 1  | Digest      | and On-   |
+| (A4198)   | n         |            |                       |             |           |
+|           |           |            |                       | Generation  | demand    |
+|           |           |            |                       | Message     | Power-up  |
+| SHA2-512  | Generatio |            |                       |             |           |
+|           |           | KAT  CAST  | SELF_TEST_kats() = 1  | Digest      | and On-   |
+| (A4198)   | n         |            |                       |             |           |
+|           |           |            |                       | Generation  | demand    |
+|           |           |            |                       | Message     | Power-up  |
+| SHA3-256  | Generatio |            |                       |             |           |
+|           |           | KAT  CAST  | SELF_TEST_kats() = 1  | Digest      | and On-   |
+| (A4198)   | n         |            |                       |             |           |
+|           |           |            |                       | Generation  | demand    |
+AES-ECB
+| Decrypt  |     |     |     |     | Power-up  |
+| -------- | --- | --- | --- | --- | --------- |
+128-bit
+| (Inverse  |     | KAT  CAST  | SELF_TEST_kats() = 1  | Decrypt  | and On- |
+| --------- | --- | ---------- | --------------------- | -------- | ------- |
+key
+| Function)   |     |     |     |     | demand  |
+| ----------- | --- | --- | --- | --- | ------- |
+(A4198)
+AES-GCM
+Authenticat
+Power-up
+| ed Encrypt  | 256 bits  |            |                       |          |         |
+| ----------- | --------- | ---------- | --------------------- | -------- | ------- |
+|             |           | KAT  CAST  | SELF_TEST_kats() = 1  | Encrypt  | and On- |
+| (Forward    | key size  |            |                       |          |         |
+demand
+Cipher)
+(A4198)
+AES-GCM
+Authenticat
+Power-up
+| ed Decrypt  | 256 bits  |            |                       |          |         |
+| ----------- | --------- | ---------- | --------------------- | -------- | ------- |
+|             |           | KAT  CAST  | SELF_TEST_kats() = 1  | Decrypt  | and On- |
+| (Forward    | key size  |            |                       |          |         |
+demand
+Cipher)
+(A4198)
+2048 bits
+key size
+| RSA SigGen  | with  |     |     |     | Power-up  |
+| ----------- | ----- | --- | --- | --- | --------- |
+Signature
+(FIPS186-4)  SHA2-256  KAT  CAST  SELF_TEST_kats() = 1  and On-
+Generation
+| (A4198)  | and mode  |     |     |     | demand  |
+| -------- | --------- | --- | --- | --- | ------- |
+PKCS#1v1.
+5.
+2048 bits
+key size
+| RSA SigVer  | with  |     |     |     | Power-up  |
+| ----------- | ----- | --- | --- | --- | --------- |
+Signature
+(FIPS186-4)  SHA2-256  KAT  CAST  SELF_TEST_kats() = 1  and On-
+Verification
+| (A4198)  | and mode  |     |     |     | demand  |
+| -------- | --------- | --- | --- | --- | ------- |
+PKCS#1v1.
+5.
+2048, 224
+| DSA SigGen   |            |            |                       |             | Power-up  |
+| ------------ | ---------- | ---------- | --------------------- | ----------- | --------- |
+|              | bits key   |            |                       | Signature   |           |
+| (FIPS186-4)  |            | KAT  CAST  | SELF_TEST_kats() = 1  |             | and On-   |
+|              | size with  |            |                       | Generation  |           |
+| (A4198)      |            |            |                       |             | demand    |
+SHA2-256
+Page 70 of 80
+
+Linux OpenSSL FIPS Provider v3.1                      KAYTUS SYSTEMS PTE. LTD.
+Test
+| Algorithm  | Test        | Test  |            |          | Condition |
+| ---------- | ----------- | ----- | ---------- | -------- | --------- |
+|            |             | Metho | Indicator  | Details  |           |
+| or Test    | Properties  | Type  |            |          | s         |
+d
+2048, 224
+| DSA SigVer   |            |            |                       |               | Power-up  |
+| ------------ | ---------- | ---------- | --------------------- | ------------- | --------- |
+|              | bits key   |            |                       | Signature     |           |
+| (FIPS186-4)  |            | KAT  CAST  | SELF_TEST_kats() = 1  |               | and On-   |
+|              | size with  |            |                       | Verification  |           |
+| (A4198)      |            |            |                       |               | demand    |
+SHA2-256
+P-224 and
+ECDSA
+|              | K-233   |            |                       |             | Power-up  |
+| ------------ | ------- | ---------- | --------------------- | ----------- | --------- |
+| SigGen       |         |            |                       | Signature   |           |
+|              | curves  | KAT  CAST  | SELF_TEST_kats() = 1  |             | and On-   |
+| (FIPS186-4)  |         |            |                       | Generation  |           |
+|              | with    |            |                       |             | demand    |
+(A4198)
+SHA2-256
+P-224 and
+ECDSA
+|              | K-233   |            |                       |               | Power-up  |
+| ------------ | ------- | ---------- | --------------------- | ------------- | --------- |
+| SigVer       |         |            |                       | Signature     |           |
+|              | curves  | KAT  CAST  | SELF_TEST_kats() = 1  |               | and On-   |
+| (FIPS186-4)  |         |            |                       | Verification  |           |
+|              | with    |            |                       |               | demand    |
+(A4198)
+SHA2-256
+AES 128-
+| Counter  | bit key  |     |     |     | Power-up  |
+| -------- | -------- | --- | --- | --- | --------- |
+Random Bit
+| DRBG  | with  | KAT  CAST  | SELF_TEST_kats() = 1  |     | and On- |
+| ----- | ----- | ---------- | --------------------- | --- | ------- |
+Generation
+| (A4198)  | derivation  |     |     |     | demand  |
+| -------- | ----------- | --- | --- | --- | ------- |
+function.
+Power-up
+| Hash DRBG  |           |            |                       | Random Bit  |         |
+| ---------- | --------- | ---------- | --------------------- | ----------- | ------- |
+|            | SHA2-256  | KAT  CAST  | SELF_TEST_kats() = 1  |             | and On- |
+| (A4198)    |           |            |                       | Generation  |         |
+demand
+Power-up
+| HMAC DRBG  |        |            |                       | Random Bit  |         |
+| ---------- | ------ | ---------- | --------------------- | ----------- | ------- |
+|            | SHA-1  | KAT  CAST  | SELF_TEST_kats() = 1  |             | and On- |
+| (A4198)    |        |            |                       | Generation  |         |
+demand
+Counter
+|              | Mode   |            |                       |             | Power-up  |
+| ------------ | ------ | ---------- | --------------------- | ----------- | --------- |
+| KDF SP800-   |        |            |                       | Key         |           |
+|              | (HMAC- | KAT  CAST  | SELF_TEST_kats() = 1  |             | and On-   |
+| 108 (A4198)  |        |            |                       | Derivation  |           |
+|              | SHA2-  |            |                       |             | demand    |
+256).
+Derivation
+of the
+|     |     |     |     | Master Key  | Power-up  |
+| --- | --- | --- | --- | ----------- | --------- |
+PBKDF
+|     | PBKDF2  | KAT  CAST  | SELF_TEST_kats() = 1  | (MK) (per  | and On- |
+| --- | ------- | ---------- | --------------------- | ---------- | ------- |
+(A4198)
+|     |     |     |     | Section 5.3  | demand  |
+| --- | --- | --- | --- | ------------ | ------- |
+of SP 800-
+132).
+| KDF ANS  |             |            |                       |             | Power-up  |
+| -------- | ----------- | ---------- | --------------------- | ----------- | --------- |
+|          | Key         |            |                       | Key         |           |
+| 9.42     |             | KAT  CAST  | SELF_TEST_kats() = 1  |             | and On-   |
+|          | Derivation  |            |                       | Derivation  |           |
+| (A4198)  |             |            |                       |             | demand    |
+| KDF ANS  |             |            |                       |             | Power-up  |
+|          | Key         |            |                       | Key         |           |
+| 9.63     |             | KAT  CAST  | SELF_TEST_kats() = 1  |             | and On-   |
+|          | Derivation  |            |                       | Derivation  |           |
+| (A4198)  |             |            |                       |             | demand    |
+Page 71 of 80
+
+Linux OpenSSL FIPS Provider v3.1                      KAYTUS SYSTEMS PTE. LTD.
+Test
+| Algorithm  | Test        | Test  |            |          | Condition |
+| ---------- | ----------- | ----- | ---------- | -------- | --------- |
+|            |             | Metho | Indicator  | Details  |           |
+| or Test    | Properties  | Type  |            |          | s         |
+d
+Power-up
+| KDF SSH  |            |            |                       | Key         |         |
+| -------- | ---------- | ---------- | --------------------- | ----------- | ------- |
+|          | SSHv2 KDF  | KAT  CAST  | SELF_TEST_kats() = 1  |             | and On- |
+| (A4198)  |            |            |                       | Derivation  |         |
+demand
+| TLS v1.2 KDF  |           |            |                       |             | Power-up  |
+| ------------- | --------- | ---------- | --------------------- | ----------- | --------- |
+|               | TLS v1.2  |            |                       | Key         |           |
+| RFC7627       |           | KAT  CAST  | SELF_TEST_kats() = 1  |             | and On-   |
+|               | KDF       |            |                       | Derivation  |           |
+| (A4198)       |           |            |                       |             | demand    |
+TLS v1.3
+|               | KDF (per    |            |                       |             | Power-up  |
+| ------------- | ----------- | ---------- | --------------------- | ----------- | --------- |
+| TLS v1.3 KDF  |             |            |                       | Key         |           |
+|               | Section     | KAT  CAST  | SELF_TEST_kats() = 1  |             | and On-   |
+| (A4198)       |             |            |                       | Derivation  |           |
+|               | 7.1 of RFC  |            |                       |             | demand    |
+8446).
+Shared
+|     | ffdhe2048  |     |     | Secret  |     |
+| --- | ---------- | --- | --- | ------- | --- |
+KAS-FFC-SSC
+|     | safe prime  |     |     | Computati | Power-up  |
+| --- | ----------- | --- | --- | --------- | --------- |
+Sp800-
+group with  KAT  CAST  SELF_TEST_kats() = 1  on (per  and On-
+56Ar3
+|     | dhEphem  |     |     | Section 6  | demand  |
+| --- | -------- | --- | --- | ---------- | ------- |
+(A4198)
+|     | scheme  |     |     | of SP 800- |     |
+| --- | ------- | --- | --- | ---------- | --- |
+56Arev3).
+Shared
+|     | P-256  |     |     | Secret  |     |
+| --- | ------ | --- | --- | ------- | --- |
+KAS-ECC-SSC
+|     | curve with  |     |     | Computati | Power-up  |
+| --- | ----------- | --- | --- | --------- | --------- |
+Sp800-
+|     | Ephemeral  | KAT  CAST  | SELF_TEST_kats() = 1  | on (per  | and On- |
+| --- | ---------- | ---------- | --------------------- | -------- | ------- |
+56Ar3
+|     | Unified  |     |     | Section 6  | demand  |
+| --- | -------- | --- | --- | ---------- | ------- |
+(A4198)
+|     | scheme  |     |     | of SP 800- |     |
+| --- | ------- | --- | --- | ---------- | --- |
+56Arev3).
+RSA
+Primitive
+Computati
+on (per
+Scenario 1
+of IG D.F
+Power-up
+| KAS-IFC-SSC  | 2048 bits  |            |                       | and Section  |         |
+| ------------ | ---------- | ---------- | --------------------- | ------------ | ------- |
+|              |            | KAT  CAST  | SELF_TEST_kats() = 1  |              | and On- |
+| (A4198)      | key size   |            |                       | 8.2.2 in SP  |         |
+demand
+800-
+56Brev2) as
+part of KTS-
+RSA
+Encryption
+KAT.
+| KDA      |     |     |     | One-step  |           |
+| -------- | --- | --- | --- | --------- | --------- |
+| OneStep  |     |     |     | KDF (per  | Power-up  |
+One-step
+| SP800- |     | KAT  CAST  | SELF_TEST_kats() = 1  | Section 4  | and On- |
+| ------ | --- | ---------- | --------------------- | ---------- | ------- |
+KDF
+| 56Cr2    |     |     |     | of SP 800- | demand  |
+| -------- | --- | --- | --- | ---------- | ------- |
+| (A4198)  |     |     |     | 56Crev2).  |         |
+Page 72 of 80
+
+Linux OpenSSL FIPS Provider v3.1                      KAYTUS SYSTEMS PTE. LTD.
+Test
+| Algorithm  | Test        | Test  |            |          | Condition |
+| ---------- | ----------- | ----- | ---------- | -------- | --------- |
+|            |             | Metho | Indicator  | Details  |           |
+| or Test    | Properties  | Type  |            |          | s         |
+d
+| KDA      |     |     |     | Two-Step  |           |
+| -------- | --- | --- | --- | --------- | --------- |
+| TwoStep  |     |     |     | KDF (per  | Power-up  |
+Two-Step
+| SP800- |     | KAT  CAST  | SELF_TEST_kats() = 1  | Section 5  | and On- |
+| ------ | --- | ---------- | --------------------- | ---------- | ------- |
+KDF
+| 56Cr2        |     |     |     | of SP 800-   | demand    |
+| ------------ | --- | --- | --- | ------------ | --------- |
+| (A4198)      |     |     |     | 56Crev2).    |           |
+| Key          |     |     |     | Encrypt for  |           |
+| Encapsulatio |     |     |     | Basic (per   | Power-up  |
+2048 bits
+n KAT for  KAT  CAST  SELF_TEST_kats() = 1  IG D.G and  and On-
+key size
+| Basic       |     |     |     | SP 800-      | demand    |
+| ----------- | --- | --- | --- | ------------ | --------- |
+| (A4198)     |     |     |     | 56Brev2)     |           |
+| Key         |     |     |     | Decrypt for  |           |
+| Decapsulati |     |     |     | Basic (per   | Power-up  |
+2048 bits
+on KAT for  KAT  CAST  SELF_TEST_kats() = 1  IG D.G and  and On-
+key size
+| Basic    |     |     |     | SP 800-   | demand  |
+| -------- | --- | --- | --- | --------- | ------- |
+| (A4198)  |     |     |     | 56Brev2)  |         |
+Decrypt for
+Key
+|             |            |            |                       | CRT (per IG  | Power-up  |
+| ----------- | ---------- | ---------- | --------------------- | ------------ | --------- |
+| Decapsulati | 2048 bits  |            |                       |              |           |
+|             |            | KAT  CAST  | SELF_TEST_kats() = 1  | D.G and SP   | and On-   |
+| on KAT for  | key size   |            |                       |              |           |
+|             |            |            |                       | 800-         | demand    |
+CRT (A4198)
+56Brev2)
+Pairwise
+Consistenc
+| DSA KeyGen   |            |           |                          |             | Key       |
+| ------------ | ---------- | --------- | ------------------------ | ----------- | --------- |
+|              | Generated  |           | dsa_keygen_pairwise_test | y Test on   |           |
+| (FIPS186-4)  |            | PCT  PCT  |                          |             | Generatio |
+|              | Key Size   |           | () = 1                   | Generation  |           |
+| (A4198)      |            |           |                          |             | n         |
+of a DSA
+Key Pair.
+Pairwise
+Consistenc
+ECDSA
+|              |            |           |                          | y Test on   | Key       |
+| ------------ | ---------- | --------- | ------------------------ | ----------- | --------- |
+| KeyGen       | Generated  |           | ecdsa_keygen_pairwise_te |             |           |
+|              |            | PCT  PCT  |                          | Generation  | Generatio |
+| (FIPS186-4)  | curve      |           | st() = 1                 |             |           |
+|              |            |           |                          | of an       | n         |
+(A4198)
+ECDSA Key
+Pair.
+Pairwise
+Consistenc
+| RSA KeyGen   |            |           |                           |             | Key       |
+| ------------ | ---------- | --------- | ------------------------- | ----------- | --------- |
+|              | Generated  |           | rsa_keygen_pairwise_test( | y Test on   |           |
+| (FIPS186-4)  |            | PCT  PCT  |                           |             | Generatio |
+|              | Key size   |           | ) = 1                     | Generation  |           |
+| (A4198)      |            |           |                           |             | n         |
+of an RSA
+Key Pair.
+| KAS-ECC  |     |     |     | Assurances  |     |
+| -------- | --- | --- | --- | ----------- | --- |
+SP 800-
+| SP800-      |           | Critical     |                           | per Section  | Power-up  |
+| ----------- | --------- | ------------ | ------------------------- | ------------ | --------- |
+|             | 56Arev3   |              | ossl_ec_key_public_check( |              |           |
+| 56Ar3       |           | KAT  Functio |                           | 5.6.2 of SP  | and On-   |
+|             | Assurance |              | ) = 1                     |              |           |
+| Assurances  |           | n            |                           | 800-         | demand    |
+s
+| (A4198)  |     |     |     | 56Arev3,  |     |
+| -------- | --- | --- | --- | --------- | --- |
+Page 73 of 80
+
+Linux OpenSSL FIPS Provider v3.1                      KAYTUS SYSTEMS PTE. LTD.
+Test
+| Algorithm  | Test        | Test  |            |          | Condition |
+| ---------- | ----------- | ----- | ---------- | -------- | --------- |
+|            |             | Metho | Indicator  | Details  |           |
+| or Test    | Properties  | Type  |            |          | s         |
+d
+required
+per [IG] D.F
+Assurances
+| KAS-FFC  |     |     |     | per Section  |     |
+| -------- | --- | --- | --- | ------------ | --- |
+SP 800-
+| SP800- |     | Critical  |     | 5.6.2 of SP  | Power-up  |
+| ------ | --- | --------- | --- | ------------ | --------- |
+56Arev3
+| 56Ar3  |     | KAT  Functio | DH_check_pub_key() = 1  | 800- | and On- |
+| ------ | --- | ------------ | ----------------------- | ---- | ------- |
+Assurance
+| Assurances  |     | n   |     | 56Arev3,  | demand  |
+| ----------- | --- | --- | --- | --------- | ------- |
+s
+| (A4198)  |     |     |     | required  |     |
+| -------- | --- | --- | --- | --------- | --- |
+per [IG] D.F
+Assurances
+| KAS-IFC  |     |     |     | per Section  |     |
+| -------- | --- | --- | --- | ------------ | --- |
+SP 800-
+| SP800- |     | Critical  |     | 6.4 of SP  | Power-up  |
+| ------ | --- | --------- | --- | ---------- | --------- |
+56Brev2
+| 56Br2  |     | KAT  Functio | SELF_TEST_kats() = 1  | 800- | and On- |
+| ------ | --- | ------------ | --------------------- | ---- | ------- |
+Assurance
+| Assurances  |     | n   |     | 56Brev2,  | demand  |
+| ----------- | --- | --- | --- | --------- | ------- |
+s
+| (A4198)  |     |     |     | required  |     |
+| -------- | --- | --- | --- | --------- | --- |
+per [IG] D.F
+DRBG
+health
+checks:
+| DRBG    | DRBG    | Critical  |                       |               | Power-up  |
+| ------- | ------- | --------- | --------------------- | ------------- | --------- |
+|         |         | Health    |                       | DRBG          |           |
+| Health  | Health  | Functio   | self_test_drbg() = 1  |               | and On-   |
+|         |         | Checks    |                       | Instantiate,  |           |
+| Checks  | Checks  | n         |                       |               | demand    |
+Generate
+and Reseed
+Tests
+Table 18: Conditional Self-Tests
+
+In addition to the pre-operational self-tests, the module also performs the Conditional Cryptographic
+Algorithm Self-Tests (CASTs) for all cryptographic functions of each approved cryptographic algorithm
+implemented by the module during the module initialization. Therefore, all CASTs are performed prior to
+the first operational use of the cryptographic algorithm.
+The SELF_TEST_kats() API function is in charge of performing all the KAT self-tests for each algorithm,
+without any operator intervention. This function is called from the SELF_TEST_post() API function, called
+during the initialization of the module. The API function returns a ‘1’ if all pre-operational and KAT self-
+tests succeed, and a ‘0’ otherwise.
+The module does not implement any functions requiring a Software/Firmware Load Test, Manual Entry
+Tests nor Conditional Bypass Test; therefore, these tests are not performed by the module.
+While the module is executing the conditional self-tests, services are not available, and input and output
+are inhibited. The module is not available for use by the calling application until these tests are completed
+successfully. If any of these tests fail, the module enters in Critical Error state.
+Page 74 of 80
+
+Linux OpenSSL FIPS Provider v3.1                      KAYTUS SYSTEMS PTE. LTD.
+The Pairwise Conditional Self-tests are run when an asymmetric key pair is generated. In case of failure
+the module enters in Critical Error state and needs to be reloaded to clear the error. For the DRBG health
+checks, if any fails, the module will enter in a critical error state.
+10.3 Periodic Self-Test Information
+
+Periodic self-tests are performed on demand by the user. The user can follow the instructions in section
+10.5, to initiate the periodic self-tests.
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+HMAC-SHA2-256
+|     | KAT  | SW/FW Integrity  | On Demand  | Automatic  |
+| --- | ---- | ---------------- | ---------- | ---------- |
+(A4198)
+Table 19: Pre-Operational Periodic Information
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+HMAC-SHA2-256
+|     | KAT  | CAST  | On Demand  | Programmatically  |
+| --- | ---- | ----- | ---------- | ----------------- |
+(A4198)
+| SHA-1 (A4198)     | KAT  | CAST  | On Demand  | Programmatically  |
+| ----------------- | ---- | ----- | ---------- | ----------------- |
+| SHA2-512 (A4198)  | KAT  | CAST  | On Demand  | Programmatically  |
+| SHA3-256 (A4198)  | KAT  | CAST  | On Demand  | Programmatically  |
+AES-ECB Decrypt
+| (Inverse Function)   | KAT  | CAST  | On Demand  | Programmatically  |
+| -------------------- | ---- | ----- | ---------- | ----------------- |
+(A4198)
+AES-GCM
+Authenticated
+|     | KAT  | CAST  | On Demand  | Programmatically  |
+| --- | ---- | ----- | ---------- | ----------------- |
+Encrypt (Forward
+Cipher)  (A4198)
+AES-GCM
+Authenticated
+|     | KAT  | CAST  | On Demand  | Programmatically  |
+| --- | ---- | ----- | ---------- | ----------------- |
+Decrypt (Forward
+Cipher) (A4198)
+RSA SigGen
+| (FIPS186-4)  | KAT  | CAST  | On Demand  | Programmatically  |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+(A4198)
+RSA SigVer
+| (FIPS186-4)  | KAT  | CAST  | On Demand  | Programmatically  |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+(A4198)
+DSA SigGen
+| (FIPS186-4)  | KAT  | CAST  | On Demand  | Programmatically  |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+(A4198)
+DSA SigVer
+| (FIPS186-4)  | KAT  | CAST  | On Demand  | Programmatically  |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+(A4198)
+ECDSA SigGen
+| (FIPS186-4)  | KAT  | CAST  | On Demand  | Programmatically  |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+(A4198)
+Page 75 of 80
+
+Linux OpenSSL FIPS Provider v3.1                      KAYTUS SYSTEMS PTE. LTD.
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+ECDSA SigVer
+| (FIPS186-4)  | KAT  | CAST  | On Demand  | Programmatically  |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+(A4198)
+Counter DRBG
+|     | KAT  | CAST  | On Demand  | Programmatically  |
+| --- | ---- | ----- | ---------- | ----------------- |
+(A4198)
+Hash DRBG
+|     | KAT  | CAST  | On Demand  | Programmatically  |
+| --- | ---- | ----- | ---------- | ----------------- |
+(A4198)
+HMAC DRBG
+|     | KAT  | CAST  | On Demand  | Programmatically  |
+| --- | ---- | ----- | ---------- | ----------------- |
+(A4198)
+KDF SP800-108
+|     | KAT  | CAST  | On Demand  | Programmatically  |
+| --- | ---- | ----- | ---------- | ----------------- |
+(A4198)
+| PBKDF (A4198)  | KAT  | CAST  | On Demand  | Programmatically  |
+| -------------- | ---- | ----- | ---------- | ----------------- |
+KDF ANS 9.42
+|     | KAT  | CAST  | On Demand  | Programmatically  |
+| --- | ---- | ----- | ---------- | ----------------- |
+(A4198)
+KDF ANS 9.63
+|     | KAT  | CAST  | On Demand  | Programmatically  |
+| --- | ---- | ----- | ---------- | ----------------- |
+(A4198)
+| KDF SSH (A4198)  | KAT  | CAST  | On Demand  | Programmatically  |
+| ---------------- | ---- | ----- | ---------- | ----------------- |
+TLS v1.2 KDF
+|     | KAT  | CAST  | On Demand  | Programmatically  |
+| --- | ---- | ----- | ---------- | ----------------- |
+RFC7627 (A4198)
+TLS v1.3 KDF
+|     | KAT  | CAST  | On Demand  | Programmatically  |
+| --- | ---- | ----- | ---------- | ----------------- |
+(A4198)
+KAS-FFC-SSC
+| Sp800-56Ar3  | KAT  | CAST  | On Demand  | Programmatically  |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+(A4198)
+KAS-ECC-SSC
+| Sp800-56Ar3  | KAT  | CAST  | On Demand  | Programmatically  |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+(A4198)
+KAS-IFC-SSC
+|     | KAT  | CAST  | On Demand  | Programmatically  |
+| --- | ---- | ----- | ---------- | ----------------- |
+(A4198)
+KDA OneStep
+| SP800-56Cr2  | KAT  | CAST  | On Demand  | Programmatically  |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+(A4198)
+KDA TwoStep
+| SP800-56Cr2  | KAT  | CAST  | On Demand  | Programmatically  |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+(A4198)
+Key Encapsulation
+| KAT for Basic  | KAT  | CAST  | On Demand  | Programmatically  |
+| -------------- | ---- | ----- | ---------- | ----------------- |
+(A4198)
+Key Decapsulation
+| KAT for Basic  | KAT  | CAST  | On Demand  | Programmatically  |
+| -------------- | ---- | ----- | ---------- | ----------------- |
+(A4198)
+Key Decapsulation
+| KAT for CRT  | KAT  | CAST  | On Demand  | Programmatically  |
+| ------------ | ---- | ----- | ---------- | ----------------- |
+(A4198)
+Page 76 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+Algorithm or Test Test Method Test Type Period Periodic Method
+DSA KeyGen
+(FIPS186-4) PCT PCT On Demand Programmatically
+(A4198)
+ECDSA KeyGen
+(FIPS186-4) PCT PCT On Demand Programmatically
+(A4198)
+RSA KeyGen
+(FIPS186-4) PCT PCT On Demand Programmatically
+(A4198)
+KAS-ECC SP800-
+56Ar3 Assurances KAT Critical Function On Demand Programmatically
+(A4198)
+KAS-FFC SP800-
+56Ar3 Assurances KAT Critical Function On Demand Programmatically
+(A4198)
+KAS-IFC SP800-
+56Br2 Assurances KAT Critical Function On Demand Programmatically
+(A4198)
+DRBG Health
+Health Checks Critical Function On Demand Programmatically
+Checks
+Table 20: Conditional Periodic Information
+10.4 Error States
+Recovery
+Name Description Conditions Indicator
+Method
+Failure of pre- Failure of pre-
+verify_integrity() = 0
+operational self- operational self-
+SELF_TEST_kats() = 0
+tests, tests,
+rsa_keygen_pairwise_test() = 0
+cryptographic cryptographic
+Critical Restart the ecdsa_keygen_pairwise_test() = 0
+algorithm self- algorithm self-
+Error module dsa_keygen_pairwise_test() = 0
+tests, pairwise tests, pairwise
+ossl_ec_key_public_check() = 0
+consistency test, consistency test,
+DH_check_pub_key() = 0
+critical security critical security
+self_test_drbg ()= 0
+functions tests. functions tests.
+The module
+Soft AES XTS check AES XTS check clears the
+aes_xts_check_keys_differ() = 0
+Error failure. failure. error
+automatically
+Table 21: Error States
+If any of the self-tests described in sections 10.1, 10.2 and 10.3 fails, the module enters in Critical Error
+state and needs to be reloaded to exercise any cryptographic service. In the Critical Error State, no
+cryptographic services are provided, and data output is prohibited. In this state, an internal flag is set to
+prevent subsequent invocation of any cryptographic calls.
+Page 77 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+The only method to recover from the Critical Error state is to power cycle the device which results in the
+module being reloaded into memory and performing the pre-operational software integrity test and the
+Conditional CASTs. The module will only enter the operational state after successfully passing the pre-
+operational software integrity test and the Conditional CASTs.
+In addition, if the AES XTS check fails during the CSP entry, the module will flow to Soft Error state, not
+allowing any cryptographic service and no data output or input is allowed, until the error is cleared.
+The previous table shows the different causes that lead to the error states and the status indicators
+reported.
+10.5 Operator Initiation of Self-Tests
+Pre-operational self-tests and Conditional Cryptographic Algorithms self-test performed by the module
+during its initialization, are available on demand by resetting the module or by calling the
+SELF_TEST_post() API function. During the execution of the on-demand self-tests, services are not
+available, and no data output or input is possible.
+Page 78 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+The module is delivered already compiled and in the binary form for the following operational
+environments:
+• Hardware Platform: KR2280V2 Rack Server, Operating System: Linux 5.4.85 with OpenSSL version
+=> 3.0.4
+• Hardware Platform: KR2280V2 Rack Server, Operating System: Linux 5.15.50 with OpenSSL
+version => 3.0.4
+For installation, the operator shall follow the Crypto Officer guidance below described.
+11.2 Administrator Guidance
+The Crypto Officer shall run the following command in order to generate the fipsmodule.cnf file:
+$ openssl fipsinstall –out fipsmodule.cnf -module fips.so -self_test_onload
+After this step, the module is ready to use.
+In order to check that the installation has been successfully performed, the Crypto Officer can execute the
+following command:
+$ openssl list –providers
+And the Linux provider should be indicated.
+11.3 Non-Administrator Guidance
+The module only supports one mode of operation: Approved. The module will be in Approved mode when
+all pre-operational self-tests have been completed successfully, and only Approved security functions are
+invoked. There are no additional installation, configuration, or usage instructions for operators intending
+to use the Linux OpenSSL FIPS Module.
+For ensure the correct SSP Zeroization, the user shall ensure that all the contexts that use that SSP shall
+also be zeroized.
+Page 79 of 80
+
+Linux OpenSSL FIPS Provider v3.1 KAYTUS SYSTEMS PTE. LTD.
+12 Mitigation of Other Attacks
+12.1 Attack List
+The module implements two mitigations against timing-based side-channel attacks, namely Constant-
+time Implementations and Blinding.
+Constant-time Implementations protect cryptographic implementations in the Module against timing
+analysis since such attacks exploit differences in execution time depending on the cryptographic
+operation, and constant-time implementations ensure that the variations in execution time cannot be
+traced back to the key, CSP or secret data.
+Numeric Blinding protects the RSA, DSA and ECDSA algorithms from timing attacks. These algorithms are
+vulnerable to such attacks since attackers can measure the time of signature operations or RSA
+decryption. To mitigate this the Module generates a random blinding factor which is provided as an input
+to the decryption/signature operation and is discarded once the operation has completed and resulted in
+an output. This makes it difficult for attackers to attempt timing attacks on such operations without the
+knowledge of the blinding factor and therefore the execution time cannot be correlated to the
+RSA/DSA/ECDSA key.
+Page 80 of 80

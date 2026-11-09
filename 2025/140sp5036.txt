@@ -1,0 +1,1973 @@
+FIPS 140-3 Non-Proprietary Security Policy
+Oracle Corporation
+Oracle Linux 9 Kernel Crypto API Cryptographic Module
+Software Version: kernel: 5.14.0-362.24.1.0.4.el9_3
+libkcapi: 1.3.1-3.0.1.el9
+Prepared by:
+atsec information security corporation
+4516 Seton Center Parkway, Suite 250
+Austin, TX 78759
+www.atsec.com
+Document Version 1.1 ©Oracle Corporation
+This document may be reproduced whole and intact including the Copyright notice.
+
+Title: Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Date: June 30th, 2025
+Contributing Authors:
+Oracle Linux Engineering
+Security Evaluations – Global Product Security
+atsec information security
+Oracle Corporation
+World Headquarters
+2300 Oracle Way
+Austin, TX 78741
+U.S.A.
+Worldwide Inquiries:
+Phone: +1.650.506.7000
+Fax: +1.650.506.7200
+www.oracle.com
+Copyright © 2025, Oracle and/or its affiliates. All rights reserved. This document is provided for information purposes only and the contents
+hereof are subject to change without notice. This document is not warranted to be error-free, nor subject to any other warranties or
+conditions, whether expressed orally or implied in law, including implied warranties and conditions of merchantability or fitness for a
+particular purpose. Oracle specifically disclaim any liability with respect to this document and no contractual obligations are formed either
+directly or indirectly by this document. This document may reproduced or distributed whole and intact including this copyright notice.
+Oracle and Java are registered trademarks of Oracle and/or its affiliates. Other names may be trademarks of their respective owners.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+i
+
+Table of Contents
+Table of Contents................................................................................................................................................... ii
+List of Tables ......................................................................................................................................................... iv
+List of Figures ......................................................................................................................................................... v
+1 General ............................................................................................................................................................... 1
+1.1 Overview .............................................................................................................................................................1
+1.1.1 How This Security Policy was prepared .......................................................................................................1
+1.2 Security Levels .....................................................................................................................................................1
+2 Cryptographic Module Specification ................................................................................................................... 2
+2.1 Description ..........................................................................................................................................................2
+2.2 Tested and Vendor Affirmed Module Version and Identification .......................................................................3
+2.3 Excluded Components .........................................................................................................................................3
+2.4 Modes of Operation ............................................................................................................................................3
+2.5 Algorithms ...........................................................................................................................................................4
+2.6 Security Function Implementations ....................................................................................................................6
+2.7 Algorithm Specific Information ...........................................................................................................................8
+2.7.1 AES GCM IV ..................................................................................................................................................8
+2.7.2 AES XTS.........................................................................................................................................................9
+2.7.3 SP 800-56Arev3 Assurances .........................................................................................................................9
+2.7.4 RSA ...............................................................................................................................................................9
+2.8 RBG and Entropy .................................................................................................................................................9
+2.9 Key Generation ..................................................................................................................................................10
+2.10 Key Establishment ...........................................................................................................................................10
+2.11 Industry Protocols ...........................................................................................................................................10
+3 Cryptographic Module Interfaces ...................................................................................................................... 11
+3.1 Ports and Interfaces ..........................................................................................................................................11
+4 Roles, Services, and Authentication .................................................................................................................. 12
+4.1 Authentication Methods ...................................................................................................................................12
+4.2 Roles ..................................................................................................................................................................12
+4.3 Approved Services .............................................................................................................................................12
+4.4 Non-Approved Services .....................................................................................................................................14
+4.5 External Software/Firmware Loaded ................................................................................................................14
+5 Software/Firmware Security ............................................................................................................................. 15
+5.1 Integrity Techniques ..........................................................................................................................................15
+5.2 Initiate on Demand ............................................................................................................................................15
+6 Operational Environment ................................................................................................................................. 16
+6.1 Operational Environment Type and Requirements ..........................................................................................16
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+ii
+
+6.2 Configuration Settings and Restrictions ............................................................................................................16
+7 Physical Security ............................................................................................................................................... 17
+8 Non-Invasive Security ....................................................................................................................................... 18
+9 Sensitive Security Parameters Management ..................................................................................................... 19
+9.1 Storage Areas ....................................................................................................................................................19
+9.2 SSP Input-Output Methods ...............................................................................................................................19
+9.3 SSP Zeroization Methods...................................................................................................................................19
+9.4 SSPs ...................................................................................................................................................................19
+9.5 Transitions .........................................................................................................................................................21
+10 Self-Tests ........................................................................................................................................................ 22
+10.1 Pre-Operational Self-Tests ..............................................................................................................................22
+10.2 Conditional Self-Tests ......................................................................................................................................22
+10.3 Periodic Self-Test Information .........................................................................................................................29
+10.4 Error States ......................................................................................................................................................32
+10.5 Operator Initiation of Self-Tests ......................................................................................................................32
+11 Life-Cycle Assurance ........................................................................................................................................ 33
+11.1 Installation, Initialization, and Startup Procedures .........................................................................................33
+11.2 Administrator Guidance ..................................................................................................................................33
+11.3 Non-Administrator Guidance ..........................................................................................................................33
+11.4 End of Life ........................................................................................................................................................33
+12 Mitigation of Other Attacks ............................................................................................................................ 34
+Appendix A. Glossary and Abbreviations ............................................................................................................. 35
+Appendix B. References ....................................................................................................................................... 36
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+iii
+
+List of Tables
+Table 1: Security Levels..................................................................................................................................................1
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets) .....................................3
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid ....................................................................3
+Table 4: Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid ...................................................3
+Table 5: Modes List and Description .............................................................................................................................3
+Table 6: Approved Algorithms .......................................................................................................................................5
+Table 7: Non-Approved, Not Allowed Algorithms .........................................................................................................6
+Table 8: Security Function Implementations .................................................................................................................8
+Table 9: Entropy Certificates .........................................................................................................................................9
+Table 10: Entropy Sources .............................................................................................................................................9
+Table 11: Ports and Interfaces .....................................................................................................................................11
+Table 12: Roles .............................................................................................................................................................12
+Table 13: Approved Services .......................................................................................................................................14
+Table 14: Non-Approved Services................................................................................................................................14
+Table 15: Storage Areas ...............................................................................................................................................19
+Table 16: SSP Input-Output Methods ..........................................................................................................................19
+Table 17: SSP Zeroization Methods .............................................................................................................................19
+Table 18: SSP Table 1 ...................................................................................................................................................20
+Table 19: SSP Table 2 ...................................................................................................................................................21
+Table 20: Pre-Operational Self-Tests ...........................................................................................................................22
+Table 21: Conditional Self-Tests ..................................................................................................................................29
+Table 22: Pre-Operational Periodic Information .........................................................................................................29
+Table 23: Conditional Periodic Information .................................................................................................................32
+Table 24: Error States ..................................................................................................................................................32
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+iv
+
+List of Figures
+Figure 1: Block Diagram .................................................................................................................................................2
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+v
+
+1 General
+1.1 Overview
+This document is the non-proprietary FIPS 140-3 Security Policy for Oracle Linux 9 Kernel Crypto API Cryptographic
+Module versions:
+•  kernel: 5.14.0-362.24.1.0.4.el9_3
+•  libkcapi: 1.3.1-3.0.1.el9
+It contains the security rules under which the module must operate and describes how this module meets the
+requirements as specified in FIPS PUB 140-3 (Federal Information Processing Standards Publication 140-3) for an
+overall Security Level 1 module.
+This Non-Proprietary Security Policy may be reproduced and distributed, but only whole and intact and including
+this notice. Other documentation is proprietary to their authors.
+1.1.1 How This Security Policy was prepared
+In preparing the Security Policy document, the laboratory formatted the vendor-supplied documentation for
+consolidation without altering the technical statements therein contained. The further refining of the Security
+Policy document was conducted iteratively throughout the conformance testing, wherein the Security Policy was
+submitted to the vendor, who would then edit, modify, and add technical contents. The vendor would also supply
+additional documentation, which the laboratory formatted into the existing Security Policy, and resubmitted to the
+vendor for their final editing.
+1.2 Security Levels
+| Section  |                                          | Title  | Security Level  |
+| -------- | ---------------------------------------- | ------ | --------------- |
+| 1        | General                                  |        | 1               |
+| 2        | Cryptographic module specification       |        | 1               |
+| 3        | Cryptographic module interfaces          |        | 1               |
+| 4        | Roles, services, and authentication      |        | 1               |
+| 5        | Software/Firmware security               |        | 1               |
+| 6        | Operational environment                  |        | 1               |
+| 7        | Physical security                        |        | N/A             |
+| 8        | Non-invasive security                    |        | N/A             |
+| 9        | Sensitive security parameter management  |        | 1               |
+| 10       | Self-tests                               |        | 1               |
+| 11       | Life-cycle assurance                     |        | 1               |
+| 12       | Mitigation of other attacks              |        | N/A             |
+|          | Overall Level                            |        | 1               |
+Table 1: Security Levels
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 1 of 41
+
+2 Cryptographic Module Specification
+2.1 Description
+Purpose and Use:
+The Oracle Linux 9 Kernel Crypto API Cryptographic Module (hereafter referred to as “the module”) provides a C
+language application program interface (API) for use by other (kernel space and user space) processes that require
+cryptographic functionality. The module operates on a general-purpose computer as part of the Linux kernel. Its
+cryptographic functionality can be accessed using the Linux Kernel Crypto API.
+Module Type: Software
+Module Embodiment: MultiChipStand
+Cryptographic Boundary:
+The cryptographic boundary of the module is defined as the kernel binary and the loadable kernel crypto object
+files, the libkcapi library, and the sha512hmac binary, which is used to verify the integrity of the software
+components. In addition, the cryptographic boundary contains the .hmac files which store the expected integrity
+values for each of the software components.
+Tested Operational Environment’s Physical Perimeter (TOEPP):
+The TOEPP of the module is defined as the general-purpose computer on which the module is installed.
+Figure 1: Block Diagram
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 2 of 41
+
+2.2 Tested and Vendor Affirmed Module Version and Identification
+Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets):
+Package or File Name Software/ Firmware Features Integrity Test
+Version
+/boot/vmlinuz-5.14.0-362.24.1.0.4.el9_3.x86_64; 5.14.0-362.24.1.0.4.el9_3; N/A HMAC-SHA-512; RSA
+*.ko and *.ko.xz files in /usr/lib/modules/5.14.0- 1.3.1-3.0.1.el9 signature verification
+362.24.1.0.4.el9_3.x86_64/kernel/crypto *.ko and
+*.ko.xz files in /usr/lib/modules/5.14.0-
+362.24.1.0.4.el9_3.x86_64/kernel/arch/x86/crypto;
+/usr/lib64/libkcapi.so.1.3.1, /usr/bin/sha512hmac
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets)
+Tested Operational Environments - Software, Firmware, Hybrid:
+Operating Hardware Processors PAA/PAI Hypervisor or Version(s)
+System Platform Host OS
+Oracle Linux 9 ORACLE SERVER X9-2c Intel Xeon Platinum 8358 Yes KVM on Oracle Linux 8 5.14.0-362.24.1.0.4.el9_3; 1.3.1-3.0.1.el9
+Oracle Linux 9 ORACLE SERVER E4-2c AMD EPYC 7J13 Yes KVM on Oracle Linux 8 5.14.0-362.24.1.0.4.el9_3; 1.3.1-3.0.1.el9
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid
+Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid:
+Operating Hardware
+System Platform
+Oracle Linux 9 Oracle X Series Servers
+Oracle Linux 9 Oracle E Series Servers
+Table 4: Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid
+CMVP makes no statement as to the correct operation of the module or the security strengths of the generated
+keys when so ported if the specific operational environment is not listed on the validation certificate.
+2.3 Excluded Components
+There are no components within the cryptographic boundary excluded from the FIPS 140-3 requirements.
+2.4 Modes of Operation
+Modes List and Description:
+Mode Description Type Status Indicator
+Name
+Approved Automatically entered Approved Mapped to approved service indicator in section 4.3 for all approved algorithms
+mode whenever an approved except GCM: respective approved service function returns indicator 0. For GCM:
+service is requested. crypto_aead_get_flags(tfm) has the CRYPTO_TFM_ FIPS_COMPLIANCE flag set
+Non- Automatically entered Non- No service indicator required for non-approved services per IG 2.4.C
+approved whenever a non-approved Approved
+mode service is requested.
+Table 5: Modes List and Description
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 3 of 41
+
+After passing all pre-operational self-tests and cryptographic algorithm self-tests executed on start-up, the module
+automatically transitions to the approved mode.
+Mode Change Instructions and Status:
+The module automatically switches between the approved and non-approved modes depending on the services
+requested by the operator. The status indicator of the mode of operation is equivalent to the indicator of the
+service that was requested.
+Degraded Mode Description:
+The module does not implement a degraded mode of operation.
+2.5 Algorithms
+Approved Algorithms:
+Algorithm CAVP Cert Properties Reference
+AES-CBC A5278, A5285, A5288 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-CBC-CS3 A5282, A5293 Direction - decrypt, encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-CCM A5278, A5288 Key Length - 128, 192, 256 SP 800-38C
+AES-CFB128 A5280, A5291 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-CMAC A5278, A5288 Direction - Generation, Verification SP 800-38B
+Key Length - 128, 192, 256
+AES-CTR A5278, A5285, A5288 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-ECB A5277, A5278, A5283, A5284, A5285, A5286, Direction - Decrypt, Encrypt SP 800-38A
+A5287, A5288, A5289, A5290 Key Length - 128, 192, 256
+AES-GCM A5278, A5284, A5285, A5287, A5288, A5290 Direction - Decrypt, Encrypt SP 800-38D
+IV Generation - External
+Key Length - 128, 192, 256
+AES-GCM A5283, A5286, A5289 Direction - Encrypt SP 800-38D
+IV Generation - Internal
+IV Generation Mode - 8.2.1
+Key Length - 128, 192, 256
+AES-GMAC A5278, A5288 Direction - Decrypt, Encrypt SP 800-38D
+IV Generation - External
+Key Length - 128, 192, 256
+AES-OFB A5281, A5292 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+AES-XTS Testing A5278, A5285, A5288 Direction - Decrypt, Encrypt SP 800-38E
+Revision 2.0 Key Length - 128, 256
+Counter DRBG A5277, A5278, A5283, A5284, A5285, A5286, Prediction Resistance - No, Yes SP 800-90A Rev.
+A5287, A5288, A5289, A5290 Mode - AES-128, AES-192, AES-256 1
+Derivation Function Enabled - Yes
+Hash DRBG A5277, A5278, A5283, A5284, A5285, A5286, Prediction Resistance - No, Yes SP 800-90A Rev.
+A5287, A5288, A5289, A5290, A5294, A5295, Mode - SHA-1, SHA2-256, SHA2-512 1
+A5296
+HMAC DRBG A5277, A5278, A5283, A5284, A5285, A5286, Prediction Resistance - No, Yes SP 800-90A Rev.
+A5287, A5288, A5289, A5290, A5294, A5295, Mode - SHA-1, SHA2-256, SHA2-512 1
+A5296
+HMAC-SHA-1 A5277, A5278, A5294, A5295, A5296, A5297 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+HMAC-SHA2-224 A5277, A5278, A5294, A5295, A5296, A5297 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+HMAC-SHA2-256 A5277, A5278, A5294, A5295, A5296, A5297 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+HMAC-SHA2-384 A5277, A5278, A5294, A5295, A5296 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+HMAC-SHA2-512 A5277, A5278, A5294, A5295, A5296 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 4 of 41
+
+Algorithm CAVP Cert Properties Reference
+HMAC-SHA3-224 A5279 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+HMAC-SHA3-256 A5279 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+HMAC-SHA3-384 A5279 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+HMAC-SHA3-512 A5279 Key Length - Key Length: 112-524288 Increment 8 FIPS 198-1
+KAS-FFC-SSC Sp800- A5277 Domain Parameter Generation Methods - ffdhe2048, SP 800-56A Rev.
+56Ar3 ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192 3
+Scheme -
+dhEphem -
+KAS Role - initiator, responder
+RSA SigVer A5278, A5294, A5295, A5296 Signature Type - PKCS 1.5 FIPS 186-4
+(FIPS186-4) Modulo - 2048, 3072, 4096
+RSA SigVer A5278, A5294, A5295, A5296 Modulo - 2048, 3072, 4096 FIPS 186-5
+(FIPS186-5) Signature Type - pkcs1v1.5
+Safe Primes Key A5277 Safe Prime Groups - ffdhe2048, ffdhe3072, SP 800-56A Rev.
+Generation ffdhe4096, ffdhe6144, ffdhe8192 3
+SHA-1 A5277, A5278, A5294, A5295, A5296, A5297 Message Length - Message Length: 0-65536 FIPS 180-4
+Increment 8
+Large Message Sizes - 1, 2
+SHA2-224 A5277, A5278, A5294, A5295, A5296, A5297 Message Length - Message Length: 0-65536 FIPS 180-4
+Increment 8
+Large Message Sizes - 1, 2
+SHA2-256 A5277, A5278, A5294, A5295, A5296, A5297 Message Length - Message Length: 0-65536 FIPS 180-4
+Increment 8
+Large Message Sizes - 1, 2
+SHA2-384 A5277, A5278, A5294, A5295, A5296 Message Length - Message Length: 0-65536 FIPS 180-4
+Increment 8
+Large Message Sizes - 1, 2
+SHA2-512 A5277, A5278, A5294, A5295, A5296 Message Length - Message Length: 0-65536 FIPS 180-4
+Increment 8
+Large Message Sizes - 1, 2
+SHA3-224 A5279 Message Length - Message Length: 0-65536 FIPS 202
+Increment 8
+Large Message Sizes - 1, 2
+SHA3-256 A5279 Message Length - Message Length: 0-65536 FIPS 202
+Increment 8
+Large Message Sizes - 1, 2
+SHA3-384 A5279 Message Length - Message Length: 0-65536 FIPS 202
+Increment 8
+Large Message Sizes - 1, 2
+SHA3-512 A5279 Message Length - Message Length: 0-65536 FIPS 202
+Increment 8
+Large Message Sizes - 1, 2
+Table 6: Approved Algorithms
+Vendor-Affirmed Algorithms:
+N/A for this module.
+Non-Approved, Allowed Algorithms:
+N/A for this module.
+Non-Approved, Allowed Algorithms with No Security Claimed:
+N/A for this module.
+Non-Approved, Not Allowed Algorithms:
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 5 of 41
+
+Name  Use and Function
+| AES GCM with external IV  | Encryption                                  |     |     |     |
+| ------------------------- | ------------------------------------------- | --- | --- | --- |
+| KBKDF (libkcapi)          | Key derivation                              |     |     |     |
+| HKDF (libkcapi)           | Key derivation                              |     |     |     |
+| PBKDF2 (libkcapi)         | Password-based key derivation               |     |     |     |
+| RSA                       | Encryption primitive; Decryption primitive  |     |     |     |
+RSA with PKCS#1 v1.5 padding Signature generation (pre-hashed message); Signature verification (pre-hashed message)
+Table 7: Non-Approved, Not Allowed Algorithms
+2.6 Security Function Implementations
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+KAS-FFC-SSC  KAS-SSC  Shared Secret Computation Keys:ffdhe2048, ffdhe3072, KAS-FFC-SSC Sp800-56Ar3:
+|     |     | ffdhe4096, ffdhe6144,  | (A5277)  |     |
+| --- | --- | ---------------------- | -------- | --- |
+ffdhe8192 bit keys with
+112-200 bits of key
+strength
+Compliance:Compliant with
+IG D.F scenario 2(1)
+Safe Primes Key Generation CKG  Key Generation  Groups:ffdhe2048,  Safe Primes Key
+|     |     | ffdhe3072, ffdhe4096,  | Generation: (A5277)  |     |
+| --- | --- | ---------------------- | -------------------- | --- |
+ffdhe6144, ffdhe8192
+Encryption with AES  BC-UnAuth  Encrypt a plaintext with  Key size(s):128, 192, 256  AES-CBC: (A5278, A5285,
+|     | AES  | bits (XTS mode 128 and 256 A5288)  |                       |     |
+| --- | ---- | ---------------------------------- | --------------------- | --- |
+|     |      | bits only)                         | AES-CBC-CS3: (A5282,  |     |
+A5293)
+AES-CFB128: (A5280,
+A5291)
+AES-CTR: (A5278, A5285,
+A5288)
+AES-ECB: (A5277, A5278,
+A5283, A5284, A5285,
+A5286, A5287, A5288,
+A5289, A5290)
+AES-OFB: (A5281, A5292)
+AES-XTS Testing Revision
+2.0: (A5278, A5285, A5288)
+Decryption with AES  BC-UnAuth  Decrypt a ciphertext with  Key size(s):128, 192, 256  AES-CBC: (A5278, A5285,
+|     | AES  | bits (XTS mode 128 and 256 A5288)  |                       |     |
+| --- | ---- | ---------------------------------- | --------------------- | --- |
+|     |      | bits only)                         | AES-CBC-CS3: (A5282,  |     |
+A5293)
+AES-CFB128: (A5280,
+A5291)
+AES-CTR: (A5278, A5285,
+A5288)
+AES-ECB: (A5278, A5283,
+A5284, A5285, A5286,
+A5287, A5288, A5289,
+A5290)
+AES-OFB: (A5281, A5292)
+AES-XTS Testing Revision
+2.0: (A5278, A5285, A5288)
+Hashing  SHA  Compute a message digest  SHA-1:N/A  SHA-1: (A5277, A5278,
+|     |     | SHA2-224:N/A  | A5294, A5295, A5296,      |     |
+| --- | --- | ------------- | ------------------------- | --- |
+|     |     | SHA2-256:N/A  | A5297)                    |     |
+|     |     | SHA2-384:N/A  | SHA2-224: (A5277, A5278,  |     |
+|     |     | SHA2-512:N/A  | A5294, A5295, A5296,      |     |
+|     |     | SHA3-224:N/A  | A5297)                    |     |
+|     |     | SHA3-256:N/A  | SHA2-256: (A5277, A5278,  |     |
+|     |     | SHA3-384:N/A  | A5294, A5295, A5296,      |     |
+|     |     | SHA3-512:N/A  | A5297)                    |     |
+SHA2-384: (A5277, A5278,
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 6 of 41
+
+Name Type Description Properties Algorithms
+A5294, A5295, A5296)
+SHA2-512: (A5277, A5278,
+A5294, A5295, A5296)
+SHA3-224: (A5279)
+SHA3-256: (A5279)
+SHA3-384: (A5279)
+SHA3-512: (A5279)
+Message authentication MAC Compute a MAC tag for HMAC key size(s):112- AES-CMAC: (A5278, A5288)
+authentication 524288 bits (112-256 bits) AES-GMAC: (A5278, A5288)
+AES key size(s):128, 192, HMAC-SHA-1: (A5277,
+256 bits A5278, A5294, A5295,
+A5296, A5297)
+HMAC-SHA2-224: (A5277,
+A5278, A5294, A5295,
+A5296, A5297)
+HMAC-SHA2-256: (A5277,
+A5278, A5294, A5295,
+A5296, A5297)
+HMAC-SHA2-384: (A5277,
+A5278, A5294, A5295,
+A5296, A5297)
+HMAC-SHA2-512: (A5277,
+A5278, A5294, A5295,
+A5296, A5297)
+HMAC-SHA3-224: (A5279)
+HMAC-SHA3-256: (A5279)
+HMAC-SHA3-384: (A5279)
+HMAC-SHA3-512: (A5279)
+Random number DRBG Generate random numbers Counter DRBG:128, 192, Counter DRBG: (A5277,
+generation with DRBGs from DRBGs 256 bits A5278, A5283, A5284,
+HMAC DRBG:128, 256 bits A5285, A5286, A5287,
+Hash DRBG:128, 256 bits A5288, A5289, A5290)
+Hash DRBG: (A5277, A5278,
+A5283, A5284, A5285,
+A5286, A5287, A5288,
+A5289, A5290, A5294,
+A5295, A5296)
+HMAC DRBG: (A5277,
+A5278, A5283, A5284,
+A5285, A5286, A5287,
+A5288, A5289, A5290,
+A5294, A5295, A5296)
+Signature verification with DigSig-SigVer Verify a signature with RSA Padding:PKCS#1 v1.5 RSA SigVer (FIPS186-4):
+RSA Hashes:SHA1, SHA-224, (A5278, A5294, A5295,
+SHA-256, SHA-384, SHA- A5296)
+512 RSA SigVer (FIPS186-5):
+Key size(s):2048, 3072, (A5278, A5294, A5295,
+4096 bits (112, 128, 150 A5296)
+bits)
+Authenticated encryption BC-Auth Encrypt and authenticate a Key size(s):128, 192, 256 AES-CCM: (A5278, A5288)
+with AES plaintext with AES bits AES-GCM: (A5278, A5283,
+A5284, A5285, A5286,
+A5287, A5288, A5289,
+A5290)
+Authenticated decryption BC-Auth Decrypt and authenticate a Key size(s):128, 192, 256 AES-CCM: (A5278, A5288)
+with AES ciphertext with AES bits AES-GCM: (A5278, A5285,
+A5287, A5288, A5290,
+A5283, A5284, A5286,
+A5289)
+Key wrapping KTS-Wrap Key wrapping Key size(s):128, 192, 256 AES-CCM: (A5278, A5288)
+bits AES-GCM: (A5283, A5285,
+A5286, A5289)
+AES-CBC: (A5278, A5285,
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 7 of 41
+
+Name Type Description Properties Algorithms
+A5288)
+HMAC-SHA-1: (A5277,
+A5294, A5295, A5296,
+A5278)
+HMAC-SHA2-256: (A5294,
+A5295, A5296, A5278)
+HMAC-SHA2-384: (A5294,
+A5295, A5296, A5278)
+HMAC-SHA2-512: (A5294,
+A5295, A5296, A5278)
+AES-CTR: (A5278, A5285,
+A5288)
+Key unwrapping KTS-Wrap Key unwrapping Key sizes(s):128, 192, 256 AES-CCM: (A5278, A5288)
+bits AES-GCM: (A5278, A5284,
+A5287, A5288, A5290)
+AES-CBC: (A5278, A5285,
+A5288)
+HMAC-SHA-1: (A5277,
+A5295, A5296, A5278,
+A5294)
+HMAC-SHA2-256: (A5295,
+A5296, A5278, A5294)
+HMAC-SHA2-384: (A5295,
+A5296, A5278, A5294)
+HMAC-SHA2-512: (A5295,
+A5296, A5278, A5294)
+AES-CTR: (A5278, A5285,
+A5288)
+Table 8: Security Function Implementations
+2.7 Algorithm Specific Information
+Legacy use:
+Digital Signature Verification with SHA-1 is allowed for legacy use only.
+2.7.1 AES GCM IV
+The Crypto Officer shall consider the following requirements and restrictions when using the module.
+For IPsec, the module offers the AES GCM implementation and uses the context of Scenario 1 of FIPS 140-3 IG C.H.
+The mechanism for IV generation is compliant with RFC 4106. IVs generated using this mechanism may only be
+used in the context of AES GCM encryption within the IPsec protocol.
+The module does not implement IPsec. The module’s implementation of AES GCM is used together with an
+application that runs outside the module’s cryptographic boundary. This application must use RFC 7296 compliant
+IKEv2 to establish the shared secret SKEYSEED from which the AES GCM encryption keys are derived.
+The design of the IPsec protocol implicitly ensures that the counter (the nonce_explicit part of the IV) does not
+exhaust the maximum number of possible values for a given session key.
+In the event the module’s power is lost and restored, the consuming application must ensure that a new key for
+use with the AES GCM key encryption or decryption under this scenario shall be established.
+The module also provides a non-approved AES GCM encryption service which accepts arbitrary external IVs from
+the operator. This service can be requested by invoking the crypto_aead_encrypt API function with an AES GCM
+handle. When this is the case, the API will not set an approved service indicator, as described in section 4.3.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 8 of 41
+
+2.7.2 AES XTS
+The length of a single data unit encrypted or decrypted with AES XTS shall not exceed 220 AES blocks, that is 16MB,
+of data per XTS instance. An XTS instance is defined in Section 4 of SP 800-38E. To meet the requirement stated in
+IG C.I, the module implements a check to ensure that the two AES keys used in AES XTS mode are not identical.
+The XTS mode shall only be used for the cryptographic protection of data on storage devices. It shall not be used
+for other purposes, such as the encryption of data in transit.
+2.7.3 SP 800-56Arev3 Assurances
+To comply with the assurances found in Section 5.6.2 of SP 800-56Ar3, the operator must use Diffie-Hellman
+shared secret computation algorithm with NVMe protocol. Additionally, the module’s approved key pair
+generation service (see section 2.9) must be used to generate ephemeral Diffie-Hellman key pairs, or the key pairs
+must be obtained from another FIPS-validated module. As part of this service, the module will internally perform
+the full public key validation of the generated public key.
+The module’s shared secret computation service will internally perform the full public key validation of the peer
+DH public key, complying with Section 5.6.2.2.2 of SP 800-56Ar3. The module is compliant to IG D.F scenario 2 path
+(1).
+2.7.4 RSA
+For RSA signature verification, the module supports modulus sizes 2048, 3072, and 4096 bits compliant to IG C.F.
+All supported modulus sizes have been CAVP tested.
+2.8 RBG and Entropy
+Cert Vendor Name
+Number
+E151 Oracle Corporation
+Table 9: Entropy Certificates
+Name Type Operational Environment Sample Entropy Conditioning
+Size per Component
+Sample
+Oracle Linux 9 Kernel CPU Non- Oracle Linux 9 on KVM on Oracle Linux 8 on Oracle SERVER 64 bits 57.46 bits Linear-Feedback Shift
+Time Jitter RNG Entropy Physical X9-2c; Oracle Linux 9 on KVM on Oracle Linux 8 on ORACLE Register (LFSR)
+Source SERVER E4-2c
+Table 10: Entropy Sources
+The module implements three different Deterministic Random Bit Generator (DRBG) implementations based on SP
+800-90Ar1: CTR_DRBG, Hash_DRBG, and HMAC_DRBG. Each of these DRBG implementations can be instantiated
+by the operator of the module. When instantiated, these DRBGs can be used to generate random numbers for
+external usage.
+Additionally, the module employs a specific HMAC-SHA2-512 DRBG implementation for internal purposes (e.g. to
+generate initialization vectors). This DRBG is initially seeded with 384 output bits from the entropy source (344 bits
+of entropy) and reseeded with 256 output bits from the entropy source (229 bits of entropy).
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 9 of 41
+
+2.9 Key Generation
+The module implements Cryptographic Key Generation (CKG, vendor affirmed), compliant with SP 800-133r2.
+When random values are required, they are obtained from the SP 800-90Ar1 approved DRBG, compliant with
+Section 4 of SP 800-133r2. The module implements safe primes key pair generation: compliant with SP 800-133r2,
+Section 5.2, which maps to SP 800-56Ar3. The method described in Section 5.6.1.1.4 of SP 800-56Ar3 (“Testing
+Candidates”) is used. Intermediate key generation values are not output from the module and are explicitly
+zeroized after processing the service.
+2.10 Key Establishment
+The module provides DH shared secret computation. Additionally, as permitted by IG D.G, the module provides key
+transport either by using an approved authenticated encryption mode or by a combination of any approved
+symmetric encryption mode and an approved authentication method.
+2.11 Industry Protocols
+AES GCM with internal IV generation in the approved mode is compliant with RFC 4106 and shall only be used in
+conjunction with the IPsec protocol. No parts of this protocol, other than the AES GCM implementation, have been
+tested by the CAVP and CMVP.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 10 of 41
+
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+Physical Logical Data That Passes
+Port Interface(s)
+N/A Data Input API data input parameters, AF_ALG type sockets
+N/A Data Output API output parameters, AF_ALG type sockets
+N/A Control Input API function calls, API control input parameters, AF_ALG type sockets, kernel command line
+N/A Status Output API return values, AF_ALG type sockets, kernel logs
+Table 11: Ports and Interfaces
+The logical interfaces are the APIs through which the applications request services. These logical interfaces are
+logically separated from each other by the API design.
+The module does not implement a control output interface.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 11 of 41
+
+4 Roles, Services, and Authentication
+4.1 Authentication Methods
+The module does not implement authentication.
+4.2 Roles
+|                 | Name  | Type  Operator Type  | Authentication Methods  |     |     |
+| --------------- | ----- | -------------------- | ----------------------- | --- | --- |
+| Crypto Officer  | Role  | CO                   | None                    |     |     |
+Table 12: Roles
+The module supports the Crypto Officer role only. This sole role is implicitly and always assumed by the operator of
+the module. The module does not support multiple concurrent operators.
+4.3 Approved Services
+Name  Description  Indicator  Inputs  Outputs  Security  SSP Access
+Functions
+Message digest Compute a  crypto_shash_init returns 0  Message  Digest value  Hashing  Crypto Officer
+message digest
+Key wrapping  Wrap a key  crypto_skcipher_setkey returns 0;  AES key, key  wrapped key  Key wrapping  Crypto Officer
+|     | crypto_shash_init returns 0  |     | to be    |     | - AES key: W,E  |
+| --- | ---------------------------- | --- | -------- | --- | --------------- |
+|     |                              |     | wrapped  |     | - HMAC key:     |
+W,E
+Key  Unwrap a key  crypto_skcipher_setkey returns 0;  AES key, key  unwrapped  Key unwrapping Crypto Officer
+unwrapping  crypto_shash_init returns 0  to be  key  - AES key: W,E
+|     |     |     | unwrapped  |     | - HMAC key:  |
+| --- | --- | --- | ---------- | --- | ------------ |
+W,E
+Encryption  Encrypt a  crypto_skcipher_setkey returns 0  AES key,  Ciphertext  Encryption with  Crypto Officer
+| plaintext  |     |     | plaintext  | AES  | - AES key: W,E  |
+| ---------- | --- | --- | ---------- | ---- | --------------- |
+Decryption  Decrypt a  crypto_skcipher_setkey returns 0  AES key,  Plaintext  Decryption with Crypto Officer
+| ciphertext  |     |     | ciphertext  | AES  | - AES key: W,E  |
+| ----------- | --- | --- | ----------- | ---- | --------------- |
+Authenticated  Encrypt and  For all modes except AES GCM:  AES key,  Ciphertext,  Authenticated  Crypto Officer
+encryption  authenticate a  crypto_aead_setkey returns 0; For AES  plaintext  MAC tag  encryption with  - AES key: W,E
+| plaintext  | GCM: crypto_aead_get_flags(tfm) has the  |     |     | AES  |     |
+| ---------- | ---------------------------------------- | --- | --- | ---- | --- |
+CRYPTO_TFM_ FIPS_COMPLIANCE flag set
+Authenticated  Encrypt and  For all modes except AES GCM:  AES key,  Plaintext or  Authenticated  Crypto Officer
+decryption  authenticate a  crypto_aead_setkey returns 0; For AES  ciphertext,  failure  decryption with  - AES key: W,E
+| ciphertext  | GCM: crypto_aead_get_flags(tfm) has the  |     | MAC tag  | AES  |     |
+| ----------- | ---------------------------------------- | --- | -------- | ---- | --- |
+CRYPTO_TFM_ FIPS_COMPLIANCE flag set
+Message  Compute a MAC  crypto_shash_init returns 0  AES: AES key,  MAC tag  Message  Crypto Officer
+authentication  tag  message;  authentication  - AES key: W,E
+|     |     |     | HMAC: HMAC    |     | - HMAC key:  |
+| --- | --- | --- | ------------- | --- | ------------ |
+|     |     |     | key, message  |     | W,E          |
+Shared Secret  Compute a  crypto_kpp_compute_shared_secret  DH private  Shared secret KAS-FFC-SSC  Crypto Officer
+Computation  shared secret  returns 0  key, DH  - DH private
+|     |     |     | remote public  |     | key: W,E     |
+| --- | --- | --- | -------------- | --- | ------------ |
+|     |     |     | key            |     | - DH remote  |
+public key:
+W,E
+- Shared
+secret: G,R
+Key Pair  Key Pair  crypto_kpp_set_secret and  Group  DH private  Safe Primes Key Crypto Officer
+Generation  Generation  crypto_kpp_generate_public_key return 0  key, DH  Generation  - DH private
+remote public  key: G,R
+key  - DH remote
+public key: G,R
+- Intermediate
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 12 of 41
+
+Name Description Indicator Inputs Outputs Security SSP Access
+Functions
+Key
+Generation
+Value: G
+Random Generate random crypto_rng_get_bytes returns 0 Output length Random Random Crypto Officer
+number bytes bytes number - Entropy
+generation generation with input: W,E
+DRBGs - DRBG seed:
+G,E
+- DRBG
+Internal state
+(V, Key): G,E
+- DRBG
+Internal state
+(V, C): G,E
+Error detection Compute an EDC None Message EDC None Crypto Officer
+code (crc32, crct10dif)
+Compression Compress data None Data Compressed None Crypto Officer
+(deflate, lz4, data
+lz4hc, lzo,
+zlibdeflate, zstd)
+Generic system Use the kernel to None Identifier, Various None Crypto Officer
+call perform various various return values
+non- arguments
+cryptographic
+operations
+Show version Return the None N/A Module name None Crypto Officer
+module name and version
+and version
+information
+Show status Return the None N/A Module None Crypto Officer
+module status status
+Self-test Perform the None N/A Pass/fail Encryption with Crypto Officer
+CASTs and AES
+integrity tests Decryption with
+AES
+Hashing
+Message
+authentication
+Random
+number
+generation with
+DRBGs
+Signature
+verification with
+RSA
+Authenticated
+encryption with
+AES
+Authenticated
+decryption with
+AES
+KAS-FFC-SSC
+Zeroization Zeroize all SSPs None Any SSP N/A None Crypto Officer
+- AES key: Z
+- HMAC key: Z
+- Entropy
+input: Z
+- DRBG
+Internal state
+(V, Key): Z
+- DRBG
+Internal state
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 13 of 41
+
+Name Description Indicator Inputs Outputs Security SSP Access
+Functions
+(V, C): Z
+- DRBG seed: Z
+- DH remote
+public key: Z
+- DH private
+key: Z
+Table 13: Approved Services
+The table above lists the approved services. The following convention is used to specify access rights to SSPs:
+• Generate (G): The module generates or derives the SSP.
+• Read (R): The SSP is read from the module (e.g. the SSP is output).
+• Write (W): The SSP is updated, imported, or written to the module.
+• Execute (E): The module uses the SSP in performing a cryptographic operation.
+• Zeroize (Z): The module zeroizes the SSP.
+4.4 Non-Approved Services
+Name Description Algorithms Role
+AES GCM external IV encryption Encrypt a plaintext using AES GCM with an external IV AES GCM with external IV CO
+Key derivation Derive a key from a key-derivation key or a shared KBKDF (libkcapi) CO
+secret HKDF (libkcapi)
+Password-based key derivation Derive a key from a password PBKDF2 (libkcapi) CO
+RSA encryption primitive Compute the raw RSA encryption of a plaintext RSA CO
+RSA decryption primitive Compute the raw RSA decryption of a cipertext RSA CO
+RSA signature generation (pre-hashed Generate a digital signature for a pre-hashed message RSA with PKCS#1 v1.5 CO
+message) padding
+RSA signature verification (pre-hashed Verify a digital signature for a pre-hashed message RSA with PKCS#1 v1.5 CO
+message) padding
+Table 14: Non-Approved Services
+4.5 External Software/Firmware Loaded
+The module does not load external software or firmware.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 14 of 41
+
+5 Software/Firmware Security
+5.1 Integrity Techniques
+The Linux kernel binary is integrity tested using an HMAC-SHA2-512 calculation performed by the sha512hmac
+utility (which utilizes the module’s HMAC and SHA-512 implementations). An HMAC-SHA2-512 calculation is also
+performed on the sha512hmac utility and the libkcapi library to verify their integrity. The kernel crypto object files
+listed in section 2.2 are loaded on start-up by the module and verified using RSA signature verification with PKCS#1
+v1.5 padding, SHA-256, and a 3072-bit key.
+5.2 Initiate on Demand
+Integrity tests are performed as part of the pre-operational self-tests, which are executed when the module is
+initialized. The integrity tests can be invoked on demand by unloading and subsequently re-initializing the module,
+which will perform (among others) the software integrity tests.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 15 of 41
+
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Modifiable
+How Requirements are Satisfied:
+The operating system provides process isolation and memory protection mechanisms that ensure appropriate
+separation for memory access among the processes on the system. Each process has control over its own data and
+uncontrolled access to the data of other processes is prevented.
+6.2 Configuration Settings and Restrictions
+The module shall be installed as stated in Section 11.1.
+Instrumentation tools like the ptrace system call, gdb and strace, as well as other tracing mechanisms offered by
+the Linux environment such as ftrace or systemtap, shall not be used in the operational environment. The use of
+any of these tools implies that the cryptographic module is running in a non-validated operational environment.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 16 of 41
+
+7 Physical Security
+The module is comprised of software only, and therefore this section is not applicable.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 17 of 41
+
+8 Non-Invasive Security
+This module does not implement any non-invasive security mechanism and therefore this section is not applicable.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 18 of 41
+
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+|     | Storage  |     |     | Description  |     |     |     | Persistence  |       |     |
+| --- | -------- | --- | --- | ------------ | --- | --- | --- | ------------ | ----- | --- |
+|     | Area     |     |     |              |     |     |     |              | Type  |     |
+Name
+|     | RAM  | Temporary storage for SSPs used by the module as part of service execution Dynamic  |     |     |     |     |     |     |     |     |
+| --- | ---- | ----------------------------------------------------------------------------------- | --- | --- | --- | --- | --- | --- | --- | --- |
+Table 15: Storage Areas
+The module does not perform persistent storage of SSPs. The SSPs are temporarily stored in the RAM in plaintext
+form. SSPs are provided to the module by the calling process and are destroyed when released by the appropriate
+zeroization function calls.
+9.2 SSP Input-Output Methods
+|     | Name  |     | From  |     |     | To  | Format Distribution  |       |     | Entry  SFI or    |
+| --- | ----- | --- | ----- | --- | --- | --- | -------------------- | ----- | --- | ---------------- |
+|     |       |     |       |     |     |     | Type                 | Type  |     | Type  Algorithm  |
+API input parameters; AF_ALG_type  Operator calling  Cryptographic module  Plaintext Manual  Electronic
+| sockets (input)  |     | application (TOEPP)  |     |     |     |     |     |     |     |     |
+| ---------------- | --- | -------------------- | --- | --- | --- | --- | --- | --- | --- | --- |
+API output parameters; AF_ALG  Cryptographic module  Operator calling  Plaintext Manual  Electronic
+| type sockets (output)  |     |     |     | application (TOEPP)  |     |     |     |     |     |     |
+| ---------------------- | --- | --- | --- | -------------------- | --- | --- | --- | --- | --- | --- |
+Table 16: SSP Input-Output Methods
+9.3 SSP Zeroization Methods
+| Zeroization  | Description  |     | Rationale  |     |     |     |     | Operator Initiation  |     |     |
+| ------------ | ------------ | --- | ---------- | --- | --- | --- | --- | -------------------- | --- | --- |
+Method
+Free cipher  Zeroizes the SSPs  Memory occupied by SSPs is overwritten  By calling the appropriate zeroization functions: AES key:
+handle  contained within  with zeroes, which renders the SSP values  crypto_free_skcipher and crypto_free_aead; HMAC key:
+the cipher handle  irretrievable. The completion of the  crypto_free_shash and crypto_free_ahash; DRBG internal
+|     |     | zeroization routine indicates that the  |     |     |     | state: crypto_free_rng; DRBG seed: crypto_free_rng;  |     |     |     |     |
+| --- | --- | --------------------------------------- | --- | --- | --- | ---------------------------------------------------- | --- | --- | --- | --- |
+zeroization procedure succeeded.  Entropy input string: crypto_free_rng; DH remote public &
+private key: crypto_free_kpp
+| Power off  | De-allocates the    | Volatile memory used by the module is  |     |     |     | By removing power  |     |     |     |     |
+| ---------- | ------------------- | -------------------------------------- | --- | --- | --- | ------------------ | --- | --- | --- | --- |
+|            | volatile memory     | overwritten within nanoseconds when    |     |     |     |                    |     |     |     |     |
+|            | used to store SSPs  | power is removed. Module power off     |     |     |     |                    |     |     |     |     |
+indicates that the zeroization procedure
+succeeded. The successful removal of power
+implicitly indicates that the zeroization is
+complete.
+Table 17: SSP Zeroization Methods
+All data output is inhibited during zeroization.
+9.4 SSPs
+Name  Description  Size - Strength  Type -  Generated  Established  Used By
+|     |     |     |     |     |     | Category  |     | By  | By  |     |
+| --- | --- | --- | --- | --- | --- | --------- | --- | --- | --- | --- |
+AES key  AES key used for  128, 192, 256 bits - 128, 192, 256 Symmetric Key      Encryption with
+|     | encryption,          | bits  |     |     | - CSP  |     |     |     |     | AES              |
+| --- | -------------------- | ----- | --- | --- | ------ | --- | --- | --- | --- | ---------------- |
+|     | decryption, and      |       |     |     |        |     |     |     |     | Decryption with  |
+|     | computing MAC tags.  |       |     |     |        |     |     |     |     | AES              |
+Authenticated
+encryption with
+AES
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 19 of 41
+
+Name  Description  Size - Strength  Type -  Generated  Established  Used By
+|     |     |     | Category  | By  | By  |
+| --- | --- | --- | --------- | --- | --- |
+Authenticated
+decryption with
+AES
+Key wrapping
+Key unwrapping
+HMAC key  HMAC key.  112-524288 bits - 112-256 bits  Authentication      Message
+|     |     |     | key - CSP  |     | authentication  |
+| --- | --- | --- | ---------- | --- | --------------- |
+Key wrapping
+Key unwrapping
+Entropy input  Entropy input used to  128-384 bits - 117-357 bits  Entropy input -      Random number
+|     | seed the DRBGs.         |     | CSP  |     | generation with  |
+| --- | ----------------------- | --- | ---- | --- | ---------------- |
+|     | Compliant with IG D.L.  |     |      |     | DRBGs            |
+DRBG seed  DRBG seed derived  CTR_DRBG: 128, 192, 256 bits;  Seed - CSP  Random number   Random number
+from entropy input.  Hash_DRBG: 128, 256 bits;  generation with  generation with
+Compliant with IG D.L. HMAC_DRBG: 128, 256 bits -  DRBGs  DRBGs
+CTR_DRBG: 128, 192, 256 bits;
+Hash_DRBG: 128, 256 bits;
+HMAC_DRBG: 128, 256 bits
+DRBG Internal  Internal state of  CTR_DRBG: 128, 192, 256 bits;  Internal state -  Random number   Random number
+state (V, Key)  CTR_DRBG and  HMAC_DRBG: 128, 256 bits -  CSP  generation with  generation with
+|     | HMAC_DRBG             | CTR_DRBG: 128, 192, 256 bits;  |     | DRBGs  | DRBGs  |
+| --- | --------------------- | ------------------------------ | --- | ------ | ------ |
+|     | instances. Compliant  | HMAC_DRBG: 128, 256 bits       |     |        |        |
+with IG D.L.
+DRBG Internal  Internal state of  Hash_DRBG: 128, 256 bits -  Internal state -  Random number   Random number
+state (V, C)  Hash_DRBG instances. Hash_DRBG: 128, 256 bits  CSP  generation with  generation with
+|     | Compliant with IG D.L.  |     |     | DRBGs  | DRBGs  |
+| --- | ----------------------- | --- | --- | ------ | ------ |
+Intermediate  Temporary value  ffdhe2048, ffdhe3072,  Intermediate  Safe Primes Key    Safe Primes Key
+Key Generation generated during Key  ffdhe4096, ffdhe6144,  value - CSP  Generation  Generation
+| Value  | Pair Generation  | ffdhe8192, P-256, P-384 - 112- |     |     |     |
+| ------ | ---------------- | ------------------------------ | --- | --- | --- |
+|        | services.        | 200 bits                       |     |     |     |
+DH remote  Public key used for  ffdhe2048, ffdhe3072,  Public key - PSP Safe Primes Key    KAS-FFC-SSC
+public key  Diffie-Hellman.  ffdhe4096, ffdhe6144, ffdhe8192  Generation  Safe Primes Key
+|     |     | - 112-200 bits  |     |     | Generation  |
+| --- | --- | --------------- | --- | --- | ----------- |
+DH private key  Private key used for  ffdhe2048, ffdhe3072,  Private key -  Safe Primes Key    KAS-FFC-SSC
+Diffie-Hellman.  ffdhe4096, ffdhe6144, ffdhe8192 CSP  Generation  Safe Primes Key
+|     |     | - 112-200 bits  |     |     | Generation  |
+| --- | --- | --------------- | --- | --- | ----------- |
+Shared secret  Shared secret  ffdhe2048, ffdhe3072,  Shared secret -    KAS-FFC-SSC
+|     | generated by DH.  | ffdhe4096, ffdhe6144, ffdhe8192 CSP  |     |     |     |
+| --- | ----------------- | ------------------------------------ | --- | --- | --- |
+- 112-200 bits
+Table 18: SSP Table 1
+Name  Input - Output  Storage  Storage Duration  Zeroization  Related SSPs
+AES key  API input parameters;  RAM:Plaintext Until cipher handled is freed  Free cipher
+|     | AF_ALG_type sockets (input)  |     | or module powered off  | handle  |     |
+| --- | ---------------------------- | --- | ---------------------- | ------- | --- |
+Power off
+HMAC key  API input parameters;  RAM:Plaintext Until cipher handled is freed  Free cipher
+|     | AF_ALG_type sockets (input)  |     | or module powered off  | handle  |     |
+| --- | ---------------------------- | --- | ---------------------- | ------- | --- |
+Power off
+Entropy input    RAM:Plaintext From generation until DRBG  Free cipher  DRBG seed:Derives
+|     |     |     | seed/reseed  | handle  |     |
+| --- | --- | --- | ------------ | ------- | --- |
+Power off
+DRBG seed    RAM:Plaintext While the DRBG is being  Free cipher  Entropy input:Derived
+|     |     |     | instantiated  | handle     | From                     |
+| --- | --- | --- | ------------- | ---------- | ------------------------ |
+|     |     |     |               | Power off  | DRBG Internal state (V,  |
+Key):Derives
+DRBG Internal state (V,
+C):Derives
+DRBG Internal state    RAM:Plaintext From DRBG instantiation until Free cipher  DRBG seed:Derived
+| (V, Key)  |     |     | DRBG termination  | handle  | From  |
+| --------- | --- | --- | ----------------- | ------- | ----- |
+Power off
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 20 of 41
+
+Name  Input - Output  Storage  Storage Duration  Zeroization  Related SSPs
+DRBG Internal state    RAM:Plaintext From DRBG instantiation until Free cipher  DRBG seed:Derived
+| (V, C)  |     | DRBG termination  | handle  | From  |
+| ------- | --- | ----------------- | ------- | ----- |
+Power off
+Intermediate Key    RAM:Plaintext Until key pair generation  Free cipher  DH private key:Derived
+| Generation Value  |     | service completes.  | handle     | From              |
+| ----------------- | --- | ------------------- | ---------- | ----------------- |
+|                   |     |                     | Power off  | DH remote public  |
+key:Derived From
+DH remote public key  API input parameters;  RAM:Plaintext Until cipher handled is freed  Free cipher  DH private key:Used
+|     | AF_ALG_type sockets (input)  | or module powered off  | handle     | With  |
+| --- | ---------------------------- | ---------------------- | ---------- | ----- |
+|     | API output parameters;       |                        | Power off  |       |
+AF_ALG type sockets (output)
+DH private key  API input parameters;  RAM:Plaintext Until cipher handled is freed  Free cipher  DH remote public
+AF_ALG_type sockets (input)  or module powered off  handle  key:Used With
+|     | API output parameters;  |     | Power off  |     |
+| --- | ----------------------- | --- | ---------- | --- |
+AF_ALG type sockets (output)
+Shared secret  API input parameters;  RAM:Plaintext Until cipher handled is freed  Free cipher  DH private key:Used
+|     | AF_ALG_type sockets (input)   | or module powered off  | handle     | With              |
+| --- | ----------------------------- | ---------------------- | ---------- | ----------------- |
+|     | API output parameters;        |                        | Power off  | DH remote public  |
+|     | AF_ALG type sockets (output)  |                        |            | key:Used With     |
+Table 19: SSP Table 2
+9.5 Transitions
+The SHA-1 algorithm as implemented by the module will be non-approved for all purposes except signature
+verification, starting January 1, 2031.
+The RSA algorithm with SHA-1 as implemented by the module conforms to FIPS 186-4. FIPS 186-4 was withdrawn
+on February 3, 2024 but FIPS 140-3 IG C.K allows RSA signature verification with SHA-1 under FIPS 186-4 to still be
+approved.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 21 of 41
+
+10 Self-Tests
+10.1 Pre-Operational Self-Tests
+| Algorithm or  | Test        | Test Method  | Test  | Indicator  |     | Details  |
+| ------------- | ----------- | ------------ | ----- | ---------- | --- | -------- |
+| Test          | Properties  |              | Type  |            |     |          |
+HMAC-SHA2-512  128-bit key  Message  SW/FW  Module becomes operational  Integrity test for vmlinuz, libkcapi
+(A5296)  Authentication  Integrity  and services are available for  components and sha512hmac
+|     |     |     | use.  |     | binary  |     |
+| --- | --- | --- | ----- | --- | ------- | --- |
+RSA SigVer  3072-bit key with  Signature  SW/FW  Module becomes operational  Integrity test for kernel object files
+| (FIPS186-4) (A5278) SHA-256  |     | Verification  | Integrity  and services are available for  |     |     |     |
+| ---------------------------- | --- | ------------- | ------------------------------------------ | --- | --- | --- |
+use.
+Table 20: Pre-Operational Self-Tests
+The pre-operational software integrity tests are performed automatically when the module is powered on, before
+the module transitions into the operational state. The algorithms used for the integrity test (i.e., HMAC-SHA2-512
+and RSA SigVer with 3072 bit key) run their CASTs before the integrity test is performed. While the module is
+executing the self-tests, services are not available, and data output (via the data output interface) is inhibited until
+the pre-operational software integrity self-tests are successfully completed. The module transitions to the
+operational state only after the pre-operational self-tests are passed successfully.
+10.2 Conditional Self-Tests
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  |     |     | Method Type  |     |     |     |
+| ----- | --- | --- | ------------ | --- | --- | --- |
+Safe Primes Key  N/A  PCT  PCT  crypto_kpp_g  SP 800-56Ar3  Key pair generation
+| Generation  |     |     | enerate_publi c_key  |     | Section 5.6.2.1.4  |     |
+| ----------- | --- | --- | -------------------- | --- | ------------------ | --- |
+| (A5277)     |     |     | returns 0            |     |                    |     |
+SHA-1 (A5278)  0, 24, 448, 512, 1304 and 8184  KAT  CAST  Module becomes  Message digest  Module initialization
+|     | bit messages  |     | operational and services  |     |     |     |
+| --- | ------------- | --- | ------------------------- | --- | --- | --- |
+are available for use.
+SHA-1 (A5294)  0, 24, 448, 512, 1304 and 8184  KAT  CAST  Module becomes  Message digest  Module initialization
+|     | bit messages  |     | operational and services  |     |     |     |
+| --- | ------------- | --- | ------------------------- | --- | --- | --- |
+are available for use.
+SHA-1 (A5295)  0, 24, 448, 512, 1304 and 8184  KAT  CAST  Module becomes  Message digest  Module initialization
+|     | bit messages  |     | operational and services  |     |     |     |
+| --- | ------------- | --- | ------------------------- | --- | --- | --- |
+are available for use.
+SHA-1 (A5296)  0, 24, 448, 512, 1304 and 8184  KAT  CAST  Module becomes  Message digest  Module initialization
+|     | bit messages  |     | operational and services  |     |     |     |
+| --- | ------------- | --- | ------------------------- | --- | --- | --- |
+are available for use.
+SHA2-224 (A5278)  0, 24, 448, 512 and 8184 bit  KAT  CAST  Module becomes  Message digest  Module initialization
+|     | messages  |     | operational and services  |     |     |     |
+| --- | --------- | --- | ------------------------- | --- | --- | --- |
+are available for use.
+SHA2-224 (A5294)  0, 24, 448, 512 and 8184 bit  KAT  CAST  Module becomes  Message digest  Module initialization
+|     | messages  |     | operational and services  |     |     |     |
+| --- | --------- | --- | ------------------------- | --- | --- | --- |
+are available for use.
+SHA2-224 (A5295)  0, 24, 448, 512 and 8184 bit  KAT  CAST  Module becomes  Message digest  Module initialization
+|     | messages  |     | operational and services  |     |     |     |
+| --- | --------- | --- | ------------------------- | --- | --- | --- |
+are available for use.
+SHA2-224 (A5296)  0, 24, 448, 512 and 8184 bit  KAT  CAST  Module becomes  Message digest  Module initialization
+|     | messages  |     | operational and services  |     |     |     |
+| --- | --------- | --- | ------------------------- | --- | --- | --- |
+are available for use.
+SHA2-256 (A5278)  0, 24, 448, 512 and 8184 bit  KAT  CAST  Module becomes  Message digest  Module initialization
+|     | messages  |     | operational and services  |     |     |     |
+| --- | --------- | --- | ------------------------- | --- | --- | --- |
+are available for use.
+SHA2-256 (A5294)  0, 24, 448, 512 and 8184 bit  KAT  CAST  Module becomes  Message digest  Module initialization
+|     | messages  |     | operational and services  |     |     |     |
+| --- | --------- | --- | ------------------------- | --- | --- | --- |
+are available for use.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 22 of 41
+
+Algorithm or Test Properties Test Test Indicator Details Conditions
+Test Method Type
+SHA2-256 (A5295) 0, 24, 448, 512 and 8184 bit KAT CAST Module becomes Message digest Module initialization
+messages operational and services
+are available for use.
+SHA2-256 (A5296) 0, 24, 448, 512 and 8184 bit KAT CAST Module becomes Message digest Module initialization
+messages operational and services
+are available for use.
+SHA2-384 (A5278) 0, 24, 448, 832, 896 and 8184 bit KAT CAST Module becomes Message digest Module initialization
+messages operational and services
+are available for use.
+SHA2-384 (A5294) 0, 24, 448, 832, 896 and 8184 bit KAT CAST Module becomes Message digest Module initialization
+messages operational and services
+are available for use.
+SHA2-384 (A5295) 0, 24, 448, 832, 896 and 8184 bit KAT CAST Module becomes Message digest Module initialization
+messages operational and services
+are available for use.
+SHA2-384 (A5296) 0, 24, 448, 832, 896 and 8184 bit KAT CAST Module becomes Message digest Module initialization
+messages operational and services
+are available for use.
+SHA2-512 (A5278) 0, 24, 448, 832, 896 and 8184 bit KAT CAST Module becomes Message digest Module initialization
+messages operational and services
+are available for use.
+SHA2-512 (A5294) 0, 24, 448, 832, 896 and 8184 bit KAT CAST Module becomes Message digest Module initialization
+messages operational and services
+are available for use.
+SHA2-512 (A5295) 0, 24, 448, 832, 896 and 8184 bit KAT CAST Module becomes Message digest Module initialization
+messages operational and services
+are available for use.
+SHA2-512 (A5296) 0, 24, 448, 832, 896 and 8184 bit KAT CAST Module becomes Message digest Module initialization
+messages operational and services
+are available for use.
+SHA3-224 (A5279) 0, 8, 448 and 8184 bit messages KAT CAST Module becomes Message digest Module initialization
+operational and services
+are available for use.
+SHA3-256 (A5279) 0, 8, 448 and 8184 bit messages KAT CAST Module becomes Message digest Module initialization
+operational and services
+are available for use.
+SHA3-384 (A5279) 0, 8, 448 and 8184 bit messages KAT CAST Module becomes Message digest Module initialization
+operational and services
+are available for use.
+SHA3-512 (A5279) 0, 8, 448 and 8184 bit messages KAT CAST Module becomes Message digest Module initialization
+operational and services
+are available for use.
+AES-ECB (A5278) 128, 192, 256 bit keys KAT CAST Module becomes Encryption, Module initialization
+operational and services Decryption
+are available for use.
+AES-ECB (A5283) 128, 192, 256 bit keys KAT CAST Module becomes Encryption, Module initialization
+operational and services Decryption
+are available for use.
+AES-ECB (A5284) 128, 192, 256 bit keys KAT CAST Module becomes Encryption, Module initialization
+operational and services Decryption
+are available for use.
+AES-ECB (A5285) 128, 192, 256 bit keys KAT CAST Module becomes Encryption, Module initialization
+operational and services Decryption
+are available for use.
+AES-ECB (A5286) 128, 192, 256 bit keys KAT CAST Module becomes Encryption, Module initialization
+operational and services Decryption
+are available for use.
+AES-ECB (A5287) 128, 192, 256 bit keys KAT CAST Module becomes Encryption, Module initialization
+operational and services Decryption
+are available for use.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 23 of 41
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+Test  Method Type
+AES-ECB (A5289)  128, 192, 256 bit keys  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     |     | operational and services  | Decryption  |
+| --- | --- | ------------------------- | ----------- |
+are available for use.
+AES-ECB (A5290)  128, 192, 256 bit keys  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     |     | operational and services  | Decryption  |
+| --- | --- | ------------------------- | ----------- |
+are available for use.
+AES-ECB (A5277)  128, 192, 256 bit keys  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     |     | operational and services  | Decryption  |
+| --- | --- | ------------------------- | ----------- |
+are available for use.
+AES-ECB (A5288)  128, 192, 256 bit keys  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     |     | operational and services  | Decryption  |
+| --- | --- | ------------------------- | ----------- |
+are available for use.
+AES-CBC (A5278)  128, 192, 256 bit keys  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     |     | operational and services  | Decryption  |
+| --- | --- | ------------------------- | ----------- |
+are available for use.
+AES-CBC (A5285)  128, 192, 256 bit keys  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     |     | operational and services  | Decryption  |
+| --- | --- | ------------------------- | ----------- |
+are available for use.
+AES-CBC-CS3  128 bit keys  KAT  CAST  Module becomes  Encryption,  Module initialization
+| (A5293)  |     | operational and services  | Decryption  |
+| -------- | --- | ------------------------- | ----------- |
+are available for use.
+AES-OFB (A5292)  128 bit keys  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     |     | operational and services  | Decryption  |
+| --- | --- | ------------------------- | ----------- |
+are available for use.
+AES-CFB128  128, 192, 256 bit keys  KAT  CAST  Module becomes  Encryption,  Module initialization
+| (A5291)  |     | operational and services  | Decryption  |
+| -------- | --- | ------------------------- | ----------- |
+are available for use.
+AES-CTR (A5278)  128, 192, 256 bit keys  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     |     | operational and services  | Decryption  |
+| --- | --- | ------------------------- | ----------- |
+are available for use.
+AES-CTR (A5288)  128, 192, 256 bit keys  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     |     | operational and services  | Decryption  |
+| --- | --- | ------------------------- | ----------- |
+are available for use.
+AES-CCM (A5288)  128, 192, 256 bit keys; 128-bit  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     | IVs  | operational and services  | Decryption  |
+| --- | ---- | ------------------------- | ----------- |
+are available for use.
+AES-GCM (A5278)  128, 192, 256 bit keys, 96-bit IVs  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     |     | operational and services  | Decryption  |
+| --- | --- | ------------------------- | ----------- |
+are available for use.
+AES-GCM (A5283)  128, 192, 256 bit keys, 96-bit IVs  KAT  CAST  Module becomes  Encryption  Module initialization
+operational and services
+are available for use.
+AES-GCM (A5284)  128, 192, 256 bit keys, 96-bit IVs  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     |     | operational and services  | Decryption  |
+| --- | --- | ------------------------- | ----------- |
+are available for use.
+AES-GCM (A5285)  128, 192, 256 bit keys, 96-bit IVs  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     |     | operational and services  | Decryption  |
+| --- | --- | ------------------------- | ----------- |
+are available for use.
+AES-GCM (A5286)  128, 192, 256 bit keys, 96-bit IVs  KAT  CAST  Module becomes  Encryption  Module initialization
+operational and services
+are available for use.
+AES-GCM (A5287)  128, 192, 256 bit keys, 96-bit IVs  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     |     | operational and services  | Decryption  |
+| --- | --- | ------------------------- | ----------- |
+are available for use.
+AES-GCM (A5288)  128, 192, 256 bit keys, 96-bit IVs  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     |     | operational and services  | Decryption  |
+| --- | --- | ------------------------- | ----------- |
+are available for use.
+AES-GCM (A5289)  128, 192, 256 bit keys, 96-bit IVs  KAT  CAST  Module becomes  Encryption  Module initialization
+operational and services
+are available for use.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 24 of 41
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+Test  Method Type
+AES-GCM (A5290)  128, 192, 256 bit keys, 96-bit IVs  KAT  CAST  Module becomes  Encryption,  Module initialization
+|     | operational and services  | Decryption  |
+| --- | ------------------------- | ----------- |
+are available for use.
+AES-XTS Testing  128 and 256 bit keys  KAT  CAST  Module becomes  Encryption,  Module initialization
+| Revision 2.0  | operational and services  | Decryption  |
+| ------------- | ------------------------- | ----------- |
+| (A5278)       | are available for use.    |             |
+AES-XTS Testing  128 and 256 bit keys  KAT  CAST  Module becomes  Encryption,  Module initialization
+| Revision 2.0  | operational and services  | Decryption  |
+| ------------- | ------------------------- | ----------- |
+| (A5288)       | are available for use.    |             |
+AES-CMAC (A5288) 128 and 256 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+|     | operational and services  | authentication  |
+| --- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA-1  160, 200 and 640 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5278)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA-1  160, 200 and 640 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5294)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA-1  160, 200 and 640 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5295)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA-1  160, 200 and 640 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5296)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-224  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5278)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-224  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5294)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-224  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5295)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-224  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5296)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-256  256, 296 and 640 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5278)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-256  256, 296 and 640 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5294)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-256  256, 296 and 640 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5295)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-256  256, 296 and 640 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5296)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-384  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5278)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-384  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5294)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-384  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5295)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-384  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5296)  | operational and services  | authentication  |
+| -------- | ------------------------- | --------------- |
+are available for use.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 25 of 41
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+Test  Method Type
+HMAC-SHA2-512  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization.
+(A5278)  operational and services  authentication  Before integrity test.
+are available for use.
+HMAC-SHA2-512  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization.
+(A5294)  operational and services  authentication  Before integrity test.
+are available for use.
+HMAC-SHA3-224  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5279)  |     | operational and services  | authentication  |
+| -------- | --- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-512  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization.
+(A5295)  operational and services  authentication  Before integrity test.
+are available for use.
+HMAC-SHA2-512  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization.
+(A5296)  operational and services  authentication  Before integrity test.
+are available for use.
+HMAC-SHA3-256  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5279)  |     | operational and services  | authentication  |
+| -------- | --- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA3-384  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5279)  |     | operational and services  | authentication  |
+| -------- | --- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA3-512  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5279)  |     | operational and services  | authentication  |
+| -------- | --- | ------------------------- | --------------- |
+are available for use.
+KAS-FFC-SSC  ffdhe2048  KAT  CAST  Module becomes  Shared secret  Module initialization
+| Sp800-56Ar3  |     | operational and services  | computation  |
+| ------------ | --- | ------------------------- | ------------ |
+| (A5277)      |     | are available for use.    |              |
+Counter DRBG  128, 192, 256 bit keys  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5278)  | With/without PR; Health test per  | operational and services  |     |
+| -------- | --------------------------------- | ------------------------- | --- |
+|          | section 11.3 of SP 800-90Arev1    | are available for use.    |     |
+Counter DRBG  128, 192, 256 bit keys  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5283)  | With/without PR; Health test per  | operational and services  |     |
+| -------- | --------------------------------- | ------------------------- | --- |
+|          | section 11.3 of SP 800-90Arev1    | are available for use.    |     |
+Counter DRBG  128, 192, 256 bit keys  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5284)  | With/without PR; Health test per  | operational and services  |     |
+| -------- | --------------------------------- | ------------------------- | --- |
+|          | section 11.3 of SP 800-90Arev1    | are available for use.    |     |
+Counter DRBG  128, 192, 256 bit keys  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5285)  | With/without PR; Health test per  | operational and services  |     |
+| -------- | --------------------------------- | ------------------------- | --- |
+|          | section 11.3 of SP 800-90Arev1    | are available for use.    |     |
+Counter DRBG  128, 192, 256 bit keys  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5286)  | With/without PR; Health test per  | operational and services  |     |
+| -------- | --------------------------------- | ------------------------- | --- |
+|          | section 11.3 of SP 800-90Arev1    | are available for use.    |     |
+Counter DRBG  128, 192, 256 bit keys  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5287)  | With/without PR; Health test per  | operational and services  |     |
+| -------- | --------------------------------- | ------------------------- | --- |
+|          | section 11.3 of SP 800-90Arev1    | are available for use.    |     |
+Counter DRBG  128, 192, 256 bit keys  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5288)  | With/without PR; Health test per  | operational and services  |     |
+| -------- | --------------------------------- | ------------------------- | --- |
+|          | section 11.3 of SP 800-90Arev1    | are available for use.    |     |
+Counter DRBG  128, 192, 256 bit keys  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5289)  | With/without PR; Health test per  | operational and services  |     |
+| -------- | --------------------------------- | ------------------------- | --- |
+|          | section 11.3 of SP 800-90Arev1    | are available for use.    |     |
+Counter DRBG  128, 192, 256 bit keys  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5290)  | With/without PR; Health test per  | operational and services  |     |
+| -------- | --------------------------------- | ------------------------- | --- |
+|          | section 11.3 of SP 800-90Arev1    | are available for use.    |     |
+Hash DRBG  SHA-256 With/without PR;  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5278)  | Health test per section 11.3 of SP  | operational and services  |     |
+| -------- | ----------------------------------- | ------------------------- | --- |
+|          | 800-90Arev1                         | are available for use.    |     |
+Hash DRBG  SHA-256 With/without PR;  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5283)  | Health test per section 11.3 of SP  | operational and services  |     |
+| -------- | ----------------------------------- | ------------------------- | --- |
+|          | 800-90Arev1                         | are available for use.    |     |
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 26 of 41
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+Test  Method Type
+Hash DRBG  SHA-256 With/without PR;  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5284)  | Health test per section 11.3 of SP  | operational and services  |
+| -------- | ----------------------------------- | ------------------------- |
+|          | 800-90Arev1                         | are available for use.    |
+Hash DRBG  SHA-256 With/without PR;  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5285)  | Health test per section 11.3 of SP  | operational and services  |
+| -------- | ----------------------------------- | ------------------------- |
+|          | 800-90Arev1                         | are available for use.    |
+Hash DRBG  SHA-256 With/without PR;  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5286)  | Health test per section 11.3 of SP  | operational and services  |
+| -------- | ----------------------------------- | ------------------------- |
+|          | 800-90Arev1                         | are available for use.    |
+Hash DRBG  SHA-256 With/without PR;  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5287)  | Health test per section 11.3 of SP  | operational and services  |
+| -------- | ----------------------------------- | ------------------------- |
+|          | 800-90Arev1                         | are available for use.    |
+Hash DRBG  SHA-256 With/without PR;  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5288)  | Health test per section 11.3 of SP  | operational and services  |
+| -------- | ----------------------------------- | ------------------------- |
+|          | 800-90Arev1                         | are available for use.    |
+Hash DRBG  SHA-256 With/without PR;  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5289)  | Health test per section 11.3 of SP  | operational and services  |
+| -------- | ----------------------------------- | ------------------------- |
+|          | 800-90Arev1                         | are available for use.    |
+Hash DRBG  SHA-256 With/without PR;  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5290)  | Health test per section 11.3 of SP  | operational and services  |
+| -------- | ----------------------------------- | ------------------------- |
+|          | 800-90Arev1                         | are available for use.    |
+Hash DRBG  SHA-256 With/without PR;  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5294)  | Health test per section 11.3 of SP  | operational and services  |
+| -------- | ----------------------------------- | ------------------------- |
+|          | 800-90Arev1                         | are available for use.    |
+Hash DRBG  SHA-256 With/without PR;  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5295)  | Health test per section 11.3 of SP  | operational and services  |
+| -------- | ----------------------------------- | ------------------------- |
+|          | 800-90Arev1                         | are available for use.    |
+Hash DRBG  SHA-256 With/without PR;  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5296)  | Health test per section 11.3 of SP  | operational and services  |
+| -------- | ----------------------------------- | ------------------------- |
+|          | 800-90Arev1                         | are available for use.    |
+HMAC DRBG  SHA-256, SHA512 With/without  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5278)  | PR; Health test per section 11.3  | operational and services  |
+| -------- | --------------------------------- | ------------------------- |
+|          | of SP 800-90Arev1                 | are available for use.    |
+HMAC DRBG  SHA-256, SHA512 With/without  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5283)  | PR; Health test per section 11.3  | operational and services  |
+| -------- | --------------------------------- | ------------------------- |
+|          | of SP 800-90Arev1                 | are available for use.    |
+HMAC DRBG  SHA-256, SHA512 With/without  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5284)  | PR; Health test per section 11.3  | operational and services  |
+| -------- | --------------------------------- | ------------------------- |
+|          | of SP 800-90Arev1                 | are available for use.    |
+HMAC DRBG  SHA-256, SHA512 With/without  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5285)  | PR; Health test per section 11.3  | operational and services  |
+| -------- | --------------------------------- | ------------------------- |
+|          | of SP 800-90Arev1                 | are available for use.    |
+HMAC DRBG  SHA-256, SHA512 With/without  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5286)  | PR; Health test per section 11.3  | operational and services  |
+| -------- | --------------------------------- | ------------------------- |
+|          | of SP 800-90Arev1                 | are available for use.    |
+HMAC DRBG  SHA-256, SHA512 With/without  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5287)  | PR; Health test per section 11.3  | operational and services  |
+| -------- | --------------------------------- | ------------------------- |
+|          | of SP 800-90Arev1                 | are available for use.    |
+HMAC DRBG  SHA-256, SHA512 With/without  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5288)  | PR; Health test per section 11.3  | operational and services  |
+| -------- | --------------------------------- | ------------------------- |
+|          | of SP 800-90Arev1                 | are available for use.    |
+HMAC DRBG  SHA-256, SHA512 With/without  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5289)  | PR; Health test per section 11.3  | operational and services  |
+| -------- | --------------------------------- | ------------------------- |
+|          | of SP 800-90Arev1                 | are available for use.    |
+HMAC DRBG  SHA-256, SHA512 With/without  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5290)  | PR; Health test per section 11.3  | operational and services  |
+| -------- | --------------------------------- | ------------------------- |
+|          | of SP 800-90Arev1                 | are available for use.    |
+HMAC DRBG  SHA-256, SHA512 With/without  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5294)  | PR; Health test per section 11.3  | operational and services  |
+| -------- | --------------------------------- | ------------------------- |
+|          | of SP 800-90Arev1                 | are available for use.    |
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 27 of 41
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+Test  Method Type
+HMAC DRBG  SHA-256, SHA512 With/without  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5295)  | PR; Health test per section 11.3  | operational and services  |     |
+| -------- | --------------------------------- | ------------------------- | --- |
+|          | of SP 800-90Arev1                 | are available for use.    |     |
+HMAC DRBG  SHA-256, SHA512 With/without  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5296)  | PR; Health test per section 11.3  | operational and services  |     |
+| -------- | --------------------------------- | ------------------------- | --- |
+|          | of SP 800-90Arev1                 | are available for use.    |     |
+RSA SigVer  4096-bit key with SHA-256  KAT  CAST  Module becomes  Verify  Module initialization.
+(FIPS186-5)  operational and services  Before integrity test.
+| (A5278)  |     | are available for use.  |     |
+| -------- | --- | ----------------------- | --- |
+RSA SigVer  4096-bit key with SHA-256  KAT  CAST  Module becomes  Verify  Module initialization.
+(FIPS186-5)  operational and services  Before integrity test.
+| (A5294)  |     | are available for use.  |     |
+| -------- | --- | ----------------------- | --- |
+RSA SigVer  4096-bit key with SHA-256  KAT  CAST  Module becomes  Verify  Module initialization.
+(FIPS186-5)  operational and services  Before integrity test.
+| (A5295)  |     | are available for use.  |     |
+| -------- | --- | ----------------------- | --- |
+RSA SigVer  4096-bit key with SHA-256  KAT  CAST  Module becomes  Verify  Module initialization.
+(FIPS186-5)  operational and services  Before integrity test.
+| (A5296)  |     | are available for use.  |     |
+| -------- | --- | ----------------------- | --- |
+Entropy Source  1024 samples  RCT  CAST  Module becomes  Entropy source  Entropy source
+(RCT Start-Up)  operational and services  start-up test  initialization
+are available for use.
+Entropy Source  1024 samples  APT  CAST  Module becomes  Entropy source  Entropy source
+(APT Start-Up)  operational and services  start-up test  initialization
+are available for use.
+Entropy Source  Cutoff C = 61  RCT  CAST  Entropy source is  Entropy source  Continuously
+| (RCT Runtime)  |     | operational  | continuous test  |
+| -------------- | --- | ------------ | ---------------- |
+Entropy Source  Cutoff C = 355  APT  CAST  Entropy source is  Entropy source  Continuously
+| (APT Runtime)  |     | operational  | continuous test  |
+| -------------- | --- | ------------ | ---------------- |
+Counter DRBG  128, 192, 256 bit keys  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5277)  | With/without PR; Health test per  | operational and services  |     |
+| -------- | --------------------------------- | ------------------------- | --- |
+|          | section 11.3 of SP 800-90Arev1    | are available for use.    |     |
+Hash DRBG  SHA-256 With/without PR;  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5277)  | Health test per section 11.3 of SP  | operational and services  |     |
+| -------- | ----------------------------------- | ------------------------- | --- |
+|          | 800-90Arev1                         | are available for use.    |     |
+HMAC DRBG  SHA-256, SHA512 With/without  KAT  CAST  Module becomes  Seed, Generate  Module initialization
+| (A5277)  | PR; Health test per section 11.3  | operational and services  |     |
+| -------- | --------------------------------- | ------------------------- | --- |
+|          | of SP 800-90Arev1                 | are available for use.    |     |
+HMAC-SHA-1  160, 200 and 640 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5277)  |     | operational and services  | authentication  |
+| -------- | --- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA-1  160, 200 and 640 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5297)  |     | operational and services  | authentication  |
+| -------- | --- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-224  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5277)  |     | operational and services  | authentication  |
+| -------- | --- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-224  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5297)  |     | operational and services  | authentication  |
+| -------- | --- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-256  256, 296 and 640 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5277)  |     | operational and services  | authentication  |
+| -------- | --- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-256  256, 296 and 640 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5297)  |     | operational and services  | authentication  |
+| -------- | --- | ------------------------- | --------------- |
+are available for use.
+HMAC-SHA2-384  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5277)  |     | operational and services  | authentication  |
+| -------- | --- | ------------------------- | --------------- |
+are available for use.
+SHA-1 (A5277)  0, 24, 448, 512, 1304 and 8184  KAT  CAST  Module becomes  Message digest  Module initialization
+|     | bit messages  | operational and services  |     |
+| --- | ------------- | ------------------------- | --- |
+are available for use.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 28 of 41
+
+Algorithm or  Test Properties  Test  Test  Indicator  Details  Conditions
+| Test  |     | Method Type  |     |     |
+| ----- | --- | ------------ | --- | --- |
+SHA-1 (A5297)  0, 24, 448, 512, 1304 and 8184  KAT  CAST  Module becomes  Message digest  Module initialization
+| bit messages  |     |     | operational and services  |     |
+| ------------- | --- | --- | ------------------------- | --- |
+are available for use.
+SHA2-224 (A5277)  0, 24, 448, 512, 1304 and 8184  KAT  CAST  Module becomes  Message digest  Module initialization
+| bit messages  |     |     | operational and services  |     |
+| ------------- | --- | --- | ------------------------- | --- |
+are available for use.
+SHA2-224 (A5297)  0, 24, 448, 512 and 8184 bit  KAT  CAST  Module becomes  Message digest  Module initialization
+| messages  |     |     | operational and services  |     |
+| --------- | --- | --- | ------------------------- | --- |
+are available for use.
+SHA2-256 (A5277)  0, 24, 448, 512 and 8184 bit  KAT  CAST  Module becomes  Message digest  Module initialization
+| messages  |     |     | operational and services  |     |
+| --------- | --- | --- | ------------------------- | --- |
+are available for use.
+SHA2-256 (A5297)  0, 24, 448, 512 and 8184 bit  KAT  CAST  Module becomes  Message digest  Module initialization
+| messages  |     |     | operational and services  |     |
+| --------- | --- | --- | ------------------------- | --- |
+are available for use.
+SHA2-384 (A5277)  0, 24, 448, 832, 896 and 8184 bit  KAT  CAST  Module becomes  Message digest  Module initialization
+| messages  |     |     | operational and services  |     |
+| --------- | --- | --- | ------------------------- | --- |
+are available for use.
+SHA2-512 (A5277)  0, 24, 448, 832, 896 and 8184 bit  KAT  CAST  Module becomes  Message digest  Module initialization
+| messages  |     |     | operational and services  |     |
+| --------- | --- | --- | ------------------------- | --- |
+are available for use.
+HMAC-SHA2-512  160 and 1048 bit keys  KAT  CAST  Module becomes  Message  Module initialization
+| (A5277)  |     |     | operational and services  | authentication  |
+| -------- | --- | --- | ------------------------- | --------------- |
+are available for use.
+Table 21: Conditional Self-Tests
+The module performs self-tests on all approved cryptographic algorithms as part of the approved services
+supported in the approved mode of operation, using the tests shown in table above. Services are not available, and
+data output (via the data output interface) is inhibited during the self-tests. If any of these tests fails, the module
+transitions to the Error state.
+10.3 Periodic Self-Test Information
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+HMAC-SHA2-512 (A5296)  Message Authentication  SW/FW Integrity  On demand  Manually
+RSA SigVer (FIPS186-4)  Signature Verification  SW/FW Integrity  On demand  Manually
+(A5278)
+Table 22: Pre-Operational Periodic Information
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| Safe Primes Key Generation PCT  |     | PCT  | On demand  | Manually  |
+| ------------------------------- | --- | ---- | ---------- | --------- |
+(A5277)
+| SHA-1 (A5278)     | KAT  | CAST  | On demand  | Manually  |
+| ----------------- | ---- | ----- | ---------- | --------- |
+| SHA-1 (A5294)     | KAT  | CAST  | On demand  | Manually  |
+| SHA-1 (A5295)     | KAT  | CAST  | On demand  | Manually  |
+| SHA-1 (A5296)     | KAT  | CAST  | On demand  | Manually  |
+| SHA2-224 (A5278)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-224 (A5294)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-224 (A5295)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-224 (A5296)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-256 (A5278)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-256 (A5294)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-256 (A5295)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-256 (A5296)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-384 (A5278)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-384 (A5294)  | KAT  | CAST  | On demand  | Manually  |
+| SHA2-384 (A5295)  | KAT  | CAST  | On demand  | Manually  |
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 29 of 41
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| SHA2-384 (A5296)          | KAT  | CAST  | On demand  | Manually  |
+| ------------------------- | ---- | ----- | ---------- | --------- |
+| SHA2-512 (A5278)          | KAT  | CAST  | On demand  | Manually  |
+| SHA2-512 (A5294)          | KAT  | CAST  | On demand  | Manually  |
+| SHA2-512 (A5295)          | KAT  | CAST  | On demand  | Manually  |
+| SHA2-512 (A5296)          | KAT  | CAST  | On demand  | Manually  |
+| SHA3-224 (A5279)          | KAT  | CAST  | On demand  | Manually  |
+| SHA3-256 (A5279)          | KAT  | CAST  | On demand  | Manually  |
+| SHA3-384 (A5279)          | KAT  | CAST  | On demand  | Manually  |
+| SHA3-512 (A5279)          | KAT  | CAST  | On demand  | Manually  |
+| AES-ECB (A5278)           | KAT  | CAST  | On demand  | Manually  |
+| AES-ECB (A5283)           | KAT  | CAST  | On demand  | Manually  |
+| AES-ECB (A5284)           | KAT  | CAST  | On demand  | Manually  |
+| AES-ECB (A5285)           | KAT  | CAST  | On demand  | Manually  |
+| AES-ECB (A5286)           | KAT  | CAST  | On demand  | Manually  |
+| AES-ECB (A5287)           | KAT  | CAST  | On demand  | Manually  |
+| AES-ECB (A5289)           | KAT  | CAST  | On demand  | Manually  |
+| AES-ECB (A5290)           | KAT  | CAST  | On demand  | Manually  |
+| AES-ECB (A5277)           | KAT  | CAST  | On demand  | Manually  |
+| AES-ECB (A5288)           | KAT  | CAST  | On demand  | Manually  |
+| AES-CBC (A5278)           | KAT  | CAST  | On demand  | Manually  |
+| AES-CBC (A5285)           | KAT  | CAST  | On demand  | Manually  |
+| AES-CBC-CS3 (A5293)       | KAT  | CAST  | On demand  | Manually  |
+| AES-OFB (A5292)           | KAT  | CAST  | On demand  | Manually  |
+| AES-CFB128 (A5291)        | KAT  | CAST  | On demand  | Manually  |
+| AES-CTR (A5278)           | KAT  | CAST  | On demand  | Manually  |
+| AES-CTR (A5288)           | KAT  | CAST  | On demand  | Manually  |
+| AES-CCM (A5288)           | KAT  | CAST  | On demand  | Manually  |
+| AES-GCM (A5278)           | KAT  | CAST  | On demand  | Manually  |
+| AES-GCM (A5283)           | KAT  | CAST  | On demand  | Manually  |
+| AES-GCM (A5284)           | KAT  | CAST  | On demand  | Manually  |
+| AES-GCM (A5285)           | KAT  | CAST  | On demand  | Manually  |
+| AES-GCM (A5286)           | KAT  | CAST  | On demand  | Manually  |
+| AES-GCM (A5287)           | KAT  | CAST  | On demand  | Manually  |
+| AES-GCM (A5288)           | KAT  | CAST  | On demand  | Manually  |
+| AES-GCM (A5289)           | KAT  | CAST  | On demand  | Manually  |
+| AES-GCM (A5290)           | KAT  | CAST  | On demand  | Manually  |
+| AES-XTS Testing Revision  | KAT  | CAST  | On demand  | Manually  |
+2.0 (A5278)
+| AES-XTS Testing Revision  | KAT  | CAST  | On demand  | Manually  |
+| ------------------------- | ---- | ----- | ---------- | --------- |
+2.0 (A5288)
+| AES-CMAC (A5288)       | KAT  | CAST  | On demand  | Manually  |
+| ---------------------- | ---- | ----- | ---------- | --------- |
+| HMAC-SHA-1 (A5278)     | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA-1 (A5294)     | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA-1 (A5295)     | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA-1 (A5296)     | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-224 (A5278)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-224 (A5294)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-224 (A5295)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-224 (A5296)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-256 (A5278)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-256 (A5294)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-256 (A5295)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-256 (A5296)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-384 (A5278)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-384 (A5294)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-384 (A5295)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-384 (A5296)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-512 (A5278)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-512 (A5294)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA3-224 (A5279)  | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-512 (A5295)  | KAT  | CAST  | On demand  | Manually  |
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 30 of 41
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| HMAC-SHA2-512 (A5296)    | KAT  | CAST  | On demand  | Manually  |
+| ------------------------ | ---- | ----- | ---------- | --------- |
+| HMAC-SHA3-256 (A5279)    | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA3-384 (A5279)    | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA3-512 (A5279)    | KAT  | CAST  | On demand  | Manually  |
+| KAS-FFC-SSC Sp800-56Ar3  | KAT  | CAST  | On demand  | Manually  |
+(A5277)
+| Counter DRBG (A5278)    | KAT  | CAST  | On demand  | Manually  |
+| ----------------------- | ---- | ----- | ---------- | --------- |
+| Counter DRBG (A5283)    | KAT  | CAST  | On demand  | Manually  |
+| Counter DRBG (A5284)    | KAT  | CAST  | On demand  | Manually  |
+| Counter DRBG (A5285)    | KAT  | CAST  | On demand  | Manually  |
+| Counter DRBG (A5286)    | KAT  | CAST  | On demand  | Manually  |
+| Counter DRBG (A5287)    | KAT  | CAST  | On demand  | Manually  |
+| Counter DRBG (A5288)    | KAT  | CAST  | On demand  | Manually  |
+| Counter DRBG (A5289)    | KAT  | CAST  | On demand  | Manually  |
+| Counter DRBG (A5290)    | KAT  | CAST  | On demand  | Manually  |
+| Hash DRBG (A5278)       | KAT  | CAST  | On demand  | Manually  |
+| Hash DRBG (A5283)       | KAT  | CAST  | On demand  | Manually  |
+| Hash DRBG (A5284)       | KAT  | CAST  | On demand  | Manually  |
+| Hash DRBG (A5285)       | KAT  | CAST  | On demand  | Manually  |
+| Hash DRBG (A5286)       | KAT  | CAST  | On demand  | Manually  |
+| Hash DRBG (A5287)       | KAT  | CAST  | On demand  | Manually  |
+| Hash DRBG (A5288)       | KAT  | CAST  | On demand  | Manually  |
+| Hash DRBG (A5289)       | KAT  | CAST  | On demand  | Manually  |
+| Hash DRBG (A5290)       | KAT  | CAST  | On demand  | Manually  |
+| Hash DRBG (A5294)       | KAT  | CAST  | On demand  | Manually  |
+| Hash DRBG (A5295)       | KAT  | CAST  | On demand  | Manually  |
+| Hash DRBG (A5296)       | KAT  | CAST  | On demand  | Manually  |
+| HMAC DRBG (A5278)       | KAT  | CAST  | On demand  | Manually  |
+| HMAC DRBG (A5283)       | KAT  | CAST  | On demand  | Manually  |
+| HMAC DRBG (A5284)       | KAT  | CAST  | On demand  | Manually  |
+| HMAC DRBG (A5285)       | KAT  | CAST  | On demand  | Manually  |
+| HMAC DRBG (A5286)       | KAT  | CAST  | On demand  | Manually  |
+| HMAC DRBG (A5287)       | KAT  | CAST  | On demand  | Manually  |
+| HMAC DRBG (A5288)       | KAT  | CAST  | On demand  | Manually  |
+| HMAC DRBG (A5289)       | KAT  | CAST  | On demand  | Manually  |
+| HMAC DRBG (A5290)       | KAT  | CAST  | On demand  | Manually  |
+| HMAC DRBG (A5294)       | KAT  | CAST  | On demand  | Manually  |
+| HMAC DRBG (A5295)       | KAT  | CAST  | On demand  | Manually  |
+| HMAC DRBG (A5296)       | KAT  | CAST  | On demand  | Manually  |
+| RSA SigVer (FIPS186-5)  | KAT  | CAST  | On demand  | Manually  |
+(A5278)
+| RSA SigVer (FIPS186-5)  | KAT  | CAST  | On demand  | Manually  |
+| ----------------------- | ---- | ----- | ---------- | --------- |
+(A5294)
+| RSA SigVer (FIPS186-5)  | KAT  | CAST  | On demand  | Manually  |
+| ----------------------- | ---- | ----- | ---------- | --------- |
+(A5295)
+| RSA SigVer (FIPS186-5)  | KAT  | CAST  | On demand  | Manually  |
+| ----------------------- | ---- | ----- | ---------- | --------- |
+(A5296)
+| Entropy Source (RCT Start- | RCT  | CAST  | On demand  | Manually  |
+| -------------------------- | ---- | ----- | ---------- | --------- |
+Up)
+| Entropy Source (APT Start- | APT  | CAST  | On demand  | Manually  |
+| -------------------------- | ---- | ----- | ---------- | --------- |
+Up)
+| Entropy Source (RCT  | RCT  | CAST  | On demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+Runtime)
+| Entropy Source (APT  | APT  | CAST  | On demand  | Manually  |
+| -------------------- | ---- | ----- | ---------- | --------- |
+Runtime)
+| Counter DRBG (A5277)   | KAT  | CAST  | On demand  | Manually  |
+| ---------------------- | ---- | ----- | ---------- | --------- |
+| Hash DRBG (A5277)      | KAT  | CAST  | On demand  | Manually  |
+| HMAC DRBG (A5277)      | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA-1 (A5277)     | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA-1 (A5297)     | KAT  | CAST  | On demand  | Manually  |
+| HMAC-SHA2-224 (A5277)  | KAT  | CAST  | On demand  | Manually  |
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 31 of 41
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| HMAC-SHA2-224 (A5297)  | KAT  |     | CAST  | On demand  |     | Manually  |
+| ---------------------- | ---- | --- | ----- | ---------- | --- | --------- |
+| HMAC-SHA2-256 (A5277)  | KAT  |     | CAST  | On demand  |     | Manually  |
+| HMAC-SHA2-256 (A5297)  | KAT  |     | CAST  | On demand  |     | Manually  |
+| HMAC-SHA2-384 (A5277)  | KAT  |     | CAST  | On demand  |     | Manually  |
+| SHA-1 (A5277)          | KAT  |     | CAST  | On demand  |     | Manually  |
+| SHA-1 (A5297)          | KAT  |     | CAST  | On demand  |     | Manually  |
+| SHA2-224 (A5277)       | KAT  |     | CAST  | On demand  |     | Manually  |
+| SHA2-224 (A5297)       | KAT  |     | CAST  | On demand  |     | Manually  |
+| SHA2-256 (A5277)       | KAT  |     | CAST  | On demand  |     | Manually  |
+| SHA2-256 (A5297)       | KAT  |     | CAST  | On demand  |     | Manually  |
+| SHA2-384 (A5277)       | KAT  |     | CAST  | On demand  |     | Manually  |
+| SHA2-512 (A5277)       | KAT  |     | CAST  | On demand  |     | Manually  |
+| HMAC-SHA2-512 (A5277)  | KAT  |     | CAST  | On demand  |     | Manually  |
+Table 23: Conditional Periodic Information
+10.4 Error States
+|     | Name  | Description  |     | Conditions  | Recovery  | Indicator  |
+| --- | ----- | ------------ | --- | ----------- | --------- | ---------- |
+Method
+Error State The Linux kernel immediately stops executing Any self-test failure Restart of the module Kernel Panic
+Table 24: Error States
+In the Error State, the output interface is inhibited, and the module accepts no more inputs or requests (as the
+module is no longer running).
+10.5 Operator Initiation of Self-Tests
+The software integrity tests, cryptographic algorithm self-tests, and entropy source start-up tests can be invoked
+on demand by unloading and subsequently re-initializing the module. The pair-wise consistency tests can be
+invoked on demand by requesting the key pair generation service.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 32 of 41
+
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+The module is distributed as part of the Oracle Linux 9 (OL9) RPM packages in the form of kernel-5.14.0-
+362.24.1.0.4.el9_3, libkcapi-1.3.1-3.0.1.el9 and libkcapi-hmaccalc-1.3.1-3.0.1.el9 packages that is located in the
+“Oracle Linux 9 Security Validation (Update 3)” yum repository (ol9_u3_security_validation).
+The operational environment needs to be set up in the FIPS validated configuration by installing the module as
+follows:
+• For installation, add the fips=1 option to the kernel command line during the system installation. During
+the software selection stage, do not install any third-party software.
+• Switching the system into the FIPS validated configuration after the installation, execute the fips-mode-
+setup --enable command. Restart the system using the reboot command.
+In both cases, the Crypto Officer must verify the OL8 and OL9 systems operate in the approved mode by executing
+the fips-mode-setup --check command, which should output “FIPS mode is enabled.”
+More information can be found at the vendor’s documentation.
+11.2 Administrator Guidance
+After installation of the kernel-5.14.0-362.24.1.0.4.el9_3, libkcapi-1.3.1-3.0.1.el9 and libkcapi-hmaccalc-1.3.1-
+3.0.1.el9 RPM packages, the Crypto Officer must execute the “cat /proc/sys/crypto/fips_name” command. The
+Crypto Officer must ensure that the proper name is listed in the output as follows:
+Oracle Linux 9 Kernel Crypto API Cryptographic Module
+Then, the Crypto Officer must execute the “cat /proc/sys/crypto/fips_version” and “rpm -q libkcapi” commands.
+These commands must output the following (one line per output):
+5.14.0-362.24.1.0.4.el9_3.x86_64
+libkcapi-1.3.1-3.0.1.el9.x86_64
+11.3 Non-Administrator Guidance
+There is no non-administrator guidance.
+11.4 End of Life
+As the module does not persistently store SSPs, secure sanitization of the module consists of unloading the
+module. This will zeroize all SSPs in volatile memory. Then, if desired, the kernel-5.14.0-362.24.1.0.4.el9_3,
+libkcapi-1.3.1-3.0.1.el9 and libkcapi-hmaccalc-1.3.1-3.0.1.el9 RPM packages can be uninstalled from the Oracle
+Linux 9 systems.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 33 of 41
+
+12 Mitigation of Other Attacks
+The module does not offer mitigation of other attacks and therefore this section is not applicable.
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 34 of 41
+
+Appendix A. Glossary and Abbreviations
+AES Advanced Encryption Standard
+AES-NI Advanced Encryption Standard New Instructions
+API Application Programming Interface
+CAST Cryptographic Algorithm Self-Test
+CAVP Cryptographic Algorithm Validation Program
+CBC Cipher Block Chaining
+CCM Counter with Cipher Block Chaining-Message Authentication Code
+CFB Cipher Feedback
+CMAC Cipher-based Message Authentication Code
+CMVP Cryptographic Module Validation Program
+CSP Critical Security Parameter
+CTR Counter
+DH Diffie-Hellman
+DRBG Deterministic Random Bit Generator
+ECB Electronic Code Book
+ECDH Elliptic Curve Diffie-Hellman
+ECDH Elliptic Curve Diffie-Hellman
+ENT (NP) Non-physical Entropy Source
+FIPS Federal Information Processing Standards
+GCM Galois Counter Mode
+GMAC Galois Counter Mode Message Authentication Code
+HKDF HMAC-based Key Derivation Function
+HMAC Keyed-Hash Message Authentication Code
+IPsec Internet Protocol Security
+KAT Known Answer Test
+KBKDF Key-based Key Derivation Function
+MAC Message Authentication Code
+NIST National Institute of Science and Technology
+PAA Processor Algorithm Acceleration
+PBKDF2 Password-based Key Derivation Function v2
+PKCS Public-Key Cryptography Standards
+RSA Rivest, Shamir, Adleman
+SHA Secure Hash Algorithm
+SSC Shared Secret Computation
+SSP Sensitive Security Parameter
+XTS XEX-based Tweaked-codebook mode with cipher text Stealing
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 35 of 41
+
+Appendix B. References
+ANS X9.42-2001 Public Key Cryptography for the Financial Services Industry: Agreement of Symmetric Keys
+Using Discrete Logarithm Cryptography
+2001
+https://webstore.ansi.org/standards/ascx9/ansix9422001
+ANS X9.63-2001 Public Key Cryptography for the Financial Services Industry, Key Agreement and Key Transport
+Using Elliptic Curve Cryptography
+2001
+https://webstore.ansi.org/standards/ascx9/ansix9632001
+FIPS 140-3 FIPS PUB 140-3 - Security Requirements For Cryptographic Modules
+March 2019
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.140-3.pdf
+FIPS 140-3 IG Implementation Guidance for FIPS PUB 140-3 and the Cryptographic Module Validation
+Program
+https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-
+announcements
+FIPS 180-4 Secure Hash Standard (SHS)
+March 2012
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf
+FIPS 186-4 Digital Signature Standard (DSS)
+July 2013
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-4.pdf
+FIPS 197 Advanced Encryption Standard
+November 2001
+https://csrc.nist.gov/publications/fips/fips197/fips-197.pdf
+FIPS 198-1 The Keyed Hash Message Authentication Code (HMAC)
+July 2008
+https://csrc.nist.gov/publications/fips/fips198-1/FIPS-198-1_final.pdf
+FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions
+August 2015
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf
+PKCS#1 Public Key Cryptography Standards (PKCS) #1: RSA Cryptography Specifications Version 2.1
+February 2003
+https://www.ietf.org/rfc/rfc3447.txt
+RFC 3526 More Modular Exponential (MODP) Diffie-Hellman groups for Internet Key Exchange (IKE)
+May 2003
+https://www.ietf.org/rfc/rfc3526.txt
+RFC 5288 AES Galois Counter Mode (GCM) Cipher Suites for TLS
+August 2008
+https://www.ietf.org/rfc/rfc5288.txt
+RFC 7919 Negotiated Finite Field Diffie-Hellman Ephemeral Parameters for Transport Layer Security
+(TLS)
+August 2016
+https://www.ietf.org/rfc/rfc7919.txt
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 36 of 41
+
+RFC 8446 The Transport Layer Security (TLS) Protocol Version 1.3
+August 2018
+https://www.ietf.org/rfc/rfc8446.txt
+SP 800-38A Recommendation for Block Cipher Modes of Operation Methods and Techniques
+December 2001
+https://csrc.nist.gov/publications/nistpubs/800-38a/sp800-38a.pdf
+SP 800-38A Recommendation for Block Cipher Modes of Operation: Three Variants of Ciphertext Stealing
+Addendum for CBC Mode
+October 2010
+https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38a-add.pdf
+SP 800-38B Recommendation for Block Cipher Modes of Operation: The CMAC Mode for Authentication
+May 2005
+https://csrc.nist.gov/publications/nistpubs/800-38B/SP_800-38B.pdf
+SP 800-38C Recommendation for Block Cipher Modes of Operation: the CCM Mode for Authentication
+and Confidentiality
+May 2004
+https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38c.pdf
+SP 800-38D Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and
+GMAC
+November 2007
+https://csrc.nist.gov/publications/nistpubs/800-38D/SP-800-38D.pdf
+SP 800-38E Recommendation for Block Cipher Modes of Operation: The XTS AES Mode for Confidentiality
+on Storage Devices
+January 2010
+https://csrc.nist.gov/publications/nistpubs/800-38E/nist-sp-800-38E.pdf
+SP 800-38F Recommendation for Block Cipher Modes of Operation: Methods for Key Wrapping
+December 2012
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38F.pdf
+SP 800-52r2 Guidelines for the Selection, Configuration, and Use of Transport Layer Security (TLS)
+Implementations
+August 2019
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-52r2.pdf
+SP 800-56Ar3 Recommendation for Pair-Wise Key Establishment Schemes Using Discrete Logarithm
+Cryptography
+April 2018
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-56Ar3.pdf
+SP 800-56Cr2 Recommendation for Key-Derivation Methods in Key-Establishment Schemes
+August 2020
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-56Cr2.pdf
+SP 800-90Ar1 Recommendation for Random Number Generation Using Deterministic Random Bit
+Generators
+June 2015
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90Ar1.pdf
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 37 of 41
+
+SP 800-90B Recommendation for the Entropy Sources Used for Random Bit Generation
+January 2018
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90B.pdf
+SP 800-108r1 NIST Special Publication 800-108 - Recommendation for Key Derivation Using Pseudorandom
+Functions
+August 2022
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-108r1.pdf
+SP 800-131Ar2 Transitioning the Use of Cryptographic Algorithms and Key Lengths
+March 2019
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-131Ar2.pdf
+SP 800-132 Recommendation for Password-Based Key Derivation - Part 1: Storage Applications
+December 2010
+https://csrc.nist.gov/publications/nistpubs/800-132/nist-sp800-132.pdf
+SP 800-133r2 Recommendation for Cryptographic Key Generation
+June 2020
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-133r2.pdf
+SP 800-135r1 Recommendation for Existing Application-Specific Key Derivation Functions
+December 2011
+https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-135r1.pdf
+SP 800-140Br1 CMVP Security Policy Requirements
+November 2023
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-140Br1.pdf
+Oracle Linux 9 Kernel Crypto API Cryptographic Module Security Policy
+Page 38 of 41

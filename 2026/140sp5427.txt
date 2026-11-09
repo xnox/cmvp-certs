@@ -1,0 +1,820 @@
+Samsung Electronics Co., Ltd.
+Samsung Kernel Cryptographic Module
+FIPS 140-3 Non-Proprietary Security Policy
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+
+Table of Contents
+1 General ................................................................................................................................... 5
+1.1 Overview .......................................................................................................................... 5
+1.2 Security Levels ................................................................................................................. 5
+2 Cryptographic Module Specification ........................................................................................ 6
+2.1 Description ....................................................................................................................... 6
+2.2 Tested and Vendor Affirmed Module Version and Identification ........................................ 7
+2.3 Excluded Components ...................................................................................................... 8
+2.4 Modes of Operation .......................................................................................................... 8
+2.5 Algorithms ........................................................................................................................ 8
+2.6 Security Function Implementations ................................................................................... 9
+2.7 Algorithm Specific Information .........................................................................................10
+2.8 RBG and Entropy ............................................................................................................10
+2.9 Key Generation................................................................................................................10
+2.10 Key Establishment .........................................................................................................10
+2.11 Industry Protocols ..........................................................................................................10
+3 Cryptographic Module Interfaces............................................................................................11
+3.1 Ports and Interfaces ........................................................................................................11
+4 Roles, Services, and Authentication .......................................................................................12
+4.1 Authentication Methods ...................................................................................................12
+4.2 Roles ...............................................................................................................................12
+4.3 Approved Services ..........................................................................................................12
+4.4 Non-Approved Services ...................................................................................................13
+4.5 External Software/Firmware Loaded ................................................................................13
+5 Software/Firmware Security ...................................................................................................13
+5.1 Integrity Techniques ........................................................................................................13
+5.2 Initiate on Demand ..........................................................................................................14
+6 Operational Environment........................................................................................................15
+6.1 Operational Environment Type and Requirements ..........................................................15
+7 Physical Security ....................................................................................................................16
+8 Non-Invasive Security ............................................................................................................17
+9 Sensitive Security Parameters Management ..........................................................................18
+9.1 Storage Areas .................................................................................................................18
+9.2 SSP Input-Output Methods ..............................................................................................18
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 2 of 25
+
+9.3 SSP Zeroization Methods ................................................................................................18
+9.4 SSPs ...............................................................................................................................18
+9.5 Transitions .......................................................................................................................19
+10 Self-Tests .............................................................................................................................19
+10.1 Pre-Operational Self-Tests ............................................................................................19
+10.2 Conditional Self-Tests ....................................................................................................20
+10.3 Periodic Self-Test Information ........................................................................................21
+10.4 Error States ...................................................................................................................22
+11 Life-Cycle Assurance ...........................................................................................................24
+11.1 Installation, Initialization, and Startup Procedures ..........................................................24
+11.2 Administrator Guidance .................................................................................................24
+11.3 Non-Administrator Guidance ..........................................................................................24
+12 Mitigation of Other Attacks ...................................................................................................25
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 3 of 25
+
+List of Tables
+Table 1: Security Levels ............................................................................................................. 5
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets) .... 7
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid .................................. 7
+Table 4: Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid ................... 8
+Table 5: Modes List and Description .......................................................................................... 8
+Table 6: Approved Algorithms .................................................................................................... 9
+Table 7: Non-Approved, Not Allowed Algorithms ........................................................................ 9
+Table 8: Security Function Implementations ..............................................................................10
+Table 9: Ports and Interfaces ....................................................................................................11
+Table 10: Roles .........................................................................................................................12
+Table 11: Approved Services ....................................................................................................13
+Table 12: Non-Approved Services.............................................................................................13
+Table 13: Storage Areas ...........................................................................................................18
+Table 14: SSP Input-Output Methods ........................................................................................18
+Table 15: SSP Zeroization Methods ..........................................................................................18
+Table 16: SSP Table 1 ..............................................................................................................19
+Table 17: SSP Table 2 ..............................................................................................................19
+Table 18: Pre-Operational Self-Tests ........................................................................................19
+Table 19: Conditional Self-Tests ...............................................................................................21
+Table 20: Pre-Operational Periodic Information .........................................................................21
+Table 21: Conditional Periodic Information ................................................................................22
+Table 22: Error States ...............................................................................................................22
+List of Figures
+Figure 1: Block Diagram ............................................................................................................. 7
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 4 of 25
+
+1 General
+1.1 Overview
+
+This  document  is  a  non-proprietary  FIPS  140-3  Security  Policy  for  the  Samsung  Kernel
+Cryptographic Module. It contains the security rules under which the module must operate and
+describes how this module meets the requirements as specified in FIPS PUB 140-3 (Federal
+Information Processing Standards Publication 140-3) for an overall Security Level 1 module.
+
+1.2 Security Levels
+
+| Section  | Title                                    | Security Level  |
+| -------- | ---------------------------------------- | --------------- |
+| 1        | General                                  | 1               |
+| 2        | Cryptographic module specification       | 1               |
+| 3        | Cryptographic module interfaces          | 1               |
+| 4        | Roles, services, and authentication      | 1               |
+| 5        | Software/Firmware security               | 1               |
+| 6        | Operational environment                  | 1               |
+| 7        | Physical security                        | N/A             |
+| 8        | Non-invasive security                    | N/A             |
+| 9        | Sensitive security parameter management  | 1               |
+| 10       | Self-tests                               | 1               |
+| 11       | Life-cycle assurance                     | 1               |
+| 12       | Mitigation of other attacks              | N/A             |
+|          | Overall Level                            | 1               |
+Table 1: Security Levels
+
+ ©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+
+Page 5 of 25
+
+2 Cryptographic Module Specification
+2.1 Description
+Purpose and Use:
+The Samsung Kernel Cryptographic Module (hereafter referred to as “the module” or SKC) is a
+software module running on a multi-chip standalone general-purpose computing platform. The
+module provides cryptographic services to Kernel through an application program interface (API).
+The binary image that contains the SKC for the appropriate platform is boot.img.
+Module Type: Software
+Module Embodiment: Multi-Chip Standalone
+Cryptographic Boundary:
+The module is defined as a multi-chip standalone software module. Figure 1 below illustrates a
+logical cryptographic boundary and physical boundary of the module. The module’s cryptographic
+boundary contains .rodata, .text and .init.text sections of the object files: fips140_integrity.o,
+fips140_post.o, fips140_test.o, fips140_out.o, fips140_3_services.o, api.o, cipher.o,
+algapi.o, scatterwalk.o, skcipher.o, ahash.o, shash.o, hmac.o, sha1_generic.o,
+sha256_generic.o, sha512_generic.o, ecb.o, cbc.o, aes_generic.o, aes.o, sha256.o, sha1.o,
+aes-ce-core.o, aes-ce-glue.o, aes-ce.o, aes-glue-ce.o, sha256-core.o, sha256-glue.o, sha2-
+ce-core.o, sha2-ce-glue.o, sha1-ce-core.o, sha1-ce-glue.o.
+The object files are generated from the sources through the kernel build process.
+The module is intended only for single-process execution.
+Tested Operational Environment’s Physical Perimeter (TOEPP):
+The module’s Tested Operational Environment’s Physical Perimeter (TOEPP) is defined as the
+physical perimeter of the tested platform enclosure around which everything runs.
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 6 of 25
+
+Samsung Kernel
+Internal Cryptographic Module
+Cryptographic
+Kernel
+boundary
+calling
+code
+fips140_integrity.o
+fips140_post.o
+fips140_test.o
+Kernel
+fips140_out.o
+API invocation …
+sha2-ce-glue.o
+TOEPP Physical
+perimeter
+(.rodata, .text, .init.text)
+Figure 1: Block Diagram
+2.2 Tested and Vendor Affirmed Module Version and Identification
+Tested Module Identification – Hardware:
+N/A for this module.
+Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets):
+Package or File Name Software/ Firmware Features Integrity Test
+Version
+boot.img 2.5 HMAC-SHA2-256
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets)
+Tested Module Identification – Hybrid Disjoint Hardware:
+N/A for this module.
+Tested Operational Environments - Software, Firmware, Hybrid:
+Operating Hardware Platform Processors PAA/PAI Hypervisor Version(s)
+System or Host OS
+Linux Kernel 6.6 Samsung Galaxy S25 Qualcomm Snapdragon 8 Elite Yes 2.5
+Linux Kernel 6.6 Samsung Galaxy S25 Qualcomm Snapdragon 8 Elite No 2.5
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 7 of 25
+
+Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid:
+Operating Hardware Platform
+System
+Linux Kernel 6.6 Samsung Electronics Exynos 1580 running on Galaxy Tab S10 FE 5G
+Linux Kernel 6.6 Qualcomm Snapdragon 8 Elite running on Galaxy Z Fold7
+Table 4: Vendor-Affirmed Operational Environments - Software, Firmware, Hybrid
+CMVP makes no statement as to the correct operation of the module or the security strengths of
+the generated keys when so ported if the specific operational environment is not listed on the
+validation certificate.
+2.3 Excluded Components
+There are no components excluded from the security requirements.
+2.4 Modes of Operation
+Modes List and Description:
+Mode Name Description Type Status Indicator
+Approved Mode Automatically entered whenever an Approved Equivalent to the indicator of the
+approved service is requested requested service
+Non-Approved Automatically entered whenever a non- Non- Equivalent to the indicator of the
+Mode approved service is requested Approved requested service
+Table 5: Modes List and Description
+When the module starts up, the Self-tests are executed automatically and the module enters the
+operational state if the self-tests pass. In case of failure of the self-test the Module gets
+unrecoverable error state and OE panic is initiated. The only way to recover the state is the
+module restart.
+The Security Function Implementations Table lists all Approved security functions of the module,
+including specific key size(s) employed for approved services, and implemented modes of
+operation. The module is in the Approved mode of operation when the module utilizes the services
+that use the security functions listed in the Approved Services Table. The Approved mode of
+operation is configured in the system by default and can only be transitioned into the non-
+Approved mode by calling one of the non-Approved services listed in the Non-Approved Services
+Table.
+2.5 Algorithms
+Approved Algorithms:
+Algorithm CAVP Cert Properties Reference
+AES-CBC A6893 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 8 of 25
+
+Algorithm CAVP Cert Properties Reference
+AES-ECB A6893 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+HMAC-SHA-1 A6893 Key Length - Key Length: 8-524288 Increment 8 FIPS 198-1
+HMAC-SHA2- A6893 Key Length - Key Length: 8-524288 Increment 8 FIPS 198-1
+224
+HMAC-SHA2- A6893 Key Length - Key Length: 8-524288 Increment 8 FIPS 198-1
+256
+HMAC-SHA2- A6893 Key Length - Key Length: 8-524288 Increment 8 FIPS 198-1
+384
+HMAC-SHA2- A6893 Key Length - Key Length: 8-524288 Increment 8 FIPS 198-1
+512
+SHA-1 A6893 Message Length - Message Length: 0-65536 Increment FIPS 180-4
+8
+SHA2-224 A6893 Message Length - Message Length: 0-65536 Increment FIPS 180-4
+8
+SHA2-256 A6893 Message Length - Message Length: 0-65536 Increment FIPS 180-4
+8
+SHA2-384 A6893 Message Length - Message Length: 0-65536 Increment FIPS 180-4
+8
+SHA2-512 A6893 Message Length - Message Length: 0-65536 Increment FIPS 180-4
+8
+Table 6: Approved Algorithms
+Vendor-Affirmed Algorithms:
+N/A for this module.
+Non-Approved, Allowed Algorithms:
+N/A for this module.
+Non-Approved, Allowed Algorithms with No Security Claimed:
+N/A for this module.
+Non-Approved, Not Allowed Algorithms:
+Name Use and Function
+ESSIV-CBC-AES Authenticated encryption/decryption
+CMAC Message authentication
+AES-CTR Symmetric Encryption and Decryption
+AES-XTS Symmetric Encryption and Decryption with ciphertext stealing
+AES-CBC-CTS Symmetric Encryption and Decryption with ciphertext stealing
+AES-XCTR Symmetric Encryption and Decryption with ciphertext stealing
+Table 7: Non-Approved, Not Allowed Algorithms
+2.6 Security Function Implementations
+Name Type Description Properties Algorithms
+AES encryption BC-UnAuth AES encryption AES-CBC: (A6893)
+AES-ECB: (A6893)
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 9 of 25
+
+Name Type Description Properties Algorithms
+AES decryption BC-UnAuth AES decryption AES-CBC: (A6893)
+AES-ECB: (A6893)
+Hash generation SHA Hash generation SHA-1: (A6893)
+SHA2-224: (A6893)
+SHA2-256: (A6893)
+SHA2-384: (A6893)
+SHA2-512: (A6893)
+HMAC generation MAC HMAC generation HMAC-SHA-1:
+(A6893)
+HMAC-SHA2-224:
+(A6893)
+HMAC-SHA2-256:
+(A6893)
+HMAC-SHA2-384:
+(A6893)
+HMAC-SHA2-512:
+(A6893)
+Table 8: Security Function Implementations
+2.7 Algorithm Specific Information
+N/A for this module.
+2.8 RBG and Entropy
+N/A for this module.
+N/A for this module.
+2.9 Key Generation
+N/A for this module.
+2.10 Key Establishment
+N/A for this module.
+2.11 Industry Protocols
+N/A for this module.
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 10 of 25
+
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+Physical Logical Data That Passes
+Port Interface(s)
+N/A Data Input API input parameters
+N/A Data Output API output parameters
+N/A Control Input API function calls, API control input parameters
+N/A Control Output N/A
+N/A Status Output API return code, log messages
+Table 9: Ports and Interfaces
+As a software-only module, the module does not have physical ports. The module supports Crypto
+Officer (CO) role. The cryptographic module does not provide any authentication methods. The
+module does not allow concurrent operators. The Crypto Officer is implicitly assumed based on
+the service requested. The module does not implement a bypass capability. The module does not
+implement a self-initiated cryptographic output capability. The module does not support
+Software/Firmware loading. The module provides the following services to the Crypto Officer.
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 11 of 25
+
+4 Roles, Services, and Authentication
+
+4.1 Authentication Methods
+
+N/A for this module.
+
+No authentication is required at security level 1 and the assumption of the role is implicit by the
+service being performed.
+
+4.2 Roles
+
+| Name            |     | Type  | Operator Type  | Authentication Methods  |     |     |     |
+| --------------- | --- | ----- | -------------- | ----------------------- | --- | --- | --- |
+| Crypto Officer  |     | Role  | CO             | None                    |     |     |     |
+Table 10: Roles
+
+The Crypto Officer role is implicitly assumed by the entity accessing the module services.
+
+4.3 Approved Services
+
+Name  Description  Indicator  Inputs  Outputs  Security  SSP
+|     |     |     |     |     |     | Functions  | Access  |
+| --- | --- | --- | --- | --- | --- | ---------- | ------- |
+Symmetric  Encrypt a  get_service_status()  Key,  Ciphertext  AES  Crypto
+encryption  plaintext  returns 1  ciphertext,  encryption  Officer
+|     |     |     |     | initialization  |     |     | - AES  |
+| --- | --- | --- | --- | --------------- | --- | --- | ------ |
+|     |     |     |     | vector          |     |     | Key:   |
+W,E
+Symmetric  Decrypt a  get_service_status()  Key,  Plain text  AES  Crypto
+decryption  ciphertext  returns 1  ciphertext,  decryption  Officer
+|     |     |     |     | initialization  |     |     | - AES  |
+| --- | --- | --- | --- | --------------- | --- | --- | ------ |
+|     |     |     |     | vector          |     |     | Key:   |
+W,E
+Message  Generate  get_service_status()  Message  Message  Hash  Crypto
+digest  message digest  returns 1  digest  generation  Officer
+generation
+MAC  Generate  get_service_status()  Message,  MAC  HMAC  Crypto
+| generation  | message         | returns 1  |     | key  |     | generation  | Officer  |
+| ----------- | --------------- | ---------- | --- | ---- | --- | ----------- | -------- |
+|             | authentication  |            |     |      |     |             | - HMAC   |
+|             | code            |            |     |      |     |             | Key:     |
+W,E
+| Show     | Show Module's   | N/A  |     | None  | Status       | None  | Crypto   |
+| -------- | --------------- | ---- | --- | ----- | ------------ | ----- | -------- |
+| status   | status          |      |     |       | information  |       | Officer  |
+| Show     | Show Module's   | N/A  |     | None  | Module       | None  | Crypto   |
+| version  | versioning      |      |     |       | name and     |       | Officer  |
+|          | information of  |      |     |       | version      |       |          |
+the module
+| Zeroization  | Zeroize all  | N/A  |     | None  | None  | None  | Crypto   |
+| ------------ | ------------ | ---- | --- | ----- | ----- | ----- | -------- |
+|              | SSPs         |      |     |       |       |       | Officer  |
+Self-tests  Perform  The successful  N/A  Status  AES  Crypto
+cryptographic  completion of a service  information  encryption  Officer
+|     | algorithm self-     | is an implicit indicator for  |     |     |     | AES         |     |
+| --- | ------------------- | ----------------------------- | --- | --- | --- | ----------- | --- |
+|     | test and integrity  | the use of an approved        |     |     |     | decryption  |     |
+|     | test                | service                       |     |     |     | Hash        |     |
+
+ ©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+
+Page 12 of 25
+
+Name Description Indicator Inputs Outputs Security SSP
+Functions Access
+generation
+HMAC
+generation
+Table 11: Approved Services
+G = Generate: The module generates or derives the SSP.
+R = Read: The SSP is read from the module (e.g. the SSP is output).
+W = Write: The SSP is updated, imported, or written to the module.
+E = Execute: The module uses the SSP in performing a cryptographic operation.
+Z = Zeroise: The module zeroises the SSP.
+4.4 Non-Approved Services
+Name Description Algorithms Role
+Symmetric encryption Encrypt a plaintext ESSIV-CBC- Crypto
+AES Officer
+AES-CTR
+Symmetric decryption Decrypt a ciphertext ESSIV-CBC- Crypto
+AES Officer
+AES-CTR
+MAC generation Generate message authentication CMAC Crypto
+code Officer
+Symmetric encryption with ciphertext Encrypt ciphertext with ciphertext AES-XTS Crypto
+stealing stealing AES-CBC-CTS Officer
+AES-XCTR
+Symmetric decryption with ciphertext Decrypt ciphertext with ciphertext AES-XTS Crypto
+stealing stealing AES-CBC-CTS Officer
+AES-XCTR
+Table 12: Non-Approved Services
+<Text>
+4.5 External Software/Firmware Loaded
+The module does not support Software/Firmware loading.
+5 Software/Firmware Security
+5.1 Integrity Techniques
+The module is provided in the form of binary executable code. To ensure the software security,
+the module is protected by HMAC-SHA2-256 (HMAC Certs. #A6893) algorithm. The software
+integrity test key (non-SSP) was preloaded to the module’s binary in the factory and used for
+software integrity test only at the pre-operational self-test. At Module’s initialization, the integrity
+of the runtime executable is verified using a HMAC-SHA2-256 which is compared to a MAC value
+computed at build time. If at load time the MAC does not match the stored, known MAC value,
+the module would enter to an Error state with all crypto functionality inhibited.
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 13 of 25
+
+5.2 Initiate on Demand
+Integrity test is performed as part of the Pre-Operational Self-Tests. It is automatically executed
+at power-on. The operator can power-cycle or reboot the tested platform to initiate the software
+integrity test on-demand.
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 14 of 25
+
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Modifiable
+How Requirements are Satisfied:
+The module operates in a modifiable operational environment per FIPS 140-3 level 1
+specifications. The module runs within a commercially available kernel of the general-purpose
+operating system. The module is executing on the hardware specified in the Tested Operational
+Environments Table.
+The operating is restricted to a single operator. Only a single instance of the module is allowed in
+the Operational environment. The operating environment is non-configurable for the operator. The
+operational environment provides the capability to separate the module during operation from
+other functions in the operational environment. Those functions do not obtain information from the
+module related to the CSPs and do not modify CSPs, PSPs, or the execution flow of the module
+other than via the interfaces provided by the module itself.
+The module does not spawn any processes.
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 15 of 25
+
+7 Physical Security
+The module is comprised of software only and thus does not claim any physical security.
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 16 of 25
+
+8 Non-Invasive Security
+The module does not implement non-invasive attack mitigation techniques to protect the module’s
+unprotected SSPs from non-invasive attacks referenced in Annex F of FIPS 140-3.
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 17 of 25
+
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+
+| Storage Area  | Description  |     |     |     |     | Persistence  |
+| ------------- | ------------ | --- | --- | --- | --- | ------------ |
+| Name          |              |     |     |     |     | Type         |
+RAM (Volatile  Temporary storage within TOEPP for SSPs used by the module as part of  Dynamic
+| memory)  | service execution  |     |     |     |     |     |
+| -------- | ------------------ | --- | --- | --- | --- | --- |
+Table 13: Storage Areas
+
+The module does not provide persistent storage for keys or SSPs. The module uses pointers to
+plaintext keys/SSPs that are passed in by the calling application. The module does not store any
+SSP beyond the lifetime of an API call.
+
+9.2 SSP Input-Output Methods
+
+| Name  | From  |     | To  Format  | Distribution  | Entry  | SFI or     |
+| ----- | ----- | --- | ----------- | ------------- | ------ | ---------- |
+|       |       |     | Type        | Type          | Type   | Algorithm  |
+SSPs API input  Calling application (TOEPP)  Module  Plaintext  Manual  Electronic
+Table 14: SSP Input-Output Methods
+
+9.3 SSP Zeroization Methods
+
+| Zeroization  | Description  |     | Rationale  |     | Operator Initiation  |     |
+| ------------ | ------------ | --- | ---------- | --- | -------------------- | --- |
+Method
+Zeroization  Zeroization command calling  SSPs are actively overwritten  Using
+API call  context destructor to zeroize all  with zeroes and thus not  crypto_free_<transformation
+|     | SSPs stored in its context  |     | recoverable  |     | type>()  |     |
+| --- | --------------------------- | --- | ------------ | --- | -------- | --- |
+struct
+Power down  Power down the tested  SSPs stored in the tested  Power down the tested
+|     | platform to zeroize all SSPs  |     | platform's volatile memory  |     | platform  |     |
+| --- | ----------------------------- | --- | --------------------------- | --- | --------- | --- |
+will be zeroized after power
+is lost
+Table 15: SSP Zeroization Methods
+
+The zeroization mechanism for all of the CSPs is to replace 0s in the memory which originally
+store the CSPs. Zeroization of the sensitive data within the module and is performed automatically
+in  the  frame  of  release  of  early  allocated  crypto  handler,  by  calling  function
+crypto_free_<transformation  type>()  e.g.  crypto_free_skcipher()  for  symmetric  cyphers  or
+crypto_free_shash() for hashes. In addition, powering down the tested platform also has all SSPs
+zeroized.
+
+9.4 SSPs
+
+Name  Description  Size - Strength  Type -  Generated  Established  Used By
+|                         |     |                | Category   | By  | By  |      |
+| ----------------------- | --- | -------------- | ---------- | --- | --- | ---- |
+| AES  Keys used for AES  |     | 128, 192, 256  | Symmetric  |     |     | AES  |
+Key  encryption /  bits - 128 to 256  AES key - CSP  encryption
+| decryption  |     | bits  |     |     |     |     |
+| ----------- | --- | ----- | --- | --- | --- | --- |
+
+ ©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+
+Page 18 of 25
+
+Name Description Size - Strength Type - Generated Established Used By
+Category By By
+AES
+decryption
+HMAC Keyed Hash at least 112 bits MAC key - HMAC
+Key - at least 112 CSP generation
+bits
+Table 16: SSP Table 1
+Name Input - Storage Storage Duration Zeroization Related
+Output SSPs
+AES Key SSPs API RAM (Volatile For the lifetime of the Zeroization API
+input memory):Plaintext API call call
+Power down
+HMAC SSPs API RAM (Volatile
+Key input memory):Plaintext
+Table 17: SSP Table 2
+The table summarizes the keys and Sensitive Security Parameters (SSPs) that are used by the
+cryptographic services implemented in the module.
+9.5 Transitions
+- SHA-1
+The module includes an implementation of SHA-1 for hashing. This implementation will be non-
+Approved for all uses starting January 1, 2031. User should move to SHA2, which is available in
+this module.
+10 Self-Tests
+10.1 Pre-Operational Self-Tests
+Algorithm Test Test Test Indicator Details
+or Test Properties Method Type
+Software HMAC- KAT SW/FW When the test passes, This test is
+Integrity SHA2-256 Integrity do_integrity_check() returns 0, performed after the
+Test (A6893) otherwise it returns -1 and device CASTs for SHA2-256
+gets into error state and HMAC-SHA2-
+256
+Table 18: Pre-Operational Self-Tests
+The module performs Pre-operational Self-tests automatically when the module is loaded into
+memory (i.e. at power on). The Pre-operational Self-tests contain pre-operational software
+integrity test to ensure that the module is not corrupted. The integrity test is performed on the
+runtime image of the module using HMAC-SHA2-256. Prior to software integrity test, a CAST for
+HMAC-SHA2-256 is performed. If the CAST on the HMAC-SHA-256 is successful, the HMAC
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 19 of 25
+
+value of the runtime image is recalculated and compared with the stored HMAC value pre-
+computed at compilation time (for details, see Integrity Techniques section). While the module is
+performing the Pre-operational Self-tests no other functions are available and all output is
+inhibited.  Once  Pre-operational  Self-tests  are  completed  successfully,  the  module  enters
+operational mode and cryptographic services are available.
+
+10.2 Conditional Self-Tests
+
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Properties  | Method  Type  |     |     |
+| ----- | ----------- | ------------- | --- | --- |
+AES-ECB  Key lengths:  KAT  CAST  When the test passes,  Encrypt  During the module
+Encrypt KAT  128, 192, 256  fips140_kat() returns 0,  start-up or using
+| (A6893)  | bits  |     | otherwise it returns -1  | fips140_kat()  |
+| -------- | ----- | --- | ------------------------ | -------------- |
+and device gets into
+error state
+AES-ECB  Key lengths:  KAT  CAST  When the test passes,  Decrypt  During the module
+Decrypt KAT  128, 192, 256  fips140_kat() returns 0,  start-up or using
+| (A6893)  | bits  |     | otherwise it returns -1  | fips140_kat()  |
+| -------- | ----- | --- | ------------------------ | -------------- |
+and device gets into
+error state
+AES-CBC  Key lengths:  KAT  CAST  When the test passes,  Encrypt  During the module
+Encrypt KAT  128, 192, 256  fips140_kat() returns 0,  start-up or using
+| (A6893)  | bits  |     | otherwise it returns -1  | fips140_kat()  |
+| -------- | ----- | --- | ------------------------ | -------------- |
+and device gets into
+error state
+AES-CBC  Key lengths:  KAT  CAST  When the test passes,  Decrypt  During the module
+Decrypt KAT  128, 192, 256  fips140_kat() returns 0,  start-up or using
+| (A6893)  | bits  |     | otherwise it returns -1  | fips140_kat()  |
+| -------- | ----- | --- | ------------------------ | -------------- |
+and device gets into
+error state
+SHA1 KAT  N/A  KAT  CAST  When the test passes,  Hash  During module
+(A6893)  fips140_kat() returns 0,  generation  start-up or on-
+|     |     |     | otherwise it returns -1  | demand using   |
+| --- | --- | --- | ------------------------ | -------------- |
+|     |     |     | and device gets into     | fips140_kat()  |
+error state
+SHA2-224  N/A  KAT  CAST  When the test passes,  Hash  During module
+KAT (A6893)  fips140_kat() returns 0,  generation  start-up or on-
+|     |     |     | otherwise it returns -1  | demand using   |
+| --- | --- | --- | ------------------------ | -------------- |
+|     |     |     | and device gets into     | fips140_kat()  |
+error state
+SHA2-256  N/A  KAT  CAST  When the test passes,  Hash  During module
+KAT (A6893)  fips140_kat() returns 0,  generation  start-up or on-
+|     |     |     | otherwise it returns -1  | demand using   |
+| --- | --- | --- | ------------------------ | -------------- |
+|     |     |     | and device gets into     | fips140_kat()  |
+error state
+SHA2-384  N/A  KAT  CAST  When the test passes,  Hash  During module
+KAT (A6893)  fips140_kat() returns 0,  generation  start-up or on-
+|     |     |     | otherwise it returns -1  | demand using   |
+| --- | --- | --- | ------------------------ | -------------- |
+|     |     |     | and device gets into     | fips140_kat()  |
+error state
+SHA2-512  N/A  KAT  CAST  When the test passes,  Hash  During module
+KAT (A6893)  fips140_kat() returns 0,  generation  start-up or on-
+|     |     |     | otherwise it returns -1  | demand using   |
+| --- | --- | --- | ------------------------ | -------------- |
+|     |     |     | and device gets into     | fips140_kat()  |
+error state
+HMAC-SHA1  Key length:  KAT  CAST  When the test passes,  HMAC  During module
+KAT (A6893)  160 bits  fips140_kat() returns 0,  generation  start-up or on-
+
+ ©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+
+Page 20 of 25
+
+Algorithm or  Test  Test  Test  Indicator  Details  Conditions
+| Test  | Properties  | Method  | Type                     |     |                |
+| ----- | ----------- | ------- | ------------------------ | --- | -------------- |
+|       |             |         | otherwise it returns -1  |     | demand using   |
+|       |             |         | and device gets into     |     | fips140_kat()  |
+error state
+HMAC- Key length:  KAT  CAST  When the test passes,  HMAC  During module
+SHA2-224  160 bits  fips140_kat() returns 0,  generation  start-up or on-
+| KAT (A6893)  |     |     | otherwise it returns -1  |     | demand using   |
+| ------------ | --- | --- | ------------------------ | --- | -------------- |
+|              |     |     | and device gets into     |     | fips140_kat()  |
+error state
+HMAC- Key length:  KAT  CAST  When the test passes,  HMAC  During module
+SHA2-256  160 bits  fips140_kat() returns 0,  generation  start-up or on-
+| KAT (A6893)  |     |     | otherwise it returns -1  |     | demand using   |
+| ------------ | --- | --- | ------------------------ | --- | -------------- |
+|              |     |     | and device gets into     |     | fips140_kat()  |
+error state
+HMAC- Key length:  KAT  CAST  When the test passes,  HMAC  During module
+SHA2-384  160 bits  fips140_kat() returns 0,  generation  start-up or on-
+| KAT (A6893)  |     |     | otherwise it returns -1  |     | demand using   |
+| ------------ | --- | --- | ------------------------ | --- | -------------- |
+|              |     |     | and device gets into     |     | fips140_kat()  |
+error state
+HMAC- Key length:  KAT  CAST  When the test passes,  HMAC  During module
+SHA2-512  160 bits  fips140_kat() returns 0,  generation  start-up or on-
+| KAT (A6893)  |     |     | otherwise it returns -1  |     | demand using   |
+| ------------ | --- | --- | ------------------------ | --- | -------------- |
+|              |     |     | and device gets into     |     | fips140_kat()  |
+error state
+Table 19: Conditional Self-Tests
+
+The module performs Cryptographic Algorithm Self-Tests at module initialization to ensure that
+the algorithms work as expected, before any security function or process is invoked via module
+interface, as detailed below.
+
+10.3 Periodic Self-Test Information
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+Software Integrity  KAT  SW/FW Integrity  On demand  Reload the module
+| Test  |     |     |     |     | or use fips140_kat()  |
+| ----- | --- | --- | --- | --- | --------------------- |
+API call
+Table 20: Pre-Operational Periodic Information
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| AES-ECB Encrypt  | KAT  |     | CAST  | On demand  | Reload the module     |
+| ---------------- | ---- | --- | ----- | ---------- | --------------------- |
+| KAT (A6893)      |      |     |       |            | or use fips140_kat()  |
+API call
+| AES-ECB Decrypt  | KAT  |     | CAST  | On demand  | Reload the module     |
+| ---------------- | ---- | --- | ----- | ---------- | --------------------- |
+| KAT (A6893)      |      |     |       |            | or use fips140_kat()  |
+API call
+| AES-CBC Encrypt  | KAT  |     | CAST  | On demand  | Reload the module     |
+| ---------------- | ---- | --- | ----- | ---------- | --------------------- |
+| KAT (A6893)      |      |     |       |            | or use fips140_kat()  |
+API call
+| AES-CBC Decrypt  | KAT  |     | CAST  | On demand  | Reload the module     |
+| ---------------- | ---- | --- | ----- | ---------- | --------------------- |
+| KAT (A6893)      |      |     |       |            | or use fips140_kat()  |
+API call
+
+ ©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+
+Page 21 of 25
+
+Algorithm or Test  Test Method  Test Type  Period  Periodic Method
+| SHA1 KAT (A6893)  | KAT  | CAST  | On demand  | Reload the module  |
+| ----------------- | ---- | ----- | ---------- | ------------------ |
+or use fips140_kat()
+API call
+| SHA2-224 KAT  | KAT  | CAST  | On demand  | Reload the module     |
+| ------------- | ---- | ----- | ---------- | --------------------- |
+| (A6893)       |      |       |            | or use fips140_kat()  |
+API call
+| SHA2-256 KAT  | KAT  | CAST  | On demand  | Reload the module     |
+| ------------- | ---- | ----- | ---------- | --------------------- |
+| (A6893)       |      |       |            | or use fips140_kat()  |
+API call
+| SHA2-384 KAT  | KAT  | CAST  | On demand  | Reload the module     |
+| ------------- | ---- | ----- | ---------- | --------------------- |
+| (A6893)       |      |       |            | or use fips140_kat()  |
+API call
+| SHA2-512 KAT  | KAT  | CAST  | On demand  | Reload the module     |
+| ------------- | ---- | ----- | ---------- | --------------------- |
+| (A6893)       |      |       |            | or use fips140_kat()  |
+API call
+| HMAC-SHA1 KAT  | KAT  | CAST  | On demand  | Reload the module     |
+| -------------- | ---- | ----- | ---------- | --------------------- |
+| (A6893)        |      |       |            | or use fips140_kat()  |
+API call
+| HMAC-SHA2-224  | KAT  | CAST  | On demand  | Reload the module     |
+| -------------- | ---- | ----- | ---------- | --------------------- |
+| KAT (A6893)    |      |       |            | or use fips140_kat()  |
+API call
+| HMAC-SHA2-256  | KAT  | CAST  | On demand  | Reload the module     |
+| -------------- | ---- | ----- | ---------- | --------------------- |
+| KAT (A6893)    |      |       |            | or use fips140_kat()  |
+API call
+| HMAC-SHA2-384  | KAT  | CAST  | On demand  | Reload the module     |
+| -------------- | ---- | ----- | ---------- | --------------------- |
+| KAT (A6893)    |      |       |            | or use fips140_kat()  |
+API call
+| HMAC-SHA2-512  | KAT  | CAST  | On demand  | Reload the module     |
+| -------------- | ---- | ----- | ---------- | --------------------- |
+| KAT (A6893)    |      |       |            | or use fips140_kat()  |
+API call
+Table 21: Conditional Periodic Information
+
+The module performs on-demand self-tests initiated by the operator (via calling fips140_post()
+service), by power-cycling, or rebooting the tested platform. The pre-operational software integrity
+test and the full suite of self-tests listed in the Conditional Self-Tests Table are executed. The
+same procedure may be employed by the operator to perform periodic self-tests. If any of the
+tests fail, the module will enter error state.
+
+10.4 Error States
+
+| Name  Description  | Conditions  |     | Recovery  | Indicator  |
+| ------------------ | ----------- | --- | --------- | ---------- |
+Method
+Error  The module's  Any failure in context of the execution  Reload the  The OE`s OS log contains
+only error state  of the implemented self-tests during  module  message 'FIPS : POST -
+|     | module start-up or the self-test service  |     |     | one or more self-tests  |
+| --- | ----------------------------------------- | --- | --- | ----------------------- |
+failed'.
+Table 22: Error States
+
+The module has a variable (skc_fips_enabled) indicating the status of the Self-test. It contains
+0 if the Self-test was failed and it contains 1 if the Self-test was successful.
+
+The kernel logs contains message:
+
+ ©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+
+Page 22 of 25
+
+FIPS : POST - integrity test failed
+in case of integrity test is failed, or
+FIPS : <alg name>, test failed, err=<test number>
+in case of CAST is failed.
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 23 of 25
+
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+This cryptographic module is built-in along with the Linux Kernel. The module is initialized during
+the Kernel boot-up before any cryptographic functionality is available. The Kernel is responsible
+for the initialization and loading processes of the module. The module is designed with module
+init entry point which ensures that the Pre-operational self-tests and CASTs are initiated
+automatically when the module is loaded.
+11.2 Administrator Guidance
+N/A
+11.3 Non-Administrator Guidance
+N/A
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 24 of 25
+
+12 Mitigation of Other Attacks
+The module does not implement security mechanisms to mitigate other attacks.
+©2026 Samsung Electronics Co., Ltd.
+This document can be reproduced and distributed only whole and intact, including this copyright notice.
+Page 25 of 25
