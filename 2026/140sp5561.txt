@@ -1,0 +1,1511 @@
+Northrop Grumman Corporation
+Ad Noctem Connect 2.3
+FIPS 140-3 Non-Proprietary Security Policy
+Version: 2.3
+Prepared for:
+Northrop Grumman Corporation
+2980 Fairview Park Drive
+Falls Church, VA 22042
+USA
+Alex Barron
+alex.barron@ngc.com
+Prepared by:
+www.teronlabs.com
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 1 of 43
+
+Table of Contents
+1 General ........................................................................................................................................................... 5
+1.1 Overview ................................................................................................................................................ 5
+1.2 Security Levels ....................................................................................................................................... 5
+2 Cryptographic Module Specification ........................................................................................................ 6
+2.1 Description ............................................................................................................................................. 6
+2.2 Tested and Vendor Affirmed Module Version and Identification ............................................... 7
+2.3 Excluded Components ......................................................................................................................... 8
+2.4 Modes of Operation ............................................................................................................................. 9
+2.5 Algorithms .............................................................................................................................................. 9
+2.6 Security Function Implementations ................................................................................................ 13
+2.7 Algorithm Specific Information ........................................................................................................ 15
+2.8 RBG and Entropy ................................................................................................................................ 16
+2.9 Key Generation ................................................................................................................................... 16
+2.10 Key Establishment ............................................................................................................................ 16
+2.11 Industry Protocols ............................................................................................................................ 16
+3 Cryptographic Module Interfaces ........................................................................................................... 17
+3.1 Ports and Interfaces ........................................................................................................................... 17
+4 Roles, Services, and Authentication ........................................................................................................ 18
+4.1 Authentication Methods.................................................................................................................... 18
+4.2 Roles ...................................................................................................................................................... 18
+4.3 Approved Services .............................................................................................................................. 18
+4.4 Non-Approved Services..................................................................................................................... 22
+4.5 External Software/Firmware Loaded .............................................................................................. 23
+5 Software/Firmware Security .................................................................................................................... 24
+5.1 Integrity Techniques ........................................................................................................................... 24
+5.2 Initiate on Demand ............................................................................................................................. 24
+6 Operational Environment ......................................................................................................................... 25
+6.1 Operational Environment Type and Requirements ..................................................................... 25
+6.2 Configuration Settings and Restrictions ......................................................................................... 25
+7 Physical Security ......................................................................................................................................... 26
+8 Non-Invasive Security ............................................................................................................................... 27
+9 Sensitive Security Parameters Management ........................................................................................ 28
+9.1 Storage Areas ....................................................................................................................................... 28
+9.2 SSP Input-Output Methods .............................................................................................................. 28
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 2 of 43
+
+9.3 SSP Zeroization Methods .................................................................................................................. 28
+9.4 SSPs ....................................................................................................................................................... 29
+10 Self-Tests ................................................................................................................................................... 35
+10.1 Pre-Operational Self-Tests ............................................................................................................. 35
+10.2 Conditional Self-Tests ..................................................................................................................... 35
+10.3 Periodic Self-Test Information ....................................................................................................... 36
+10.4 Error States ........................................................................................................................................ 37
+10.5 Operator Initiation of Self-Tests ................................................................................................... 38
+11 Life-Cycle Assurance ............................................................................................................................... 39
+11.1 Installation, Initialization, and Startup Procedures .................................................................... 39
+11.2 Administrator Guidance .................................................................................................................. 39
+11.3 Non-Administrator Guidance ......................................................................................................... 39
+11.4 End of Life .......................................................................................................................................... 42
+12 Mitigation of Other Attacks ................................................................................................................... 43
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 3 of 43
+
+List of Tables
+Table 1: Security Levels .................................................................................................................................. 5
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets) ....... 8
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid .......................................... 8
+Table 4: Modes List and Description ........................................................................................................... 9
+Table 5: Approved Algorithms ..................................................................................................................... 11
+Table 6: Vendor-Affirmed Algorithms ....................................................................................................... 12
+Table 7: Non-Approved, Not Allowed Algorithms .................................................................................. 13
+Table 8: Security Function Implementations ............................................................................................ 15
+Table 9: Entropy Certificates ....................................................................................................................... 16
+Table 10: Entropy Sources ........................................................................................................................... 16
+Table 11: Ports and Interfaces .................................................................................................................... 17
+Table 12: Roles ............................................................................................................................................... 18
+Table 13: Approved Services ....................................................................................................................... 22
+Table 14: Non-Approved Services.............................................................................................................. 22
+Table 15: Storage Areas ................................................................................................................................ 28
+Table 16: SSP Input-Output Methods ....................................................................................................... 28
+Table 17: SSP Zeroization Methods ........................................................................................................... 29
+Table 18: SSP Table 1 .................................................................................................................................... 30
+Table 19: SSP Table 2 .................................................................................................................................... 34
+Table 20: Pre-Operational Self-Tests ........................................................................................................ 35
+Table 21: Conditional Self-Tests ................................................................................................................. 36
+Table 22: Pre-Operational Periodic Information ..................................................................................... 36
+Table 23: Conditional Periodic Information .............................................................................................. 37
+Table 24: Error States ................................................................................................................................... 38
+List of Figures
+No table of figures entries found.
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 4 of 43
+
+1 General
+1.1 Overview
+The Northrup Grumman Ad Noctem Connect (the module) provides secure VPN connectivity for
+its users. The module enables users to communicate securely over untrusted networks. The
+module is a VPN Client application that uses a web-based interface for its configuration. The
+VPN client allows users to connect to VPN Gateway endpoints using IKEv2/IPsec.
+The module will be delivered pre-installed on Ad Noctem GB-100 Hardware platform. The
+module is unsupported on any other hardware platform. The certificate authority (CA) provides
+the module with x509 certificates. The module can connect to a VPN gateway that provides
+IKEv2/IPsec support. The gateway will need to be configured to support the parameters
+required by the module.
+1.2 Security Levels
+The Ad Noctem Connect Module is validated at the FIPS 140-3 section levels shown below.
+Section Title Security Level
+1 General 1
+2 Cryptographic module specification 1
+3 Cryptographic module interfaces 1
+4 Roles, services, and authentication 1
+5 Software/Firmware security 1
+6 Operational environment 1
+7 Physical security N/A
+8 Non-invasive security N/A
+9 Sensitive security parameter management 1
+10 Self-tests 1
+11 Life-cycle assurance 1
+12 Mitigation of other attacks N/A
+Overall Level 1
+Table 1: Security Levels
+The module has an overall security level of 1.
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 5 of 43
+
+2 Cryptographic Module Specification
+2.1 Description
+Purpose and Use:
+The Ad Noctem Connect 2.3 (the module) is a VPN Client application. It provides secure
+communication over untrusted networks. To provide this security, the module implements
+IKEv2/IPsec. It can be configured over a local, web-based interface.
+Module Type: Software
+Module Embodiment: Multi-Chip Standalone
+Cryptographic Boundary:
+The cryptographic boundary delimits the following software packages:
+• IKE Daemon (strongSwan 5.9.11)
+• IKE cryptographic plug-in/library (OpenSSL 1.1.1l)
+• IPsec support (Linux kernel 5.14.21)
+The above packages are bundled as a single package that comes preinstalled on the Ad Noctem
+GB-100 Hardware.
+The cryptographic boundary is depicted in the block diagram. The IKE Daemon components are
+highlighted in red, the IKE cryptographic plug-in/library component is highlighted in green, and
+the IPsec support component is highlighted in blue.
+Tested Operational Environment’s Physical Perimeter (TOEPP):
+The TOEPP of the module is defined as the Ad Noctem GB-100 Hardware platform running Ad
+Noctem Connect OS 2.3.
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 6 of 43
+
+Block Diagram
+2.2 Tested and Vendor Affirmed Module Version and Identification
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 7 of 43
+
+Tested Module Identification – Hardware:
+N/A for this module.
+Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets):
+Package or File Name Software/ Features Integrity
+Firmware Version Test
+/etc/adnoctem-release StrongSwan 5.9.11 N/A HMAC-
+/usr/lib/adnoctem-fipscheck.service.sh Kernel 5.14.21 SHA2-256
+/usr/lib/adnoctem/crypto-boundary.txt OpenSSL 1.1.1l
+StrongSwan:
+/usr/sbin/ipsec
+/usr/lib/ipsec/_updown
+/usr/lib/ipsec/charon
+/usr/lib/ipsec/pool
+/usr/lib/ipsec/starter
+/usr/lib/ipsec/stroke
+/usr/lib/ipsec/_fipscheck
+/usr/lib64/ipsec/libstrongswan.so.0.0.0
+/usr/lib64/ipsec/libcharon.so.0.0.0
+/usr/sbin/swanctl
+OpenSSL:
+/usr/lib64/ipsec/plugins/libstrongswan-openssl.so
+/usr/lib64/libcrypto.so.1.1
+Linux Kernel:
+/boot/vmlinux-5.14.21-150400.24.173-default
+*.ko files in /lib/modules/5.14.21-150400.24.173-
+default/kernel/arch/arm64/crypto/
+*.ko files in /lib/modules/5.14.21-150400.24.173-
+default/kernel/crypto/
+Table 2: Tested Module Identification – Software, Firmware, Hybrid (Executable Code Sets)
+Tested Operational Environments – Software, Firmware, Hybrid:
+Operating System Hardware Processors PAA/PAI Hypervisor or Host Version(s)
+Platform OS
+SUSE Enterprise Linux Micro GB-100 Arm Cortex- No 2.3
+OS 5.3 A53
+Table 3: Tested Operational Environments - Software, Firmware, Hybrid
+2.3 Excluded Components
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 8 of 43
+
+The module does not have excluded components.
+2.4 Modes of Operation
+Modes List and Description:
+The module supports both Approved and Non-Approved modes of operation, as described in the
+table below. Once operational, the module enters one of these modes depending on the service
+that has been executed. Upon execution of a service, the Approved Service Indicator can be
+queried to determine whether the module has executed an Approved Service and is therefore
+operating in the Approved mode.
+Details of the Approved Service Indicator can be found in section 11.2.
+Mode Name Description Types of Status Indicator
+Services
+Approved When the module is operating using approved Approved Approved Service
+services. Indicators
+Non- When the module is operating using non- Non-Approved Approved Service
+Approved approved services. Indicators
+Table 4: Modes List and Description
+Mode Change Instructions and Status:
+The module exits the approved mode when an operator configures the module to use non-
+approved algorithms.
+2.5 Algorithms
+Approved Algorithms:
+Algorithm CAVP Properties Reference
+Cert
+AES-CBC A7623, Direction - Decrypt, Encrypt SP 800-38A
+A7624 Key Length - 128, 192, 256
+AES-CCM A7624 Key Length - 128, 256 SP 800-38C
+Tag Length - 128, 64, 96
+IV Length - IV Length: 64, 96, 104
+Payload Length - Payload Length: 256
+AAD Length - AAD Length: 64, 96
+AES-CTR A7623 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 192, 256
+Payload Length - Payload Length: 8-128 Increment
+8
+Supports Counter larger than maximum value - No
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 9 of 43
+
+Algorithm CAVP Properties Reference
+Cert
+Incremental Counter - Yes
+Counter Tests Performed - Yes
+AES-ECB A7623 Direction - Decrypt, Encrypt SP 800-38A
+Key Length - 128, 256
+AES-GCM A7623 Direction - Decrypt, Encrypt SP 800-38D
+IV Generation - External
+IV Generation Mode - 8.2.1, 8.2.2
+Key Length - 128, 192, 256
+Tag Length - 128, 64, 96
+IV Length - IV Length: 96
+Payload Length - Payload Length: 120, 128, 248,
+256, Payload Length: 160-65536 Increment 8
+AAD Length - AAD Length: 64, 96
+AES-GCM A7624 Direction - Decrypt, Encrypt SP 800-38D
+IV Generation - External
+IV Generation Mode - 8.2.1
+Key Length - 128, 256
+Tag Length - 128, 64, 96
+IV Length - IV Length: 96
+Payload Length - Payload Length: 160-65536
+Increment 8
+AAD Length - AAD Length: 64, 96
+Counter DRBG A7623 Prediction Resistance - No SP 800-90A
+Supports Reseed - No Rev. 1
+Mode - AES-256
+Derivation Function Enabled - No
+Additional Input - Additional Input: 0
+Entropy Input - Entropy Input: 384
+Nonce - Nonce: 0
+Personalization String Length - Personalization
+String Length: 0
+Returned Bits - 256
+ECDSA KeyGen (FIPS186-5) A7623 Curve - P-224, P-256, P-384, P-521 FIPS 186-5
+Secret Generation Mode - testing candidates
+ECDSA KeyVer (FIPS186-5) A7623 Curve - P-224, P-256, P-384, P-521 FIPS 186-5
+ECDSA SigGen (FIPS186-5) A7623 Curve - P-224, P-256, P-384, P-521 FIPS 186-5
+Hash Algorithm - SHA2-256, SHA2-384, SHA2-
+512
+Component - No
+ECDSA SigVer (FIPS186-5) A7623 Component - No FIPS 186-5
+Curve - P-224, P-256, P-384, P-521
+Hash Algorithm - SHA2-256, SHA2-384, SHA2-
+512
+HMAC-SHA2-256 A7623, MAC - MAC: 256 FIPS 198-1
+A7624 Key Length - Key Length: 256-512 Increment 8
+HMAC-SHA2-384 A7623, MAC - MAC: 256-384 Increment 8 FIPS 198-1
+A7624 Key Length - Key Length: 256-1024 Increment 8
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 10 of 43
+
+Algorithm CAVP Properties Reference
+Cert
+HMAC-SHA2-512 A7623, MAC - MAC: 256-512 Increment 8 FIPS 198-1
+A7624 Key Length - Key Length: 256-1024 Increment 8
+KAS-ECC-SSC Sp800-56Ar3 A7623 Domain Parameter Generation Methods - P-224, SP 800-56A
+P-256, P-384, P-521 Rev. 3
+Hash Function Z - SHA2-512
+Scheme -
+onePassDh -
+KAS Role - initiator, responder
+KAS-FFC-SSC Sp800-56Ar3 A7623 Domain Parameter Generation Methods - MODP- SP 800-56A
+2048, MODP-3072, MODP-4096, MODP-6144, Rev. 3
+MODP-8192
+Scheme -
+dhEphem -
+KAS Role - initiator, responder
+KDF IKEv2 (CVL) A7623 Initiator Nonce Length - Initiator Nonce Length: SP 800-135
+128-2048 Increment 8 Rev. 1
+Responder Nonce Length - Responder Nonce
+Length: 128-2048 Increment 8
+Diffie-Hellman Shared Secret Length - Diffie-
+Hellman Shared Secret Length: 224-8192
+Increment 8
+Derived Keying Material Length - Derived Keying
+Material Length: 256-16384 Increment 8
+Derived Keying Material Child Length - Derived
+Keying Material Child Length: 160-16384
+Increment 8
+Hash Algorithm - SHA2-256, SHA2-384, SHA2-
+512
+RSA SigGen (FIPS186-5) A7623 Hash Pair - FIPS 186-5
+Hash Algorithm - SHA2-256
+Modulo - 2048, 3072, 4096
+Signature Type - pkcs1v1.5
+RSA SigVer (FIPS186-5) A7623 Hash Pair - FIPS 186-5
+Hash Algorithm - SHA2-256
+Modulo - 2048, 3072, 4096
+Signature Type - pkcs1v1.5
+Fixed Public Exponent - 010001
+Public Exponent Mode - fixed
+Safe Primes Key Generation, A7623 Safe Prime Groups - MODP-2048, MODP-3072, SP 800-56A
+Safe Primes Key Verification MODP-4096, MODP-6144, MODP-8192 Rev. 3
+SHA-1, SHA2-256, SHA2- A7624, Message Length - Message Length: 0-65536 FIPS 180-4
+384, SHA2-512 A7623 Increment 8
+Table 5: Approved Algorithms
+Vendor-Affirmed Algorithms:
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 11 of 43
+
+Name Properties Implementation Reference
+CKG Key Type:Asymmetric N/A SP800-133r2 Section 4, Example 1
+Table 6: Vendor-Affirmed Algorithms
+Non-Approved, Allowed Algorithms:
+N/A for this module.
+The module does not implement non-approved algorithms allowed in the approved mode of
+operation.
+Non-Approved, Allowed Algorithms with No Security Claimed:
+N/A for this module.
+The module does not implement non-approved algorithms allowed in the approved mode of
+operation with no security claimed.
+Non-Approved, Not Allowed Algorithms:
+Name Use and Function
+Triple DES Encryption Algorithms
+CAST-128 Encryption Algorithms
+Blowfish Encryption Algorithms
+Camellia Encryption Algorithms
+AES-GMAC with null encryption Authenticated Encryption
+(AEAD) Algorithms
+Camellia with CCM Authenticated Encryption
+(AEAD) Algorithms
+chacha20poly1305 Authenticated Encryption
+(AEAD) Algorithms
+HMAC-MD5, SHA1 Integrity Algorithms
+AES XCBC Integrity Algorithms
+AES CMAC Integrity Algorithms
+AES-GMAC for authentication Integrity Algorithms
+Diffie Hellman with modp768, modp1024, modp1536 Diffie Hellman
+Diffie Hellman with ecp224, ecp224bp, ecp256bp, ecp384bp, ecp512bp, EC
+curve25519, x25519, curve448, x448
+RSA Signatures with MD5, SHA-1, SHA-224, SHA-3 Signature Algorithms
+ECDSA Signatures with non-NIST curves Signature Algorithms
+EdDSA Signature Algorithms
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 12 of 43
+
+Table 7: Non-Approved, Not Allowed Algorithms
+
+Configuring any of the above algorithms results in the module entering the non-approved mode
+of operation.
+
+2.6 Security Function Implementations
+
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+IKEv2 KAS-ECC  KAS-Full  Key agreement scheme  IG:IG D.F Scenario 2 path (2), KAS-ECC-SSC
+|     |     | implemented for IKEv2                      | split                       | Sp800-56Ar3:  |
+| --- | --- | ------------------------------------------ | --------------------------- | ------------- |
+|     |     | using KAS-ECC and KDF Key Confirmation:No  |                             | (A7623)       |
+|     |     | IKEv2                                      | Key derivation:IG 2.4.B SP  | KDF IKEv2:    |
+|     |     |                                            | 800-135rev1 CVL             | (A7623)       |
+Caveat:Key establishment
+methodology provides
+between 128 and 256 bits of
+security strength
+IKEv2 KAS-FFC  KAS-Full  Key agreement scheme  IG:IG D.F Scenario 2 path (2), KAS-FFC-SSC
+|     |     | implemented for IKEv2                      | split                       | Sp800-56Ar3:  |
+| --- | --- | ------------------------------------------ | --------------------------- | ------------- |
+|     |     | using KAS-FFC and KDF Key Confirmation:No  |                             | (A7623)       |
+|     |     | IKEv2                                      | Key derivation:IG 2.4.B SP  | KDF IKEv2:    |
+|     |     |                                            | 800-135rev1 CVL             | (A7623)       |
+Caveat:Key establishment
+methodology provides
+between 128 and 256 bits of
+security strength
+| Block Cipher  | BC-UnAuth  | Data encryption in  |     | AES-CBC:  |
+| ------------- | ---------- | ------------------- | --- | --------- |
+| IKEv2         | BC-Auth    | IKEv2 protocol      |     | (A7623)   |
+AES-CCM:
+(A7623)
+AES-CTR:
+(A7623)
+AES-ECB:
+(A7623)
+AES-GCM:
+(A7623)
+HMAC-SHA2-
+256: (A7623)
+HMAC-SHA2-
+384: (A7623)
+HMAC-SHA2-
+512: (A7623)
+SHA2-256:
+(A7623)
+SHA2-384:
+(A7623)
+SHA2-512:
+(A7623)
+1.0   Non-Proprietary FIPS 140-3 Security Policy    Page 13 of 43
+
+| Name          | Type       | Description          | Properties  | Algorithms  |
+| ------------- | ---------- | -------------------- | ----------- | ----------- |
+| Block Cipher  | BC-UnAuth  | Data encryption for  |             | AES-CBC:    |
+| IPsec         | BC-Auth    | IPSec tunneling      |             | (A7624)     |
+AES-CCM:
+(A7624)
+AES-GCM:
+(A7624)
+HMAC-SHA2-
+256: (A7624)
+HMAC-SHA2-
+384: (A7624)
+HMAC-SHA2-
+512: (A7624)
+SHA2-256:
+(A7624)
+SHA2-384:
+(A7624)
+SHA2-512:
+(A7624)
+| IKEv2 KDF  | KAS-135KDF  | IKEv2 key derivation  |     | KDF IKEv2:  |
+| ---------- | ----------- | --------------------- | --- | ----------- |
+(A7623)
+IKEv2 KTS    transport via IKEv2  Standard:SP800-38F  AES-CBC:
+|     |     | Encryption  | IG D.G:Approved key       | (A7623)   |
+| --- | --- | ----------- | ------------------------- | --------- |
+|     |     |             | wrapping                  | AES-CCM:  |
+|     |     |             | Caveat:Key establishment  | (A7623)   |
+|     |     |             | methodology provides      | AES-CTR:  |
+between 128 and 256 bits of (A7623)
+|     |     |     | security strength  | AES-ECB:  |
+| --- | --- | --- | ------------------ | --------- |
+(A7623)
+AES-GCM:
+(A7623)
+HMAC-SHA2-
+256: (A7623)
+HMAC-SHA2-
+384: (A7623)
+HMAC-SHA2-
+512: (A7623)
+SHA2-256:
+(A7623)
+SHA2-384:
+(A7623)
+SHA2-512:
+(A7623)
+Generate  DRBG  Generate random bits  Standard:SP800-90Ar1  Counter DRBG:
+| random  |     | using the DRBG.  |     | (A7623)  |
+| ------- | --- | ---------------- | --- | -------- |
+KAS Key Pair  AsymKeyPair- Key pair generation for    Counter DRBG:
+| Generation  | KeyGen  | KAS ephemeral key  |     | (A7623)       |
+| ----------- | ------- | ------------------ | --- | ------------- |
+|             | CKG     | pairs              |     | ECDSA KeyGen  |
+(FIPS186-5):
+(A7623)
+ECDSA KeyVer
+(FIPS186-5):
+1.0   Non-Proprietary FIPS 140-3 Security Policy    Page 14 of 43
+
+| Name  | Type  | Description  | Properties  | Algorithms  |
+| ----- | ----- | ------------ | ----------- | ----------- |
+(A7623)
+Safe Primes Key
+Generation:
+(A7623)
+Safe Primes Key
+Verification:
+(A7623)
+CKG: ()
+| Message         | MAC  | Message authentication  |     | HMAC-SHA2-    |
+| --------------- | ---- | ----------------------- | --- | ------------- |
+| Authentication  |      | for in IKEv2            |     | 256: (A7623)  |
+HMAC-SHA2-
+384: (A7623)
+HMAC-SHA2-
+512: (A7623)
+SHA2-256:
+(A7623)
+SHA2-384:
+(A7623)
+SHA2-512:
+(A7623)
+| ECDSA         | DigSig-SigGen  | Digital signature  |     | ECDSA SigGen  |
+| ------------- | -------------- | ------------------ | --- | ------------- |
+| Signature     |                | generation         |     | (FIPS186-5):  |
+| Generation    |                |                    |     | (A7623)       |
+| ECDSA         | DigSig-SigVer  | Digital signature  |     | ECDSA SigVer  |
+| Signature     |                | verification       |     | (FIPS186-5):  |
+| Verification  |                |                    |     | (A7623)       |
+RSA Signature  DigSig-SigGen  Digital signature    RSA SigGen
+| Generation  |     | generation  |     | (FIPS186-5):  |
+| ----------- | --- | ----------- | --- | ------------- |
+(A7623)
+RSA Signature  DigSig-SigVer  Digital signature    RSA SigVer
+| Verification  |     | verification  |     | (FIPS186-5):  |
+| ------------- | --- | ------------- | --- | ------------- |
+(A7623)
+Table 8: Security Function Implementations
+
+2.7 Algorithm Specific Information
+
+AES-GCM IV uniqueness:
+The module employs AES-GCM for IKEv2 as per RFC 5282, and AES-GCM for IPsec as per
+RFC4106. The module uses RFC 7296 compliant IKEv2 to establish the shared secret SKEYSEED
+from which the AES-GCM encryption keys are derived. The construction of AES-GCM IVs is
+identical for both IKEv2 encryption and IPsec encryption.
+To ensure IV uniqueness as per IG C.H Scenario 1, the module employs proactive re-keying of
+Security Associations (SAs) triggered by packet, byte or time limits to establish new keys and
+reset IV counters before overflow can occur.
+
+1.0   Non-Proprietary FIPS 140-3 Security Policy    Page 15 of 43
+
+2.8 RBG and Entropy
+The module relies on entropy provided from the Infineon Trusted Platform Module 2.0 Entropy
+Source (E142), which is an SP 800-90B entropy source located within the TOEPP, but outside
+the cryptographic boundary.
+The entropy source contains 7.51729 per 8-bit output and is used to seed the DRBG with 256
+bits of entropy input and 128 bits for the nonce for a total security strength of 192-bits.
+The module claims I.G. 9.3.A scenario 1. (a) and includes the caveat: The module generates SSPs
+(e.g., keys) whose strengths are modified by available entropy.
+Cert Number Vendor Name
+Infineon E142
+Table 9: Entropy Certificates
+Name Type Operational Sample Entropy per Conditioning
+Environment Size Sample Component
+Infineon Trusted Platform Physical SLB 9672 8 bits 7.51729 N/A
+Module 2.0 Entropy Source
+Table 10: Entropy Sources
+2.9 Key Generation
+The module generates KAS-ECC and KAS-FFC key pairs compliant with SP800-56Arev3.
+Random values are generated in accordance with SP 800-133 Rev 2. The DRBG output is
+provided directly as input to the key generation algorithm implementations.
+2.10 Key Establishment
+The module implements key agreement methods in compliance with IG D.F Scenario 2 path (2)
+by separate testing of the computation of the shared secrets and the key derivation. The
+agreement methods implemented are:
+- SP 800-56Arev3: (Cofactor) Ephemeral Unified Model scheme with IKEv2 KDF.
+- SP 800-56Arev3: dhEphem scheme with IKEv2 KDF.
+2.11 Industry Protocols
+The module supports IPsec per RFC 4303 and IKEv2 per RFC 7296 industrial protocols. No parts
+of IKE protocols, other than the KDFs, have been tested by the CAVP and CMVP.
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 16 of 43
+
+3 Cryptographic Module Interfaces
+3.1 Ports and Interfaces
+The module supports Data Input, Data Output, Control Input and Status Output interfaces. The
+module does not support a Control Output or Power Interface.
+The IKE Daemon (/usr/lib/ipsec/charon) loads control input from configuration files stored in
+/etc/swanctl/swanctl.conf. The IKE Daemon also handles Data input/output for IKEv2/IPsec
+protocol data. The swanctl component provides control input and status output interfaces via
+CLI commands.
+Physical Port Logical Interface(s) Data That Passes
+N/A Data Input Keys via configuration file.
+IKEv2/IPsec protocol data.
+N/A Data Output IKEv2/IPsec protocol data
+N/A Control Input Configuration data via configuration file. CLI command invocation.
+N/A Status Output Status messages of the IKEv2 daemon and commands.
+Status of the protocol message processing.
+Table 11: Ports and Interfaces
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 17 of 43
+
+4 Roles, Services, and Authentication
+
+4.1 Authentication Methods
+The module does not implement operator authentication. The Crypto-Officer role is implicitly
+assumed when the module is initialized.
+N/A for this module.
+
+4.2 Roles
+| Name                 | Type Operator Type Authentication Methods  |     |     |     |
+| -------------------- | ------------------------------------------ | --- | --- | --- |
+| Crypto Officer Role  | CO                                         |     |     |     |
+Table 12: Roles
+
+The module does not support multiple concurrent operators.
+
+4.3 Approved Services
+The Approved Services are listed in the table below. Further details of the Approved Service
+Indicators can be found in section 11.2
+
+Name  Description  Indicator Inputs  Outputs  Security  SSP Access
+Functions
+Start IKEv2 Execution of the N/A  N/A  Success/Failure None  Crypto Officer
+| daemon  | IKEv2 daemon.  |     |     |     |
+| ------- | -------------- | --- | --- | --- |
+Connect  Load the VPN  LIST- Pre-shared keys Success/failure  IKEv2 KAS- Crypto Officer
+IKEv2  configuration  SAS-IKE  or asymmetric  ECC  - DRBG Seed: R
+|     | and initiate the  | key pairs      | IKEv2 KAS-    | - DRBG Entropy   |
+| --- | ----------------- | -------------- | ------------- | ---------------- |
+|     | IKEv2             | Configuration  | FFC           | Input: R         |
+|     | connection.       | data           | Block Cipher  | - DRBG V Value:  |
+|     |                   |                | IKEv2         | R,W              |
+|     |                   |                | IKEv2 KDF     | - DRBG Key       |
+|     |                   |                | Generate      | Value: R,W       |
+|     |                   |                | random        | - ECDH KAS       |
+|     |                   |                | KAS Key Pair  | Private Key:     |
+|     |                   |                | Generation    | G,W,R            |
+|     |                   |                | Message       | - ECDH KAS       |
+Authentication Public Key:
+|     |     |     | ECDSA          | G,W,R            |
+| --- | --- | --- | -------------- | ---------------- |
+|     |     |     | Signature      | - ECDH KAS       |
+|     |     |     | Generation     | Peer Key: R      |
+|     |     |     | ECDSA          | - DH KAS         |
+|     |     |     | Signature      | Private Key:     |
+|     |     |     | Verification   | G,W,R            |
+|     |     |     | RSA Signature  | - DH KAS Public  |
+|     |     |     | Generation     | Key: G,W,R       |
+|     |     |     | RSA Signature  | - DH KAS Peer    |
+1.0   Non-Proprietary FIPS 140-3 Security Policy    Page 18 of 43
+
+Name Description Indicator Inputs Outputs Security SSP Access
+Functions
+Verification Key: R
+IKEv2 KTS - SKEYSEED:
+G,W,R
+- IKEv2
+Derivation Key:
+G,W,R
+- IKEv2
+Encryption keys:
+G,W,R
+- IKEv2
+Authentication
+key: G,W,R
+- RSA Public
+Key: R
+- RSA Private
+Key: R
+- RSA Peer
+Public Key: R
+- ECDSA Public
+Key: R
+- ECDSA Private
+Key: R
+- ECDSA Peer
+Public Key: R
+- PSK: R
+- IKEv2 AES-
+GCM IV: G,W,R
+IPsec Encryption and LIST- Tunnel Encrypted Block Cipher Crypto Officer
+Tunnelling decryption of SAS-ESP encryption keys, traffic, IPsec - IPsec
+user data over Plaintext traffic, decrypted Encryption Key:
+the IPsec tunnel Encrypted traffic G,E
+traffic - IPsec
+Authentication
+Key: G
+- IPsec AES-
+GCM IV: G,W,R
+Teardown Teardown of N/A Connection Success/Failure None Crypto Officer
+connection Security identifier - ECDH KAS
+Associations Private Key: Z
+used for - ECDH KAS
+communication. Public Key: Z
+- ECDH KAS
+Peer Key: Z
+- DH KAS
+Private Key: Z
+- DH KAS Public
+Key: Z
+- DH KAS Peer
+Key: Z
+- SKEYSEED: Z
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 19 of 43
+
+Name Description Indicator Inputs Outputs Security SSP Access
+Functions
+- IKEv2
+Derivation Key:
+Z
+- IKEv2
+Encryption keys:
+Z
+- IKEv2
+Authentication
+key: Z
+Terminate Termination of N/A None Success/Failure None Crypto Officer
+IKEv2 IKEv2 daemon - DRBG Seed: Z
+daemon resulting in the - DRBG Entropy
+clearing of all Input: Z
+CSPs. - DRBG V Value:
+Z
+- DRBG Key
+Value: Z
+- ECDH KAS
+Private Key: Z
+- ECDH KAS
+Public Key: Z
+- ECDH KAS
+Peer Key: Z
+- DH KAS
+Private Key: Z
+- DH KAS Public
+Key: Z
+- DH KAS Peer
+Key: Z
+- SKEYSEED: Z
+- IKEv2
+Derivation Key:
+Z
+- IKEv2
+Encryption keys:
+Z
+- IKEv2
+Authentication
+key: Z
+- RSA Public
+Key: Z
+- RSA Private
+Key: Z
+- RSA Peer
+Public Key: Z
+- ECDSA Public
+Key: Z
+- ECDSA Private
+Key: Z
+- ECDSA Peer
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 20 of 43
+
+Name Description Indicator Inputs Outputs Security SSP Access
+Functions
+Public Key: Z
+- PSK: Z
+Perform On-demand None Crypto Officer
+Self-tests execution of
+self-tests by
+power cycling
+Zeroization Zeroization of N/A None Crypto Officer
+SSPs via power - DRBG Seed: Z
+cycling - DRBG Entropy
+Input: Z
+- DRBG V Value:
+Z
+- DRBG Key
+Value: Z
+- ECDH KAS
+Private Key: Z
+- ECDH KAS
+Public Key: Z
+- ECDH KAS
+Peer Key: Z
+- DH KAS
+Private Key: Z
+- DH KAS Public
+Key: Z
+- DH KAS Peer
+Key: Z
+- SKEYSEED: Z
+- IKEv2
+Derivation Key:
+Z
+- IKEv2
+Encryption keys:
+Z
+- IKEv2
+Authentication
+key: Z
+- RSA Public
+Key: Z
+- RSA Private
+Key: Z
+- RSA Peer
+Public Key: Z
+- ECDSA Public
+Key: Z
+- ECDSA Private
+Key: Z
+- ECDSA Peer
+Public Key: Z
+- PSK: Z
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 21 of 43
+
+Name Description Indicator Inputs Outputs Security SSP Access
+Functions
+Show Query the N/A swanctl --list- None Unauthenticated
+Status status of the sas
+current
+connections.
+Show Output the N/A cat None Unauthenticated
+Version module name /etc/adnoctem-
+and version release
+Table 13: Approved Services
+4.4 Non-Approved Services
+Name Description Algorithms Role
+Connect IKEv2 Load the VPN configuration and Diffie Hellman with modp768, modp1024, Crypto
+(non-approved) initiate the IKEv2 connection modp1536 Officer
+(using non-approved algorithms) Diffie Hellman with ecp224, ecp224bp,
+ecp256bp, ecp384bp, ecp512bp,
+curve25519, x25519, curve448, x448
+RSA Signatures with MD5, SHA-1, SHA-
+224, SHA-3
+ECDSA Signatures with non-NIST curves
+EdDSA
+Triple DES
+CAST-128
+Blowfish
+Camellia
+AES-GMAC with null encryption
+Camellia with CCM
+chacha20poly1305
+HMAC-MD5, SHA1
+AES XCBC
+AES CMAC
+AES-GMAC for authentication
+IPsec Encryption and decryption of user Triple DES Crypto
+Tunnelling data over the IPsec tunnel (using CAST-128 Officer
+(non-approved) non-approved algorihm) Blowfish
+Camellia
+AES-GMAC with null encryption
+Camellia with CCM
+chacha20poly1305
+HMAC-MD5, SHA1
+AES XCBC
+AES CMAC
+AES-GMAC for authentication
+Table 14: Non-Approved Services
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 22 of 43
+
+4.5 External Software/Firmware Loaded
+The module does not support external Software/Firmware Loading.
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 23 of 43
+
+5 Software/Firmware Security
+5.1 Integrity Techniques
+All software components within the cryptographic boundary are verified using an Approved
+integrity technique implemented within the cryptographic module itself. The module calculates a
+HMAC-SHA2-256 value calculated at run time with the value that was computed at build time,
+for each of the files within the cryptographic. If the MAC values do not match, the test fails, and
+the module enters the error state. The module’s integrity check is performed automatically at
+module instantiation, before the IKE daemon is initiated and without action from the module
+operator.
+5.2 Initiate on Demand
+The crypto-officer can initiate the pre-operational self-tests on demand by re-instantiating the
+module.
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 24 of 43
+
+6 Operational Environment
+6.1 Operational Environment Type and Requirements
+Type of Operational Environment: Modifiable
+The module is comprised of software which executes in a modifiable operational environment.
+The module has control over its own SSPs. Any additional SSPs loaded into the module are not
+available to other processes.
+The supported operating environments provide process isolation, with resource and memory
+protection that ensures that SSPs can be accessed and modified the module and trusted parts of
+the operational environment.
+6.2 Configuration Settings and Restrictions
+The module is delivered pre-installed and configured with the TOEPP as described in Section 2.2
+and Section 11.1. The OS is configured with a read-only file system and by default only allows
+for one instance of the module to execute at any given time.
+All operation and configuration of the module must adhere to the guidance detailed in Section
+11.
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 25 of 43
+
+7 Physical Security
+The module is comprised of Software only. Physical security is not applicable.
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 26 of 43
+
+8 Non-Invasive Security
+The module does not implement any non-invasive security mechanisms.
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 27 of 43
+
+9 Sensitive Security Parameters Management
+9.1 Storage Areas
+
+| Storage Area  | Description  |     |     |     | Persistence  |
+| ------------- | ------------ | --- | --- | --- | ------------ |
+| Name          |              |     |     |     | Type         |
+RAM  SSPs are stored temporarily for use by the module services while  Dynamic
+operational.
+Table 15: Storage Areas
+
+The module does not perform persistent storage of SSPs. The SSPs are temporarily stored in the
+RAM in plaintext form.
+Public and private keys for IKEv2 authentication are stored in the /etc/swanctl/x509 and
+/etc/swanctl/private directories, which are within the module’s physical perimeter, but outside
+its cryptographic boundary.
+
+9.2 SSP Input-Output Methods
+
+| Name  | From  | To  | Format  | Distribution  | Entry  SFI or    |
+| ----- | ----- | --- | ------- | ------------- | ---------------- |
+|       |       |     | Type    | Type          | Type  Algorithm  |
+Input: Configuration  File storage  RAM  Plaintext  Manual  Electronic
+within TOEPP
+Input: IKEv2 protocol  Network  RAM  Plaintext  Automated  Electronic
+interface
+Output: IKEv2  RAM  Network  Plaintext  Automated  Electronic
+| protocol  |     | interface  |     |     |     |
+| --------- | --- | ---------- | --- | --- | --- |
+Input: IKEv2  Network  RAM  Encrypted  Automated  Electronic Block Cipher
+| encrypted protocol  | interface  |     |     |     | IKEv2  |
+| ------------------- | ---------- | --- | --- | --- | ------ |
+Output: IKEv2  RAM  Network  Encrypted  Automated  Electronic Block Cipher
+| encrypted protocol  |     | interface  |     |     | IKEv2  |
+| ------------------- | --- | ---------- | --- | --- | ------ |
+Input: IPsec  Network  RAM  Encrypted  Automated  Electronic Block Cipher
+| encrypted protocol  | interface  |     |     |     | IPsec  |
+| ------------------- | ---------- | --- | --- | --- | ------ |
+Output: IPsec  RAM  Network  Encrypted  Automated  Electronic Block Cipher
+| encrypted protocol  |     | interface  |     |     | IPsec  |
+| ------------------- | --- | ---------- | --- | --- | ------ |
+Table 16: SSP Input-Output Methods
+
+9.3 SSP Zeroization Methods
+When zeroizing SSPs by removing power from the module, the operator must maintain control
+of the module.
+
+1.0   Non-Proprietary FIPS 140-3 Security Policy    Page 28 of 43
+
+| Zeroization  | Description  | Rationale  |     |     | Operator Initiation  |     |
+| ------------ | ------------ | ---------- | --- | --- | -------------------- | --- |
+Method
+Remove power  The module is  All SSPs are stored in memory only,  Operator removes
+from the module  powered down.  and are cleared when power is  power from the module.
+removed.
+Close IKEv2  IKEv2 connection is  SSPs in memory are overwritten with  IKEv2 connection is
+connection  closed  zeroes, making them irretrievable.  closed.
+Terminate IKEv2  The IKEv2 daemon  SSPs in memory are overwritten with  IKEv2 Daemon is
+daemon  is terminated.  zeroes, making them irretrievable.  terminated.
+Table 17: SSP Zeroization Methods
+
+9.4 SSPs
+
+Name  Description  Size -  Type -  Generated  Established  Used By
+|            |                   | Strength  | Category    | By  | By  |           |
+| ---------- | ----------------- | --------- | ----------- | --- | --- | --------- |
+| DRBG Seed  | Seeding material  | -         | Seed - CSP  |     |     | Generate  |
+|            | for DRBG          |           |             |     |     | random    |
+DRBG Entropy  Entropy input for  256 bits -  Entropy      Generate
+| Input  | DRBG  | 192 bits  | Input - CSP  |     |     | random  |
+| ------ | ----- | --------- | ------------ | --- | --- | ------- |
+DRBG V Value  Internal state  -  DRBG State  Generate    Generate
+|     | values for DRBG  |     | - CSP  | random  |     | random  |
+| --- | ---------------- | --- | ------ | ------- | --- | ------- |
+DRBG Key  Internal state  -  DRBG State  Generate    Generate
+| Value  | value for DRBG  |     | - CSP  | random  |     | random  |
+| ------ | --------------- | --- | ------ | ------- | --- | ------- |
+ECDH KAS  IKEv2 KAS  256-521  Private Key - KAS Key    IKEv2 KAS-ECC
+| Private Key  | Ephemeral ECDH  | bits - 128   | CSP           | Pair        |     |     |
+| ------------ | --------------- | ------------ | ------------- | ----------- | --- | --- |
+|              | Private Key     | to 256 bits  |               | Generation  |     |     |
+| ECDH KAS     | IKEv2 KAS       | 256-521      | Public Key -  | KAS Key     |     |     |
+| Public Key   | Ephemeral ECDH  | bits - 128   | PSP           | Pair        |     |     |
+|              | Public Key      | to 256 bits  |               | Generation  |     |     |
+ECDH KAS  IKEv2 KAS  256-521  Public Key -      IKEv2 KAS-ECC
+| Peer Key  | Ephemeral Peer   | bits - 128   | PSP  |     |     |     |
+| --------- | ---------------- | ------------ | ---- | --- | --- | --- |
+|           | ECDH Public Key  | to 256 bits  |      |     |     |     |
+DH KAS Private IKEv2 KAS  2048-4096 Private Key - KAS Key    IKEv2 KAS-FFC
+| Key  | Ephemeral DH  | bits - 112   | CSP  | Pair        |     |     |
+| ---- | ------------- | ------------ | ---- | ----------- | --- | --- |
+|      | Private Key   | to 152 bits  |      | Generation  |     |     |
+DH KAS Public  IKEv2 KAS  2048-4096 Public Key -  KAS Key
+| Key  | Ephemeral DH  | bits - 112   | PSP  | Pair        |     |     |
+| ---- | ------------- | ------------ | ---- | ----------- | --- | --- |
+|      | Public Key    | to 152 bits  |      | Generation  |     |     |
+DH KAS Peer  IKEv2 KAS  2048-4096 Public Key -      IKEv2 KAS-FFC
+| Key  | Ephemeral Peer  | bits - 112   | PSP  |     |     |     |
+| ---- | --------------- | ------------ | ---- | --- | --- | --- |
+|      | DH Public Key   | to 152 bits  |      |     |     |     |
+1.0   Non-Proprietary FIPS 140-3 Security Policy    Page 29 of 43
+
+Name  Description  Size -  Type -  Generated  Established  Used By
+|     |     | Strength  | Category  | By  | By  |     |
+| --- | --- | --------- | --------- | --- | --- | --- |
+SKEYSEED  IKEv2 KAS derived -  Symmetric    IKEv2 KAS- IKEv2 KDF
+|     | key material  |     | Key Material  |     | ECC        |     |
+| --- | ------------- | --- | ------------- | --- | ---------- | --- |
+|     |               |     | - CSP         |     | IKEv2 KAS- |     |
+FFC
+| IKEv2           | IKEv2 SK_d for  | -   | Symmetric  |     | IKEv2 KDF  |     |
+| --------------- | --------------- | --- | ---------- | --- | ---------- | --- |
+| Derivation Key  | derivation of   |     | Key - CSP  |     |            |     |
+Encryption keys
+IKEv2  SK_e Key for  -  Symmetric    IKEv2 KDF  Block Cipher
+| Encryption keys encryption of  |     |     | Key - CSP  |     |     | IKEv2  |
+| ------------------------------ | --- | --- | ---------- | --- | --- | ------ |
+IKEv2 messages
+IKEv2  SK_e Key for  IKEv2  Symmetric    IKEv2 KDF  Block Cipher
+Authentication  authentication of  SK_a Key -  Key - CSP  IKEv2
+| key  | IKEv2 messages  |     |     |     |     |     |
+| ---- | --------------- | --- | --- | --- | --- | --- |
+IPsec  Encryption key for -  Symmetric    IKEv2 KDF  Block Cipher
+| Encryption Key  | encrypting IPsec  |     | Key - CSP  |     |     | IPsec  |
+| --------------- | ----------------- | --- | ---------- | --- | --- | ------ |
+packets
+IPsec  Authentication  -  Symmetric    IKEv2 KDF  Block Cipher
+| Authentication  | key for encrypting  |           | Key - CSP     |     |     | IPsec  |
+| --------------- | ------------------- | --------- | ------------- | --- | --- | ------ |
+| Key             | IPsec packets       |           |               |     |     |        |
+| RSA Public Key  | RSA                 | - 112 to  | Public Key -  |     |     |        |
+|                 | Authentication      | 152 bits  | PSP           |     |     |        |
+Public key
+| RSA Private  | RSA             | - 112 to  | Private Key -   |     |     | RSA Signature  |
+| ------------ | --------------- | --------- | --------------- | --- | --- | -------------- |
+| Key          | Authentication  | 152 bits  | CSP             |     |     | Generation     |
+Private key
+RSA Peer Public RSA Peer  - 112 to  Public Key -      RSA Signature
+| Key  | Authentication  | 152 bits  | PSP  |     |     | Verification  |
+| ---- | --------------- | --------- | ---- | --- | --- | ------------- |
+Key
+| ECDSA Public   | ECDSA           | 256-521      | Public Key -    |     |     |                 |
+| -------------- | --------------- | ------------ | --------------- | --- | --- | --------------- |
+| Key            | Authentication  | bits - 128   | PSP             |     |     |                 |
+|                | Public key      | to 256 bits  |                 |     |     |                 |
+| ECDSA Private  | ECDSA           | 256-521      | Private Key -   |     |     | ECDSA           |
+| Key            | Authentication  | bits - 128   | CSP             |     |     | Signature       |
+|                | Private key     | to 256 bits  |                 |     |     | Generation      |
+| ECDSA Peer     | ECDSA Peer      | 256-521      | Public Key -    |     |     | ECDSA           |
+| Public Key     | Authentication  | bits - 128   | PSP             |     |     | Signature       |
+|                | Public Key      | to 256 bits  |                 |     |     | Verification    |
+| PSK            | Pre-shared      | -            | Symmetric       |     |     | Message         |
+|                | Authentication  |              | Key - CSP       |     |     | Authentication  |
+key
+| IKEv2 AES-        | IV  | 96 bits -  | Public Key -  |     |     | Block Cipher  |
+| ----------------- | --- | ---------- | ------------- | --- | --- | ------------- |
+| GCM IV            |     |            | PSP           |     |     | IKEv2         |
+| IPsec AES-GCM IV  |     | 96 bits -  | Public Key -  |     |     | Block Cipher  |
+| IV                |     |            | PSP           |     |     | IPsec         |
+Table 18: SSP Table 1
+1.0   Non-Proprietary FIPS 140-3 Security Policy    Page 30 of 43
+
+Name  Input - Output  Storage  Storage  Zeroization  Related SSPs
+Duration
+DRBG Seed    RAM:Plaintext Ex  Remove  Derived From:DRBG Entropy
+|     |     |     | power from  | Input  |
+| --- | --- | --- | ----------- | ------ |
+the module
+Terminate
+IKEv2 daemon
+| DRBG Entropy  |     | RAM:Plaintext   | Remove      |     |
+| ------------- | --- | --------------- | ----------- | --- |
+| Input         |     |                 | power from  |     |
+the module
+Terminate
+IKEv2 daemon
+DRBG V Value    RAM:Plaintext   Remove  DRBG Seed:Derived From
+|     |     |     | power from  | DRBG Key Value:Paired With  |
+| --- | --- | --- | ----------- | --------------------------- |
+the module
+Terminate
+IKEv2 daemon
+| DRBG Key  |     | RAM:Plaintext   | Remove      | DRBG Seed:Derived From    |
+| --------- | --- | --------------- | ----------- | ------------------------- |
+| Value     |     |                 | power from  | DRBG V Value:Paired With  |
+the module
+Terminate
+IKEv2 daemon
+| ECDH KAS     |     | RAM:Plaintext   | Remove      | Paired With:ECDH KAS  |
+| ------------ | --- | --------------- | ----------- | --------------------- |
+| Private Key  |     |                 | power from  | Public Key            |
+the module
+Terminate
+IKEv2 daemon
+Close IKEv2
+connection
+ECDH KAS  Output: IKEv2  RAM:Plaintext   Remove  Paired With:ECDH KAS
+| Public Key  | protocol  |     | power from  | Private Key  |
+| ----------- | --------- | --- | ----------- | ------------ |
+the module
+Terminate
+IKEv2 daemon
+Close IKEv2
+connection
+| ECDH KAS Peer Input: IKEv2  |           | RAM:Plaintext   | Remove      |     |
+| --------------------------- | --------- | --------------- | ----------- | --- |
+| Key                         | protocol  |                 | power from  |     |
+the module
+Terminate
+IKEv2 daemon
+Close IKEv2
+connection
+DH KAS Private   RAM:Plaintext   Remove  Paired With:DH KAS Public
+| Key  |     |     | power from  | Key  |
+| ---- | --- | --- | ----------- | ---- |
+the module
+Terminate
+IKEv2 daemon
+1.0   Non-Proprietary FIPS 140-3 Security Policy    Page 31 of 43
+
+Name  Input - Output  Storage  Storage  Zeroization  Related SSPs
+Duration
+Close IKEv2
+connection
+DH KAS Public  Output: IKEv2  RAM:Plaintext   Remove  Paired With:DH KAS Private
+| Key  | protocol  |     | power from  | Key  |
+| ---- | --------- | --- | ----------- | ---- |
+the module
+Terminate
+IKEv2 daemon
+Close IKEv2
+connection
+| DH KAS Peer  | Input: IKEv2  | RAM:Plaintext   | Remove      |     |
+| ------------ | ------------- | --------------- | ----------- | --- |
+| Key          | protocol      |                 | power from  |     |
+the module
+Terminate
+IKEv2 daemon
+Close IKEv2
+connection
+| SKEYSEED  |     | RAM:Plaintext   | Remove      | Derived From:ECDH KAS       |
+| --------- | --- | --------------- | ----------- | --------------------------- |
+|           |     |                 | power from  | Private Key, ECDH KAS Peer  |
+|           |     |                 | the module  | Key, DH KAS Private Key,    |
+|           |     |                 | Terminate   | DH KAS Peer Key             |
+IKEv2 daemon
+Close IKEv2
+connection
+| IKEv2           |     | RAM:Plaintext   | Remove      | Derived From:SKEYSEED  |
+| --------------- | --- | --------------- | ----------- | ---------------------- |
+| Derivation Key  |     |                 | power from  |                        |
+the module
+Terminate
+IKEv2 daemon
+Close IKEv2
+connection
+| IKEv2            |     | RAM:Plaintext   | Remove      | Derived From:IKEv2  |
+| ---------------- | --- | --------------- | ----------- | ------------------- |
+| Encryption keys  |     |                 | power from  | Derivation Key      |
+the module
+Terminate
+IKEv2 daemon
+Close IKEv2
+connection
+| IKEv2           |     | RAM:Plaintext   | Remove      | Derived From:IKEv2  |
+| --------------- | --- | --------------- | ----------- | ------------------- |
+| Authentication  |     |                 | power from  | Derivation Key      |
+| key             |     |                 | the module  |                     |
+Terminate
+IKEv2 daemon
+Close IKEv2
+connection
+| IPsec           |     | RAM:Plaintext   | Remove      | Derived From:IKEv2  |
+| --------------- | --- | --------------- | ----------- | ------------------- |
+| Encryption Key  |     |                 | power from  | Derivation Key      |
+the module
+Terminate
+1.0   Non-Proprietary FIPS 140-3 Security Policy    Page 32 of 43
+
+Name  Input - Output  Storage  Storage  Zeroization  Related SSPs
+Duration
+IKEv2 daemon
+Close IKEv2
+connection
+| IPsec           |     | RAM:Plaintext   | Remove      | Derived From:IKEv2  |
+| --------------- | --- | --------------- | ----------- | ------------------- |
+| Authentication  |     |                 | power from  | Derivation Key      |
+| Key             |     |                 | the module  |                     |
+Terminate
+IKEv2 daemon
+Close IKEv2
+connection
+RSA Public Key  Input:  RAM:Plaintext   Remove  Paired With:RSA Private Key
+|     | Configuration  |     | power from    |     |
+| --- | -------------- | --- | ------------- | --- |
+|     | Output: IKEv2  |     | the module    |     |
+|     | encrypted      |     | Terminate     |     |
+|     | protocol       |     | IKEv2 daemon  |     |
+RSA Private Key Input:  RAM:Plaintext   Remove  Paired With:RSA Public Key
+|     | Configuration  |     | power from  |     |
+| --- | -------------- | --- | ----------- | --- |
+the module
+Terminate
+IKEv2 daemon
+| RSA Peer Public Input: IKEv2  |            | RAM:Plaintext   | Remove      |     |
+| ----------------------------- | ---------- | --------------- | ----------- | --- |
+| Key                           | encrypted  |                 | power from  |     |
+|                               | protocol   |                 | the module  |     |
+Terminate
+IKEv2 daemon
+Close IKEv2
+connection
+ECDSA Public  Input:  RAM:Plaintext   Remove  Paired With:ECDSA Private
+| Key  | Configuration  |     | power from    | Key  |
+| ---- | -------------- | --- | ------------- | ---- |
+|      | Output: IKEv2  |     | the module    |      |
+|      | encrypted      |     | Terminate     |      |
+|      | protocol       |     | IKEv2 daemon  |      |
+ECDSA Private  Input:  RAM:Plaintext   Remove  Paired With:ECDSA Public
+| Key  | Configuration  |     | power from  | Key  |
+| ---- | -------------- | --- | ----------- | ---- |
+the module
+Terminate
+IKEv2 daemon
+| ECDSA Peer  | Input: IKEv2  | RAM:Plaintext   | Remove      |     |
+| ----------- | ------------- | --------------- | ----------- | --- |
+| Public Key  | encrypted     |                 | power from  |     |
+|             | protocol      |                 | the module  |     |
+Terminate
+IKEv2 daemon
+Close IKEv2
+connection
+| PSK  | Input:         | RAM:Plaintext   | Remove      |     |
+| ---- | -------------- | --------------- | ----------- | --- |
+|      | Configuration  |                 | power from  |     |
+the module
+1.0   Non-Proprietary FIPS 140-3 Security Policy    Page 33 of 43
+
+Name  Input - Output  Storage  Storage  Zeroization  Related SSPs
+Duration
+Terminate
+IKEv2 daemon
+| IKEv2 AES- | Input: IKEv2   | RAM:Plaintext   | Remove        |     |
+| ---------- | -------------- | --------------- | ------------- | --- |
+| GCM IV     | encrypted      |                 | power from    |     |
+|            | protocol       |                 | the module    |     |
+|            | Output: IKEv2  |                 | Terminate     |     |
+|            | encrypted      |                 | IKEv2 daemon  |     |
+|            | protocol       |                 | Close IKEv2   |     |
+connection
+| IPsec AES-GCM Input: IPsec  |                | RAM:Plaintext   | Remove        |     |
+| --------------------------- | -------------- | --------------- | ------------- | --- |
+| IV                          | encrypted      |                 | power from    |     |
+|                             | protocol       |                 | the module    |     |
+|                             | Output: IPsec  |                 | Terminate     |     |
+|                             | encrypted      |                 | IKEv2 daemon  |     |
+|                             | protocol       |                 | Close IKEv2   |     |
+connection
+Table 19: SSP Table 2
+
+1.0   Non-Proprietary FIPS 140-3 Security Policy    Page 34 of 43
+
+10 Self-Tests
+10.1 Pre-Operational Self-Tests
+Algorithm Test Test Test Type Indicator Details
+or Test Properties Method
+HMAC- HMAC- KAT SW/FW Module HMAC-SHA2-256 performed on all
+SHA2-256 SHA2-256 Integrity becomes files within the crypto boundary and
+operational compared to known digests.
+Table 20: Pre-Operational Self-Tests
+The pre-operation self-tests are performed immediately upon the module powering on. The
+module is not operational until all pre-operational self-tests have passed.
+10.2 Conditional Self-Tests
+Algorithm or Test Test Properties Test Test Indicator Details Conditions
+Method Type
+SHA2-256 (A7623) - KAT CAST Module started Hash Module load
+SHA2-512 (A7623) - KAT CAST Module started Hash Module load
+IKEv2 KDF (A7623) SHA2-256 KAT CAST Module started Derive Module load
+HMAC-SHA2-256 160-bit key KAT CAST Module started Compute MAC Module load
+(A7623)
+AES-ECB (A7623) 128-bit key KAT CAST Module started Encrypt Module load
+Encrypt
+AES-ECB (A7623) 128-bit key KAT CAST Module started Decrypt Module load
+Decrypt
+AES-GCM (A7623) 256-bit key KAT CAST Module started Encrypt Module load
+Encrypt
+AES-GCM (A7623) 256-bit key KAT CAST Module started Decrypt Module load
+Decrypt
+Counter DRBG AES256 KAT CAST Module started Instantiate, Module load
+(A7623) Reseed, Generate
+ECDSA SigGen SHA2-256, KAT CAST Module started Sign Module load
+(FIPS186-5) (A7623) secp256k1
+ECDSA SigVer SHA2-256, KAT CAST Module started Verify Module load
+(FIPS186-5) (A7623) secp256k1
+RSA SigGen SHA2-256, KAT CAST Module started Sign Module load
+(FIPS186-5) (A7623) 2048
+RSA SigVer SHA2-256, KAT CAST Module started Verify Module load
+(FIPS186-5) (A7623) 2048
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 35 of 43
+
+Algorithm or Test Test Properties Test Test Indicator Details Conditions
+Method Type
+KAS-ECC-SSC P-256 KAT CAST Module started Compute Shared Module load
+Sp800-56Ar3 Secret
+(A7623)
+KAS-FFC-SSC 2048-bit KAT CAST Module started Compute Shared Module load
+Sp800-56Ar3 secret
+(A7623)
+ECDH PCT PCT PCT Connection Sign/Verify Key pair
+successful generated
+DH PCT PCT PCT Connection Compute public Key pair
+successful key generated
+AES-CBC (A7624) 128,192, 256 KAT CAST Module started Encrypt Module load
+Encrypt
+AES-CBC (A7624) 128,192, 256 KAT CAST Module started Decrypt Module load
+Decrypt
+AES-GCM (A7624) 128,192, 256 KAT CAST Module started Encrypt Module load
+Encrypt
+AES-GCM (A7624) 128,192, 256 KAT CAST Module started Decrypt Module load
+Decrypt
+AES-CCM (A7624) 128,192, 256 KAT CAST Module started Encrypt Module load
+Encrypt
+AES-CCM (A7624) 128,192, 256 KAT CAST Module started Decrypt Module load
+Decrypt
+HMAC-SHA2-256 KAT CAST Module started Compute MAC Module load
+(A7624)
+HMAC-SHA2-384 KAT CAST Module started Compute MAC Module load
+(A7624)
+HMAC-SHA2-512 KAT CAST Module started Compute MAC Module load
+(A7624)
+SHA2-256 (A7624) KAT CAST Module started Hash Module load
+SHA2-384 (A7624) KAT CAST Module started Hash Module load
+SHA2-512 (A7624) KAT CAST Module started Hash Module load
+Table 21: Conditional Self-Tests
+The module performs all Known Answer Tests for the above approved cryptographic algorithms
+immediately upon module initialization.
+10.3 Periodic Self-Test Information
+Algorithm or Test Test Method Test Type Period Periodic Method
+HMAC-SHA2-256 KAT SW/FW Integrity On-Demand Reboot
+Table 22: Pre-Operational Periodic Information
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 36 of 43
+
+Algorithm or Test  Test Method Test Type Period  Periodic Method
+| SHA2-256 (A7623)         | KAT  | CAST  On demand Manual  |
+| ------------------------ | ---- | ----------------------- |
+| SHA2-512 (A7623)         | KAT  | CAST  On demand Manual  |
+| IKEv2 KDF (A7623)        | KAT  | CAST  On demand Manual  |
+| HMAC-SHA2-256 (A7623)    | KAT  | CAST  On demand Manual  |
+| AES-ECB (A7623) Encrypt  | KAT  | CAST  On demand Manual  |
+| AES-ECB (A7623) Decrypt  | KAT  | CAST  On demand Manual  |
+| AES-GCM (A7623) Encrypt  | KAT  | CAST  On demand Manual  |
+| AES-GCM (A7623) Decrypt  | KAT  | CAST  On demand Manual  |
+| Counter DRBG (A7623)     | KAT  | CAST  On demand Manual  |
+ECDSA SigGen (FIPS186-5) (A7623)  KAT  CAST  On demand Manual
+ECDSA SigVer (FIPS186-5) (A7623)  KAT  CAST  On demand Manual
+| RSA SigGen (FIPS186-5) (A7623)       | KAT  | CAST  On demand Manual  |
+| ------------------------------------ | ---- | ----------------------- |
+| RSA SigVer (FIPS186-5) (A7623)       | KAT  | CAST  On demand Manual  |
+| KAS-ECC-SSC Sp800-56Ar3 (A7623) KAT  |      | CAST  On demand Manual  |
+| KAS-FFC-SSC Sp800-56Ar3 (A7623) KAT  |      | CAST  On demand Manual  |
+| ECDH PCT                             | PCT  | PCT  On demand Manual   |
+| DH PCT                               | PCT  | PCT  On demand Manual   |
+| AES-CBC (A7624) Encrypt              | KAT  | CAST  On demand Manual  |
+| AES-CBC (A7624) Decrypt              | KAT  | CAST  On demand Manual  |
+| AES-GCM (A7624) Encrypt              | KAT  | CAST  On demand Manual  |
+| AES-GCM (A7624) Decrypt              | KAT  | CAST  On demand Manual  |
+| AES-CCM (A7624) Encrypt              | KAT  | CAST  On demand Manual  |
+| AES-CCM (A7624) Decrypt              | KAT  | CAST  On demand Manual  |
+| HMAC-SHA2-256 (A7624)                | KAT  | CAST  On demand Manual  |
+| HMAC-SHA2-384 (A7624)                | KAT  | CAST  On demand Manual  |
+| HMAC-SHA2-512 (A7624)                | KAT  | CAST  On demand Manual  |
+| SHA2-256 (A7624)                     | KAT  | CAST  On demand Manual  |
+| SHA2-384 (A7624)                     | KAT  | CAST  On demand Manual  |
+| SHA2-512 (A7624)                     | KAT  | CAST  On demand Manual  |
+Table 23: Conditional Periodic Information
+
+The module does not implement any periodic self-tests.
+
+10.4 Error States
+During the Hard Error state, the entire module, including the IKE Daemon and swanctl interfaces
+are uninitialized, meaning the module has no operational interfaces.
+
+1.0   Non-Proprietary FIPS 140-3 Security Policy    Page 37 of 43
+
+Failure of the pre-operational self-tests and CASTs results in the module failing to initialize.
+Failure of either the ECDH or DH PCTs results in the module immediately terminating.
+To recover from the error state, the module must be restarted and perform self-tests again. If the
+module cannot recover from the error state, the operator must contact the vendor.
+Name Description Conditions Recovery Indicator
+Method
+Hard Module is in an inoperable state. Any pre-operational or Power cycle The charon
+Error No services are available in this conditional self-test module. daemon is not
+state. failure. running
+Table 24: Error States
+10.5 Operator Initiation of Self-Tests
+All self-tests can be performed by re-initializing the module, or rebooting the host device.
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 38 of 43
+
+11 Life-Cycle Assurance
+11.1 Installation, Initialization, and Startup Procedures
+The module is preinstalled on the Ad Noctem GB-100 Hardware. There are no installation steps
+specific to the module.
+Upon receipt of the Module Platform, the end user should be able to power-on the GB-100
+device (TOEPP) and after successfully boot, initialize the module and verify that it is running:
+systemctl start strongswan
+If the module is running, all pre-operational and conditional algorithm self-tests have been run
+successfully.
+11.2 Administrator Guidance
+The module is delivered in the approved mode by the vendor. It is pre-configured with:
+• connection templates
+• endpoint details for connection
+• credentials for the endpoint
+The module configuration is stored on the device under the directory /etc/swanctl/swanctl.conf.
+It may be edited by the crypto-officer. If the configuration is changed, the module must be
+rebooted by the operator before using any approved or non-approved services.
+The module must be configured and run using only the approved algorithms. Using any of the
+VPN functionality with non-approved functions results in the module entering the non-approved
+mode.
+All configuration data within /etc/swanctl/swanctl.conf must adhere to strongSwan
+documentation.
+The operator must ensure that no authentication data, SSPs or configurations are shared
+between the approved and non-approved mode. If the operator intends to switch between
+modes, a new configuration that does not reuse any authentication data or SSPs must be used.
+To ensure AES-GCM IV uniqueness, the module configuration must include:
+• The esn = yes flag to ensure that Extended Sequence Numbers (ESN) are enabled.
+• Sufficiently low rekey_time to enforce IKE SA rekeying after a given time.
+• Sufficiently low life_time, life_bytes, life_packets to limit the lifetime of IKE SAs.
+11.3 Non-Administrator Guidance
+The module is delivered pre-installed and pre-configured. The end user should verify that the
+module is operating in the approved mode by checking the approved service indicators.
+Show Status
+The status of the module can be obtained from the command swanctl --list-sas, which
+outputs all active IKE and IPsec Security Associations.
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 39 of 43
+
+Show Version
+The module version should be obtained from the command cat /etc/adnoctem-release, which
+outputs the module version, along with the board support package version.
+The output of this command shows both the version of the module, and the board support
+package. The version of the module is the ADNOCTEM_VERSION.
+Approved Service Indicators
+The LIST-SAS-IKE and LIST-SAS-ESP indicators are obtained by executing the swanctl -–list-sas
+command, which outputs the established connection algorithms. The operator can query the
+connection information to determine whether an Approved service has been invoked.
+The LIST-SAS-IKE indicator is the section of the command output which specifies ciphersuite
+algorithms used for the IKEv2 connection. If all algorithms are Approved, then the service is
+deemed also Approved. The LIST-SAS-IKE indicator consists of three components:
+Authentication Encryption, Pseudo-Random Functions, and Diffie-Hellman groups. The approved
+algorithms, as output by the LIST-SAS-IKE indicator, are as follows:
+Authenticated Encryption:
+- AES_GCM_16-128
+- AES_GCM_16-192
+- AES_GCM_16-256
+- AES_CCM_128
+- AES_CCM_192
+- AES_CCM_256
+- AES_CTR_128
+- AES_CBC-128/HMAC_SHA2_512_256
+- AES_CBC-128/HMAC_SHA2_384_192
+- AES_CBC-128/HMAC_SHA2_256_128
+- AES_CBC-192/HMAC_SHA2_512_256
+- AES_CBC-192/HMAC_SHA2_384_192
+- AES_CBC-192/HMAC_SHA2_256_128
+- AES_CTR-128/HMAC_SHA2_512_256
+- AES_CTR-128/HMAC_SHA2_384_192
+- AES_CTR-128/HMAC_SHA2_256_128
+- AES_CTR-192/HMAC_SHA2_512_256
+- AES_CTR-192/HMAC_SHA2_384_192
+- AES_CTR-192/HMAC_SHA2_256_128
+- AES_CTR-256/HMAC_SHA2_512_256
+- AES_CTR-256/HMAC_SHA2_384_192
+- AES_CTR-256/HMAC_SHA2_256_128
+Pseudo-Random Functions:
+- PRF_HMAC_SHA2_256
+- PRF_HMAC_SHA2_384
+- PRF_HMAC_SHA2_512
+Diffie-Hellman groups:
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 40 of 43
+
+- ECP_224
+- ECP_256
+- ECP_384
+- ECP_521
+- MODP_2048
+- MODP_3072
+- MODP_4096
+- MODP_6144
+- MODP_8192
+The LIST-SAS-ESP indicator is the section of the command output which specifies ciphersuite
+algorithms used for the IPsec ESP encryption. The approved algorithms, as output by the
+LIST_SAS-ESP indicator, are as follows:
+- AES_GCM_16-128
+- AES_GCM_16-192
+- AES_GCM_16-256
+- AES_CCM_128
+- AES_CCM_192
+- AES_CCM_256
+- AES_CTR_128
+- AES_CBC-128/HMAC_SHA2_512_256
+- AES_CBC-128/HMAC_SHA2_384_192
+- AES_CBC-128/HMAC_SHA2_256_128
+- AES_CBC-192/HMAC_SHA2_512_256
+- AES_CBC-192/HMAC_SHA2_384_192
+- AES_CBC-192/HMAC_SHA2_256_128
+- AES_CTR-128/HMAC_SHA2_512_256
+- AES_CTR-128/HMAC_SHA2_384_192
+- AES_CTR-128/HMAC_SHA2_256_128
+- AES_CTR-192/HMAC_SHA2_512_256
+- AES_CTR-192/HMAC_SHA2_384_192
+- AES_CTR-192/HMAC_SHA2_256_128
+- AES_CTR-256/HMAC_SHA2_512_256
+- AES_CTR-256/HMAC_SHA2_384_192
+- AES_CTR-256/HMAC_SHA2_256_128
+The signature algorithms can be verified from the swanctl --LIST-CERTS indicators and checking
+the pubkey value:
+- RSA 2048 bits, has private key
+- RSA 3072 bits, has private key
+- RSA 4096 bits, has private key
+- ECDSA 224 bits, has private key (P-224)
+- ECDSA 256 bits, has private key (P-256)
+- ECDSA 384 bits, has private key (P-384)
+- ECDSA 521 bits, has private key (P-521)
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 41 of 43
+
+11.4 End of Life
+The module does not store persistent SSPs, as such, to securely sanitize the module the software
+should be unloaded or the host OS should be restarted.
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 42 of 43
+
+12 Mitigation of Other Attacks
+The module does not implement security mechanisms to mitigate other attacks.
+1.0 Non-Proprietary FIPS 140-3 Security Policy Page 43 of 43
